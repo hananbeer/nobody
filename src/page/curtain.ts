@@ -4,7 +4,8 @@
  */
 import type { Gpu } from '../shared/gpu.ts';
 import type { Bakan } from './camera.ts';
-/** Işıklar yanmadan önceki fon (sRGB): çizicinin 0,35 fonuyla aynı ton, geçişte kararma olmasın. */ const FON = [0.035, 0.037, 0.04] as const;
+/** Işıklar yanmadan önceki fon (sRGB): çizicinin 0,35 fonuyla aynı ton, geçişte kararma olmasın. */ const FON =
+  [0.035, 0.037, 0.04] as const;
 const SILUET = /* wgsl */ `
 struct U { vp: mat4x4f, bas: mat4x4f, goz: vec4f, /** lambanın yeri | gücü (stüdyonunki 1) */ isik: vec4f, /** satırlar: başın dönmesi (dinlenmeye göre) | w: kayma, m (gecis.ts GOVDE ile aynı) */ r0: vec4f, r1: vec4f, r2: vec4f, /** omuz sol, sağ, göğüs, m | bir pikselin 1 m uzaktaki boyu */ nef: vec4f, /** gözlerin ıslak parıltısı: yer (dünya) | güç */ par: array<vec4f, 2> }
 @group(0) @binding(0) var<uniform> u: U;
@@ -50,35 +51,259 @@ fn buyut(uv: vec2f) -> vec3f { // Catmull-Rom, 9 doğrusal okuma
     let x = abs(r - h.x); let cizgi = 1.0 - smoothstep(0.5 * h.y - 0.6, 0.5 * h.y + 0.6, x); let golge = exp(-x * x / (2.6 * h.y * h.y)); let ic = h.w * (1.0 - smoothstep(0.0, h.x, r)); c = mix(c * (1.0 - 0.3 * golge * h.z), vec3f(1.0, 0.97, 0.93), clamp((cizgi + ic) * h.z, 0.0, 1.0)); }
   return vec4f(c, 1.0);
 }`;
-/** Silüetin en çok pikseli: 4 örnekli çizilir, 4K ekranda tuval boyunda 300 MB tutuyordu (4 GB'lik kart). Loş, yumuşak bir görüntü: büyütülünce belli olmaz. */ const SIL_EN_COK = 1920 * 1200;
+/** Silüetin en çok pikseli: 4 örnekli çizilir, 4K ekranda tuval boyunda 300 MB tutuyordu (4 GB'lik kart). Loş, yumuşak bir görüntü: büyütülünce belli olmaz. */ const SIL_EN_COK =
+  1920 * 1200;
 export class Perde {
-  private sil!: GPUTexture; private ms!: GPUTexture; private dz!: GPUTexture; private bos: GPUTexture; private readonly u: GPUBuffer; private readonly p0: GPUBuffer; private readonly orn: GPUSampler; private ag: { v: GPUBuffer; n: GPUBuffer; s: GPUBuffer; f: GPUBuffer; say: number } | null = null; /** Silüet daha bırakılmadı. */ get silVar(): boolean { return !!this.ag; } private pv = new Float32Array(32); private bitti = false; private en = 0; private boy = 0; /** `Secim.cik` */ yer: GPUBuffer; /** araç: ekranın kopyası (halka dahil) okunabilsin */ kopya: GPUTexture | null = null; cek = false;
-  private constructor(private readonly g: Gpu, private readonly tuval: OffscreenCanvas, private readonly c: GPUCanvasContext, private readonly bs: GPURenderPipeline, private readonly bp: GPURenderPipeline) {
-    this.u = g.duzgun(256); this.p0 = g.duzgun(128); this.yer = g.tampon(192); this.orn = g.d.createSampler({ magFilter: 'linear', minFilter: 'linear' }); this.bos = g.doku([1, 1], 'rgba8unorm');
+  private sil!: GPUTexture;
+  private ms!: GPUTexture;
+  private dz!: GPUTexture;
+  private bos: GPUTexture;
+  private readonly u: GPUBuffer;
+  private readonly p0: GPUBuffer;
+  private readonly orn: GPUSampler;
+  private ag: { v: GPUBuffer; n: GPUBuffer; s: GPUBuffer; f: GPUBuffer; say: number } | null = null;
+  /** Silüet daha bırakılmadı. */ get silVar(): boolean {
+    return !!this.ag;
+  }
+  private pv = new Float32Array(32);
+  private bitti = false;
+  private en = 0;
+  private boy = 0;
+  /** `Secim.cik` */ yer: GPUBuffer;
+  /** araç: ekranın kopyası (halka dahil) okunabilsin */ kopya: GPUTexture | null = null;
+  cek = false;
+  private constructor(
+    private readonly g: Gpu,
+    private readonly tuval: OffscreenCanvas,
+    private readonly c: GPUCanvasContext,
+    private readonly bs: GPURenderPipeline,
+    private readonly bp: GPURenderPipeline,
+  ) {
+    this.u = g.duzgun(256);
+    this.p0 = g.duzgun(128);
+    this.yer = g.tampon(192);
+    this.orn = g.d.createSampler({ magFilter: 'linear', minFilter: 'linear' });
+    this.bos = g.doku([1, 1], 'rgba8unorm');
   }
   static async kur(g: Gpu, tuval: OffscreenCanvas): Promise<Perde> {
-    const c = tuval.getContext('webgpu') as GPUCanvasContext, format = navigator.gpu.getPreferredCanvasFormat(); c.configure({ device: g.d, format, alphaMode: 'opaque' });
-    const [ms, mp] = await Promise.all([g.modul(SILUET, 'silüet'), g.modul(PERDE, 'perde')]), yer: GPUVertexBufferLayout[] = [0, 1, 2].map((shaderLocation) => ({ arrayStride: shaderLocation < 2 ? 12 : 4, attributes: [{ shaderLocation, offset: 0, format: shaderLocation < 2 ? 'float32x3' : 'float32' }] }));
-    const [bs, bp] = await Promise.all([g.d.createRenderPipelineAsync({ layout: 'auto', vertex: { module: ms, buffers: yer }, fragment: { module: ms, targets: [{ format: 'rgba8unorm' }] }, primitive: { cullMode: 'none' }, multisample: { count: 4 }, depthStencil: { format: 'depth32float', depthCompare: 'greater', depthWriteEnabled: true } }), g.d.createRenderPipelineAsync({ layout: 'auto', vertex: { module: mp }, fragment: { module: mp, targets: [{ format }] } })]);
+    const c = tuval.getContext('webgpu') as GPUCanvasContext,
+      format = navigator.gpu.getPreferredCanvasFormat();
+    c.configure({ device: g.d, format, alphaMode: 'opaque' });
+    const [ms, mp] = await Promise.all([g.modul(SILUET, 'silüet'), g.modul(PERDE, 'perde')]),
+      yer: GPUVertexBufferLayout[] = [0, 1, 2].map((shaderLocation) => ({
+        arrayStride: shaderLocation < 2 ? 12 : 4,
+        attributes: [
+          { shaderLocation, offset: 0, format: shaderLocation < 2 ? 'float32x3' : 'float32' },
+        ],
+      }));
+    const [bs, bp] = await Promise.all([
+      g.d.createRenderPipelineAsync({
+        layout: 'auto',
+        vertex: { module: ms, buffers: yer },
+        fragment: { module: ms, targets: [{ format: 'rgba8unorm' }] },
+        primitive: { cullMode: 'none' },
+        multisample: { count: 4 },
+        depthStencil: { format: 'depth32float', depthCompare: 'greater', depthWriteEnabled: true },
+      }),
+      g.d.createRenderPipelineAsync({
+        layout: 'auto',
+        vertex: { module: mp },
+        fragment: { module: mp, targets: [{ format }] },
+      }),
+    ]);
     return new Perde(g, tuval, c, bs, bp);
   }
   boyutla(en: number, boy: number): void {
-    const U = GPUTextureUsage, d = this.g.d; if (this.en === en && this.boy === boy) return; this.en = en; this.boy = boy; for (const t of [this.sil, this.ms, this.dz]) t?.destroy(); this.tuval.width = en; this.tuval.height = boy; const k = this.bitti ? 0 : Math.min(1, Math.sqrt(SIL_EN_COK / (en * boy))); en = Math.max(1, Math.round(en * k)); boy = Math.max(1, Math.round(boy * k));
-    this.sil = d.createTexture({ size: [en, boy], format: 'rgba8unorm', usage: U.RENDER_ATTACHMENT | U.TEXTURE_BINDING }); if (this.bitti) return; this.ms = d.createTexture({ size: [en, boy], format: 'rgba8unorm', sampleCount: 4, usage: U.RENDER_ATTACHMENT }); this.dz = d.createTexture({ size: [en, boy], format: 'depth32float', sampleCount: 4, usage: U.RENDER_ATTACHMENT });
+    const U = GPUTextureUsage,
+      d = this.g.d;
+    if (this.en === en && this.boy === boy) return;
+    this.en = en;
+    this.boy = boy;
+    for (const t of [this.sil, this.ms, this.dz]) t?.destroy();
+    this.tuval.width = en;
+    this.tuval.height = boy;
+    const k = this.bitti ? 0 : Math.min(1, Math.sqrt(SIL_EN_COK / (en * boy)));
+    en = Math.max(1, Math.round(en * k));
+    boy = Math.max(1, Math.round(boy * k));
+    this.sil = d.createTexture({
+      size: [en, boy],
+      format: 'rgba8unorm',
+      usage: U.RENDER_ATTACHMENT | U.TEXTURE_BINDING,
+    });
+    if (this.bitti) return;
+    this.ms = d.createTexture({
+      size: [en, boy],
+      format: 'rgba8unorm',
+      sampleCount: 4,
+      usage: U.RENDER_ATTACHMENT,
+    });
+    this.dz = d.createTexture({
+      size: [en, boy],
+      format: 'depth32float',
+      sampleCount: 4,
+      usage: U.RENDER_ATTACHMENT,
+    });
   }
-  agVer({ konum, normal, sac, ucgen }: { konum: Float32Array<ArrayBuffer>; normal: Float32Array<ArrayBuffer>; /** saçlı derinin payı */ sac: Float32Array<ArrayBuffer>; ucgen: Uint32Array<ArrayBuffer> }): void { const { g } = this, V = GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST; this.ag = { v: g.tampon(konum, V), n: g.tampon(normal, V), s: g.tampon(sac, V), f: g.tampon(ucgen, GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST), say: ucgen.length }; }
+  agVer({
+    konum,
+    normal,
+    sac,
+    ucgen,
+  }: {
+    konum: Float32Array<ArrayBuffer>;
+    normal: Float32Array<ArrayBuffer>;
+    /** saçlı derinin payı */ sac: Float32Array<ArrayBuffer>;
+    ucgen: Uint32Array<ArrayBuffer>;
+  }): void {
+    const { g } = this,
+      V = GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST;
+    this.ag = {
+      v: g.tampon(konum, V),
+      n: g.tampon(normal, V),
+      s: g.tampon(sac, V),
+      f: g.tampon(ucgen, GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST),
+      say: ucgen.length,
+    };
+  }
   /** Silüeti kendi dokusuna çizer. Baş `x → dR (x − mil) + mil + yer` ile döner, boyun arada bükülür, omuz nefesle kalkar (`Govde` ile aynı hesap). */
-  siluet(vp: Float32Array, bas: number[][], dR: number[][], mil: readonly number[], yer: readonly number[], nefes: { omuz: readonly number[]; gogus: number }, goz: readonly number[], /** [x, y, z, güç]; güç verilmezse 1 */ isik: readonly number[], /** gözlerin parıltısı (`parilti`) */ par?: number[][], /** bir pikselin 1 m uzaktaki boyu */ piksel = 0): void {
-    const { g, ag } = this; if (!ag) return; const v = new Float32Array(64); if (par) v.set(par.flat(), 56); v.set(vp); for (let r = 0; r < 3; r++) v.set([...dR[r], mil[r] + yer[r] - dR[r][0] * mil[0] - dR[r][1] * mil[1] - dR[r][2] * mil[2]], 40 + 4 * r); v.set([nefes.omuz[0] / 1000, nefes.omuz[1] / 1000, nefes.gogus / 1000, piksel], 52); [0, 1, 2, 3].forEach((j) => v.set([bas[0][j] ?? 0, bas[1][j] ?? 0, bas[2][j] ?? 0, 0], 16 + 4 * j)); /* 4. sütun: gövdenin kayması */ v[31] = 1; v.set(goz, 32); v.set(isik, 36); v[39] = isik[3] ?? 1; g.d.queue.writeBuffer(this.u, 0, v);
-    const e = g.d.createCommandEncoder(), p = e.beginRenderPass({ colorAttachments: [{ view: this.ms.createView(), resolveTarget: this.sil.createView(), loadOp: 'clear', storeOp: 'discard', clearValue: [...FON, 1] }], depthStencilAttachment: { view: this.dz.createView(), depthClearValue: 0, depthLoadOp: 'clear', depthStoreOp: 'discard' } });
-    p.setPipeline(this.bs); p.setBindGroup(0, g.d.createBindGroup({ layout: this.bs.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: this.u } }] })); p.setVertexBuffer(0, ag.v); p.setVertexBuffer(1, ag.n); p.setVertexBuffer(2, ag.s); p.setIndexBuffer(ag.f, 'uint32'); p.drawIndexed(ag.say); p.end(); g.d.queue.submit([e.finish()]);
+  siluet(
+    vp: Float32Array,
+    bas: number[][],
+    dR: number[][],
+    mil: readonly number[],
+    yer: readonly number[],
+    nefes: { omuz: readonly number[]; gogus: number },
+    goz: readonly number[],
+    /** [x, y, z, güç]; güç verilmezse 1 */ isik: readonly number[],
+    /** gözlerin parıltısı (`parilti`) */ par?: number[][],
+    /** bir pikselin 1 m uzaktaki boyu */ piksel = 0,
+  ): void {
+    const { g, ag } = this;
+    if (!ag) return;
+    const v = new Float32Array(64);
+    if (par) v.set(par.flat(), 56);
+    v.set(vp);
+    for (let r = 0; r < 3; r++)
+      v.set(
+        [...dR[r], mil[r] + yer[r] - dR[r][0] * mil[0] - dR[r][1] * mil[1] - dR[r][2] * mil[2]],
+        40 + 4 * r,
+      );
+    v.set([nefes.omuz[0] / 1000, nefes.omuz[1] / 1000, nefes.gogus / 1000, piksel], 52);
+    [0, 1, 2, 3].forEach((j) =>
+      v.set([bas[0][j] ?? 0, bas[1][j] ?? 0, bas[2][j] ?? 0, 0], 16 + 4 * j),
+    );
+    /* 4. sütun: gövdenin kayması */ v[31] = 1;
+    v.set(goz, 32);
+    v.set(isik, 36);
+    v[39] = isik[3] ?? 1;
+    g.d.queue.writeBuffer(this.u, 0, v);
+    const e = g.d.createCommandEncoder(),
+      p = e.beginRenderPass({
+        colorAttachments: [
+          {
+            view: this.ms.createView(),
+            resolveTarget: this.sil.createView(),
+            loadOp: 'clear',
+            storeOp: 'discard',
+            clearValue: [...FON, 1],
+          },
+        ],
+        depthStencilAttachment: {
+          view: this.dz.createView(),
+          depthClearValue: 0,
+          depthLoadOp: 'clear',
+          depthStoreOp: 'discard',
+        },
+      });
+    p.setPipeline(this.bs);
+    p.setBindGroup(
+      0,
+      g.d.createBindGroup({
+        layout: this.bs.getBindGroupLayout(0),
+        entries: [{ binding: 0, resource: { buffer: this.u } }],
+      }),
+    );
+    p.setVertexBuffer(0, ag.v);
+    p.setVertexBuffer(1, ag.n);
+    p.setVertexBuffer(2, ag.s);
+    p.setIndexBuffer(ag.f, 'uint32');
+    p.drawIndexed(ag.say);
+    p.end();
+    g.d.queue.submit([e.finish()]);
   }
   /** Ekrana: `pay` 1 silüet, 0 yüz; `burun`: burnun en çok parlaklığı (0–1 ekran değeri), 0 sınırsız. */
-  goster(yuz: GPUTexture | null, pay: number, burun = 0, halka?: { b: Bakan; /** el başına [yarıçap, kalınlık (piksel), parlaklık, dolgu] */ h: number[][] }): void {
-    const { g, pv } = this; pv.fill(0); pv.set([yuz ? pay : 1, 1, this.en, this.boy]); if (halka) { const { b, h } = halka; pv.set([...b.goz, b.tan * b.oran, ...b.sag, b.tan, ...b.ust, (2 * b.tan) / this.boy, ...b.ileri, 0, ...h.flat()], 4); } pv[19] = burun;
-    const hedef = [this.c.getCurrentTexture()]; if (this.cek) { if (this.kopya?.width !== this.en || this.kopya.height !== this.boy) { this.kopya?.destroy(); this.kopya = g.d.createTexture({ size: [this.en, this.boy], format: hedef[0].format, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC }); } hedef.push(this.kopya); }
-    g.d.queue.writeBuffer(this.p0, 0, pv); const e = g.d.createCommandEncoder(), kume = g.d.createBindGroup({ layout: this.bp.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: this.p0 } }, { binding: 1, resource: (yuz ?? this.bos).createView() }, { binding: 2, resource: this.sil.createView() }, { binding: 3, resource: this.orn }, { binding: 4, resource: { buffer: this.yer } }] }); for (const t of hedef) { const p = e.beginRenderPass({ colorAttachments: [{ view: t.createView(), loadOp: 'clear', storeOp: 'store' }] }); p.setPipeline(this.bp); p.setBindGroup(0, kume); p.draw(3); p.end(); } g.d.queue.submit([e.finish()]);
+  goster(
+    yuz: GPUTexture | null,
+    pay: number,
+    burun = 0,
+    halka?: {
+      b: Bakan;
+      /** el başına [yarıçap, kalınlık (piksel), parlaklık, dolgu] */ h: number[][];
+    },
+  ): void {
+    const { g, pv } = this;
+    pv.fill(0);
+    pv.set([yuz ? pay : 1, 1, this.en, this.boy]);
+    if (halka) {
+      const { b, h } = halka;
+      pv.set(
+        [
+          ...b.goz,
+          b.tan * b.oran,
+          ...b.sag,
+          b.tan,
+          ...b.ust,
+          (2 * b.tan) / this.boy,
+          ...b.ileri,
+          0,
+          ...h.flat(),
+        ],
+        4,
+      );
+    }
+    pv[19] = burun;
+    const hedef = [this.c.getCurrentTexture()];
+    if (this.cek) {
+      if (this.kopya?.width !== this.en || this.kopya.height !== this.boy) {
+        this.kopya?.destroy();
+        this.kopya = g.d.createTexture({
+          size: [this.en, this.boy],
+          format: hedef[0].format,
+          usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
+        });
+      }
+      hedef.push(this.kopya);
+    }
+    g.d.queue.writeBuffer(this.p0, 0, pv);
+    const e = g.d.createCommandEncoder(),
+      kume = g.d.createBindGroup({
+        layout: this.bp.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: { buffer: this.p0 } },
+          { binding: 1, resource: (yuz ?? this.bos).createView() },
+          { binding: 2, resource: this.sil.createView() },
+          { binding: 3, resource: this.orn },
+          { binding: 4, resource: { buffer: this.yer } },
+        ],
+      });
+    for (const t of hedef) {
+      const p = e.beginRenderPass({
+        colorAttachments: [{ view: t.createView(), loadOp: 'clear', storeOp: 'store' }],
+      });
+      p.setPipeline(this.bp);
+      p.setBindGroup(0, kume);
+      p.draw(3);
+      p.end();
+    }
+    g.d.queue.submit([e.finish()]);
   }
   /** Silüet bir daha gerekmez: bellek geri. */
-  siluetBirak(): void { if (!this.ag) return; for (const b of [this.ag.v, this.ag.n, this.ag.s, this.ag.f, this.ms, this.dz, this.sil]) b.destroy(); this.sil = this.g.doku([1, 1], 'rgba8unorm'); this.ag = null; this.bitti = true; }
+  siluetBirak(): void {
+    if (!this.ag) return;
+    for (const b of [this.ag.v, this.ag.n, this.ag.s, this.ag.f, this.ms, this.dz, this.sil])
+      b.destroy();
+    this.sil = this.g.doku([1, 1], 'rgba8unorm');
+    this.ag = null;
+    this.bitti = true;
+  }
 }

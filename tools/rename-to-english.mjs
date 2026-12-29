@@ -2,7 +2,15 @@
  * Rename src/ folders and files from Turkish to English; rewrite import paths only.
  * Run from repo root: node tools/rename-to-english.mjs [--apply]
  */
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, renameSync, rmSync, statSync } from 'node:fs';
+import {
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+  mkdirSync,
+  renameSync,
+  rmSync,
+  statSync,
+} from 'node:fs';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 

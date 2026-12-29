@@ -4,7 +4,10 @@ import { fileURLToPath } from 'node:url';
 import { buildMaps } from './path-translate.mjs';
 
 const root = join(fileURLToPath(new URL('..', import.meta.url)));
-const oldList = readFileSync('/tmp/nobody-old-paths.txt', 'utf8').trim().split('\n').filter(Boolean);
+const oldList = readFileSync('/tmp/nobody-old-paths.txt', 'utf8')
+  .trim()
+  .split('\n')
+  .filter(Boolean);
 const { fullReps, baseReps } = buildMaps(oldList);
 
 const TEXT_EXT = new Set(['.ts', '.mjs', '.wgsl', '.css', '.html', '.md', '.json']);
@@ -39,4 +42,6 @@ for (const file of walkRoot(root)) {
   }
 }
 
-console.log(`Rewrote imports in ${touched} files (${fullReps.length} full, ${baseReps.length} basename rules).`);
+console.log(
+  `Rewrote imports in ${touched} files (${fullReps.length} full, ${baseReps.length} basename rules).`,
+);

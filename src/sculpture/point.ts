@@ -16,8 +16,47 @@ k_arka_ust:96,28.5,-22.5:-94,25.5,-22.5 k_arka_alt:91.8,-6.5,-19.5:-90.2,-9.5,-1
 k_centik:76.8,-13.5,2:-76.2,-16.5,2 k_meme_orta:81.5,-21.5,-1:-80.5,-24.5,-1 k_meme_arka:86.2,-20.5,-8:-84.8,-23.5,-8`;
 const p = (s: string) => s.split(',').map(Number);
 /** Bütün hedefler: ad (iki yanda _L / _R) → [x, y, z] mm. */
-export const HEDEF: Record<string, number[]> = Object.fromEntries([...ORTA.trim().split(/\s+/).map((q) => q.split(':')).map(([a, b]) => [a, p(b)]), ...YAN.trim().split(/\s+/).map((q) => q.split(':')).flatMap(([a, b, c]) => [[`${a}_L`, p(b)], [`${a}_R`, p(c)]])]);
+export const HEDEF: Record<string, number[]> = Object.fromEntries([
+  ...ORTA.trim()
+    .split(/\s+/)
+    .map((q) => q.split(':'))
+    .map(([a, b]) => [a, p(b)]),
+  ...YAN.trim()
+    .split(/\s+/)
+    .map((q) => q.split(':'))
+    .flatMap(([a, b, c]) => [
+      [`${a}_L`, p(b)],
+      [`${a}_R`, p(c)],
+    ]),
+]);
 /** Yüzeyde olmayanlar. */
-export const DERIDE_DEGIL = ['hyoid_kemik', 'kure_merkez_L', 'kure_merkez_R', 'kornea_tepe_L', 'kornea_tepe_R', 'k_delik_L', 'k_delik_R'];
-export const KIL_ADI: Record<string, string> = { g: 'glabella', n: 'nasion', prn: 'pronasale', sn: 'subnasale', ls: 'labiale_superius', sto: 'stomion', me: 'gnathion', op: 'opisthocranion' };
-export const KIL_YAN: Record<string, string> = { eu: 'euryon', zy: 'zygion', go: 'gonion', al: 'alare', en: 'endocanthion', ex: 'exocanthion', ch: 'cheilion', k_sa: 'superaurale', k_sba: 'subaurale' };
+export const DERIDE_DEGIL = [
+  'hyoid_kemik',
+  'kure_merkez_L',
+  'kure_merkez_R',
+  'kornea_tepe_L',
+  'kornea_tepe_R',
+  'k_delik_L',
+  'k_delik_R',
+];
+export const KIL_ADI: Record<string, string> = {
+  g: 'glabella',
+  n: 'nasion',
+  prn: 'pronasale',
+  sn: 'subnasale',
+  ls: 'labiale_superius',
+  sto: 'stomion',
+  me: 'gnathion',
+  op: 'opisthocranion',
+};
+export const KIL_YAN: Record<string, string> = {
+  eu: 'euryon',
+  zy: 'zygion',
+  go: 'gonion',
+  al: 'alare',
+  en: 'endocanthion',
+  ex: 'exocanthion',
+  ch: 'cheilion',
+  k_sa: 'superaurale',
+  k_sba: 'subaurale',
+};

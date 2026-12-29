@@ -51,7 +51,18 @@ fn gor(l: u32, p: vec3f, N: vec3f, w: vec3f) -> f32 {
 
 /** KİRPİK GÖLGESİ: üst ve alt kirpik, çizicinin ışık görünümü atlasına ince şerit olarak yazılır; deri çizildikten sonra, gözden önce ('opak' sırasının başı). Deri kirpik gölgesini zaten `yaz` izinden alır: iki kez sayılmaz.
  * Bütün görünümler tek çizimde: örnek = görünüm × kirpik. Kirpik (0,07 mm) atlas gözünden (~0,5 mm) incedir: göz merkezini kapsadığı kadar düşer, 16 kayan görünümün ortalaması doğru payı verir. */
-/** Kirpiğin yönü gölgede de aynı işlevden. */ const KIRPIKYON = [/fn rast\(.*/, /fn kirpikYon\([\s\S]*?\n\}/].map((r) => r.exec(KILW)![0]).join('\n');
+const fnKes = (k: string, ad: string): string => {
+  const m = new RegExp(`fn ${ad}\\s*\\(`).exec(k);
+  if (!m) throw new Error(`kilEki: ${ad} yok`);
+  const g = k.indexOf('{', m.index);
+  let d = 0;
+  for (let i = g; i < k.length; i++) {
+    if (k[i] === '{') d++;
+    else if (k[i] === '}' && !--d) return k.slice(m.index, i + 1);
+  }
+  throw new Error(`kilEki: ${ad} yok`);
+};
+/** Kirpiğin yönü gölgede de aynı işlevden. */ const KIRPIKYON = `${fnKes(KILW, 'rast')}\n${fnKes(KILW, 'kirpikYon')}`;
 const ATLAS = (yapi: string) => /* wgsl */ `
 ${yapi}
 struct Kose { p: vec3f, _a: f32, n: vec3f, _b: f32, tu: vec3f, _c: f32, tv: vec3f, _d: f32 }
@@ -72,26 +83,192 @@ const PARCA = 6u;
   let d = P + yan * r * normalize(cross(T, g.s - P)) - g.s; let z = dot(d, g.f); let e = vec2f(dot(d, g.x), dot(d, g.y)) / z; let u = g.karo.xy + g.karo.zw * (vec2f(e.x, -e.y) * 0.5 + 0.5); return vec4f(2.0 * u.x - 1.0, 1.0 - 2.0 * u.y, (z - g.yakin) / g.boy, 1.0);
 }`;
 /** `cizici`deki `Ek` ile yapısal olarak aynı. */
-export interface KilEk { sirasi: 'ust'; kil: Kil; takildi(z: { k: Record<string, Bag> }): void; /** Kirpiği gölge atlasına yazan ikinci ek: `gecis` listesinde gözden ÖNCE durur. Göz takılı değilken eklenmez ('opak' ek varsa çizici kendi yedek gözünü çizmez). */ golge: { sirasi: 'opak'; ciz(e: GPUCommandEncoder, h: unknown, sahne: GPUBuffer, kaynak: Record<string, Bag>): void }; ciz(e: GPUCommandEncoder, h: { boy: [number, number] }, sahne: GPUBuffer, kaynak: Record<string, Bag>): void }
-const YAPI = (temel: string): string => { const y = [...temel.matchAll(/struct (Isik|Gorunum|Sahne) \{[^}]*\}/g)].map((m) => m[0]).join('\n').replace(/\b(Isik|Gorunum|Sahne)\b/g, 'c$1'); if (!/cSahne \{/.test(y)) throw new Error('kilEki: temel.wgsl içinde Sahne yok'); return y; };
-/** Kılın hatları teller beklenmeden derlenmeye başlar (`kilEki` aynılarını hazır bulur). */ export const kilOnden = (g: Gpu, temel: string): Promise<unknown> => Kil.hatlar(g, { yakin: YAKIN, gor: { wgsl: GOR(YAPI(temel)) } });
+export interface KilEk {
+  sirasi: 'ust';
+  kil: Kil;
+  takildi(z: { k: Record<string, Bag> }): void;
+  /** Kirpiği gölge atlasına yazan ikinci ek: `gecis` listesinde gözden ÖNCE durur. Göz takılı değilken eklenmez ('opak' ek varsa çizici kendi yedek gözünü çizmez). */ golge: {
+    sirasi: 'opak';
+    ciz(e: GPUCommandEncoder, h: unknown, sahne: GPUBuffer, kaynak: Record<string, Bag>): void;
+  };
+  ciz(
+    e: GPUCommandEncoder,
+    h: { boy: [number, number] },
+    sahne: GPUBuffer,
+    kaynak: Record<string, Bag>,
+  ): void;
+}
+const YAPI = (temel: string): string => {
+  const y = [...temel.matchAll(/struct (Isik|Gorunum|Sahne) \{[^}]*\}/g)]
+    .map((m) => m[0])
+    .join('\n')
+    .replace(/\b(Isik|Gorunum|Sahne)\b/g, 'c$1');
+  if (!/cSahne \{/.test(y)) throw new Error('kilEki: temel.wgsl içinde Sahne yok');
+  return y;
+};
+/** Kılın hatları teller beklenmeden derlenmeye başlar (`kilEki` aynılarını hazır bulur). */ export const kilOnden =
+  (g: Gpu, temel: string): Promise<unknown> =>
+    Kil.hatlar(g, { yakin: YAKIN, gor: { wgsl: GOR(YAPI(temel)) } });
 export async function kilEki(g: Gpu, kafa: Kafa, kisi: Kisi, temel: string): Promise<KilEk> {
   const yapi = YAPI(temel);
-  let sahne: GPUBuffer | null = null, kay: Record<string, Bag> = {}; const kil = await Kil.kur(g, kafa, kisi, { yakin: YAKIN, gor: { wgsl: GOR(yapi), kaynak: () => ({ 0: sahne!, 1: kay.atlas, 2: kay.ornK }) } });
-  const m = await g.modul(HAZIR(yapi), 'kıl hazır'), [kareYaz, koseYaz] = await Promise.all(['kareYaz', 'koseYaz'].map((a) => g.boru(m, a))), mg = await g.modul(GERI, 'kıl geri'), nd = kafa.konum.length / 3, T = kil.teller;
-  const geri = await g.d.createRenderPipelineAsync({ layout: 'auto', vertex: { module: mg }, fragment: { module: mg, targets: [{ format: 'rgba16float' }] }, depthStencil: { format: 'depth32float', depthCompare: 'always', depthWriteEnabled: true } });
-  const kare = g.tampon(384), konum = g.tampon(12 * nd), normal = g.tampon(12 * nd), sayiV = new Uint32Array([kil.sayi.tel, kil.sayi.parca, kil.sayi.nokta, nd]), sayi = g.duzgun(sayiV), U = GPUTextureUsage; let d: { cikis?: GPUTexture; z2?: GPUTexture } | null = null;
-  const kirpikler = [...T.kok.tur.keys()].filter((i) => T.kok.tur[i] === TUR.kirpikUst || T.kok.tur[i] === TUR.kirpikAlt), nKir = kirpikler.length, ma = await g.modul(ATLAS(yapi), 'kirpik gölgesi'), kirSayi = g.duzgun(new Uint32Array([kirpikler[0] ?? 0, Math.max(1, nKir), 0, 0]));
-  const atlasP = await g.d.createRenderPipelineAsync({ layout: 'auto', vertex: { module: ma }, depthStencil: { format: 'depth16unorm', depthCompare: 'less', depthWriteEnabled: true } });
-  const golge: KilEk['golge'] = { sirasi: 'opak', ciz(e, _h, s, k) {
-    if (!nKir) return; const p = e.beginRenderPass({ label: 'kirpik gölgesi', colorAttachments: [], depthStencilAttachment: { view: (k.atlas as GPUTexture).createView(), depthLoadOp: 'load', depthStoreOp: 'store' } }); p.setPipeline(atlasP);
-    p.setBindGroup(0, g.d.createBindGroup({ layout: atlasP.getBindGroupLayout(0), entries: [s, k.kose as GPUBuffer, kil.ic.tel, kil.ic.ucgen, kirSayi, k.durus as GPUBuffer].map((buffer, binding) => ({ binding, resource: { buffer } })) })); p.draw(36, 32 * nKir); p.end();
-  } };
-  let seyrekB: GPUBuffer | null = null, seyrekV = 0; /* zayıf kart (`YUK.kil`): Kare._a.y, bayt 108, `kareYaz`dan sonra üstüne */ let ck: Record<string, Bag> | null = null; kil.deriHaber = () => { if (ck) { ck.kilK = kil.deri.kok; ck.kilT = kil.deri.tau.createView(); } }; /* Çizici haritayı ancak nesnesi değişince yeniden birleştirir: içeriği değişen dokunun taze görünümü verilir. Boyu kilK'den okur. */
-  return { sirasi: 'ust', kil, golge, takildi(z) { ck = z.k; kil.deriHaber!(); }, ciz(e, { boy: [W, H] }, s, k) {
-    sahne = s; kay = k; if (ck !== k) { ck = k; kil.deriHaber!(); } /* canlı sayfa ekleri sonradan takar, `takildi`yi çağırmaz: saç altındaki deri 58'in haritasında kalıyor, 8 ve 24'ün tepesi seyrek görünüyordu */ const uy = (t: GPUTexture | undefined, f: GPUTextureFormat): GPUTexture | null => (t && t.width === W && t.height === H && t.format === f && t.usage & U.STORAGE_BINDING ? t : null), dis = uy(k.kilAra as GPUTexture | undefined, 'rgba16float'), disZ = uy(k.ucgenH as GPUTexture | undefined, 'r32uint'); /* çizicinin o an boş dokuları (renk: boştaki geçmiş, derinlik: işi biten üçgen numaraları): 1440p'de 44 MB ayrıca açılmasın */ if (!(dis ?? uy(d?.cikis, 'rgba16float')) || !(disZ ?? uy(d?.z2, 'r32uint'))) { if (d) for (const t of Object.values(d)) t?.destroy(); const y = (f: GPUTextureFormat) => g.doku([W, H], f, { usage: U.STORAGE_BINDING | U.TEXTURE_BINDING | U.COPY_SRC }); d = { ...(dis ? {} : { cikis: y('rgba16float') }), ...(disZ ? {} : { z2: y('r32uint') }) }; } const cikis = (dis ?? d!.cikis)!, z2 = (disZ ?? d!.z2)!;
-    const gy = (nd | (kil.tuyGenc() << 24)) >>> 0; if (sayiV[0] !== kil.sayi.tel || sayiV[3] !== gy) { sayiV.set([kil.sayi.tel, kil.sayi.parca, kil.sayi.nokta, gy]); g.d.queue.writeBuffer(sayi, 0, sayiV); } /* yaş değişince genç teller girer, çıkar */ const renk = k.ham as GPUTexture, der = k.derinlikH as GPUTexture; g.is(kareYaz, { 0: s, 1: kare, 7: sayi, 8: k.durus }, 1, 1, 1, e); e.copyBufferToBuffer(kare, 0, kil.ic.kare, 0, 384); if (YUK.kil !== 1) { seyrekB ??= g.tampon(16); if (seyrekV !== YUK.kil) { seyrekV = YUK.kil; g.d.queue.writeBuffer(seyrekB, 0, new Float32Array([1.25 * seyrekV])); } e.copyBufferToBuffer(seyrekB, 0, kil.ic.kare, 108, 4); } g.is(koseYaz, { 4: k.kose, 5: konum, 6: normal, 7: sayi }, Math.ceil(nd / 64), 1, 1, e);
-    kil.gecisler(e, { renk, derinlik: der, cikis, derinlikCikis: z2, kismi: true }, { konum, normal });
-    const K = kil.karolar, p = e.beginRenderPass({ colorAttachments: [{ view: renk.createView(), loadOp: 'load', storeOp: 'store' }], depthStencilAttachment: { view: der.createView(), depthLoadOp: 'load', depthStoreOp: 'store' } }); p.setPipeline(geri); p.setBindGroup(0, g.d.createBindGroup({ layout: geri.getBindGroupLayout(0), entries: [{ binding: 0, resource: cikis.createView() }, { binding: 1, resource: z2.createView() }, { binding: 2, resource: { buffer: K.liste } }] })); p.drawIndirect(K.dolayli, K.yer); p.end();
-  } };
+  let sahne: GPUBuffer | null = null,
+    kay: Record<string, Bag> = {};
+  const kil = await Kil.kur(g, kafa, kisi, {
+    yakin: YAKIN,
+    gor: { wgsl: GOR(yapi), kaynak: () => ({ 0: sahne!, 1: kay.atlas, 2: kay.ornK }) },
+  });
+  const m = await g.modul(HAZIR(yapi), 'kıl hazır'),
+    [kareYaz, koseYaz] = await Promise.all(['kareYaz', 'koseYaz'].map((a) => g.boru(m, a))),
+    mg = await g.modul(GERI, 'kıl geri'),
+    nd = kafa.konum.length / 3,
+    T = kil.teller;
+  const geri = await g.d.createRenderPipelineAsync({
+    layout: 'auto',
+    vertex: { module: mg },
+    fragment: { module: mg, targets: [{ format: 'rgba16float' }] },
+    depthStencil: { format: 'depth32float', depthCompare: 'always', depthWriteEnabled: true },
+  });
+  const kare = g.tampon(384),
+    konum = g.tampon(12 * nd),
+    normal = g.tampon(12 * nd),
+    sayiV = new Uint32Array([kil.sayi.tel, kil.sayi.parca, kil.sayi.nokta, nd]),
+    sayi = g.duzgun(sayiV),
+    U = GPUTextureUsage;
+  let d: { cikis?: GPUTexture; z2?: GPUTexture } | null = null;
+  const kirpikler = [...T.kok.tur.keys()].filter(
+      (i) => T.kok.tur[i] === TUR.kirpikUst || T.kok.tur[i] === TUR.kirpikAlt,
+    ),
+    nKir = kirpikler.length,
+    ma = await g.modul(ATLAS(yapi), 'kirpik gölgesi'),
+    kirSayi = g.duzgun(new Uint32Array([kirpikler[0] ?? 0, Math.max(1, nKir), 0, 0]));
+  const atlasP = await g.d.createRenderPipelineAsync({
+    layout: 'auto',
+    vertex: { module: ma },
+    depthStencil: { format: 'depth16unorm', depthCompare: 'less', depthWriteEnabled: true },
+  });
+  const golge: KilEk['golge'] = {
+    sirasi: 'opak',
+    ciz(e, _h, s, k) {
+      if (!nKir) return;
+      const p = e.beginRenderPass({
+        label: 'kirpik gölgesi',
+        colorAttachments: [],
+        depthStencilAttachment: {
+          view: (k.atlas as GPUTexture).createView(),
+          depthLoadOp: 'load',
+          depthStoreOp: 'store',
+        },
+      });
+      p.setPipeline(atlasP);
+      p.setBindGroup(
+        0,
+        g.d.createBindGroup({
+          layout: atlasP.getBindGroupLayout(0),
+          entries: [
+            s,
+            k.kose as GPUBuffer,
+            kil.ic.tel,
+            kil.ic.ucgen,
+            kirSayi,
+            k.durus as GPUBuffer,
+          ].map((buffer, binding) => ({ binding, resource: { buffer } })),
+        }),
+      );
+      p.draw(36, 32 * nKir);
+      p.end();
+    },
+  };
+  let seyrekB: GPUBuffer | null = null,
+    seyrekV = 0;
+  /* zayıf kart (`YUK.kil`): Kare._a.y, bayt 108, `kareYaz`dan sonra üstüne */ let ck: Record<
+    string,
+    Bag
+  > | null = null;
+  kil.deriHaber = () => {
+    if (ck) {
+      ck.kilK = kil.deri.kok;
+      ck.kilT = kil.deri.tau.createView();
+    }
+  }; /* Çizici haritayı ancak nesnesi değişince yeniden birleştirir: içeriği değişen dokunun taze görünümü verilir. Boyu kilK'den okur. */
+  return {
+    sirasi: 'ust',
+    kil,
+    golge,
+    takildi(z) {
+      ck = z.k;
+      kil.deriHaber!();
+    },
+    ciz(e, { boy: [W, H] }, s, k) {
+      sahne = s;
+      kay = k;
+      if (ck !== k) {
+        ck = k;
+        kil.deriHaber!();
+      }
+      /* canlı sayfa ekleri sonradan takar, `takildi`yi çağırmaz: saç altındaki deri 58'in haritasında kalıyor, 8 ve 24'ün tepesi seyrek görünüyordu */ const uy =
+          (t: GPUTexture | undefined, f: GPUTextureFormat): GPUTexture | null =>
+            t && t.width === W && t.height === H && t.format === f && t.usage & U.STORAGE_BINDING
+              ? t
+              : null,
+        dis = uy(k.kilAra as GPUTexture | undefined, 'rgba16float'),
+        disZ = uy(k.ucgenH as GPUTexture | undefined, 'r32uint');
+      /* çizicinin o an boş dokuları (renk: boştaki geçmiş, derinlik: işi biten üçgen numaraları): 1440p'de 44 MB ayrıca açılmasın */ if (
+        !(dis ?? uy(d?.cikis, 'rgba16float')) ||
+        !(disZ ?? uy(d?.z2, 'r32uint'))
+      ) {
+        if (d) for (const t of Object.values(d)) t?.destroy();
+        const y = (f: GPUTextureFormat) =>
+          g.doku([W, H], f, { usage: U.STORAGE_BINDING | U.TEXTURE_BINDING | U.COPY_SRC });
+        d = { ...(dis ? {} : { cikis: y('rgba16float') }), ...(disZ ? {} : { z2: y('r32uint') }) };
+      }
+      const cikis = (dis ?? d!.cikis)!,
+        z2 = (disZ ?? d!.z2)!;
+      const gy = (nd | (kil.tuyGenc() << 24)) >>> 0;
+      if (sayiV[0] !== kil.sayi.tel || sayiV[3] !== gy) {
+        sayiV.set([kil.sayi.tel, kil.sayi.parca, kil.sayi.nokta, gy]);
+        g.d.queue.writeBuffer(sayi, 0, sayiV);
+      }
+      /* yaş değişince genç teller girer, çıkar */ const renk = k.ham as GPUTexture,
+        der = k.derinlikH as GPUTexture;
+      g.is(kareYaz, { 0: s, 1: kare, 7: sayi, 8: k.durus }, 1, 1, 1, e);
+      e.copyBufferToBuffer(kare, 0, kil.ic.kare, 0, 384);
+      if (YUK.kil !== 1) {
+        seyrekB ??= g.tampon(16);
+        if (seyrekV !== YUK.kil) {
+          seyrekV = YUK.kil;
+          g.d.queue.writeBuffer(seyrekB, 0, new Float32Array([1.25 * seyrekV]));
+        }
+        e.copyBufferToBuffer(seyrekB, 0, kil.ic.kare, 108, 4);
+      }
+      g.is(koseYaz, { 4: k.kose, 5: konum, 6: normal, 7: sayi }, Math.ceil(nd / 64), 1, 1, e);
+      kil.gecisler(
+        e,
+        { renk, derinlik: der, cikis, derinlikCikis: z2, kismi: true },
+        { konum, normal },
+      );
+      const K = kil.karolar,
+        p = e.beginRenderPass({
+          colorAttachments: [{ view: renk.createView(), loadOp: 'load', storeOp: 'store' }],
+          depthStencilAttachment: {
+            view: der.createView(),
+            depthLoadOp: 'load',
+            depthStoreOp: 'store',
+          },
+        });
+      p.setPipeline(geri);
+      p.setBindGroup(
+        0,
+        g.d.createBindGroup({
+          layout: geri.getBindGroupLayout(0),
+          entries: [
+            { binding: 0, resource: cikis.createView() },
+            { binding: 1, resource: z2.createView() },
+            { binding: 2, resource: { buffer: K.liste } },
+          ],
+        }),
+      );
+      p.drawIndirect(K.dolayli, K.yer);
+      p.end();
+    },
+  };
 }

@@ -5,5 +5,15 @@ import { olu } from '../drawer/shell.ts';
 import { kareAra } from '../shared/frame_seek.ts';
 const GIRIS = ['zarVs', 'zarFs'];
 export async function zarMetni(kod: string): Promise<string> {
-  try { await kareAra(); const a = erisilen(kod, GIRIS); await kareAra(); const b = buda(a, { ZAR: true }); await kareAra(); return olu(b, GIRIS); } catch (e) { console.warn('iç yüzün metni kısaltılamadı, bütünü derleniyor', e); return kod; }
+  try {
+    await kareAra();
+    const a = erisilen(kod, GIRIS);
+    await kareAra();
+    const b = buda(a, { ZAR: true });
+    await kareAra();
+    return olu(b, GIRIS);
+  } catch (e) {
+    console.warn('iç yüzün metni kısaltılamadı, bütünü derleniyor', e);
+    return kod;
+  }
 }

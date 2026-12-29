@@ -17,11 +17,72 @@ struct U { /** 8, 24, 90'nın ağırlığı | başın boyu */ w: vec4f, n: vec4u
   for (var k = 0u; k < 3u; k++) { let p = ana[a + k]; cik[a + k] = p + u.w.x * fark[a + k] + u.w.y * fark[b + k] + u.w.z * fark[c + k] + u.w.w * (gir[a + k] - p); }
 }`;
 export class YasKart {
-  /** O yaşın dinlenmedeki derisi (58'de asıl konum). */ dinlen: GPUBuffer; w: Agirlik = [0, 0, 1, 0]; yas = ADAM_YAS; private readonly ana: GPUBuffer; private readonly bos: GPUBuffer; private readonly cik: GPUBuffer; private readonly u: GPUBuffer; private readonly bg = new Map<GPUBuffer, GPUBindGroup>(); private taze = false;
-  private constructor(private readonly g: Gpu, private readonly p: GPUComputePipeline, konum: Float32Array<ArrayBuffer>, readonly fark: GPUBuffer, private readonly n: number) { const D = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC; this.ana = this.dinlen = g.sabit(konum); this.bos = g.tampon(konum, D); this.cik = g.tampon(konum, D); this.u = g.duzgun(32); }
-  static async kur(g: Gpu, konum: Float32Array<ArrayBuffer>, fark: Float32Array<ArrayBuffer>): Promise<YasKart> { return new YasKart(g, await g.boru(KOD, 'cs'), konum, g.tampon(fark), konum.length / 3); }
-  yasla(yas: number): void { this.yas = yas; const w = this.w = agirlik(yas); this.dinlen = yas === ADAM_YAS ? this.ana : this.bos; this.taze = yas !== ADAM_YAS; const v = new ArrayBuffer(32); new Float32Array(v).set([w[0], w[1], w[3], karis(w, SAYI.boy)]); new Uint32Array(v)[4] = this.n; this.g.d.queue.writeBuffer(this.u, 0, v); }
-  private gec(p: GPUComputePassEncoder, gir: GPUBuffer, cik: GPUBuffer): void { let b = this.bg.get(gir); if (!b) this.bg.set(gir, b = this.g.d.createBindGroup({ layout: this.p.getBindGroupLayout(0), entries: [this.u, this.ana, this.fark, gir, cik].map((buffer, binding) => ({ binding, resource: { buffer } })) })); p.setBindGroup(0, b); p.dispatchWorkgroups(Math.ceil(this.n / 64)); }
+  /** O yaşın dinlenmedeki derisi (58'de asıl konum). */ dinlen: GPUBuffer;
+  w: Agirlik = [0, 0, 1, 0];
+  yas = ADAM_YAS;
+  private readonly ana: GPUBuffer;
+  private readonly bos: GPUBuffer;
+  private readonly cik: GPUBuffer;
+  private readonly u: GPUBuffer;
+  private readonly bg = new Map<GPUBuffer, GPUBindGroup>();
+  private taze = false;
+  private constructor(
+    private readonly g: Gpu,
+    private readonly p: GPUComputePipeline,
+    konum: Float32Array<ArrayBuffer>,
+    readonly fark: GPUBuffer,
+    private readonly n: number,
+  ) {
+    const D = GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC;
+    this.ana = this.dinlen = g.sabit(konum);
+    this.bos = g.tampon(konum, D);
+    this.cik = g.tampon(konum, D);
+    this.u = g.duzgun(32);
+  }
+  static async kur(
+    g: Gpu,
+    konum: Float32Array<ArrayBuffer>,
+    fark: Float32Array<ArrayBuffer>,
+  ): Promise<YasKart> {
+    return new YasKart(g, await g.boru(KOD, 'cs'), konum, g.tampon(fark), konum.length / 3);
+  }
+  yasla(yas: number): void {
+    this.yas = yas;
+    const w = (this.w = agirlik(yas));
+    this.dinlen = yas === ADAM_YAS ? this.ana : this.bos;
+    this.taze = yas !== ADAM_YAS;
+    const v = new ArrayBuffer(32);
+    new Float32Array(v).set([w[0], w[1], w[3], karis(w, SAYI.boy)]);
+    new Uint32Array(v)[4] = this.n;
+    this.g.d.queue.writeBuffer(this.u, 0, v);
+  }
+  private gec(p: GPUComputePassEncoder, gir: GPUBuffer, cik: GPUBuffer): void {
+    let b = this.bg.get(gir);
+    if (!b)
+      this.bg.set(
+        gir,
+        (b = this.g.d.createBindGroup({
+          layout: this.p.getBindGroupLayout(0),
+          entries: [this.u, this.ana, this.fark, gir, cik].map((buffer, binding) => ({
+            binding,
+            resource: { buffer },
+          })),
+        })),
+      );
+    p.setBindGroup(0, b);
+    p.dispatchWorkgroups(Math.ceil(this.n / 64));
+  }
   /** `gir`: fiziğin konumu (58 uzayı); yoksa dinlenme. */
-  is(e: GPUCommandEncoder, gir?: GPUBuffer): GPUBuffer | undefined { if (this.yas === ADAM_YAS) return gir; const p = e.beginComputePass({ label: 'yaş' }); p.setPipeline(this.p); if (this.taze) { this.gec(p, this.ana, this.bos); this.taze = false; } if (gir) this.gec(p, gir, this.cik); p.end(); return gir ? this.cik : undefined; }
+  is(e: GPUCommandEncoder, gir?: GPUBuffer): GPUBuffer | undefined {
+    if (this.yas === ADAM_YAS) return gir;
+    const p = e.beginComputePass({ label: 'yaş' });
+    p.setPipeline(this.p);
+    if (this.taze) {
+      this.gec(p, this.ana, this.bos);
+      this.taze = false;
+    }
+    if (gir) this.gec(p, gir, this.cik);
+    p.end();
+    return gir ? this.cik : undefined;
+  }
 }

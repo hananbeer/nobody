@@ -107,8 +107,21 @@ const KESIT_ = `+75: 0,93.3 15,92 30,87 45,75 58,55 68,28 74,2 76.5,-18 75,-40 6
 -115: 0,51 8,49.5 16,45 26,38 36,29 46,18 54,4 58.5,-10 59.5,-26 57,-42 46,-62 30,-76 14,-82 0,-80
 -150: 0,41.5 8,40 16,36 24,31 33,24 42,14 50,2 57,-14 62,-30 66,-46 60,-66 40,-84 18,-91 0,-90`;
 const us = (s: string): V3 => s.split(',').map(Number) as V3;
-export const ORTA: Record<string, V3> = Object.fromEntries([...ORTA_.matchAll(/(\w+)\(([^)]*)\)/g)].map((m) => [m[1], us(m[2])]));
-export const YAN: Record<string, { L: V3; R: V3 }> = Object.fromEntries(YAN_.split('\n').map((s) => { const [ad, l, r] = s.split(' '); return [ad, { L: us(l), R: us(r) }]; }));
+export const ORTA: Record<string, V3> = Object.fromEntries(
+  [...ORTA_.matchAll(/(\w+)\(([^)]*)\)/g)].map((m) => [m[1], us(m[2])]),
+);
+export const YAN: Record<string, { L: V3; R: V3 }> = Object.fromEntries(
+  YAN_.split('\n').map((s) => {
+    const [ad, l, r] = s.split(' ');
+    return [ad, { L: us(l), R: us(r) }];
+  }),
+);
 /** İki yanın ortalaması (sol yanda, x ≥ 0). */
-export const YON = (ad: string): V3 => { const { L, R } = YAN[ad]; return [(L[0] - R[0]) / 2, (L[1] + R[1]) / 2, (L[2] + R[2]) / 2]; };
-export const KESIT: { y: number; p: [number, number][] }[] = KESIT_.split('\n').map((s) => { const [y, ...p] = s.trim().split(/:? /); return { y: Number(y), p: p.map((q) => q.split(',').map(Number) as [number, number]) }; });
+export const YON = (ad: string): V3 => {
+  const { L, R } = YAN[ad];
+  return [(L[0] - R[0]) / 2, (L[1] + R[1]) / 2, (L[2] + R[2]) / 2];
+};
+export const KESIT: { y: number; p: [number, number][] }[] = KESIT_.split('\n').map((s) => {
+  const [y, ...p] = s.trim().split(/:? /);
+  return { y: Number(y), p: p.map((q) => q.split(',').map(Number) as [number, number]) };
+});

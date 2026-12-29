@@ -8,221 +8,1560 @@ import type { Kisi } from '../contract/person.ts';
 import { ekAk, gencKasKok, KAS_WGSL, kasAk, KASSAY, rastK } from './muscle.ts';
 import { gurultu, kasEksen, KELIME, normaller, rast, TUR, type Teller } from './root.ts';
 import { type Bicim, kuyruk, YAKINTUR, YBIT, yuvala } from './near.ts';
-import { agirlik } from '../age/age.ts'; import { TUTAMARA, TUTAM_WGSL } from './strand.ts';
+import { agirlik } from '../age/age.ts';
+import { TUTAMARA, TUTAM_WGSL } from './strand.ts';
 import { parca, sacOnu } from './direction.ts';
 import { AKIS24, AKIS8, AKIS90 } from './forbidden.ts';
 
 export const YAS58 = 58;
-/** [8, 24, 58, 90] ağırlıkları, toplam 1: eğri tek yerde (`src/yas/yas.ts`), baş ile saç aynı yaşta kalsın. */ export const yasAgirlik = agirlik;
+/** [8, 24, 58, 90] ağırlıkları, toplam 1: eğri tek yerde (`src/yas/yas.ts`), baş ile saç aynı yaşta kalsın. */ export const yasAgirlik =
+  agirlik;
 /** Gençlikteki saç çizgisi (y24 portresi): alında bu yükseklikten yukarısı saçtır (mm; |x| < 58), şakakta bugünkü çizginin 5 mm önü. */
-/** Gençte şakak köşesi açılmamıştır: 58'in kesimi 60 mm'nin üstünde geri kaçar, genç çizgi kaçmaz. z mm. */ const gencOnu = (x: number, y: number): number => Math.max(sacOnu(x, y), y > 55 ? parca(y, [55, 51, 60, 52.6, 70, 51.5, 80, 49.5, 90, 47, 100, 44]) : 0);
-const cizgi24 = (X: number): number => parca(X, [0, 94.2, 14, 94.7, 28, 95.7, 38, 97.4, 46, 97.6, 53, 91, 60, 73]), cizgi8 = (X: number): number => parca(X, [0, 88.5, 16, 90, 30, 89.5, 40, 87.5, 48, 83, 56, 71, 60, 63]); /* 58'inki: orta 110, köşe 103 (|x| 40–48) */
+/** Gençte şakak köşesi açılmamıştır: 58'in kesimi 60 mm'nin üstünde geri kaçar, genç çizgi kaçmaz. z mm. */ const gencOnu =
+  (x: number, y: number): number =>
+    Math.max(
+      sacOnu(x, y),
+      y > 55 ? parca(y, [55, 51, 60, 52.6, 70, 51.5, 80, 49.5, 90, 47, 100, 44]) : 0,
+    );
+const cizgi24 = (X: number): number =>
+    parca(X, [0, 94.2, 14, 94.7, 28, 95.7, 38, 97.4, 46, 97.6, 53, 91, 60, 73]),
+  cizgi8 = (X: number): number =>
+    parca(
+      X,
+      [0, 88.5, 16, 90, 30, 89.5, 40, 87.5, 48, 83, 56, 71, 60, 63],
+    ); /* 58'inki: orta 110, köşe 103 (|x| 40–48) */
 /** Genç tel: sık /cm², boy mm, çap µm (alt, aralık), deriyle açı °; kaşta 58'in tellerinden kopyalanan pay. */
-/** 58'in ensesindeki saç, tel/cm² (−y mm; `ense`de sayıldı). */ const ense58 = (d: number): number => parca(d, [-10, 150, 10, 135, 30, 110, 50, 70, 70, 33, 90, 8, 100, 0]);
-/** 8'in şakağı ve favorisi, adamın sağında (x < 0): saçın deriye bittiği yer, z mm (y boyunca; a00r, aG60). Önden ve 60°'den ölçü y 8–38'de 8–15 mm ayrı (bizim şakak hedeften geniş): önün hattı ağır basar, öndeki 6 mm ince ve seyrek. */ const FAV8 = [4, 33, 8, 37, 13, 42.5, 20, 50, 26, 58, 32, 66, 38, 70.5, 46, 72, 58, 69]; const fav8z = (y: number): number => parca(y, FAV8); /** `FAV8`in 8'e özel kökleri (genç saçın sonunda). */ export const FAVSAY = 1801;
+/** 58'in ensesindeki saç, tel/cm² (−y mm; `ense`de sayıldı). */ const ense58 = (
+  d: number,
+): number => parca(d, [-10, 150, 10, 135, 30, 110, 50, 70, 70, 33, 90, 8, 100, 0]);
+/** 8'in şakağı ve favorisi, adamın sağında (x < 0): saçın deriye bittiği yer, z mm (y boyunca; a00r, aG60). Önden ve 60°'den ölçü y 8–38'de 8–15 mm ayrı (bizim şakak hedeften geniş): önün hattı ağır basar, öndeki 6 mm ince ve seyrek. */ const FAV8 =
+  [4, 33, 8, 37, 13, 42.5, 20, 50, 26, 58, 32, 66, 38, 70.5, 46, 72, 58, 69];
+const fav8z = (y: number): number => parca(y, FAV8);
+/** `FAV8`in 8'e özel kökleri (genç saçın sonunda). */ export const FAVSAY = 1801;
 /** 24'ün saç çizgisi (a00r + aS30'dan 4°'de bir ışınla ölçüldü): önde yükseklik y (x boyunca), şakakta z (y boyunca; sağ x > 0, sol x < 0). Saç ikisinin birleşimi, köşe 6 mm'de yuvarlanır. Hedef köşesi dik açıya yakın, girinti sığ. */
-const ON24 = [-60, 98.5, -50, 100.1, -42, 101, -34, 100.8, -26, 97.6, -16, 96, -6, 97.7, 6, 98.9, 17, 98, 29, 99.3, 37, 101.4, 43, 102, 50, 101] /* 26.12: hedefin alın kenarı a00r'den başa ışınlandı, kartta sütun sütun ölçüldü: görünen kenar kök çizgisinin 3–4 mm üstünde (y 98–103, yumuşak yay). Eski tablo iki sivri uçla M çiziyordu */, YAN24 = [72, 61, 83, 57, 93, 54, 104, 55], SOL24 = [54, 53, 72, 55, 95, 55.5, 104, 56] /* köşenin biçimini `SAKAK24` verir */;
-/** 24'ün çizgisinin içi, mm; çizgide 9 */ const ic24 = (x: number, y: number, z: number): number => { const a = y - parca(x, ON24), b = parca(y, x > 0 ? YAN24 : SOL24) - z, h = Math.max(10 - Math.abs(a - b), 0); return 9 + Math.max(a, b) + (h * h) / 40; };
+const ON24 = [
+    -60, 98.5, -50, 100.1, -42, 101, -34, 100.8, -26, 97.6, -16, 96, -6, 97.7, 6, 98.9, 17, 98, 29,
+    99.3, 37, 101.4, 43, 102, 50, 101,
+  ] /* 26.12: hedefin alın kenarı a00r'den başa ışınlandı, kartta sütun sütun ölçüldü: görünen kenar kök çizgisinin 3–4 mm üstünde (y 98–103, yumuşak yay). Eski tablo iki sivri uçla M çiziyordu */,
+  YAN24 = [72, 61, 83, 57, 93, 54, 104, 55],
+  SOL24 = [54, 53, 72, 55, 95, 55.5, 104, 56]; /* köşenin biçimini `SAKAK24` verir */
+/** 24'ün çizgisinin içi, mm; çizgide 9 */ const ic24 = (
+  x: number,
+  y: number,
+  z: number,
+): number => {
+  const a = y - parca(x, ON24),
+    b = parca(y, x > 0 ? YAN24 : SOL24) - z,
+    h = Math.max(10 - Math.abs(a - b), 0);
+  return 9 + Math.max(a, b) + (h * h) / 40;
+};
 /** 24'ÜN ŞAKAK KENARI [y, z] mm (telin deriyi yarı örttüğü yer), sol (x < 0) ve sağ: 24 yaş portresinin aG60 ve aS30 kenarları, başın portredeki duruşuyla (cizici.ts `poz` 5°, −7°; unutulunca sol yan 18 mm geri kalıyordu) başa ışınlandı, kart karesiyle farkı alındı. Köşe y 88–92'de, oradan 10–15 mm öne bombe (y 58–66), kaşın altında geri. Telin kendisi YAS_WGSL `sakakIc`; altındaki derinin koyuluğu aynı kenardan (`sakakIcJ`). */
-const SAKAK24 = [18, 20, 23, 28, 28, 33, 36, 35.5, 43, 38.5, 48, 45, 53, 52, 58, 55, 64, 56, 70, 55.5, 76, 52, 83, 46.5, 88, 45, 95, 47], SAKAK24S = [18, 51, 24, 55, 30, 56.5, 37, 55, 43, 54.5, 48, 58, 52, 61, 58, 61.5, 64, 59, 71, 57, 77, 54, 83, 49, 90, 45, 95, 43], tabloW = (t: number[]): string => `array<vec2f, ${t.length / 2}>(${t.reduce<string[]>((o, v, i) => (i & 1 ? [...o, `vec2f(${t[i - 1].toFixed(1)}, ${v.toFixed(1)})`] : o), []).join(', ')})`;
-/** Kenarın içi, mm (`sakakIc`in eşi). */ const sakakIcJ = (x: number, y: number, z: number): number => { const X = Math.abs(x), a = (parca(y, x > 0 ? SAKAK24S : SAKAK24) - z) * (1.8 - 0.8 * yum(44, 56, y)) * (1 + 0.35 * yum(78, 90, y)), b = 2 * (y - (100.3 - 3 * yum(46, 60, X) - 0.6 * Math.max(X - 58, 0))), h = Math.max(5 - Math.abs(a - b), 0); return Math.max(a, b) + (h * h) / 20; };
-export const GENC = { /** 58'in saçıyla birlikte toplam sıklık */ sik: 285, boy: [7.6, 3.2], cap: [50, 28], teta: 40, /** alın kenarının girinti çıkıntısı, mm */ dal: 4.5 };
-/** Gencin tek tek seçilen teli, tel/cm² (yaşın boyu, yarıçapı, kıvrımı `YAS_WGSL` TEK TEL). */ export const TEKTEL = { sik: 56 };
-/** 90'ın kıvrık ak teli: tepede tel/cm², boy mm. */ export const YASLITEL = { tepe: 11, /** 6–11 mm'lik, tek tek dikilen telin payı; gerisi kısa: derinin üstünde virgül (`koyu`: koyu olanların payı) ya da ince ak tüy */ uzun: 0.25, koyu: 0.5, /** yanda dışa taşan tek tük uzun tel, tel/cm² */ yan: 1.5, boy: [1.8, 6] };
-/** 24'ün kısa sakalı: kendi teli. boy mm, çap µm; `h…` çene hattında: uzun, kalın. Sıklığı `sakalSik`, akışı `sakalYon` (24 yaş yakın portrelerinde 5 mm'lik ızgarada sayıldı). */ export const GENCSAKAL = { boy: [0.45, 1.15], cap: [46, 46], hboy: [0.6, 1.5], hcap: [54, 46], /** her on dört telden biri uzun, mm */ uzun: [0.07, 1.3] }; /* 25.12: hedefte kısa (ortanca 1–1,2 mm), kalın, simsiyah; ince uzun tel gri çizik gibi duruyordu */
+const SAKAK24 = [
+    18, 20, 23, 28, 28, 33, 36, 35.5, 43, 38.5, 48, 45, 53, 52, 58, 55, 64, 56, 70, 55.5, 76, 52,
+    83, 46.5, 88, 45, 95, 47,
+  ],
+  SAKAK24S = [
+    18, 51, 24, 55, 30, 56.5, 37, 55, 43, 54.5, 48, 58, 52, 61, 58, 61.5, 64, 59, 71, 57, 77, 54,
+    83, 49, 90, 45, 95, 43,
+  ],
+  tabloW = (t: number[]): string =>
+    `array<vec2f, ${t.length / 2}>(${t.reduce<string[]>((o, v, i) => (i & 1 ? [...o, `vec2f(${t[i - 1].toFixed(1)}, ${v.toFixed(1)})`] : o), []).join(', ')})`;
+/** Kenarın içi, mm (`sakakIc`in eşi). */ const sakakIcJ = (
+  x: number,
+  y: number,
+  z: number,
+): number => {
+  const X = Math.abs(x),
+    a =
+      (parca(y, x > 0 ? SAKAK24S : SAKAK24) - z) *
+      (1.8 - 0.8 * yum(44, 56, y)) *
+      (1 + 0.35 * yum(78, 90, y)),
+    b = 2 * (y - (100.3 - 3 * yum(46, 60, X) - 0.6 * Math.max(X - 58, 0))),
+    h = Math.max(5 - Math.abs(a - b), 0);
+  return Math.max(a, b) + (h * h) / 20;
+};
+export const GENC = {
+  /** 58'in saçıyla birlikte toplam sıklık */ sik: 285,
+  boy: [7.6, 3.2],
+  cap: [50, 28],
+  teta: 40,
+  /** alın kenarının girinti çıkıntısı, mm */ dal: 4.5,
+};
+/** Gencin tek tek seçilen teli, tel/cm² (yaşın boyu, yarıçapı, kıvrımı `YAS_WGSL` TEK TEL). */ export const TEKTEL =
+  { sik: 56 };
+/** 90'ın kıvrık ak teli: tepede tel/cm², boy mm. */ export const YASLITEL = {
+  tepe: 11,
+  /** 6–11 mm'lik, tek tek dikilen telin payı; gerisi kısa: derinin üstünde virgül (`koyu`: koyu olanların payı) ya da ince ak tüy */ uzun: 0.25,
+  koyu: 0.5,
+  /** yanda dışa taşan tek tük uzun tel, tel/cm² */ yan: 1.5,
+  boy: [1.8, 6],
+};
+/** 24'ün kısa sakalı: kendi teli. boy mm, çap µm; `h…` çene hattında: uzun, kalın. Sıklığı `sakalSik`, akışı `sakalYon` (24 yaş yakın portrelerinde 5 mm'lik ızgarada sayıldı). */ export const GENCSAKAL =
+  {
+    boy: [0.45, 1.15],
+    cap: [46, 46],
+    hboy: [0.6, 1.5],
+    hcap: [54, 46],
+    /** her on dört telden biri uzun, mm */ uzun: [0.07, 1.3],
+  }; /* 25.12: hedefte kısa (ortanca 1–1,2 mm), kalın, simsiyah; ince uzun tel gri çizik gibi duruyordu */
 /** Çene hattının yüksekliği (58'in geometrisinden, normali aşağı dönen kuşak), mm; hattan uzaklığa göre sakalın sık kuşağı. WGSL eşi: ceneHat, ceneKusak. */
-const birim = (x: number): number => Math.min(1, Math.max(0, x)); export const ceneHat = (X: number): number => -92 + 8 * birim((X - 24) / 12) + 8 * birim((X - 36) / 12) + 9 * birim((X - 48) / 6) + 11 * birim((X - 54) / 6) + 14 * birim((X - 60) / 6);
-export const ceneKusak = (X: number, y: number, z: number): number => { const d = y - ceneHat(X); return yum(17, 4, d) * yum(-32, -16, d) * yum(-12, 6, z) * (1 - 0.68 * yum(16, 48, X)); };
+const birim = (x: number): number => Math.min(1, Math.max(0, x));
+export const ceneHat = (X: number): number =>
+  -92 +
+  8 * birim((X - 24) / 12) +
+  8 * birim((X - 36) / 12) +
+  9 * birim((X - 48) / 6) +
+  11 * birim((X - 54) / 6) +
+  14 * birim((X - 60) / 6);
+export const ceneKusak = (X: number, y: number, z: number): number => {
+  const d = y - ceneHat(X);
+  return yum(17, 4, d) * yum(-32, -16, d) * yum(-12, 6, z) * (1 - 0.68 * yum(16, 48, X));
+};
 /** 24'ün sakalı, tel/cm² ve soluk telin payı (ışığı yakalayan kum rengi teller: dudak altı, ağız köşesi, çene kenarının üstü). Bıyık iki kol; çene ucu seyrek, yanları sık; en sık yer çene hattı, kulağa doğru azalır; altı ve boyun tek tek. */
 export function sakalSik(x: number, y: number, z: number, bolge: string): [number, number] {
-  if (!SAKALYER.has(bolge)) return [0, 0]; const X = Math.abs(x), d = y - ceneHat(X), orta = yum(17, 6, X);
-  const biyik = 150 * yum(-57, -51, y) * yum(-25 - 0.55 * Math.max(0, X - 12), -30 - 0.55 * Math.max(0, X - 12), y) * yum(39, 31, X) * (1 - 0.2 * yum(6, 2, X)) * (1 + 0.35 * Math.sin(0.33 * X - 0.12 * y + 1.1)) * (1 - 0.35 * yum(-37, -30, y)) /* iki koyu kol, arası seyrek */, kose = 120 * yum(24, 29, X) * yum(42, 36, X) * yum(-68, -60, y) * yum(-48, -53, y), dudakalti = 190 * yum(17, 9, X) * yum(-60, -63, y) * yum(-75, -69, y);
-  const uc = 80 * yum(-68, -76, y) * yum(26, 18, X), yanlar = 78 * yum(-66, -76, y) * yum(13, 23, X) * yum(50, 40, X), yn = yum(26, 46, X) /* çene köşesi ve yanı: orada düz koyu bant oluyordu; hedefte yanaktan boyna 25 mm'de kesintisiz iner */, hat = 150 * yum(9 + 5 * yn, 1 - 3 * yn, d) * yum(-15 - 9 * yn, -5, d) * (1 - 0.3 * yum(30, 62, X)) * (1 - 0.68 * yn), ust = 105 * yum(24 + 20 * yn, 7 - 4 * yn, d) * yum(-8, 0, d) * (1 - 0.5 * orta * yum(5, 13, d)) * (1 - 0.25 * yum(34, 62, X)) * (1 - 0.6 * yn), alt = (3.5 + 170 * yum(-30, -9, d)) * (1 - 0.45 * yum(26, 40, X)) * (1 - 0.4 * yn) * yum(4, -6, d) * yum(-136, -108, y + 12 * (2 * gurultu(0.055 * x, 0.055 * y, 0.055 * z, 253) - 1) + 6 * (2 * gurultu(0.17 * x, 0.17 * y, 0.17 * z, 254) - 1)) ** 1.2 /* boyunda düzgün bir yayla bitmesin */;
-  const yanak = 46 * yum(-20, -46, y) * yum(28, 40, X) + 30 * yum(10, -18, y) * yum(54, 64, X) * yum(38, 18, z) /* favoriden yanağa seyrek tel */, ustte = yum(-14, -3, d) /* çenenin altına inmesin: boyunda gömleğe dek nokta bırakıyordu */, g = Math.max(biyik, kose, dudakalti, uc * ustte, yanlar * ustte, hat, ust, alt, yanak * ustte) * yum(-14, 2, z), soluk = Math.max(0.2, kose > 0.6 * g ? 0.6 : 0, dudakalti > 0.6 * g ? 0.5 : 0, 0.55 * yum(-4, 1, d) * yum(16, 8, d) * (1 - 0.6 * yum(26, 44, X)));
-  return [0.75 * g * (1 + 0.42 * (2 * gurultu(0.16 * x, 0.16 * y, 0.16 * z, 251) - 1) + 0.38 * (2 * gurultu(0.42 * x, 0.42 * y, 0.42 * z, 252) - 1)), soluk];
+  if (!SAKALYER.has(bolge)) return [0, 0];
+  const X = Math.abs(x),
+    d = y - ceneHat(X),
+    orta = yum(17, 6, X);
+  const biyik =
+      150 *
+      yum(-57, -51, y) *
+      yum(-25 - 0.55 * Math.max(0, X - 12), -30 - 0.55 * Math.max(0, X - 12), y) *
+      yum(39, 31, X) *
+      (1 - 0.2 * yum(6, 2, X)) *
+      (1 + 0.35 * Math.sin(0.33 * X - 0.12 * y + 1.1)) *
+      (1 - 0.35 * yum(-37, -30, y)) /* iki koyu kol, arası seyrek */,
+    kose = 120 * yum(24, 29, X) * yum(42, 36, X) * yum(-68, -60, y) * yum(-48, -53, y),
+    dudakalti = 190 * yum(17, 9, X) * yum(-60, -63, y) * yum(-75, -69, y);
+  const uc = 80 * yum(-68, -76, y) * yum(26, 18, X),
+    yanlar = 78 * yum(-66, -76, y) * yum(13, 23, X) * yum(50, 40, X),
+    yn = yum(
+      26,
+      46,
+      X,
+    ) /* çene köşesi ve yanı: orada düz koyu bant oluyordu; hedefte yanaktan boyna 25 mm'de kesintisiz iner */,
+    hat =
+      150 *
+      yum(9 + 5 * yn, 1 - 3 * yn, d) *
+      yum(-15 - 9 * yn, -5, d) *
+      (1 - 0.3 * yum(30, 62, X)) *
+      (1 - 0.68 * yn),
+    ust =
+      105 *
+      yum(24 + 20 * yn, 7 - 4 * yn, d) *
+      yum(-8, 0, d) *
+      (1 - 0.5 * orta * yum(5, 13, d)) *
+      (1 - 0.25 * yum(34, 62, X)) *
+      (1 - 0.6 * yn),
+    alt =
+      (3.5 + 170 * yum(-30, -9, d)) *
+      (1 - 0.45 * yum(26, 40, X)) *
+      (1 - 0.4 * yn) *
+      yum(4, -6, d) *
+      yum(
+        -136,
+        -108,
+        y +
+          12 * (2 * gurultu(0.055 * x, 0.055 * y, 0.055 * z, 253) - 1) +
+          6 * (2 * gurultu(0.17 * x, 0.17 * y, 0.17 * z, 254) - 1),
+      ) **
+        1.2; /* boyunda düzgün bir yayla bitmesin */
+  const yanak =
+      46 * yum(-20, -46, y) * yum(28, 40, X) +
+      30 * yum(10, -18, y) * yum(54, 64, X) * yum(38, 18, z) /* favoriden yanağa seyrek tel */,
+    ustte = yum(-14, -3, d) /* çenenin altına inmesin: boyunda gömleğe dek nokta bırakıyordu */,
+    g =
+      Math.max(biyik, kose, dudakalti, uc * ustte, yanlar * ustte, hat, ust, alt, yanak * ustte) *
+      yum(-14, 2, z),
+    soluk = Math.max(
+      0.2,
+      kose > 0.6 * g ? 0.6 : 0,
+      dudakalti > 0.6 * g ? 0.5 : 0,
+      0.55 * yum(-4, 1, d) * yum(16, 8, d) * (1 - 0.6 * yum(26, 44, X)),
+    );
+  return [
+    0.75 *
+      g *
+      (1 +
+        0.42 * (2 * gurultu(0.16 * x, 0.16 * y, 0.16 * z, 251) - 1) +
+        0.38 * (2 * gurultu(0.42 * x, 0.42 * y, 0.42 * z, 252) - 1)),
+    soluk,
+  ];
 }
 const SAKALYER = new Set(['ustdudakderisi', 'oluk', 'yanak', 'cene', 'cenealti', 'boyun']);
 /** 24'te çizilmeyen kök: teller seyrek ama uzun dursun ("kum" değil tel). 90 aynı köklerin hepsini kullanır; liste ve zar sırası değişmez. */
 function susar(i: number, b: number, x: number, y: number): boolean {
-  const X = Math.abs(x), d = y - ceneHat(X), h = Math.sin(i * 12.9898 + (b % 65521) * 0.0781 + b * 3.7e-7) * 43758.5453, agz = yum(-64, -58, y) * yum(42, 34, X); return h - Math.floor(h) < (0.3 + 0.75 * yum(8, 20, d) * yum(44, 34, d) + 0.6 * yum(0, 4, d) * yum(16, 9, d)) * (1 - agz) * (0.46 - 0.14 * yum(-12, -4, d) * yum(14, 4, d) * yum(52, 44, X) + 0.14 * yum(44, 54, X) + 0.16 * yum(-8, -16, d));
+  const X = Math.abs(x),
+    d = y - ceneHat(X),
+    h = Math.sin(i * 12.9898 + (b % 65521) * 0.0781 + b * 3.7e-7) * 43758.5453,
+    agz = yum(-64, -58, y) * yum(42, 34, X);
+  return (
+    h - Math.floor(h) <
+    (0.3 + 0.75 * yum(8, 20, d) * yum(44, 34, d) + 0.6 * yum(0, 4, d) * yum(16, 9, d)) *
+      (1 - agz) *
+      (0.46 -
+        0.14 * yum(-12, -4, d) * yum(14, 4, d) * yum(52, 44, X) +
+        0.14 * yum(44, 54, X) +
+        0.16 * yum(-8, -16, d))
+  );
 }
 /** 24'ün ek telleri (yalnız 24, küme 6), tel/cm²: [kısa koyu kıl, boynun ince açık tüyü]. Gölgeyi boya değil kılın kendisi yapar: çene kenarı ve altı, bıyığın iki kolu, dudak altı tutamı, çene önü. */
-const ekSik = (x: number, y: number): [number, number] => { const X = Math.abs(x), d = y - ceneHat(X), g = 0.45 + 1.1 * gurultu(0.22 * x, 0.22 * y, 7.7, 262), yanda = 1 - 0.45 * yum(40, 62, X), agz = yum(-61, -56, y) * yum(44, 37, X);
-  const kenar = 62 * yum(7, -1, d) * yum(-15, -5, d) * yanda, on = 14 * yum(34, 16, d) * yum(2, 10, d) * (0.4 + 0.6 * yum(6, 18, X)) * yanda, alt = 58 * yum(-4, -9, d) * yum(-44, -15, d), biyik = 70 * yum(-25 - 0.5 * Math.max(0, X - 12), -30 - 0.5 * Math.max(0, X - 12), y) * yum(-56, -49, y) * yum(38, 31, X) * (0.1 + 0.9 * yum(3, 9, X)), dudak = 110 * yum(14, 6, X) * yum(-60, -64, y) * yum(-74, -67, y);
-  return [0.95 * Math.max((1 - agz) * Math.max(kenar, on, alt), biyik, dudak) * g, 34 * yum(-10, -18, d) * yum(-62, -30, d) * yum(66, 52, X) * g]; };
+const ekSik = (x: number, y: number): [number, number] => {
+  const X = Math.abs(x),
+    d = y - ceneHat(X),
+    g = 0.45 + 1.1 * gurultu(0.22 * x, 0.22 * y, 7.7, 262),
+    yanda = 1 - 0.45 * yum(40, 62, X),
+    agz = yum(-61, -56, y) * yum(44, 37, X);
+  const kenar = 62 * yum(7, -1, d) * yum(-15, -5, d) * yanda,
+    on = 14 * yum(34, 16, d) * yum(2, 10, d) * (0.4 + 0.6 * yum(6, 18, X)) * yanda,
+    alt = 58 * yum(-4, -9, d) * yum(-44, -15, d),
+    biyik =
+      70 *
+      yum(-25 - 0.5 * Math.max(0, X - 12), -30 - 0.5 * Math.max(0, X - 12), y) *
+      yum(-56, -49, y) *
+      yum(38, 31, X) *
+      (0.1 + 0.9 * yum(3, 9, X)),
+    dudak = 110 * yum(14, 6, X) * yum(-60, -64, y) * yum(-74, -67, y);
+  return [
+    0.95 * Math.max((1 - agz) * Math.max(kenar, on, alt), biyik, dudak) * g,
+    34 * yum(-10, -18, d) * yum(-62, -30, d) * yum(66, 52, X) * g,
+  ];
+};
 /** Akış (25.12, 24 yaş yakın portrelerinden 6–8 mm'lik ızgarada ölçüldü): önden görünen yön, yataydan aşağı ° (0 dışa, 90 aşağı, eksi: dışa ve yukarı). d: çene kenarından yükseklik mm. Çene önünde 30–35°, kenara doğru dikleşir, kenarın hemen altında yana süpürülür, boynun yanında dışa ve yukarı döner. Bıyık 32°. */
-const AKISYAN = [-45, -42, -30, -36, -19, -16, -11, 14, -6, 54, 0, 76, 5, 72, 12, 55, 20, 32, 30, 35, 45, 50], AKISORTA = [-40, 78, -12, 84, 0, 90, 60, 90];
+const AKISYAN = [
+    -45, -42, -30, -36, -19, -16, -11, 14, -6, 54, 0, 76, 5, 72, 12, 55, 20, 32, 30, 35, 45, 50,
+  ],
+  AKISORTA = [-40, 78, -12, 84, 0, 90, 60, 90];
 /** Çene altında akışın ayrıldığı çizgi ortada değil, mm (hedefte dönüş merkezi kendi soluna kayık). */ const AKISKAY = 12;
 /** Önden görünen [yatay, dikey] yön ve yanağın payı; derinlik telin kendi normalinden gelir (`tegetDoldur`). */
 export function sakalYon(x0: number, y: number, z: number): [number, number, number] {
-  const d = y - ceneHat(Math.abs(x0)), x = x0 - AKISKAY * yum(-2, -12, d), X = Math.abs(x), s = Math.sign(x) || 1, ust = yum(-62, -56, y) * yum(44, 36, X), yan = yum(50, 60, X) * yum(-10, 0, d), w = yum(2, 17 + 19 * yum(1, -7, d), X), f = (1 - ust) * ((1 - w) * parca(d, AKISORTA) + w * parca(d, AKISYAN)) + ust * (90 - 58 * yum(2, 9, X) + 14 * yum(22, 34, X)), a = ((1 - yan) * f + yan * 100) * (Math.PI / 180) + 0.5 * (2 * gurultu(0.11 * x, 0.11 * y, 0.11 * z, 253) - 1);
+  const d = y - ceneHat(Math.abs(x0)),
+    x = x0 - AKISKAY * yum(-2, -12, d),
+    X = Math.abs(x),
+    s = Math.sign(x) || 1,
+    ust = yum(-62, -56, y) * yum(44, 36, X),
+    yan = yum(50, 60, X) * yum(-10, 0, d),
+    w = yum(2, 17 + 19 * yum(1, -7, d), X),
+    f =
+      (1 - ust) * ((1 - w) * parca(d, AKISORTA) + w * parca(d, AKISYAN)) +
+      ust * (90 - 58 * yum(2, 9, X) + 14 * yum(22, 34, X)),
+    a =
+      ((1 - yan) * f + yan * 100) * (Math.PI / 180) +
+      0.5 * (2 * gurultu(0.11 * x, 0.11 * y, 0.11 * z, 253) - 1);
   return [s * Math.cos(a), -Math.sin(a), yan];
 }
 /** ÇENE KENARI VE ALTI, tek tek seçilen teller (26.12, hedefin 24 ve 58 portresinde 11 mm'lik ızgarada ölçüldü, ikisi aynı): kenarda teller aşağı iner (yanlarda dışa yatar: solda 45–70°, sağda 75–90°), kenarın 10 mm altında yatay akar, ortadan uzaklaştıkça dışa ve yukarı döner (mm başına 1,25°). [kenardan yükseklik mm, önden görünen açı °]; +20'den yukarısı `sakalYon`. */
 const AKISKENAR = [4, 93, 9, 88, 12, 70, 20, 42];
-export function kenarYon(x0: number, y: number, z: number, /** 58: ortada teller kenarın 20 mm altına dek aşağı akar, sonra yatar */ gec = 0, /** kenardan yükseklik (24: `kenarYuk`) */ d = y - ceneHat(Math.abs(x0))): [number, number, number] {
-  const o = sakalYon(x0, y, z), ust = Math.max(yum(-64, -58, y) * yum(44, 36, Math.abs(x0)), yum(14, 24, d)); if (ust >= 1) return o;
-  const x = x0 - AKISKAY * yum(4, -8, d), X = Math.abs(x), s = Math.sign(x) || 1, g_ = gec * yum(32, 12, X), alt = yum(-3 - 3 * g_, -11 - 11 * g_, d), a = ((1 - alt) * (parca(d, AKISKENAR) - Math.min(36, (s < 0 ? 1.15 : 0.5) * Math.max(0, Math.abs(x0) - 4)) * yum(14, 7, d)) - alt * Math.min(52, 1.25 * X)) * (Math.PI / 180) + 0.55 * (2 * gurultu(0.13 * x0, 0.13 * y, 0.13 * z, 256) - 1), c = s * Math.cos(a), v = -Math.sin(a);
+export function kenarYon(
+  x0: number,
+  y: number,
+  z: number,
+  /** 58: ortada teller kenarın 20 mm altına dek aşağı akar, sonra yatar */ gec = 0,
+  /** kenardan yükseklik (24: `kenarYuk`) */ d = y - ceneHat(Math.abs(x0)),
+): [number, number, number] {
+  const o = sakalYon(x0, y, z),
+    ust = Math.max(yum(-64, -58, y) * yum(44, 36, Math.abs(x0)), yum(14, 24, d));
+  if (ust >= 1) return o;
+  const x = x0 - AKISKAY * yum(4, -8, d),
+    X = Math.abs(x),
+    s = Math.sign(x) || 1,
+    g_ = gec * yum(32, 12, X),
+    alt = yum(-3 - 3 * g_, -11 - 11 * g_, d),
+    a =
+      ((1 - alt) *
+        (parca(d, AKISKENAR) -
+          Math.min(36, (s < 0 ? 1.15 : 0.5) * Math.max(0, Math.abs(x0) - 4)) * yum(14, 7, d)) -
+        alt * Math.min(52, 1.25 * X)) *
+        (Math.PI / 180) +
+      0.55 * (2 * gurultu(0.13 * x0, 0.13 * y, 0.13 * z, 256) - 1),
+    c = s * Math.cos(a),
+    v = -Math.sin(a);
   return [(1 - ust) * c + ust * o[0], (1 - ust) * v + ust * o[1], ust * o[2]];
 }
 /** 24'te ÇENE KENARINDAN YÜKSEKLİK, mm. `ceneHat` önden okunan çizgidir, yalnız X'e bakar: çene köşesinin arkasında gerçek kenarın 5–20 mm üstünde kalıyor, boyunda ikinci kez "kenar" oluyordu; ikisinin arası seyrek kalıp sakalı çift çizgiye bölüyordu (−40°). KENARZ: yan yüzde kenarın y'si, derinliğe (z) göre (ağın normalinden okundu). İki çizginin arası 0 (kenar), altı gerçek kenardan sayılır. */
-const KENARZ = [0, -61, 8, -66, 14, -70, 26, -69, 44, -67, 50, -69, 56, -71, 62, -73, 68, -76, 74, -80, 80, -84, 90, -92];
-export const kenarYuk = (x: number, y: number, z: number): number => { const X = Math.abs(x), c = ceneHat(X), e = c + Math.min(0, parca(z, KENARZ) - c) * yum(34, 44, X), a = yum(30, 40, X); return y >= c ? y - c : y >= e ? 0 : (y - e) * (1 - 0.3 * a); };
-/** Önden bakışta istenen yön deride kalsın: derinlik bileşeni normalden. */ export const tegetDoldur = (h: number[], N: number[]): number[] => { const z = -(h[0] * N[0] + h[1] * N[1]) / Math.max(N[2], 0.12); return [h[0], h[1], (1 - h[2]) * kis(z, -3, 3) + 0.18 * h[2]]; };
-/** 8 ve 24'ün ayva tüyü: tel/cm², boy mm, çap µm. */ export const GENCAYVA = { sik: 130, boy: [0.8, 1.1], cap: [3.0, 2.3] };
+const KENARZ = [
+  0, -61, 8, -66, 14, -70, 26, -69, 44, -67, 50, -69, 56, -71, 62, -73, 68, -76, 74, -80, 80, -84,
+  90, -92,
+];
+export const kenarYuk = (x: number, y: number, z: number): number => {
+  const X = Math.abs(x),
+    c = ceneHat(X),
+    e = c + Math.min(0, parca(z, KENARZ) - c) * yum(34, 44, X),
+    a = yum(30, 40, X);
+  return y >= c ? y - c : y >= e ? 0 : (y - e) * (1 - 0.3 * a);
+};
+/** Önden bakışta istenen yön deride kalsın: derinlik bileşeni normalden. */ export const tegetDoldur =
+  (h: number[], N: number[]): number[] => {
+    const z = -(h[0] * N[0] + h[1] * N[1]) / Math.max(N[2], 0.12);
+    return [h[0], h[1], (1 - h[2]) * kis(z, -3, 3) + 0.18 * h[2]];
+  };
+/** 8 ve 24'ün ayva tüyü: tel/cm², boy mm, çap µm. */ export const GENCAYVA = {
+  sik: 130,
+  boy: [0.8, 1.1],
+  cap: [3.0, 2.3],
+};
 /** Dünya yönü h'nin üçgendeki kodu (kenar katsayıları), ±sac / 2 sarsılmış. */
-function yonUcgen(P: Float32Array, U: Uint32Array, u: number, h: number[], sac: number, R: () => number): number {
-  const K = [0, 1, 2].map((q) => 3 * U[3 * u + q]), e = [0, 1, 2].map((q) => P[K[1] + q] - P[K[0] + q]), f = [0, 1, 2].map((q) => P[K[2] + q] - P[K[0] + q]), ic = (a: number[], b: number[]): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], ee = ic(e, e), ef = ic(e, f), ff = ic(f, f), g = ic(h, e), r = ic(h, f), a = ff * g - ef * r, c = ee * r - ef * g, b = Math.max(Math.abs(a), Math.abs(c)) || 1;
+function yonUcgen(
+  P: Float32Array,
+  U: Uint32Array,
+  u: number,
+  h: number[],
+  sac: number,
+  R: () => number,
+): number {
+  const K = [0, 1, 2].map((q) => 3 * U[3 * u + q]),
+    e = [0, 1, 2].map((q) => P[K[1] + q] - P[K[0] + q]),
+    f = [0, 1, 2].map((q) => P[K[2] + q] - P[K[0] + q]),
+    ic = (a: number[], b: number[]): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
+    ee = ic(e, e),
+    ef = ic(e, f),
+    ff = ic(f, f),
+    g = ic(h, e),
+    r = ic(h, f),
+    a = ff * g - ef * r,
+    c = ee * r - ef * g,
+    b = Math.max(Math.abs(a), Math.abs(c)) || 1;
   return sn(a / b + sac * (R() - 0.5), c / b + sac * (R() - 0.5));
 }
 /** Öbür yaşların kaş kökleri (kas.ts): sözcük 11 = (s, v); gerisini kartta KAS_WGSL yazar. */
-function gencKas(kafa: Pick<Kafa, 'konum' | 'ucgen' | 'egri'>, nor: Float32Array, tohum: number): { k: number[]; m: number }[] {
-  const { konum: P, ucgen: U } = kafa, R = rastK(tohum + 77); return gencKasKok(kafa, nor, kasEksen(kafa).kasYer, tohum).map((k) => { const a = [0, 1, 2].map((q) => 3 * U[3 * k.i + q]), e = [0, 1, 2].map((q) => P[a[1] + q] - P[a[0] + q]), f = [0, 1, 2].map((q) => P[a[2] + q] - P[a[0] + q]), S = Math.hypot(e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]); return { m: 8, k: [k.i, un(k.b1, k.b2), 0, 0, 0, 0, 0, (TUR.kas | (8 << 8) | (Math.floor(R() * 65536) << 16)) >>> 0, 0, yari(1000 * Math.sqrt(S), 0), 0, yari(k.s, k.v)] }; });
+function gencKas(
+  kafa: Pick<Kafa, 'konum' | 'ucgen' | 'egri'>,
+  nor: Float32Array,
+  tohum: number,
+): { k: number[]; m: number }[] {
+  const { konum: P, ucgen: U } = kafa,
+    R = rastK(tohum + 77);
+  return gencKasKok(kafa, nor, kasEksen(kafa).kasYer, tohum).map((k) => {
+    const a = [0, 1, 2].map((q) => 3 * U[3 * k.i + q]),
+      e = [0, 1, 2].map((q) => P[a[1] + q] - P[a[0] + q]),
+      f = [0, 1, 2].map((q) => P[a[2] + q] - P[a[0] + q]),
+      S = Math.hypot(
+        e[1] * f[2] - e[2] * f[1],
+        e[2] * f[0] - e[0] * f[2],
+        e[0] * f[1] - e[1] * f[0],
+      );
+    return {
+      m: 8,
+      k: [
+        k.i,
+        un(k.b1, k.b2),
+        0,
+        0,
+        0,
+        0,
+        0,
+        (TUR.kas | (8 << 8) | (Math.floor(R() * 65536) << 16)) >>> 0,
+        0,
+        yari(1000 * Math.sqrt(S), 0),
+        0,
+        yari(k.s, k.v),
+      ],
+    };
+  });
 }
 const gs2 = (R: () => number): number => R() + R() + R() - 1.5; /* yaklaşık çan eğrisi, ±1,5 */
 
-/** 24'ÜN SAKALI, tek tek seçilen teller, her uzaklıkta (yakin.ts; hedef: 24 yaş portreleri): çene kenarında 8–10 mm'lik sık bant, 2–4 mm'lik kavisli teller; altında 10–15 mm daha, boyunda seyrek; önünde ve ağız çevresinde kısa. Aynı folikülden çoğunlukla tek tel (yüzde 12'sinde 2–3: fazlası V V duruyordu), öbek öbek. */ const YAKIN24 = { /** ön ve yanak | çene kenarı | çene altı ve boyun */ boy: [0.6, 1.8], cap: [58, 28], hboy: [1.3, 2.7], hcap: [66, 32], aboy: [1, 2.2], acap: [54, 28], /** kavis: yay açısının sapması, rad */ yay: 0.42, /** ucu parlayan koyu tel */ parlak: 0.1, /** biraz açık telin payı: ön, kenar ve alt (yarı saydam kahve iken uzak kenarda ayrı renkte saçaktı) */ kahve: [0.03, 0.3], /** yalnız nokta gibi duran, uzun (2–3 mm) tel ve akıştan sapan tel payı */ dag: [0.16, 0.1, 0.12], /** tel/cm²: çene kenarı, altı, boyun */ sik: [165, 60, 5] };
+/** 24'ÜN SAKALI, tek tek seçilen teller, her uzaklıkta (yakin.ts; hedef: 24 yaş portreleri): çene kenarında 8–10 mm'lik sık bant, 2–4 mm'lik kavisli teller; altında 10–15 mm daha, boyunda seyrek; önünde ve ağız çevresinde kısa. Aynı folikülden çoğunlukla tek tel (yüzde 12'sinde 2–3: fazlası V V duruyordu), öbek öbek. */ const YAKIN24 =
+  {
+    /** ön ve yanak | çene kenarı | çene altı ve boyun */ boy: [0.6, 1.8],
+    cap: [58, 28],
+    hboy: [1.3, 2.7],
+    hcap: [66, 32],
+    aboy: [1, 2.2],
+    acap: [54, 28],
+    /** kavis: yay açısının sapması, rad */ yay: 0.42,
+    /** ucu parlayan koyu tel */ parlak: 0.1,
+    /** biraz açık telin payı: ön, kenar ve alt (yarı saydam kahve iken uzak kenarda ayrı renkte saçaktı) */ kahve:
+      [0.03, 0.3],
+    /** yalnız nokta gibi duran, uzun (2–3 mm) tel ve akıştan sapan tel payı */ dag: [
+      0.16, 0.1, 0.12,
+    ],
+    /** tel/cm²: çene kenarı, altı, boyun */ sik: [165, 60, 5],
+  };
 /** GENÇ KİRPİK: 58'in kirpiğinin yanına, kapak kenarı boyunca 0,15–0,9 mm ötede ek teller (çocukta ve gençte kirpik sıktır); 58'de çizilmez. `cok`: tel başına ek [üst, alt]; `yer`: listenin ortasında duran ilk teller, kalanı sona konur (sonrakilerin numarası kaymasın); `zar`: eski kirpiğin tükettiği zar. */
 export const GENCKIRPIK = { cok: [1.15, 1.1], yer: 105, zar: 1634 };
-function gencKirpik(kafa: Pick<Kafa, 'konum' | 'ucgen'>, T: Teller, nor: Float32Array, R: () => number): { k: number[]; m: number }[] {
-  const { konum: P, ucgen: U } = kafa, A = T.tel, o: { k: number[]; m: number }[] = [], ic = (x: number[], y: number[]): number => x[0] * y[0] + x[1] * y[1] + x[2] * y[2], kose = (i: number): number[][] => { const [a, b, c] = [0, 1, 2].map((q) => Array.from(P.subarray(3 * U[3 * i + q], 3 * U[3 * i + q] + 3))); return [a, b.map((v, q) => v - a[q]), c.map((v, q) => v - a[q])]; };
-  const K: { i: number; t: number; p: number[]; e: number[]; f: number[] }[] = []; for (let i = 0; i < T.kok.sayi; i++) { const t = A[i * KELIME + 7] & 255; if (t !== TUR.kirpikUst && t !== TUR.kirpikAlt) continue; const w = A[i * KELIME + 1], [a, e, f] = kose(A[i * KELIME]); K.push({ i, t, e, f, p: a.map((v, q) => v + ((w & 65535) / 65535) * e[q] + ((w >>> 16) / 65535) * f[q]) }); }
-  if (!K.length) return o; const kutu = [1, -1].map((s) => { const q = K.filter((k) => k.p[0] * s > 0); return [0, 1, 2].flatMap((e) => [Math.min(...q.map((k) => k.p[e])) - 0.0015, Math.max(...q.map((k) => k.p[e])) + 0.0015]); }), yer: number[] = []; for (let i = 0; i < U.length / 3; i++) { const a = 3 * U[3 * i], x = P[a], y = P[a + 1], z = P[a + 2]; if (kutu.some((q) => x > q[0] && x < q[1] && y > q[2] && y < q[3] && z > q[4] && z < q[5])) yer.push(i); }
-  /* her kirpik bütün bu üçgenlere bakar: köşe, iki kenar ve çarpımları bir kez, düz dizide (dizi kurarak 1,5 sn sürüyordu; sonuç aynı bit) */ const Y = new Float64Array(13 * yer.length); yer.forEach((i, j) => { const [q, e, f] = kose(i), ee = ic(e, e), ef = ic(e, f), ff = ic(f, f); Y.set([...q, ...e, ...f, ee, ef, ff, ee * ff - ef * ef], 13 * j); });
-  for (const k of K) for (let n = GENCKIRPIK.cok[k.t === TUR.kirpikUst ? 0 : 1] + R(); n >= 1; n--) {
-    /* komşu kirpiğe doğru: kapak kenarı boyunca */ const kom = K.filter((q) => q.t === k.t && q !== k && Math.hypot(...q.p.map((x, j) => x - k.p[j])) < 0.0022 && Math.hypot(...q.p.map((x, j) => x - k.p[j])) > 0.0004); if (!kom.length) continue; const g = kom[Math.floor(R() * kom.length)], w = 0.15 + 0.8 * R(), h0 = k.p.map((x, j) => x + (g.p[j] - x) * w);
-    let en = 1e9, bi = -1, b1 = 0, b2 = 0; for (let j = 0, o = 0; j < yer.length; j++, o += 13) { const v0 = h0[0] - Y[o], v1 = h0[1] - Y[o + 1], v2 = h0[2] - Y[o + 2]; if (Math.abs(v0) > 0.0025 || Math.abs(v1) > 0.0025) continue; const D = Y[o + 12]; if (!(D > 0)) continue; const e0 = Y[o + 3], e1 = Y[o + 4], e2 = Y[o + 5], f0 = Y[o + 6], f1 = Y[o + 7], f2 = Y[o + 8], ee = Y[o + 9], ef = Y[o + 10], ff = Y[o + 11], x = v0 * e0 + v1 * e1 + v2 * e2, y = v0 * f0 + v1 * f1 + v2 * f2; let u = kis((ff * x - ef * y) / D, 0.01, 0.98), t = kis((ee * y - ef * x) / D, 0.01, 0.98); const m = u + t; if (m > 0.99) { u *= 0.99 / m; t *= 0.99 / m; } const l = Math.hypot(v0 - u * e0 - t * f0, v1 - u * e1 - t * f1, v2 - u * e2 - t * f2); if (l < en) { en = l; bi = yer[j]; b1 = u; b2 = t; } } if (bi < 0) continue;
-    const s = Array.from(A.subarray(k.i * KELIME, (k.i + 1) * KELIME)), oku = (v: number): [number, number] => { u32[0] = v; return [f16[0], f16[1]]; }, ac = oku(s[3]), bo = oku(s[4]), eg = oku(s[5]), yx = ((s[2] << 16) >> 16) / 32767, yy = (s[2] >> 16) / 32767, [, e, f] = kose(bi); let N = [0, 1, 2].map((j) => (1 - b1 - b2) * nor[3 * U[3 * bi] + j] + b1 * nor[3 * U[3 * bi + 1] + j] + b2 * nor[3 * U[3 * bi + 2] + j]); const nl = Math.hypot(...N); N = N.map((x) => x / nl);
-    let h = k.e.map((x, j) => yx * x + yy * k.f[j]); const hl = Math.hypot(...h), sap = 0.30 * (R() + R() - 1); h = h.map((x) => x / hl); const c = [N[1] * h[2] - N[2] * h[1], N[2] * h[0] - N[0] * h[2], N[0] * h[1] - N[1] * h[0]]; h = h.map((x, j) => Math.cos(sap) * x + Math.sin(sap) * c[j]); const kd = ic(h, N); h = h.map((x, j) => x - kd * N[j]); const g1 = ic(h, e), g2 = ic(h, f), ee = ic(e, e), ef = ic(e, f), ff = ic(f, f), u = ff * g1 - ef * g2, v = ee * g2 - ef * g1, m = Math.max(Math.abs(u), Math.abs(v)) || 1;
-    s[0] = bi; s[1] = un(b1, b2); s[2] = sn(u / m, v / m); s[3] = yari(ac[0] + 0.16 * (R() - 0.5), ac[1]); s[4] = yari(bo[0] * (0.62 + 0.45 * R()), bo[1] * (0.72 + 0.28 * R())); s[5] = yari(eg[0] * (0.8 + 0.5 * R()), eg[1] + 40 * (R() - 0.5)); s[7] = ((s[7] & 0xffff) | (Math.floor(R() * 65536) << 16)) >>> 0;
-    o.push({ m: (s[7] >>> 8) & 255, k: s });
+function gencKirpik(
+  kafa: Pick<Kafa, 'konum' | 'ucgen'>,
+  T: Teller,
+  nor: Float32Array,
+  R: () => number,
+): { k: number[]; m: number }[] {
+  const { konum: P, ucgen: U } = kafa,
+    A = T.tel,
+    o: { k: number[]; m: number }[] = [],
+    ic = (x: number[], y: number[]): number => x[0] * y[0] + x[1] * y[1] + x[2] * y[2],
+    kose = (i: number): number[][] => {
+      const [a, b, c] = [0, 1, 2].map((q) =>
+        Array.from(P.subarray(3 * U[3 * i + q], 3 * U[3 * i + q] + 3)),
+      );
+      return [a, b.map((v, q) => v - a[q]), c.map((v, q) => v - a[q])];
+    };
+  const K: { i: number; t: number; p: number[]; e: number[]; f: number[] }[] = [];
+  for (let i = 0; i < T.kok.sayi; i++) {
+    const t = A[i * KELIME + 7] & 255;
+    if (t !== TUR.kirpikUst && t !== TUR.kirpikAlt) continue;
+    const w = A[i * KELIME + 1],
+      [a, e, f] = kose(A[i * KELIME]);
+    K.push({
+      i,
+      t,
+      e,
+      f,
+      p: a.map((v, q) => v + ((w & 65535) / 65535) * e[q] + ((w >>> 16) / 65535) * f[q]),
+    });
   }
+  if (!K.length) return o;
+  const kutu = [1, -1].map((s) => {
+      const q = K.filter((k) => k.p[0] * s > 0);
+      return [0, 1, 2].flatMap((e) => [
+        Math.min(...q.map((k) => k.p[e])) - 0.0015,
+        Math.max(...q.map((k) => k.p[e])) + 0.0015,
+      ]);
+    }),
+    yer: number[] = [];
+  for (let i = 0; i < U.length / 3; i++) {
+    const a = 3 * U[3 * i],
+      x = P[a],
+      y = P[a + 1],
+      z = P[a + 2];
+    if (kutu.some((q) => x > q[0] && x < q[1] && y > q[2] && y < q[3] && z > q[4] && z < q[5]))
+      yer.push(i);
+  }
+  /* her kirpik bütün bu üçgenlere bakar: köşe, iki kenar ve çarpımları bir kez, düz dizide (dizi kurarak 1,5 sn sürüyordu; sonuç aynı bit) */ const Y =
+    new Float64Array(13 * yer.length);
+  yer.forEach((i, j) => {
+    const [q, e, f] = kose(i),
+      ee = ic(e, e),
+      ef = ic(e, f),
+      ff = ic(f, f);
+    Y.set([...q, ...e, ...f, ee, ef, ff, ee * ff - ef * ef], 13 * j);
+  });
+  for (const k of K)
+    for (let n = GENCKIRPIK.cok[k.t === TUR.kirpikUst ? 0 : 1] + R(); n >= 1; n--) {
+      /* komşu kirpiğe doğru: kapak kenarı boyunca */ const kom = K.filter(
+        (q) =>
+          q.t === k.t &&
+          q !== k &&
+          Math.hypot(...q.p.map((x, j) => x - k.p[j])) < 0.0022 &&
+          Math.hypot(...q.p.map((x, j) => x - k.p[j])) > 0.0004,
+      );
+      if (!kom.length) continue;
+      const g = kom[Math.floor(R() * kom.length)],
+        w = 0.15 + 0.8 * R(),
+        h0 = k.p.map((x, j) => x + (g.p[j] - x) * w);
+      let en = 1e9,
+        bi = -1,
+        b1 = 0,
+        b2 = 0;
+      for (let j = 0, o = 0; j < yer.length; j++, o += 13) {
+        const v0 = h0[0] - Y[o],
+          v1 = h0[1] - Y[o + 1],
+          v2 = h0[2] - Y[o + 2];
+        if (Math.abs(v0) > 0.0025 || Math.abs(v1) > 0.0025) continue;
+        const D = Y[o + 12];
+        if (!(D > 0)) continue;
+        const e0 = Y[o + 3],
+          e1 = Y[o + 4],
+          e2 = Y[o + 5],
+          f0 = Y[o + 6],
+          f1 = Y[o + 7],
+          f2 = Y[o + 8],
+          ee = Y[o + 9],
+          ef = Y[o + 10],
+          ff = Y[o + 11],
+          x = v0 * e0 + v1 * e1 + v2 * e2,
+          y = v0 * f0 + v1 * f1 + v2 * f2;
+        let u = kis((ff * x - ef * y) / D, 0.01, 0.98),
+          t = kis((ee * y - ef * x) / D, 0.01, 0.98);
+        const m = u + t;
+        if (m > 0.99) {
+          u *= 0.99 / m;
+          t *= 0.99 / m;
+        }
+        const l = Math.hypot(v0 - u * e0 - t * f0, v1 - u * e1 - t * f1, v2 - u * e2 - t * f2);
+        if (l < en) {
+          en = l;
+          bi = yer[j];
+          b1 = u;
+          b2 = t;
+        }
+      }
+      if (bi < 0) continue;
+      const s = Array.from(A.subarray(k.i * KELIME, (k.i + 1) * KELIME)),
+        oku = (v: number): [number, number] => {
+          u32[0] = v;
+          return [f16[0], f16[1]];
+        },
+        ac = oku(s[3]),
+        bo = oku(s[4]),
+        eg = oku(s[5]),
+        yx = ((s[2] << 16) >> 16) / 32767,
+        yy = (s[2] >> 16) / 32767,
+        [, e, f] = kose(bi);
+      let N = [0, 1, 2].map(
+        (j) =>
+          (1 - b1 - b2) * nor[3 * U[3 * bi] + j] +
+          b1 * nor[3 * U[3 * bi + 1] + j] +
+          b2 * nor[3 * U[3 * bi + 2] + j],
+      );
+      const nl = Math.hypot(...N);
+      N = N.map((x) => x / nl);
+      let h = k.e.map((x, j) => yx * x + yy * k.f[j]);
+      const hl = Math.hypot(...h),
+        sap = 0.3 * (R() + R() - 1);
+      h = h.map((x) => x / hl);
+      const c = [N[1] * h[2] - N[2] * h[1], N[2] * h[0] - N[0] * h[2], N[0] * h[1] - N[1] * h[0]];
+      h = h.map((x, j) => Math.cos(sap) * x + Math.sin(sap) * c[j]);
+      const kd = ic(h, N);
+      h = h.map((x, j) => x - kd * N[j]);
+      const g1 = ic(h, e),
+        g2 = ic(h, f),
+        ee = ic(e, e),
+        ef = ic(e, f),
+        ff = ic(f, f),
+        u = ff * g1 - ef * g2,
+        v = ee * g2 - ef * g1,
+        m = Math.max(Math.abs(u), Math.abs(v)) || 1;
+      s[0] = bi;
+      s[1] = un(b1, b2);
+      s[2] = sn(u / m, v / m);
+      s[3] = yari(ac[0] + 0.16 * (R() - 0.5), ac[1]);
+      s[4] = yari(bo[0] * (0.62 + 0.45 * R()), bo[1] * (0.72 + 0.28 * R()));
+      s[5] = yari(eg[0] * (0.8 + 0.5 * R()), eg[1] + 40 * (R() - 0.5));
+      s[7] = ((s[7] & 0xffff) | (Math.floor(R() * 65536) << 16)) >>> 0;
+      o.push({ m: (s[7] >>> 8) & 255, k: s });
+    }
   return o;
 }
 
-const f16 = new Float16Array(2), u32 = new Uint32Array(f16.buffer), yari = (a: number, b: number): number => { f16[0] = a; f16[1] = b; return u32[0]; }, kis = (x: number, a: number, b: number): number => Math.min(b, Math.max(a, x)), yum = (a: number, b: number, x: number): number => { const t = kis((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-const sn = (x: number, y: number): number => ((Math.round(kis(x, -1, 1) * 32767) & 0xffff) | (Math.round(kis(y, -1, 1) * 32767) << 16)) >>> 0, un = (x: number, y: number): number => (Math.round(kis(x, 0, 1) * 65535) | (Math.round(kis(y, 0, 1) * 65535) << 16)) >>> 0;
+const f16 = new Float16Array(2),
+  u32 = new Uint32Array(f16.buffer),
+  yari = (a: number, b: number): number => {
+    f16[0] = a;
+    f16[1] = b;
+    return u32[0];
+  },
+  kis = (x: number, a: number, b: number): number => Math.min(b, Math.max(a, x)),
+  yum = (a: number, b: number, x: number): number => {
+    const t = kis((x - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
+  };
+const sn = (x: number, y: number): number =>
+    ((Math.round(kis(x, -1, 1) * 32767) & 0xffff) | (Math.round(kis(y, -1, 1) * 32767) << 16)) >>>
+    0,
+  un = (x: number, y: number): number =>
+    (Math.round(kis(x, 0, 1) * 65535) | (Math.round(kis(y, 0, 1) * 65535) << 16)) >>> 0;
 /** Başın saçlı yerinde 58'in saç sıklığı, tel/cm² (ince tel ince sayılır): 5 mm'lik kutular, komşularıyla yumuşak. Genç saç yalnız eksiği tamamlar. */
-function yerelSik(P: Float32Array, U: Uint32Array, T: Teller): (x: number, y: number, z: number) => number {
-  const H = 5, N = 64, no = (x: number, y: number, z: number): number => (Math.floor(x / H) + 32) + N * (Math.floor(y / H) + 32 + N * (Math.floor(z / H) + 32)), al = new Float32Array(N ** 3), ag = new Float32Array(N ** 3), yer = (i: number): [number, number, number] => { const a = 3 * U[3 * i], b = 3 * U[3 * i + 1], c = 3 * U[3 * i + 2]; return [0, 1, 2].map((q) => (P[a + q] + P[b + q] + P[c + q]) * (1000 / 3)) as [number, number, number]; };
-  for (let i = 0; i < U.length / 3; i++) { if (P[3 * U[3 * i] + 1] < 0.02) continue; const a = 3 * U[3 * i], b = 3 * U[3 * i + 1], c = 3 * U[3 * i + 2], e = [0, 1, 2].map((q) => P[b + q] - P[a + q]), f = [0, 1, 2].map((q) => P[c + q] - P[a + q]); al[no(...yer(i))] += 0.5e4 * Math.hypot(e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]); }
-  const { tur, ucgen, cap } = T.kok; for (let i = 0; i < T.kok.sayi; i++) if (tur[i] === TUR.sac) { const y = yer(ucgen[i]); if (y[1] > 20) ag[no(...y)] += Math.min(1, cap[i] / 48); }
-  return (x, y, z) => { const m = no(x, y, z); let A = 0, G = 0; for (let k = -1; k <= 1; k++) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const q = m + i + N * (j + N * k), w = i || j || k ? 1 : 3; A += w * al[q]; G += w * ag[q]; } return A > 0 ? G / A : 0; };
+function yerelSik(
+  P: Float32Array,
+  U: Uint32Array,
+  T: Teller,
+): (x: number, y: number, z: number) => number {
+  const H = 5,
+    N = 64,
+    no = (x: number, y: number, z: number): number =>
+      Math.floor(x / H) + 32 + N * (Math.floor(y / H) + 32 + N * (Math.floor(z / H) + 32)),
+    al = new Float32Array(N ** 3),
+    ag = new Float32Array(N ** 3),
+    yer = (i: number): [number, number, number] => {
+      const a = 3 * U[3 * i],
+        b = 3 * U[3 * i + 1],
+        c = 3 * U[3 * i + 2];
+      return [0, 1, 2].map((q) => (P[a + q] + P[b + q] + P[c + q]) * (1000 / 3)) as [
+        number,
+        number,
+        number,
+      ];
+    };
+  for (let i = 0; i < U.length / 3; i++) {
+    if (P[3 * U[3 * i] + 1] < 0.02) continue;
+    const a = 3 * U[3 * i],
+      b = 3 * U[3 * i + 1],
+      c = 3 * U[3 * i + 2],
+      e = [0, 1, 2].map((q) => P[b + q] - P[a + q]),
+      f = [0, 1, 2].map((q) => P[c + q] - P[a + q]);
+    al[no(...yer(i))] +=
+      0.5e4 *
+      Math.hypot(e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]);
+  }
+  const { tur, ucgen, cap } = T.kok;
+  for (let i = 0; i < T.kok.sayi; i++)
+    if (tur[i] === TUR.sac) {
+      const y = yer(ucgen[i]);
+      if (y[1] > 20) ag[no(...y)] += Math.min(1, cap[i] / 48);
+    }
+  return (x, y, z) => {
+    const m = no(x, y, z);
+    let A = 0,
+      G = 0;
+    for (let k = -1; k <= 1; k++)
+      for (let j = -1; j <= 1; j++)
+        for (let i = -1; i <= 1; i++) {
+          const q = m + i + N * (j + N * k),
+            w = i || j || k ? 1 : 3;
+          A += w * al[q];
+          G += w * ag[q];
+        }
+    return A > 0 ? G / A : 0;
+  };
 }
 /** Genç yaşların yalnız kendine ait telleri: saç (`sac` yarısı) | kaş, kirpik, sakal, ayva tüyü (`oteki` yarısı). `T`: o yarının (ya da bütünün) telleri. 58'de hiçbiri çizilmez. Sözcük 11 (küme): 1 ayva tüyü, 2 gencin sakalı. */
-export function gencTeller(kafa: Pick<Kafa, 'konum' | 'ucgen' | 'asil' | 'bolge' | 'egri'>, kisi: Kisi, T: Teller, hangi?: 'sac' | 'oteki'): Teller {
-  const { konum: P, ucgen: U } = kafa, zk = { f: rast(kisi.tohum + 240) }, R = (): number => zk.f(), gs = (): number => Math.sqrt(-2 * Math.log(1 - R() * 0.999999)) * Math.cos(6.283185 * R()), nor = normaller(P, U, kafa.asil), S: { k: number[]; m: number }[] = [], yerel = hangi === 'oteki' ? null : yerelSik(P, U, T);
-  /** alın çizgisinin içi, mm (eksi: dışı): [8, 24]. Şakakta ikisi de 58'in kesimini izler, 3 mm önünde. */ const cizgi = (x: number, y: number, z: number, on = 5): [number, number] => { const X = Math.abs(x), yan = yum(48, 60, X), c = yan * (gencOnu(x, y) + 3 - z), dl = GENC.dal * (0.35 * gurultu(0.12 * x, 0.12 * y, 0.12 * z, 246) + 0.65 * gurultu(0.33 * x, 0.33 * y, 0.33 * z, 247) - 0.5); return [(1 - yan) * (y - cizgi8(Math.min(X, 60)) + 4 + 3 * yum(4, 30, x)) + c + yan * (11 * yum(30, 50, y) + (x < 0 ? 4.5 * yum(4, 20, y) * yum(92, 74, y) + on * yum(8, 24, y) * yum(74, 58, y) : 0)) + dl, (1 - yan) * (y - cizgi24(Math.min(X, 60)) + 4 + 1.5 * yum(20, 36, X)) + c + 5 * yan * yum(12, 28, y) * yum(96, 78, y) + dl]; };
+export function gencTeller(
+  kafa: Pick<Kafa, 'konum' | 'ucgen' | 'asil' | 'bolge' | 'egri'>,
+  kisi: Kisi,
+  T: Teller,
+  hangi?: 'sac' | 'oteki',
+): Teller {
+  const { konum: P, ucgen: U } = kafa,
+    zk = { f: rast(kisi.tohum + 240) },
+    R = (): number => zk.f(),
+    gs = (): number => Math.sqrt(-2 * Math.log(1 - R() * 0.999999)) * Math.cos(6.283185 * R()),
+    nor = normaller(P, U, kafa.asil),
+    S: { k: number[]; m: number }[] = [],
+    yerel = hangi === 'oteki' ? null : yerelSik(P, U, T);
+  /** alın çizgisinin içi, mm (eksi: dışı): [8, 24]. Şakakta ikisi de 58'in kesimini izler, 3 mm önünde. */ const cizgi =
+    (x: number, y: number, z: number, on = 5): [number, number] => {
+      const X = Math.abs(x),
+        yan = yum(48, 60, X),
+        c = yan * (gencOnu(x, y) + 3 - z),
+        dl =
+          GENC.dal *
+          (0.35 * gurultu(0.12 * x, 0.12 * y, 0.12 * z, 246) +
+            0.65 * gurultu(0.33 * x, 0.33 * y, 0.33 * z, 247) -
+            0.5);
+      return [
+        (1 - yan) * (y - cizgi8(Math.min(X, 60)) + 4 + 3 * yum(4, 30, x)) +
+          c +
+          yan *
+            (11 * yum(30, 50, y) +
+              (x < 0
+                ? 4.5 * yum(4, 20, y) * yum(92, 74, y) + on * yum(8, 24, y) * yum(74, 58, y)
+                : 0)) +
+          dl,
+        (1 - yan) * (y - cizgi24(Math.min(X, 60)) + 4 + 1.5 * yum(20, 36, X)) +
+          c +
+          5 * yan * yum(12, 28, y) * yum(96, 78, y) +
+          dl,
+      ];
+    };
   /** `sik` tel/cm²'yi üçgene serper; `kur` kökün ağırlıkları, normali ve teğet yön çevirici ile çağrılır */
-  const serp = (i: number, sik: number, kur: (b: number, N: number[], yon: (h: number[]) => number, boyut: number) => void): void => {
-    const a = 3 * U[3 * i], b = 3 * U[3 * i + 1], c = 3 * U[3 * i + 2], e = [0, 1, 2].map((q) => P[b + q] - P[a + q]), f = [0, 1, 2].map((q) => P[c + q] - P[a + q]), ee = e[0] * e[0] + e[1] * e[1] + e[2] * e[2], ef = e[0] * f[0] + e[1] * f[1] + e[2] * f[2], ff = f[0] * f[0] + f[1] * f[1] + f[2] * f[2], iki = Math.sqrt(Math.max(ee * ff - ef * ef, 0));
+  const serp = (
+    i: number,
+    sik: number,
+    kur: (b: number, N: number[], yon: (h: number[]) => number, boyut: number) => void,
+  ): void => {
+    const a = 3 * U[3 * i],
+      b = 3 * U[3 * i + 1],
+      c = 3 * U[3 * i + 2],
+      e = [0, 1, 2].map((q) => P[b + q] - P[a + q]),
+      f = [0, 1, 2].map((q) => P[c + q] - P[a + q]),
+      ee = e[0] * e[0] + e[1] * e[1] + e[2] * e[2],
+      ef = e[0] * f[0] + e[1] * f[1] + e[2] * f[2],
+      ff = f[0] * f[0] + f[1] * f[1] + f[2] * f[2],
+      iki = Math.sqrt(Math.max(ee * ff - ef * ef, 0));
     for (let n = 0.5e4 * iki * sik + R(); n >= 1; n--) {
-      let b1 = R(), b2 = R(); if (b1 + b2 > 1) { b1 = 1 - b1; b2 = 1 - b2; } let N = [0, 1, 2].map((q) => (1 - b1 - b2) * nor[a + q] + b1 * nor[b + q] + b2 * nor[c + q]); const l = Math.hypot(...N); N = N.map((q) => q / l);
-      kur(un(b1, b2), N, (h) => { const k = h[0] * N[0] + h[1] * N[1] + h[2] * N[2], q = [h[0] - k * N[0], h[1] - k * N[1], h[2] - k * N[2]], g = q[0] * e[0] + q[1] * e[1] + q[2] * e[2], r = q[0] * f[0] + q[1] * f[1] + q[2] * f[2], u = ff * g - ef * r, v = ee * r - ef * g, m = Math.max(Math.abs(u), Math.abs(v)) || 1; return sn(u / m, v / m); }, Math.sqrt(iki) * 1000);
+      let b1 = R(),
+        b2 = R();
+      if (b1 + b2 > 1) {
+        b1 = 1 - b1;
+        b2 = 1 - b2;
+      }
+      let N = [0, 1, 2].map((q) => (1 - b1 - b2) * nor[a + q] + b1 * nor[b + q] + b2 * nor[c + q]);
+      const l = Math.hypot(...N);
+      N = N.map((q) => q / l);
+      kur(
+        un(b1, b2),
+        N,
+        (h) => {
+          const k = h[0] * N[0] + h[1] * N[1] + h[2] * N[2],
+            q = [h[0] - k * N[0], h[1] - k * N[1], h[2] - k * N[2]],
+            g = q[0] * e[0] + q[1] * e[1] + q[2] * e[2],
+            r = q[0] * f[0] + q[1] * f[1] + q[2] * f[2],
+            u = ff * g - ef * r,
+            v = ee * r - ef * g,
+            m = Math.max(Math.abs(u), Math.abs(v)) || 1;
+          return sn(u / m, v / m);
+        },
+        Math.sqrt(iki) * 1000,
+      );
     }
   };
-  /** Kökü aynı üçgende (x, y) mm kaydırır: aynı folikülün ikinci, üçüncü teli. */ const kaydir = (i: number, b: number, x: number, y: number): number => { if (!x && !y) return b; const u = 3 * U[3 * i], uz = (v: number): number => 1000 * Math.hypot(P[v] - P[u], P[v + 1] - P[u + 1], P[v + 2] - P[u + 2]) || 1, b1 = kis((b & 65535) / 65535 + x / uz(3 * U[3 * i + 1]), 0, 1), b2 = kis((b >>> 16) / 65535 + y / uz(3 * U[3 * i + 2]), 0, 1), t = Math.max(1, b1 + b2); return un(b1 / t, b2 / t); };
+  /** Kökü aynı üçgende (x, y) mm kaydırır: aynı folikülün ikinci, üçüncü teli. */ const kaydir = (
+    i: number,
+    b: number,
+    x: number,
+    y: number,
+  ): number => {
+    if (!x && !y) return b;
+    const u = 3 * U[3 * i],
+      uz = (v: number): number =>
+        1000 * Math.hypot(P[v] - P[u], P[v + 1] - P[u + 1], P[v + 2] - P[u + 2]) || 1,
+      b1 = kis((b & 65535) / 65535 + x / uz(3 * U[3 * i + 1]), 0, 1),
+      b2 = kis((b >>> 16) / 65535 + y / uz(3 * U[3 * i + 2]), 0, 1),
+      t = Math.max(1, b1 + b2);
+    return un(b1 / t, b2 / t);
+  };
   const zar = (): number => (Math.floor(R() * 65536) << 16) >>> 0;
-  /** 24'ün çizgi içi: kaş üstünde `ic24`, aşağıda eski şakak */ const yeni24 = (x: number, y: number, z: number, c24: number): number => { const w = x < 0 ? yum(54, 66, y) : yum(66, 78, y); return w ? (1 - w) * c24 + w * (ic24(x, y, z) + 2.2 * (gurultu(0.33 * x, 0.33 * y, 0.33 * z, 247) - 0.5)) : c24; };
-  /** 8'in çizgi içi, x < 0: kaş hizasından aşağı `FAV8`, 10 mm'de sıklaşır; üstünde alın köşesi 6 mm geride */ const ayna8 = (x: number, y: number, z: number, c: number): number => { const c8 = c === 40 ? c : c - 1.5 * yum(62, 50, Math.abs(x)) * yum(72, 86, y) /* 26.12: hedefin alın kenarı 1,5 mm yukarıda (kartta ölçüldü) */; return x > 0 || c8 === 40 ? c8 : cizgi(-x, y, z)[0] + 3.2 * (gurultu(0.3 * x, 0.3 * y, 0.3 * z, 251) - 0.5) /* öbür yanın aynası, ±1,6 mm düzensiz */ - (c - c8); }, sol8 = (x: number, y: number, z: number, c8: number): number => { if (x > 0) return c8; const X = -x, w = yum(48, 58, X) * yum(62, 52, y) * yum(4, 14, z); return (1 - w) * (c8 - 3 * yum(44, 56, X) * yum(62, 73, y) * yum(92, 82, y)) + w * (2.2 * (fav8z(y) - z + 2.4 * (gurultu(0.3 * x, 0.3 * y, 0.3 * z, 251) - 0.5)) - 1); };
-  if (yerel) for (let i = 0; i < U.length / 3; i++) { // SAÇ: alın çizgisinden enseye, 58'in seyrek kaldığı her yer
-    const a = 3 * U[3 * i], x = 1000 * P[a], y = 1000 * P[a + 1], z = 1000 * P[a + 2], X = Math.abs(x); if (y < 6 || y > 150 || (z < 6 && y < 62)) continue;
-    const yan = yum(48, 60, X), [c8, c24] = cizgi(x, y, z), ic = Math.max(c8, c24), dolu = yum(-9, 2, ic) * yum(6, 46, y) /* favori aşağı doğru seyrelir; alın kenarının seyrelmesi yaşa bağlı: `YAS_WGSL` */, sik = dolu * GENC.sik * (1 - 0.25 * yan) * (1 + 0.4 * yum(18, 6, ic) * yum(30, 60, z)) - (dolu > 0.02 ? 0.62 * yerel(x, y, z) : 0) /* 58'in kökü 8'de yarıya, 24'te % 78'e iner: tam sayılınca altından mavi-gri deri parlıyordu */; if (sik < 4) continue;
-    const kisa = 1 - 0.36 * yan * (1 - yum(70, 92, y));
-    serp(i, sik, (b, _, yon, boyut) => { const s = Math.sign(x) || 1, w = 0.16 * gs(), L = (GENC.boy[0] + GENC.boy[1] * R()) * kisa; S.push({ m: 4, k: [i, b, yon([s * (0.1 + (0.25 * X) / 50) * (1 - yan) + w, -0.25 * (1 - yan) - 0.9 * yan, 0.95 * (1 - yan) + 0.4 * yan]), yari(((GENC.teta * (1 - 0.3 * yan) + 8 * gs()) * Math.PI) / 180, 0), yari(L, (GENC.cap[0] + GENC.cap[1] * R()) / 2), yari(-14 - 22 * R(), 30 * gs()), yari(1, 0), (TUR.sac | (4 << 8) | zar()) >>> 0, 0, yari(boyut, 0.12), 0, yari(ayna8(x, y, z, c8), yeni24(x, y, z, c24))] }); });
+  /** 24'ün çizgi içi: kaş üstünde `ic24`, aşağıda eski şakak */ const yeni24 = (
+    x: number,
+    y: number,
+    z: number,
+    c24: number,
+  ): number => {
+    const w = x < 0 ? yum(54, 66, y) : yum(66, 78, y);
+    return w
+      ? (1 - w) * c24 +
+          w * (ic24(x, y, z) + 2.2 * (gurultu(0.33 * x, 0.33 * y, 0.33 * z, 247) - 0.5))
+      : c24;
+  };
+  /** 8'in çizgi içi, x < 0: kaş hizasından aşağı `FAV8`, 10 mm'de sıklaşır; üstünde alın köşesi 6 mm geride */ const ayna8 =
+      (x: number, y: number, z: number, c: number): number => {
+        const c8 =
+          c === 40
+            ? c
+            : c -
+              1.5 *
+                yum(62, 50, Math.abs(x)) *
+                yum(72, 86, y); /* 26.12: hedefin alın kenarı 1,5 mm yukarıda (kartta ölçüldü) */
+        return x > 0 || c8 === 40
+          ? c8
+          : cizgi(-x, y, z)[0] +
+              3.2 *
+                (gurultu(0.3 * x, 0.3 * y, 0.3 * z, 251) -
+                  0.5) /* öbür yanın aynası, ±1,6 mm düzensiz */ -
+              (c - c8);
+      },
+    sol8 = (x: number, y: number, z: number, c8: number): number => {
+      if (x > 0) return c8;
+      const X = -x,
+        w = yum(48, 58, X) * yum(62, 52, y) * yum(4, 14, z);
+      return (
+        (1 - w) * (c8 - 3 * yum(44, 56, X) * yum(62, 73, y) * yum(92, 82, y)) +
+        w * (2.2 * (fav8z(y) - z + 2.4 * (gurultu(0.3 * x, 0.3 * y, 0.3 * z, 251) - 0.5)) - 1)
+      );
+    };
+  if (yerel)
+    for (let i = 0; i < U.length / 3; i++) {
+      // SAÇ: alın çizgisinden enseye, 58'in seyrek kaldığı her yer
+      const a = 3 * U[3 * i],
+        x = 1000 * P[a],
+        y = 1000 * P[a + 1],
+        z = 1000 * P[a + 2],
+        X = Math.abs(x);
+      if (y < 6 || y > 150 || (z < 6 && y < 62)) continue;
+      const yan = yum(48, 60, X),
+        [c8, c24] = cizgi(x, y, z),
+        ic = Math.max(c8, c24),
+        dolu =
+          yum(-9, 2, ic) *
+          yum(
+            6,
+            46,
+            y,
+          ) /* favori aşağı doğru seyrelir; alın kenarının seyrelmesi yaşa bağlı: `YAS_WGSL` */,
+        sik =
+          dolu * GENC.sik * (1 - 0.25 * yan) * (1 + 0.4 * yum(18, 6, ic) * yum(30, 60, z)) -
+          (dolu > 0.02
+            ? 0.62 * yerel(x, y, z)
+            : 0); /* 58'in kökü 8'de yarıya, 24'te % 78'e iner: tam sayılınca altından mavi-gri deri parlıyordu */
+      if (sik < 4) continue;
+      const kisa = 1 - 0.36 * yan * (1 - yum(70, 92, y));
+      serp(i, sik, (b, _, yon, boyut) => {
+        const s = Math.sign(x) || 1,
+          w = 0.16 * gs(),
+          L = (GENC.boy[0] + GENC.boy[1] * R()) * kisa;
+        S.push({
+          m: 4,
+          k: [
+            i,
+            b,
+            yon([
+              s * (0.1 + (0.25 * X) / 50) * (1 - yan) + w,
+              -0.25 * (1 - yan) - 0.9 * yan,
+              0.95 * (1 - yan) + 0.4 * yan,
+            ]),
+            yari(((GENC.teta * (1 - 0.3 * yan) + 8 * gs()) * Math.PI) / 180, 0),
+            yari(L, (GENC.cap[0] + GENC.cap[1] * R()) / 2),
+            yari(-14 - 22 * R(), 30 * gs()),
+            yari(1, 0),
+            (TUR.sac | (4 << 8) | zar()) >>> 0,
+            0,
+            yari(boyut, 0.12),
+            0,
+            yari(ayna8(x, y, z, c8), yeni24(x, y, z, c24)),
+          ],
+        });
+      });
+    }
+  if (yerel) {
+    // ENSE: 58'in saçı boynun üstünde kesilir; gençte seyrelerek iner. Ayrı zar: sakalın, kaşın dağılımı oynamaz.
+    const f0 = zk.f;
+    zk.f = rast(kisi.tohum + 2431);
+    for (let i = 0; i < U.length / 3; i++) {
+      const a = 3 * U[3 * i],
+        x = 1000 * P[a],
+        y = 1000 * P[a + 1],
+        z = 1000 * P[a + 2];
+      if (y > 6 || y < -106 || z > -13) continue;
+      const sik = 150 * yum(-15, -31, z) * yum(-104, -72, y) * yum(8, -14, y) - ense58(-y);
+      if (sik < 4) continue;
+      const c = 3 + 40 * yum(-100, -64, y);
+      serp(i, sik, (b, _, yon, boyut) => {
+        S.push({
+          m: 4,
+          k: [
+            i,
+            b,
+            yon([0.3 * gs2(R) - 0.004 * x, -1, 0.1]),
+            yari(0.35 + 0.1 * gs2(R), 0),
+            yari(4.5 + 2.5 * R(), (GENC.cap[0] + GENC.cap[1] * R()) / 2),
+            yari(-14 - 22 * R(), 30 * gs2(R)),
+            yari(1, 0),
+            (TUR.sac | (4 << 8) | zar()) >>> 0,
+            0,
+            yari(boyut, 0.12),
+            0,
+            yari(c, c),
+          ],
+        });
+      });
+    }
+    zk.f = f0;
   }
-  if (yerel) { // ENSE: 58'in saçı boynun üstünde kesilir; gençte seyrelerek iner. Ayrı zar: sakalın, kaşın dağılımı oynamaz.
-    const f0 = zk.f; zk.f = rast(kisi.tohum + 2431); for (let i = 0; i < U.length / 3; i++) {
-      const a = 3 * U[3 * i], x = 1000 * P[a], y = 1000 * P[a + 1], z = 1000 * P[a + 2]; if (y > 6 || y < -106 || z > -13) continue;
-      const sik = 150 * yum(-15, -31, z) * yum(-104, -72, y) * yum(8, -14, y) - ense58(-y); if (sik < 4) continue; const c = 3 + 40 * yum(-100, -64, y);
-      serp(i, sik, (b, _, yon, boyut) => { S.push({ m: 4, k: [i, b, yon([0.3 * gs2(R) - 0.004 * x, -1, 0.1]), yari(0.35 + 0.1 * gs2(R), 0), yari(4.5 + 2.5 * R(), (GENC.cap[0] + GENC.cap[1] * R()) / 2), yari(-14 - 22 * R(), 30 * gs2(R)), yari(1, 0), (TUR.sac | (4 << 8) | zar()) >>> 0, 0, yari(boyut, 0.12), 0, yari(c, c)] }); });
-    } zk.f = f0;
+  if (yerel) {
+    // TEK TEL: koyu tabanın üstünde ayrı ayrı seçilen, kıvrık, ucu açık teller (yakın saç portrelerinde cm²'de 25–30 sayıldı). Altı nokta (tur sözcüğündeki sayı türü de söyler: kil.wgsl `tekTel`), kıvrımı kırılmaz.
+    const f0 = zk.f;
+    zk.f = rast(kisi.tohum + 2811);
+    for (let i = 0; i < U.length / 3; i++) {
+      const a = 3 * U[3 * i],
+        x = 1000 * P[a],
+        y = 1000 * P[a + 1],
+        z = 1000 * P[a + 2],
+        X = Math.abs(x);
+      if (y < -40 || y > 150 || BOLGELER[kafa.bolge[U[3 * i]]] === 'kulak') continue;
+      const yan = yum(48, 60, X),
+        [c8, c24] = y < 6 && z < -13 ? [40, 40] : cizgi(x, y, z),
+        ic = Math.max(c8, c24);
+      const w =
+        z < 6 && y < 62
+          ? yum(40, 140, yerel(x, y, z)) * yum(-40, -10, y)
+          : yum(-13, 0, ic) * yum(6, 40, y);
+      if (w <= 0) continue;
+      serp(
+        i,
+        TEKTEL.sik *
+          w *
+          (1 - 0.2 * yan) *
+          (1 +
+            1.2 *
+              yum(16, 26, X) *
+              yum(56, 46, X) *
+              yum(8, 24, z) *
+              yum(-8, -2, c8) *
+              yum(20, 8, c8)) /* çocuğun alın köşesi */,
+        (b, _, yon, boyut) => {
+          const s = Math.sign(x) || 1;
+          S.push({
+            m: 6,
+            k: [
+              i,
+              b,
+              yon([
+                s * (0.1 + (0.25 * X) / 50) * (1 - yan) + 0.4 * gs2(R),
+                -0.25 * (1 - yan) - 0.9 * yan,
+                0.95 * (1 - yan) + 0.4 * yan,
+              ]),
+              yari(0.6 + 0.15 * gs2(R), 0),
+              yari(GENC.boy[0] + GENC.boy[1] * R(), (GENC.cap[0] + GENC.cap[1] * R()) / 2),
+              yari(-14 - 22 * R(), 30 * gs2(R)),
+              yari(1, 0),
+              (TUR.sac | (6 << 8) | zar()) >>> 0,
+              0,
+              yari(boyut, 0.12),
+              0,
+              yari(ayna8(x, y, z, c8), yeni24(x, y, z, c24)),
+            ],
+          });
+        },
+      );
+    }
+    zk.f = f0;
   }
-  if (yerel) { // TEK TEL: koyu tabanın üstünde ayrı ayrı seçilen, kıvrık, ucu açık teller (yakın saç portrelerinde cm²'de 25–30 sayıldı). Altı nokta (tur sözcüğündeki sayı türü de söyler: kil.wgsl `tekTel`), kıvrımı kırılmaz.
-    const f0 = zk.f; zk.f = rast(kisi.tohum + 2811); for (let i = 0; i < U.length / 3; i++) {
-      const a = 3 * U[3 * i], x = 1000 * P[a], y = 1000 * P[a + 1], z = 1000 * P[a + 2], X = Math.abs(x); if (y < -40 || y > 150 || BOLGELER[kafa.bolge[U[3 * i]]] === 'kulak') continue; const yan = yum(48, 60, X), [c8, c24] = y < 6 && z < -13 ? [40, 40] : cizgi(x, y, z), ic = Math.max(c8, c24);
-      const w = z < 6 && y < 62 ? yum(40, 140, yerel(x, y, z)) * yum(-40, -10, y) : yum(-13, 0, ic) * yum(6, 40, y); if (w <= 0) continue;
-      serp(i, TEKTEL.sik * w * (1 - 0.2 * yan) * (1 + 1.2 * yum(16, 26, X) * yum(56, 46, X) * yum(8, 24, z) * yum(-8, -2, c8) * yum(20, 8, c8)) /* çocuğun alın köşesi */, (b, _, yon, boyut) => { const s = Math.sign(x) || 1; S.push({ m: 6, k: [i, b, yon([s * (0.1 + (0.25 * X) / 50) * (1 - yan) + 0.4 * gs2(R), -0.25 * (1 - yan) - 0.9 * yan, 0.95 * (1 - yan) + 0.4 * yan]), yari(0.6 + 0.15 * gs2(R), 0), yari(GENC.boy[0] + GENC.boy[1] * R(), (GENC.cap[0] + GENC.cap[1] * R()) / 2), yari(-14 - 22 * R(), 30 * gs2(R)), yari(1, 0), (TUR.sac | (6 << 8) | zar()) >>> 0, 0, yari(boyut, 0.12), 0, yari(ayna8(x, y, z, c8), yeni24(x, y, z, c24))] }); });
-    } zk.f = f0;
+  if (yerel) {
+    // FAVORİ: 8'in şakağında öne gelen çizginin kökleri; c24 −20: yaşla seyrelip 24'te biter. Ayrı zar.
+    const f0 = zk.f;
+    zk.f = rast(kisi.tohum + 2532);
+    for (let i = 0; i < U.length / 3; i++) {
+      const a = 3 * U[3 * i],
+        x = 1000 * P[a],
+        y = 1000 * P[a + 1],
+        z = 1000 * P[a + 2];
+      if (x > -48 || y < 6 || y > 62 || z < 8) continue;
+      const c = sol8(x, y, z, 0),
+        [e8, e24] = cizgi(x, y, z),
+        var_ = 0.75 * GENC.sik * yum(-9, 2, Math.max(e8, e24)) * yum(6, 46, y),
+        sik = 230 * yum(-10, 2, c) * yum(8, 22, y) * yum(62, 54, y) * yum(8, 18, z) - var_;
+      if (sik < 4) continue;
+      serp(i, sik, (b, _, yon, boyut) => {
+        S.push({
+          m: 4,
+          k: [
+            i,
+            b,
+            yon([-0.16 * gs(), -0.9, -0.25]),
+            yari((26 * Math.PI) / 180, 0),
+            yari(6 + 3 * R(), (GENC.cap[0] + GENC.cap[1] * R()) / 2),
+            yari(-14 - 22 * R(), 30 * gs()),
+            yari(1, 0),
+            (TUR.sac | (4 << 8) | zar()) >>> 0,
+            0,
+            yari(boyut, 0.12),
+            0,
+            yari(
+              -40,
+              -20,
+            ) /* öbür yanda karşılığı yok: çizilmez, sayı ve zar kaymasın diye durur */,
+          ],
+        });
+      });
+    }
+    zk.f = f0;
   }
-  if (yerel) { // FAVORİ: 8'in şakağında öne gelen çizginin kökleri; c24 −20: yaşla seyrelip 24'te biter. Ayrı zar.
-    const f0 = zk.f; zk.f = rast(kisi.tohum + 2532); for (let i = 0; i < U.length / 3; i++) {
-      const a = 3 * U[3 * i], x = 1000 * P[a], y = 1000 * P[a + 1], z = 1000 * P[a + 2]; if (x > -48 || y < 6 || y > 62 || z < 8) continue;
-      const c = sol8(x, y, z, 0), [e8, e24] = cizgi(x, y, z), var_ = 0.75 * GENC.sik * yum(-9, 2, Math.max(e8, e24)) * yum(6, 46, y), sik = 230 * yum(-10, 2, c) * yum(8, 22, y) * yum(62, 54, y) * yum(8, 18, z) - var_; if (sik < 4) continue;
-      serp(i, sik, (b, _, yon, boyut) => { S.push({ m: 4, k: [i, b, yon([-0.16 * gs(), -0.9, -0.25]), yari((26 * Math.PI) / 180, 0), yari(6 + 3 * R(), (GENC.cap[0] + GENC.cap[1] * R()) / 2), yari(-14 - 22 * R(), 30 * gs()), yari(1, 0), (TUR.sac | (4 << 8) | zar()) >>> 0, 0, yari(boyut, 0.12), 0, yari(-40, -20) /* öbür yanda karşılığı yok: çizilmez, sayı ve zar kaymasın diye durur */] }); });
-    } zk.f = f0;
-  }
-  const nSac = S.length; let nKas = nSac; if (hangi !== 'sac') {
-    S.push(...gencKas(kafa, nor, kisi.tohum + 2526)); nKas = S.length; for (let i = 0; i < KASSAY.gencZar; i++) R(); const kp = gencKirpik(kafa, T, nor, rast(kisi.tohum + 2412)); S.push(...kp.slice(0, GENCKIRPIK.yer)); for (let i = 0; i < GENCKIRPIK.zar; i++) R();
+  const nSac = S.length;
+  let nKas = nSac;
+  if (hangi !== 'sac') {
+    S.push(...gencKas(kafa, nor, kisi.tohum + 2526));
+    nKas = S.length;
+    for (let i = 0; i < KASSAY.gencZar; i++) R();
+    const kp = gencKirpik(kafa, T, nor, rast(kisi.tohum + 2412));
+    S.push(...kp.slice(0, GENCKIRPIK.yer));
+    for (let i = 0; i < GENCKIRPIK.zar; i++) R();
     // 24'ÜN SAKALI: kısa, koyu, tek tek duran teller; komşular aynı yöne akar.
     for (let i = 0; i < U.length / 3; i++) {
-      const a = 3 * U[3 * i], x = 1000 * P[a], y = 1000 * P[a + 1], z = 1000 * P[a + 2]; if (y > 8 || y < -170 || z < -14) continue; const [sik, soluk] = sakalSik(x, y, z, BOLGELER[kafa.bolge[U[3 * i]]]); if (sik < 1) continue; const h = sakalYon(x, y, z), kenar = yum(12, 3, y - ceneHat(Math.abs(x))) * yum(-16, -6, y - ceneHat(Math.abs(x)));
-      serp(i, sik, (b, N, yon, boyut) => { const [ta, tb] = [0.31 * gs(), 0.12 * gs()], H = tegetDoldur(h, N), Xo = Math.abs(x), dik = 0.4 * yum(16, 8, Xo) * yum(10, 16, y - ceneHat(Xo)) * yum(42, 32, y - ceneHat(Xo)) /* çenenin ortasında tel deriden dik çıkar: kısa nokta */, sus = susar(i, b, x, y), c = Math.cos(ta), w = Math.sin(ta), ak = R() < soluk, L = (GENCSAKAL.boy[0] + GENCSAKAL.boy[1] * R() ** 1.6) * (1 - kenar) + kenar * (GENCSAKAL.hboy[0] + GENCSAKAL.hboy[1] * R() ** 1.6) + (R() < GENCSAKAL.uzun[0] ? GENCSAKAL.uzun[1] * R() : 0), D = (GENCSAKAL.cap[0] + GENCSAKAL.cap[1] * R()) * (1 - kenar) + kenar * (GENCSAKAL.hcap[0] + GENCSAKAL.hcap[1] * R());
-        S.push({ m: sus ? 2 : 3, k: [i, b, yon([c * H[0] - w * H[1], w * H[0] + c * H[1], H[2] + tb]), yari(kis(0.3 + 0.08 * kenar + dik + (ak ? 0.15 : 0) + 0.07 * gs(), 0.12, 0.95), 0), yari(L * (ak ? 1.2 : 1), (D * (ak ? 0.9 : 1) * (1 - 0.25 * yum(1.8, 3.2, L))) / 2), yari(-150 * R(), 230 * gs()), yari(2, -0.4), (TUR.sakal | ((sus ? 2 : 3) << 8) | zar()) >>> 0, 0, yari(boyut, 0.04), 0, sus ? 5 : ak ? 3 : 2] }); });
+      const a = 3 * U[3 * i],
+        x = 1000 * P[a],
+        y = 1000 * P[a + 1],
+        z = 1000 * P[a + 2];
+      if (y > 8 || y < -170 || z < -14) continue;
+      const [sik, soluk] = sakalSik(x, y, z, BOLGELER[kafa.bolge[U[3 * i]]]);
+      if (sik < 1) continue;
+      const h = sakalYon(x, y, z),
+        kenar = yum(12, 3, y - ceneHat(Math.abs(x))) * yum(-16, -6, y - ceneHat(Math.abs(x)));
+      serp(i, sik, (b, N, yon, boyut) => {
+        const [ta, tb] = [0.31 * gs(), 0.12 * gs()],
+          H = tegetDoldur(h, N),
+          Xo = Math.abs(x),
+          dik =
+            0.4 *
+            yum(16, 8, Xo) *
+            yum(10, 16, y - ceneHat(Xo)) *
+            yum(42, 32, y - ceneHat(Xo)) /* çenenin ortasında tel deriden dik çıkar: kısa nokta */,
+          sus = susar(i, b, x, y),
+          c = Math.cos(ta),
+          w = Math.sin(ta),
+          ak = R() < soluk,
+          L =
+            (GENCSAKAL.boy[0] + GENCSAKAL.boy[1] * R() ** 1.6) * (1 - kenar) +
+            kenar * (GENCSAKAL.hboy[0] + GENCSAKAL.hboy[1] * R() ** 1.6) +
+            (R() < GENCSAKAL.uzun[0] ? GENCSAKAL.uzun[1] * R() : 0),
+          D =
+            (GENCSAKAL.cap[0] + GENCSAKAL.cap[1] * R()) * (1 - kenar) +
+            kenar * (GENCSAKAL.hcap[0] + GENCSAKAL.hcap[1] * R());
+        S.push({
+          m: sus ? 2 : 3,
+          k: [
+            i,
+            b,
+            yon([c * H[0] - w * H[1], w * H[0] + c * H[1], H[2] + tb]),
+            yari(kis(0.3 + 0.08 * kenar + dik + (ak ? 0.15 : 0) + 0.07 * gs(), 0.12, 0.95), 0),
+            yari(L * (ak ? 1.2 : 1), (D * (ak ? 0.9 : 1) * (1 - 0.25 * yum(1.8, 3.2, L))) / 2),
+            yari(-150 * R(), 230 * gs()),
+            yari(2, -0.4),
+            (TUR.sakal | ((sus ? 2 : 3) << 8) | zar()) >>> 0,
+            0,
+            yari(boyut, 0.04),
+            0,
+            sus ? 5 : ak ? 3 : 2,
+          ],
+        });
+      });
     }
     // AYVA TÜYÜ: alın, şakak, yanak, çene kenarı; aşağı ve dışa yatık, saydam. Sıyıran ışıkta ince bir toz gibi parlar.
-    const B = kafa.bolge, AYVAPAY: Partial<Record<(typeof BOLGELER)[number], number>> = { alin: 0.8, kasarasi: 0.5, sakak: 1, kazayagi: 0.5, elmacik: 0.75, yanak: 1, oluk: 0.5, ustdudakderisi: 0.3, cene: 0.5, cenealti: 0.4, boyun: 0.35 };
+    const B = kafa.bolge,
+      AYVAPAY: Partial<Record<(typeof BOLGELER)[number], number>> = {
+        alin: 0.8,
+        kasarasi: 0.5,
+        sakak: 1,
+        kazayagi: 0.5,
+        elmacik: 0.75,
+        yanak: 1,
+        oluk: 0.5,
+        ustdudakderisi: 0.3,
+        cene: 0.5,
+        cenealti: 0.4,
+        boyun: 0.35,
+      };
     for (let i = 0; i < U.length / 3; i++) {
-      const pay = AYVAPAY[BOLGELER[B[U[3 * i]]]]; if (!pay) continue; const a = 3 * U[3 * i], x = 1000 * P[a], y = 1000 * P[a + 1], z = 1000 * P[a + 2]; if (y < -118 || z < -20) continue; const ic = y > 40 ? Math.max(...cizgi(x, y, z, 0) /* ayva tüyünün sayısı değişirse ortak zar kayar, 90'ın kıvrık kaş telleri yeniden dağılır */) : -20, w = pay * yum(2, -8, ic); if (w <= 0) continue;
-      const s = Math.sign(x) || 1, ust = yum(30, 55, y); serp(i, GENCAYVA.sik * w, (b, _, yon, boyut) => { S.push({ m: 2, k: [i, b, yon([s * (0.55 + 0.3 * ust) + 0.25 * gs(), -0.8 + 0.7 * ust + 0.25 * gs(), -0.3]), yari(0.3 + 0.12 * gs(), 0), yari(GENCAYVA.boy[0] + GENCAYVA.boy[1] * R(), (GENCAYVA.cap[0] + GENCAYVA.cap[1] * R()) / 2), yari(-80 - 60 * R(), 60 * gs()), yari(0.06, 0.02), (TUR.sakal | (2 << 8) | zar()) >>> 0, 0, yari(boyut, 0), 0, 1] }); });
+      const pay = AYVAPAY[BOLGELER[B[U[3 * i]]]];
+      if (!pay) continue;
+      const a = 3 * U[3 * i],
+        x = 1000 * P[a],
+        y = 1000 * P[a + 1],
+        z = 1000 * P[a + 2];
+      if (y < -118 || z < -20) continue;
+      const ic =
+          y > 40
+            ? Math.max(
+                ...cizgi(
+                  x,
+                  y,
+                  z,
+                  0,
+                ) /* ayva tüyünün sayısı değişirse ortak zar kayar, 90'ın kıvrık kaş telleri yeniden dağılır */,
+              )
+            : -20,
+        w = pay * yum(2, -8, ic);
+      if (w <= 0) continue;
+      const s = Math.sign(x) || 1,
+        ust = yum(30, 55, y);
+      serp(i, GENCAYVA.sik * w, (b, _, yon, boyut) => {
+        S.push({
+          m: 2,
+          k: [
+            i,
+            b,
+            yon([s * (0.55 + 0.3 * ust) + 0.25 * gs(), -0.8 + 0.7 * ust + 0.25 * gs(), -0.3]),
+            yari(0.3 + 0.12 * gs(), 0),
+            yari(
+              GENCAYVA.boy[0] + GENCAYVA.boy[1] * R(),
+              (GENCAYVA.cap[0] + GENCAYVA.cap[1] * R()) / 2,
+            ),
+            yari(-80 - 60 * R(), 60 * gs()),
+            yari(0.06, 0.02),
+            (TUR.sakal | (2 << 8) | zar()) >>> 0,
+            0,
+            yari(boyut, 0),
+            0,
+            1,
+          ],
+        });
+      });
     }
     S.push(...kp.slice(GENCKIRPIK.yer));
     // YAŞLININ KIVRIK AK TELİ (küme 4; 64'ten sonra çıkar): 58'in teli üç parça, uzayıp kıvrılınca kırık çizgi oluyordu. Tepede tek tük, kaşın dış yarısında üçlü tutamlar; sekiz parça.
-    const yasli = (i: number, b: number, yon: number, tur: number, te: number, L: number, r: number, bx: number, by: number, boyut: number, koyu = false): void => { const ton = R(); S.push({ m: 8, k: [i, b, yon, yari(te, 0), yari(L, r), yari((-1000 * bx) / L, (1000 * by) / L), koyu ? yari(0.9 + 0.7 * ton, -0.5) : yari(0.005 + 0.02 * ton, -0.02), (tur | (8 << 8) | zar()) >>> 0, 0, yari(boyut, 0.01), 0, 4] }); };
+    const yasli = (
+      i: number,
+      b: number,
+      yon: number,
+      tur: number,
+      te: number,
+      L: number,
+      r: number,
+      bx: number,
+      by: number,
+      boyut: number,
+      koyu = false,
+    ): void => {
+      const ton = R();
+      S.push({
+        m: 8,
+        k: [
+          i,
+          b,
+          yon,
+          yari(te, 0),
+          yari(L, r),
+          yari((-1000 * bx) / L, (1000 * by) / L),
+          koyu ? yari(0.9 + 0.7 * ton, -0.5) : yari(0.005 + 0.02 * ton, -0.02),
+          (tur | (8 << 8) | zar()) >>> 0,
+          0,
+          yari(boyut, 0.01),
+          0,
+          4,
+        ],
+      });
+    };
     for (let i = 0; i < U.length / 3; i++) {
-      const a = 3 * U[3 * i], x = 1000 * P[a], y = 1000 * P[a + 1], z = 1000 * P[a + 2], X = Math.abs(x); if (y < 78 || BOLGELER[B[U[3 * i]]] === 'kulak') continue; const w = yum(80, 108, y + (z > 0 ? 0.3 * z : 0)) * yum(-95, -70, z) * yum(66, 48, X) * yum(74, 40, z); if (w <= 0) continue;
-      serp(i, YASLITEL.tepe * w, (b, _, yon, boyut) => { const v = R(), sk = yum(-22, -40, x) /* sol köşede (ekranda) kısa ve seyrek: orada dolaşık bir saçak oluyordu */, t = ((v * 61.7) % 1 < 0.18 ? 2.8 : 1.5) * (v - 0.5) /* zar sayısı değişmez: 8 ve 24 sonraki zarları kullanır */ + 0.35, uz = R() < YASLITEL.uzun * (1 - 0.4 * sk), l = R(), L = uz ? (5 + 5 * l) * (1 - 0.3 * sk) : 1.8 + 2.2 * l ** 1.4, dik = R(), cap = R(), kiv = R(), yan = gs2(R), koyu = !uz && (v * 97.31) % 1 < YASLITEL.koyu; /* kıvırcık ve dolaşıktı: hedefte tek tek, hafif eğri, yukarı ve sola bakar */
-        yasli(i, b, yon([-Math.cos(t), 0.25, Math.sin(t) - 0.1]), TUR.sac, uz ? 0.95 + 0.4 * dik : koyu ? 0.22 + 0.25 * dik : 0.7 + 0.5 * dik, L, uz ? 14 + 11 * cap : koyu ? 23 + 11 * cap : 9 + 8 * cap, uz ? 0.45 + 1.5 * kiv ** 1.5 /* dik çubuk değil, hafif kıvrık */ : 0.1 + 0.3 * kiv, uz ? 0.4 + 0.5 * yan : 0.85 + 0.4 * yan, boyut, koyu); });
+      const a = 3 * U[3 * i],
+        x = 1000 * P[a],
+        y = 1000 * P[a + 1],
+        z = 1000 * P[a + 2],
+        X = Math.abs(x);
+      if (y < 78 || BOLGELER[B[U[3 * i]]] === 'kulak') continue;
+      const w =
+        yum(80, 108, y + (z > 0 ? 0.3 * z : 0)) *
+        yum(-95, -70, z) *
+        yum(66, 48, X) *
+        yum(74, 40, z);
+      if (w <= 0) continue;
+      serp(i, YASLITEL.tepe * w, (b, _, yon, boyut) => {
+        const v = R(),
+          sk = yum(
+            -22,
+            -40,
+            x,
+          ) /* sol köşede (ekranda) kısa ve seyrek: orada dolaşık bir saçak oluyordu */,
+          t =
+            ((v * 61.7) % 1 < 0.18 ? 2.8 : 1.5) *
+              (v - 0.5) /* zar sayısı değişmez: 8 ve 24 sonraki zarları kullanır */ +
+            0.35,
+          uz = R() < YASLITEL.uzun * (1 - 0.4 * sk),
+          l = R(),
+          L = uz ? (5 + 5 * l) * (1 - 0.3 * sk) : 1.8 + 2.2 * l ** 1.4,
+          dik = R(),
+          cap = R(),
+          kiv = R(),
+          yan = gs2(R),
+          koyu =
+            !uz &&
+            (v * 97.31) % 1 <
+              YASLITEL.koyu; /* kıvırcık ve dolaşıktı: hedefte tek tek, hafif eğri, yukarı ve sola bakar */
+        yasli(
+          i,
+          b,
+          yon([-Math.cos(t), 0.25, Math.sin(t) - 0.1]),
+          TUR.sac,
+          uz ? 0.95 + 0.4 * dik : koyu ? 0.22 + 0.25 * dik : 0.7 + 0.5 * dik,
+          L,
+          uz ? 14 + 11 * cap : koyu ? 23 + 11 * cap : 9 + 8 * cap,
+          uz ? 0.45 + 1.5 * kiv ** 1.5 /* dik çubuk değil, hafif kıvrık */ : 0.1 + 0.3 * kiv,
+          uz ? 0.4 + 0.5 * yan : 0.85 + 0.4 * yan,
+          boyut,
+          koyu,
+        );
+      });
     }
-    for (let i = 0; i < U.length / 3; i++) { // başın yanından taşan kılçık
-      const a = 3 * U[3 * i], x = 1000 * P[a], y = 1000 * P[a + 1], z = 1000 * P[a + 2], X = Math.abs(x); if (y < 14 || y > 112 || X < 48 || BOLGELER[B[U[3 * i]]] === 'kulak') continue; const w = yum(48, 60, X) * yum(14, 34, y) * yum(-80, -50, z) * yum(26, 6, z); if (w <= 0) continue;
-      serp(i, YASLITEL.yan * w, (b, _, yon, boyut) => { const L = 7 + 8 * R(); yasli(i, b, yon([0, -0.5 + 0.9 * R(), -0.5 + 0.7 * gs2(R)]), TUR.sac, 0.7 + 0.5 * R(), L, 17 + 9 * R(), 0.3 + 0.7 * R(), 1.1 * gs2(R), boyut); });
+    for (let i = 0; i < U.length / 3; i++) {
+      // başın yanından taşan kılçık
+      const a = 3 * U[3 * i],
+        x = 1000 * P[a],
+        y = 1000 * P[a + 1],
+        z = 1000 * P[a + 2],
+        X = Math.abs(x);
+      if (y < 14 || y > 112 || X < 48 || BOLGELER[B[U[3 * i]]] === 'kulak') continue;
+      const w = yum(48, 60, X) * yum(14, 34, y) * yum(-80, -50, z) * yum(26, 6, z);
+      if (w <= 0) continue;
+      serp(i, YASLITEL.yan * w, (b, _, yon, boyut) => {
+        const L = 7 + 8 * R();
+        yasli(
+          i,
+          b,
+          yon([0, -0.5 + 0.9 * R(), -0.5 + 0.7 * gs2(R)]),
+          TUR.sac,
+          0.7 + 0.5 * R(),
+          L,
+          17 + 9 * R(),
+          0.3 + 0.7 * R(),
+          1.1 * gs2(R),
+          boyut,
+        );
+      });
     }
     // 90'ın uzun ak kaş telleri (kas.ts kasAk): kendi zarı, sayısı sabit.
-    { const eskiR = zk.f; zk.f = rastK(kisi.tohum + 2527); for (const a of kasAk(gencKasKok(kafa, nor, kasEksen(kafa).kasYer, kisi.tohum + 2526), R)) S.push({ m: 8, k: [a.i, un(a.b1, a.b2), yonUcgen(P, U, a.i, a.y, 0.03, R), yari(a.te, 0), yari(a.L, a.r), yari(a.kn, a.ks), yari(a.koyu[0], a.koyu[1]), (TUR.kas | (8 << 8) | zar()) >>> 0, 0, yari(0.5, 0.01), 0, 4] }); zk.f = eskiR; for (let i = 0; i < KASSAY.tutamZar; i++) R(); }
-    const kasEk = (): void => { const R9 = rastK(kisi.tohum + 2828), eski = zk.f; zk.f = R9; for (const a of kasAk(gencKasKok(kafa, nor, kasEksen(kafa).kasYer, kisi.tohum + 2526), R9, ekAk(R9))) S.push({ m: 8, k: [a.i, un(a.b1, a.b2), yonUcgen(P, U, a.i, a.y, 0.03, R9), yari(a.te, 0), yari(a.L, a.r), yari(a.kn, a.ks), yari(a.koyu[0], a.koyu[1]), (TUR.kas | (8 << 8) | zar()) >>> 0, 0, yari(0.5, 0.01), 0, 4] }); zk.f = eski; };
+    {
+      const eskiR = zk.f;
+      zk.f = rastK(kisi.tohum + 2527);
+      for (const a of kasAk(gencKasKok(kafa, nor, kasEksen(kafa).kasYer, kisi.tohum + 2526), R))
+        S.push({
+          m: 8,
+          k: [
+            a.i,
+            un(a.b1, a.b2),
+            yonUcgen(P, U, a.i, a.y, 0.03, R),
+            yari(a.te, 0),
+            yari(a.L, a.r),
+            yari(a.kn, a.ks),
+            yari(a.koyu[0], a.koyu[1]),
+            (TUR.kas | (8 << 8) | zar()) >>> 0,
+            0,
+            yari(0.5, 0.01),
+            0,
+            4,
+          ],
+        });
+      zk.f = eskiR;
+      for (let i = 0; i < KASSAY.tutamZar; i++) R();
+    }
+    const kasEk = (): void => {
+      const R9 = rastK(kisi.tohum + 2828),
+        eski = zk.f;
+      zk.f = R9;
+      for (const a of kasAk(
+        gencKasKok(kafa, nor, kasEksen(kafa).kasYer, kisi.tohum + 2526),
+        R9,
+        ekAk(R9),
+      ))
+        S.push({
+          m: 8,
+          k: [
+            a.i,
+            un(a.b1, a.b2),
+            yonUcgen(P, U, a.i, a.y, 0.03, R9),
+            yari(a.te, 0),
+            yari(a.L, a.r),
+            yari(a.kn, a.ks),
+            yari(a.koyu[0], a.koyu[1]),
+            (TUR.kas | (8 << 8) | zar()) >>> 0,
+            0,
+            yari(0.5, 0.01),
+            0,
+            4,
+          ],
+        });
+      zk.f = eski;
+    };
     // Ek teller en sonda, kendi zarıyla: kaşın ve kirpiğin sırası kaymaz.
-    const f0 = zk.f; zk.f = rast(kisi.tohum + 3301); for (let i = 0; i < U.length / 3; i++) {
-      const a = 3 * U[3 * i], x = 1000 * P[a], y = 1000 * P[a + 1], z = 1000 * P[a + 2], bl = BOLGELER[B[U[3 * i]]]; if (y > -20 || y < -170 || z < -10 || !SAKALYER.has(bl)) continue; const h = sakalYon(x, y, z), s = Math.sign(x) || 1, [sik, tuy] = ekSik(x, y);
-      for (const ince of [0, 1]) if ((ince ? tuy : sik) >= 1) serp(i, ince ? tuy : sik, (b, N, yon, boyut) => { const t = 0.31 * gs2(R), c = Math.cos(t), w = Math.sin(t), H = tegetDoldur(h, N), L = ince ? 0.8 + 0.9 * R() : 0.7 + 0.95 * R() ** 1.3; S.push({ m: 3, k: [i, b, yon([c * H[0] - w * H[1], w * H[0] + c * H[1], H[2] + 0.08 * gs2(R)]), yari(0.32 + 0.08 * gs2(R) + (y > -74 && y < -58 && Math.abs(x) < 14 ? 0.25 : 0), 0), yari(L, ince ? 13 + 7 * R() : 27 + 12 * R()), yari(-150 * R(), 130 * gs2(R)), yari(2, -0.4), (TUR.sakal | (3 << 8) | zar()) >>> 0, 0, yari(boyut, 0.04), 0, 6] }); });
-      const X = Math.abs(x), ys = 52 * yum(1.5, 4, X) * yum(27, 18, X) * yum(-23, -27, y) * yum(-52, -42, y) * (bl === 'ustdudakderisi' || bl === 'oluk' ? 1 : 0) * (0.3 + 1.4 * gurultu(0.35 * x, 0.35 * y, 5.3, 263)); // 90'ın bıyığı: koyu gri, ince, kıvrık, uzun
-      if (ys >= 1) serp(i, ys, (b, _, yon, boyut) => { const t = 0.75 * gs2(R), L = 3 + 5.5 * R(); S.push({ m: 7, k: [i, b, yon([s * (0.4 + 0.02 * X) + 1.4 * t, -0.7 + 0.7 * gs2(R), 0.1]), yari(0.4 + 0.2 * R(), 0), yari(L, 22 + 12 * R()), yari((-300 - 700 * R()) / L, (1000 * 1.4 * gs2(R)) / L), yari(1.6 + 1.1 * R(), -0.02), (TUR.sakal | (7 << 8) | zar()) >>> 0, 0, yari(boyut, 0.03), 0, 4] }); });
-    } zk.f = f0; kasEk();
+    const f0 = zk.f;
+    zk.f = rast(kisi.tohum + 3301);
+    for (let i = 0; i < U.length / 3; i++) {
+      const a = 3 * U[3 * i],
+        x = 1000 * P[a],
+        y = 1000 * P[a + 1],
+        z = 1000 * P[a + 2],
+        bl = BOLGELER[B[U[3 * i]]];
+      if (y > -20 || y < -170 || z < -10 || !SAKALYER.has(bl)) continue;
+      const h = sakalYon(x, y, z),
+        s = Math.sign(x) || 1,
+        [sik, tuy] = ekSik(x, y);
+      for (const ince of [0, 1])
+        if ((ince ? tuy : sik) >= 1)
+          serp(i, ince ? tuy : sik, (b, N, yon, boyut) => {
+            const t = 0.31 * gs2(R),
+              c = Math.cos(t),
+              w = Math.sin(t),
+              H = tegetDoldur(h, N),
+              L = ince ? 0.8 + 0.9 * R() : 0.7 + 0.95 * R() ** 1.3;
+            S.push({
+              m: 3,
+              k: [
+                i,
+                b,
+                yon([c * H[0] - w * H[1], w * H[0] + c * H[1], H[2] + 0.08 * gs2(R)]),
+                yari(0.32 + 0.08 * gs2(R) + (y > -74 && y < -58 && Math.abs(x) < 14 ? 0.25 : 0), 0),
+                yari(L, ince ? 13 + 7 * R() : 27 + 12 * R()),
+                yari(-150 * R(), 130 * gs2(R)),
+                yari(2, -0.4),
+                (TUR.sakal | (3 << 8) | zar()) >>> 0,
+                0,
+                yari(boyut, 0.04),
+                0,
+                6,
+              ],
+            });
+          });
+      const X = Math.abs(x),
+        ys =
+          52 *
+          yum(1.5, 4, X) *
+          yum(27, 18, X) *
+          yum(-23, -27, y) *
+          yum(-52, -42, y) *
+          (bl === 'ustdudakderisi' || bl === 'oluk' ? 1 : 0) *
+          (0.3 + 1.4 * gurultu(0.35 * x, 0.35 * y, 5.3, 263)); // 90'ın bıyığı: koyu gri, ince, kıvrık, uzun
+      if (ys >= 1)
+        serp(i, ys, (b, _, yon, boyut) => {
+          const t = 0.75 * gs2(R),
+            L = 3 + 5.5 * R();
+          S.push({
+            m: 7,
+            k: [
+              i,
+              b,
+              yon([s * (0.4 + 0.02 * X) + 1.4 * t, -0.7 + 0.7 * gs2(R), 0.1]),
+              yari(0.4 + 0.2 * R(), 0),
+              yari(L, 22 + 12 * R()),
+              yari((-300 - 700 * R()) / L, (1000 * 1.4 * gs2(R)) / L),
+              yari(1.6 + 1.1 * R(), -0.02),
+              (TUR.sakal | (7 << 8) | zar()) >>> 0,
+              0,
+              yari(boyut, 0.03),
+              0,
+              4,
+            ],
+          });
+        });
+    }
+    zk.f = f0;
+    kasEk();
   }
-  const n = S.length, tel = new Uint32Array(n * KELIME), nn = S.reduce((t, q) => t + q.m, 0), nokta = new Uint32Array(nn), parca = new Uint32Array(nn - n); let j = 0, p = 0;
-  S.forEach(({ k, m }, i) => { tel.set(k, i * KELIME); tel[i * KELIME + 8] = j; if (i < nKas || i >= nKas && ((k[7] & 255) === TUR.sakal || k[11] === 4)) tel[i * KELIME + 10] = i < nSac || i >= nKas ? un(R(), 0) : un((i - nSac + 0.5) / (nKas - nSac), 0); for (let e = 0; e < m; e++) { if (e < m - 1) parca[p++] = j; nokta[j++] = (i | (e << 20) | (m << 26)) >>> 0; } });
+  const n = S.length,
+    tel = new Uint32Array(n * KELIME),
+    nn = S.reduce((t, q) => t + q.m, 0),
+    nokta = new Uint32Array(nn),
+    parca = new Uint32Array(nn - n);
+  let j = 0,
+    p = 0;
+  S.forEach(({ k, m }, i) => {
+    tel.set(k, i * KELIME);
+    tel[i * KELIME + 8] = j;
+    if (i < nKas || (i >= nKas && ((k[7] & 255) === TUR.sakal || k[11] === 4)))
+      tel[i * KELIME + 10] =
+        i < nSac || i >= nKas ? un(R(), 0) : un((i - nSac + 0.5) / (nKas - nSac), 0);
+    for (let e = 0; e < m; e++) {
+      if (e < m - 1) parca[p++] = j;
+      nokta[j++] = (i | (e << 20) | (m << 26)) >>> 0;
+    }
+  });
   if (hangi === 'sac') return { kok: { ...T.kok, sayi: n }, tel, nokta, parca };
   // YAKINDAN: 8'in kaşının iç ucu incelir (a: pay, 15'te bir); 24'ün sakalı öbekli ikinci biçimini alır (yakin.ts).
-  for (let i = nSac; i < nKas; i++) if ((tel[i * KELIME + 7] & 255) === TUR.kas && tel[i * KELIME + 11] !== 4) { u32[0] = tel[i * KELIME + 11]; const a = Math.round(15 * yum(0.34, 0.12, f16[0])); if (a) tel[i * KELIME + 8] = (tel[i * KELIME + 8] | ((YAKINTUR.kas8 | (a << 3)) << YBIT)) >>> 0; }
-  const kat = [2, 3, 5, 6].flatMap((q) => S.flatMap(({ k }, i) => ((k[7] & 255) === TUR.sakal && k[11] === q ? [i] : []))), asil = kat.filter((i) => S[i].k[11] < 4), Y: Bicim[] = []; zk.f = rast(kisi.tohum + 2424); const CR7 = rast(kisi.tohum + 7301), yakinKok = new Map<string, number[][]>();
+  for (let i = nSac; i < nKas; i++)
+    if ((tel[i * KELIME + 7] & 255) === TUR.kas && tel[i * KELIME + 11] !== 4) {
+      u32[0] = tel[i * KELIME + 11];
+      const a = Math.round(15 * yum(0.34, 0.12, f16[0]));
+      if (a)
+        tel[i * KELIME + 8] = (tel[i * KELIME + 8] | ((YAKINTUR.kas8 | (a << 3)) << YBIT)) >>> 0;
+    }
+  const kat = [2, 3, 5, 6].flatMap((q) =>
+      S.flatMap(({ k }, i) => ((k[7] & 255) === TUR.sakal && k[11] === q ? [i] : [])),
+    ),
+    asil = kat.filter((i) => S[i].k[11] < 4),
+    Y: Bicim[] = [];
+  zk.f = rast(kisi.tohum + 2424);
+  const CR7 = rast(kisi.tohum + 7301),
+    yakinKok = new Map<string, number[][]>();
   for (let i = 0; i < U.length / 3; i++) {
-    const a = 3 * U[3 * i], x = 1000 * P[a], y = 1000 * P[a + 1], z = 1000 * P[a + 2], bl = BOLGELER[kafa.bolge[U[3 * i]]]; if (y > 8 || y < -170 || z < -14 || !SAKALYER.has(bl)) continue; const G = YAKIN24, [sik, soluk] = sakalSik(x, y, z, bl), hd = kenarYuk(x, y, z), h = kenarYon(x, y, z, 0, hd), X = Math.abs(x), kenar = yum(12, 1, hd + 5 * (gurultu(0.27 * x, 0.27 * y, 0.27 * z, 258) - 0.5) /* yanakta başlangıcı düz bir çizgi değil */) * yum(-11, -6, hd), alt = yum(-4, -10, hd), agz = yum(-64, -58, y) * yum(42, 34, X), yn = 1 - 0.45 * yum(34, 62, X), dud = yum(20, 12, X) * yum(-57, -61, y) * yum(-76, -70, y), /** bıyık, ağız köşesi, dudak altı: hedefte ince, kısa, sık */ sikl = Math.max(agz, dud), on = (1 - Math.max(kenar, alt)) * sik * (0.56 + 1.05 * sikl);
-    const [s0, us, bi7, ko7] = cikis(x, y, hd), cok = on + yum(-14, 2, z) * yn * (kenar * (1 - alt) * G.sik[0] + alt * (G.sik[1] * yum(-30, -10, hd) + 32 * yum(-24, -9, hd) * yum(30, 42, X) /* çene köşesinin altında boyuna doğru yavaş seyrelir */ + 11 * yum(-58, -28, hd) + G.sik[2] * yum(-156, -140, y))); if (cok < 0.6) continue;
-    serp(i, (cok / 1.04) * (1 + 0.45 * (1 - Math.max(kenar, alt, sikl))) * kis(-0.15 + 2.3 * gurultu(0.42 * x, 0.42 * y, 0.42 * z, 255) /* öbek öbek */, 0.15, 1.9), (b0, N, yon, boyut) => { const seyrek = Math.max(kenar, alt, sikl) < 0.5; if (seyrek) { /* yanakta kökler birbirine 0,6 mm'den yakın çıkmaz */ const g1 = (b0 & 0xffff) / 65535, g2 = (b0 >>> 16) / 65535, q = [0, 1, 2].map((e) => 1e3 * ((1 - g1 - g2) * P[a + e] + g1 * P[3 * U[3 * i + 1] + e] + g2 * P[3 * U[3 * i + 2] + e])), h3 = q.map((v) => Math.floor(v / 0.6)); for (let u = 0; u < 27; u++) for (const w of yakinKok.get(`${h3[0] + (u % 3) - 1},${h3[1] + (Math.floor(u / 3) % 3) - 1},${h3[2] + Math.floor(u / 9) - 1}`) ?? []) if (Math.hypot(w[0] - q[0], w[1] - q[1], w[2] - q[2]) < 0.6) return; const ad = h3.join(); yakinKok.set(ad, [...(yakinKok.get(ad) ?? []), q]); } const adet = R() < (seyrek ? 0.95 : 0.88) ? 1 : R() < 0.8 ? 2 : 3, tb_ = 0.24 * gs(), yb = 6.2832 * R(); for (let e = 0; e < adet; e++) { const kay = e * (0.22 + 0.2 * R()), b = kaydir(i, b0, kay * Math.cos(yb), kay * Math.sin(yb)), tp = R(), nokta1 = tp < G.dag[0] * (1 - 0.5 * alt), ta = tb_ + (0.3 + 0.2 * alt) * gs() + (R() < G.dag[2] ? 0.7 * gs() : 0), tb = 0.12 * gs(), H = tegetDoldur(h, N), dik = 0.4 * yum(16, 8, X) * yum(10, 16, hd) * yum(42, 32, hd), c = Math.cos(ta), w = Math.sin(ta), ak = R() < Math.min(0.06, soluk), u2 = R(), parlak = !ak && R() < G.parlak * kenar, kahve = !ak && R() < G.kahve[0] + (G.kahve[1] - G.kahve[0]) * Math.max(alt, 0.8 * kenar);
-      const bol = (q: number[], k: number[], l: number[], u: number): number => (1 - alt) * ((1 - kenar) * (q[0] + q[1] * u) + kenar * (k[0] + k[1] * u)) + alt * (l[0] + l[1] * u), u7 = R() ** 1.45, L0 = nokta1 ? 0.2 + 0.25 * u7 : tp > 1 - G.dag[1] * (1 - sikl) ? 2 + 1.2 * u7 : bol(G.boy, G.hboy, G.aboy, u7), D = bol(G.cap, G.hcap, G.acap, R() ** 1.2) * (kahve ? 0.86 : 1) * (1 - 0.2 * sikl), L = L0 * (1 - 0.2 * agz) * (0.72 + 0.56 * R()) * (ak ? 0.8 : 1);
-      Y.push({ yuva: 0, m: L > 2.6 ? 5 : L > 1.3 ? 4 : 3, k: [i, b, yon([c * H[0] - w * H[1], w * H[0] + c * H[1], H[2] + tb]), yari(kis((1 - alt) * (0.3 + 0.16 * kenar + dik + (ak ? 0.1 : 0)) + alt * 0.17 + (nokta1 ? 0.45 : 0) + (0.08 + 0.08 * kenar) * gs(), 0.08, 0.95), 0), yari(L, (D * (ak ? 0.9 : 1)) / 2), yari((-150 * R() * L0) / L, (1e3 * G.yay * gs()) / Math.max(L, 0.8)), ak ? yari(0.07 + 0.08 * u2, 0) : kahve ? yari(1.5 + 0.9 * u2, 0.02) : yari(2 + 2.6 * u2, -0.03), (TUR.sakal | zar()) >>> 0, /* çıkış yaşı, bıyık, köşe (kil.wgsl telAl) */ (Math.round(255 * ((s0 + (22.5 - s0) * CR7() ** us - 8) / 16)) | (Math.round(255 * bi7) << 8) | (Math.round(255 * ko7) << 16)) >>> 0, yari(boyut, 0.04), 0, ak ? 3 : parlak ? 7 : 2] }); } });
+    const a = 3 * U[3 * i],
+      x = 1000 * P[a],
+      y = 1000 * P[a + 1],
+      z = 1000 * P[a + 2],
+      bl = BOLGELER[kafa.bolge[U[3 * i]]];
+    if (y > 8 || y < -170 || z < -14 || !SAKALYER.has(bl)) continue;
+    const G = YAKIN24,
+      [sik, soluk] = sakalSik(x, y, z, bl),
+      hd = kenarYuk(x, y, z),
+      h = kenarYon(x, y, z, 0, hd),
+      X = Math.abs(x),
+      kenar =
+        yum(
+          12,
+          1,
+          hd +
+            5 *
+              (gurultu(0.27 * x, 0.27 * y, 0.27 * z, 258) -
+                0.5) /* yanakta başlangıcı düz bir çizgi değil */,
+        ) * yum(-11, -6, hd),
+      alt = yum(-4, -10, hd),
+      agz = yum(-64, -58, y) * yum(42, 34, X),
+      yn = 1 - 0.45 * yum(34, 62, X),
+      dud = yum(20, 12, X) * yum(-57, -61, y) * yum(-76, -70, y),
+      /** bıyık, ağız köşesi, dudak altı: hedefte ince, kısa, sık */ sikl = Math.max(agz, dud),
+      on = (1 - Math.max(kenar, alt)) * sik * (0.56 + 1.05 * sikl);
+    const [s0, us, bi7, ko7] = cikis(x, y, hd),
+      cok =
+        on +
+        yum(-14, 2, z) *
+          yn *
+          (kenar * (1 - alt) * G.sik[0] +
+            alt *
+              (G.sik[1] * yum(-30, -10, hd) +
+                32 *
+                  yum(-24, -9, hd) *
+                  yum(30, 42, X) /* çene köşesinin altında boyuna doğru yavaş seyrelir */ +
+                11 * yum(-58, -28, hd) +
+                G.sik[2] * yum(-156, -140, y)));
+    if (cok < 0.6) continue;
+    serp(
+      i,
+      (cok / 1.04) *
+        (1 + 0.45 * (1 - Math.max(kenar, alt, sikl))) *
+        kis(-0.15 + 2.3 * gurultu(0.42 * x, 0.42 * y, 0.42 * z, 255) /* öbek öbek */, 0.15, 1.9),
+      (b0, N, yon, boyut) => {
+        const seyrek = Math.max(kenar, alt, sikl) < 0.5;
+        if (seyrek) {
+          /* yanakta kökler birbirine 0,6 mm'den yakın çıkmaz */ const g1 = (b0 & 0xffff) / 65535,
+            g2 = (b0 >>> 16) / 65535,
+            q = [0, 1, 2].map(
+              (e) =>
+                1e3 *
+                ((1 - g1 - g2) * P[a + e] +
+                  g1 * P[3 * U[3 * i + 1] + e] +
+                  g2 * P[3 * U[3 * i + 2] + e]),
+            ),
+            h3 = q.map((v) => Math.floor(v / 0.6));
+          for (let u = 0; u < 27; u++)
+            for (const w of yakinKok.get(
+              `${h3[0] + (u % 3) - 1},${h3[1] + (Math.floor(u / 3) % 3) - 1},${h3[2] + Math.floor(u / 9) - 1}`,
+            ) ?? [])
+              if (Math.hypot(w[0] - q[0], w[1] - q[1], w[2] - q[2]) < 0.6) return;
+          const ad = h3.join();
+          yakinKok.set(ad, [...(yakinKok.get(ad) ?? []), q]);
+        }
+        const adet = R() < (seyrek ? 0.95 : 0.88) ? 1 : R() < 0.8 ? 2 : 3,
+          tb_ = 0.24 * gs(),
+          yb = 6.2832 * R();
+        for (let e = 0; e < adet; e++) {
+          const kay = e * (0.22 + 0.2 * R()),
+            b = kaydir(i, b0, kay * Math.cos(yb), kay * Math.sin(yb)),
+            tp = R(),
+            nokta1 = tp < G.dag[0] * (1 - 0.5 * alt),
+            ta = tb_ + (0.3 + 0.2 * alt) * gs() + (R() < G.dag[2] ? 0.7 * gs() : 0),
+            tb = 0.12 * gs(),
+            H = tegetDoldur(h, N),
+            dik = 0.4 * yum(16, 8, X) * yum(10, 16, hd) * yum(42, 32, hd),
+            c = Math.cos(ta),
+            w = Math.sin(ta),
+            ak = R() < Math.min(0.06, soluk),
+            u2 = R(),
+            parlak = !ak && R() < G.parlak * kenar,
+            kahve =
+              !ak && R() < G.kahve[0] + (G.kahve[1] - G.kahve[0]) * Math.max(alt, 0.8 * kenar);
+          const bol = (q: number[], k: number[], l: number[], u: number): number =>
+              (1 - alt) * ((1 - kenar) * (q[0] + q[1] * u) + kenar * (k[0] + k[1] * u)) +
+              alt * (l[0] + l[1] * u),
+            u7 = R() ** 1.45,
+            L0 = nokta1
+              ? 0.2 + 0.25 * u7
+              : tp > 1 - G.dag[1] * (1 - sikl)
+                ? 2 + 1.2 * u7
+                : bol(G.boy, G.hboy, G.aboy, u7),
+            D = bol(G.cap, G.hcap, G.acap, R() ** 1.2) * (kahve ? 0.86 : 1) * (1 - 0.2 * sikl),
+            L = L0 * (1 - 0.2 * agz) * (0.72 + 0.56 * R()) * (ak ? 0.8 : 1);
+          Y.push({
+            yuva: 0,
+            m: L > 2.6 ? 5 : L > 1.3 ? 4 : 3,
+            k: [
+              i,
+              b,
+              yon([c * H[0] - w * H[1], w * H[0] + c * H[1], H[2] + tb]),
+              yari(
+                kis(
+                  (1 - alt) * (0.3 + 0.16 * kenar + dik + (ak ? 0.1 : 0)) +
+                    alt * 0.17 +
+                    (nokta1 ? 0.45 : 0) +
+                    (0.08 + 0.08 * kenar) * gs(),
+                  0.08,
+                  0.95,
+                ),
+                0,
+              ),
+              yari(L, (D * (ak ? 0.9 : 1)) / 2),
+              yari((-150 * R() * L0) / L, (1e3 * G.yay * gs()) / Math.max(L, 0.8)),
+              ak
+                ? yari(0.07 + 0.08 * u2, 0)
+                : kahve
+                  ? yari(1.5 + 0.9 * u2, 0.02)
+                  : yari(2 + 2.6 * u2, -0.03),
+              (TUR.sakal | zar()) >>> 0,
+              /* çıkış yaşı, bıyık, köşe (kil.wgsl telAl) */ (Math.round(
+                255 * ((s0 + (22.5 - s0) * CR7() ** us - 8) / 16),
+              ) |
+                (Math.round(255 * bi7) << 8) |
+                (Math.round(255 * ko7) << 16)) >>>
+                0,
+              yari(boyut, 0.04),
+              0,
+              ak ? 3 : parlak ? 7 : 2,
+            ],
+          });
+        }
+      },
+    );
   }
-  /* yuva: önce 24'ün kendi telleri; yetmezse 24'te hiç çizilmeyen kökler de (sıra 90'a dek boş) */ const yer = Y.length <= asil.length ? asil : kat, cokluk = Math.min(1, (0.9 * yer.length) / Y.length), y24 = (cokluk >= 1 ? Y : Y.filter((_, j) => (j * 0.61803399) % 1 < cokluk)).sort((p, q) => q.m - p.m) /* boş yuva önce uzun tele: kavisi görünsün */; y24.forEach((q, j) => { q.yuva = yer[Math.floor((j * yer.length) / y24.length)]; }); return { kok: { ...T.kok, sayi: n }, tel, nokta, parca, yakin: yuvala(tel, kat, y24, YAKINTUR.sakal24) };
+  /* yuva: önce 24'ün kendi telleri; yetmezse 24'te hiç çizilmeyen kökler de (sıra 90'a dek boş) */ const yer =
+      Y.length <= asil.length ? asil : kat,
+    cokluk = Math.min(1, (0.9 * yer.length) / Y.length),
+    y24 = (cokluk >= 1 ? Y : Y.filter((_, j) => (j * 0.61803399) % 1 < cokluk)).sort(
+      (p, q) => q.m - p.m,
+    ); /* boş yuva önce uzun tele: kavisi görünsün */
+  y24.forEach((q, j) => {
+    q.yuva = yer[Math.floor((j * yer.length) / y24.length)];
+  });
+  return {
+    kok: { ...T.kok, sayi: n },
+    tel,
+    nokta,
+    parca,
+    yakin: yuvala(tel, kat, y24, YAKINTUR.sakal24),
+  };
 }
 /** ERGENİN SAKALI: telin çıktığı iç yaş = [başlangıç, üs] ile 22,5'e dek dağılır. Önce bıyığın köşeleri, sonra ortası, çene ucu, favori, yanak ve hat, en son boyun (yas.wgsl'deki eşi: `cikis`). */
-const cikis = (x: number, y: number, hd: number): [number, number, number, number] => { const X = Math.abs(x), bi = yum(-61, -56, y) * yum(44, 38, X), ko = bi * yum(9, 21, X), uc = yum(33, 25, X) * (1 - bi), fv = yum(52, 60, X) * yum(-64, -50, y), k = (a: number, b: number, t: number): number => a + (b - a) * t; return [k(k(k(k(16.8, 15.2, fv), 13.4, uc), 12.9 - 0.8 * ko, bi), 17.6, yum(-1, -7, hd) * (1 - bi)), k(0.62, 1.3, bi), bi, ko]; };
+const cikis = (x: number, y: number, hd: number): [number, number, number, number] => {
+  const X = Math.abs(x),
+    bi = yum(-61, -56, y) * yum(44, 38, X),
+    ko = bi * yum(9, 21, X),
+    uc = yum(33, 25, X) * (1 - bi),
+    fv = yum(52, 60, X) * yum(-64, -50, y),
+    k = (a: number, b: number, t: number): number => a + (b - a) * t;
+  return [
+    k(k(k(k(16.8, 15.2, fv), 13.4, uc), 12.9 - 0.8 * ko, bi), 17.6, yum(-1, -7, hd) * (1 - bi)),
+    k(0.62, 1.3, bi),
+    bi,
+    ko,
+  ];
+};
 /** Genç listenin başındaki saç telleri (kalanı kaş). */
-export const gencSac = (b?: Teller): number => { let n = 0; if (b) while (n < b.kok.sayi && (b.tel[n * KELIME + 7] & 255) === TUR.sac) n++; return n; };
-/** Genç teller de varken katmandaki parça numarası 20 bit (kil.wgsl `kimlikBit`). */ export const PARCA_SON = 1 << 20;
+export const gencSac = (b?: Teller): number => {
+  let n = 0;
+  if (b) while (n < b.kok.sayi && (b.tel[n * KELIME + 7] & 255) === TUR.sac) n++;
+  return n;
+};
+/** Genç teller de varken katmandaki parça numarası 20 bit (kil.wgsl `kimlikBit`). */ export const PARCA_SON =
+  1 << 20;
 /** Parça sınırı dolarsa genç saçtan eşit aralıkla tel eksiltir: biçim değişip tel sayısı artınca sayfa açılmaz hâle gelmesin. Yer varsa liste aynen döner. */
 export function sigdir(b: Teller | undefined, yer: number): Teller | undefined {
-  if (!b || b.parca.length <= yer) return b; const s = gencSac(b); let sp = 0; for (let i = 0; i < s; i++) sp += ((b.tel[i * KELIME + 7] >>> 8) & 255) - 1; /* telin GERÇEK parça sayısı (3 ya da 5); 2 varsayılırken hafif kipte genç saçın hepsi siliniyordu */ const pay = (b.parca.length - Math.max(0, yer)) / Math.max(1, sp) + 0.01, al: number[] = []; for (let i = 0; i < b.kok.sayi; i++) if (i >= s || (i * 0.61803399) % 1 >= pay) al.push(i);
-  const tel = new Uint32Array(al.length * KELIME), nokta: number[] = [], parca: number[] = []; al.forEach((i, j) => { tel.set(b.tel.subarray(i * KELIME, (i + 1) * KELIME), j * KELIME); tel[j * KELIME + 8] = (nokta.length | (tel[j * KELIME + 8] & ~0x1fffff)) >>> 0; const m = (tel[j * KELIME + 7] >>> 8) & 255; for (let e = 0; e < m; e++) { if (e < m - 1) parca.push(nokta.length); nokta.push((j | (e << 20) | (m << 26)) >>> 0); } });
-  return { kok: { ...b.kok, sayi: al.length }, tel, nokta: new Uint32Array(nokta), parca: new Uint32Array(parca), ...(b.yakin ? { yakin: b.yakin } : {}) };
+  if (!b || b.parca.length <= yer) return b;
+  const s = gencSac(b);
+  let sp = 0;
+  for (let i = 0; i < s; i++) sp += ((b.tel[i * KELIME + 7] >>> 8) & 255) - 1;
+  /* telin GERÇEK parça sayısı (3 ya da 5); 2 varsayılırken hafif kipte genç saçın hepsi siliniyordu */ const pay =
+      (b.parca.length - Math.max(0, yer)) / Math.max(1, sp) + 0.01,
+    al: number[] = [];
+  for (let i = 0; i < b.kok.sayi; i++) if (i >= s || (i * 0.61803399) % 1 >= pay) al.push(i);
+  const tel = new Uint32Array(al.length * KELIME),
+    nokta: number[] = [],
+    parca: number[] = [];
+  al.forEach((i, j) => {
+    tel.set(b.tel.subarray(i * KELIME, (i + 1) * KELIME), j * KELIME);
+    tel[j * KELIME + 8] = (nokta.length | (tel[j * KELIME + 8] & ~0x1fffff)) >>> 0;
+    const m = (tel[j * KELIME + 7] >>> 8) & 255;
+    for (let e = 0; e < m; e++) {
+      if (e < m - 1) parca.push(nokta.length);
+      nokta.push((j | (e << 20) | (m << 26)) >>> 0);
+    }
+  });
+  return {
+    kok: { ...b.kok, sayi: al.length },
+    tel,
+    nokta: new Uint32Array(nokta),
+    parca: new Uint32Array(parca),
+    ...(b.yakin ? { yakin: b.yakin } : {}),
+  };
 }
 /** Genç telleri asıl listenin ardına dizer (numaralar kayar); tel tablosunun kuyruğunda yakın biçimler durur (yakin.ts). */
-export function ardina(a: Teller, b?: Teller): Pick<Teller, 'tel' | 'nokta' | 'parca'> & { sayi: number } {
-  const n = a.kok.sayi, y1 = a.yakin ?? new Uint32Array(0); if (!b) return { tel: kuyruk(a.tel, [y1], YAS58), nokta: a.nokta, parca: a.parca, sayi: n }; const nn = a.nokta.length, bir = (x: Uint32Array, y: Uint32Array, ek: number): Uint32Array => { const z = new Uint32Array(x.length + y.length); z.set(x); for (let i = 0; i < y.length; i++) z[x.length + i] = y[i] + ek; return z; }, tel = bir(a.tel, b.tel, 0); for (let i = a.tel.length + 8; i < tel.length; i += KELIME) { tel[i] += nn; if (((tel[i] >>> YBIT) & 7) === YAKINTUR.sakal24 && tel[i + 2] >>> 16) tel[i + 2] += (y1.length / KELIME) << 16; } return { tel: kuyruk(tel, [y1, b.yakin ?? new Uint32Array(0)], YAS58), nokta: bir(a.nokta, b.nokta, n), parca: bir(a.parca, b.parca, nn), sayi: n + b.kok.sayi };
+export function ardina(
+  a: Teller,
+  b?: Teller,
+): Pick<Teller, 'tel' | 'nokta' | 'parca'> & { sayi: number } {
+  const n = a.kok.sayi,
+    y1 = a.yakin ?? new Uint32Array(0);
+  if (!b) return { tel: kuyruk(a.tel, [y1], YAS58), nokta: a.nokta, parca: a.parca, sayi: n };
+  const nn = a.nokta.length,
+    bir = (x: Uint32Array, y: Uint32Array, ek: number): Uint32Array => {
+      const z = new Uint32Array(x.length + y.length);
+      z.set(x);
+      for (let i = 0; i < y.length; i++) z[x.length + i] = y[i] + ek;
+      return z;
+    },
+    tel = bir(a.tel, b.tel, 0);
+  for (let i = a.tel.length + 8; i < tel.length; i += KELIME) {
+    tel[i] += nn;
+    if (((tel[i] >>> YBIT) & 7) === YAKINTUR.sakal24 && tel[i + 2] >>> 16)
+      tel[i + 2] += (y1.length / KELIME) << 16;
+  }
+  return {
+    tel: kuyruk(tel, [y1, b.yakin ?? new Uint32Array(0)], YAS58),
+    nokta: bir(a.nokta, b.nokta, n),
+    parca: bir(a.parca, b.parca, nn),
+    sayi: n + b.kok.sayi,
+  };
 }
 
 /** Yön alanı WGSL'e: `akis<yaş>(p)` → [teğete yakın yön, deriyle açı rad]. */
-const akisKod = (yas: number, L: number[][]): string => { const f = (v: number): string => v.toFixed(3); return `const AY${yas} = array<vec4f, ${L.length}>(${L.map((r) => `vec4f(${f(r[0])}, ${f(r[1])}, ${f(r[2])}, ${f((r[6] * Math.PI) / 180)})`).join(', ')}); const AH${yas} = array<vec3f, ${L.length}>(${L.map((r) => `vec3f(${f(r[3])}, ${f(r[4])}, ${f(r[5])})`).join(', ')});
-fn akis${yas}(p: vec3f) -> vec4f { var t = vec4f(0.0); var a = 1e-9; for (var i = 0; i < ${L.length}; i++) { let q = AY${yas}[i]; let d = p - q.xyz; let w = exp(-dot(d, d) / 392.0); t += w * vec4f(AH${yas}[i], q.w); a += w; } return t / a; }`; };
+const akisKod = (yas: number, L: number[][]): string => {
+  const f = (v: number): string => v.toFixed(3);
+  return `const AY${yas} = array<vec4f, ${L.length}>(${L.map((r) => `vec4f(${f(r[0])}, ${f(r[1])}, ${f(r[2])}, ${f((r[6] * Math.PI) / 180)})`).join(', ')}); const AH${yas} = array<vec3f, ${L.length}>(${L.map((r) => `vec3f(${f(r[3])}, ${f(r[4])}, ${f(r[5])})`).join(', ')});
+fn akis${yas}(p: vec3f) -> vec4f { var t = vec4f(0.0); var a = 1e-9; for (var i = 0; i < ${L.length}; i++) { let q = AY${yas}[i]; let d = p - q.xyz; let w = exp(-dot(d, d) / 392.0); t += w * vec4f(AH${yas}[i], q.w); a += w; } return t / a; }`;
+};
 /** Yaş geçişi (UCPAY: ışığa çıkan uç payı, GOLPAY: tepedeki öz gölge). Uzunluklar mm, yaşlar yıl. `u(k)`: telin değişmeyen zarları. */
 export const YAS_WGSL = /* wgsl */ `
 /** 24'ün saçı. TUT24: öbek mm, uçta birleşme. ACI24: öbeğin yön sapması rad (tepe, yan), tek telinki. BOY24K: tepede taban ve tek telin boy çarpanı. KIV24: öbeğin ve tek telin yana kıvrımı rad, tek telin dikliği ve öne kapanması rad. KAT24: tepede tabaka mm. PAR24: öbek parlaklığı (en az, en çok), taban ve tek tel çarpanı. */ const TUT24 = vec2f(2.3, 0.08); const ACI24 = vec3f(0.24, 0.18, 0.36); const BOY24K = vec2f(1.15, 1.05); const KIV24 = vec4f(0.3, 0.7, 0.05, 0.4); const KAT24 = 4.0; const PAR24 = vec4f(0.95, 1.2, 1.0, 0.85); /** önün ortasında akış izleyicinin sağına (adamın soluna) yatar: payı (hedefte iki bakışta da yatayın 6–9° altında) */ const DON24 = 0.5; /** ince demet: aralığı mm, uçta birleşme, parlaklık farkı */ const DEMET24 = vec3f(1.2, 0.1, 0.2); /** tepede dik duran tel payı (silüetin ucu), kalınlık çarpanı */ const DIK24 = vec2f(0.12, 0.85); /** alnın üstü, tepe, yan: parlaklık çarpanı */ const BOLGE24 = vec3f(0.95, 1.58, 0.9); /** ışıktan uzak yanın (adamın sağı) ve kulak üstünün kısılan payı */ const SOL24 = vec2f(0.38, 0.42);
@@ -426,20 +1765,395 @@ fn gencPay(k: f32, s: f32) -> f32 { return mix(k, mix(0.35 * (1.0 - D.c8), k, s)
 @compute @workgroup_size(8, 8) fn tauYas(@builtin(global_invocation_id) g: vec3u) { let c = textureLoad(asil, g.xy, 0); let m = textureSampleLevel(maske, orn, (vec2f(g.xy) + 0.5) / vec2f(textureDimensions(asil)), 0.0); textureStore(cikis, g.xy, vec4f(c.r * gencPay(D.tau, smoothstep(0.15, 0.9, dip((vec2f(g.xy) + 0.5) / vec2f(textureDimensions(asil)), m.a))) + 1.5 * smoothstep(0.04, 0.95, dip((vec2f(g.xy) + 0.5) / vec2f(textureDimensions(asil)), m.a)) * min(D.gdip, 1.0) + 0.12 * kenarKul((vec2f(g.xy) + 0.5) / vec2f(textureDimensions(asil)), m.a), mix(mix(c.g, 0.93, D.ak), 0.02, max(D.c8, smoothstep(0.08, 0.45, dip((vec2f(g.xy) + 0.5) / vec2f(textureDimensions(asil)), m.a))) * min(D.gdip, 1.0)) /* 58'in ak saçının geçirdiği ışık şakakta mavi-gri parlıyordu: seyrek yerde de söner */, c.ba)); }`;
 /** 24'ün alın kenarında derinin külü: yayılma (teksel, 3,1 mm). Hedefte deri yalnız son 4 mm'de koyulur, 7 mm ötesi açıktır (ışın ölçüsü, 25.12): geniş kül gri leke oluyordu. */ const KENARYAY = 1.7;
 /** Yaşın deri payları: [sakal dibi, kaş dibi, saç gölgesi, saçın aklığı, saçlı derinin grisi]. */
-export const deriPay = (yas: number): number[] => { const w = yasAgirlik(yas), t = (a: number, b: number, c: number, d: number): number => a * w[0] + b * w[1] + c * w[2] + d * w[3], g1 = yas > 24 && yas < 58 ? Math.min(w[1], kis((55 - yas) / 28, 0, 1) ** 2.2) : w[1], ts = (a: number, b: number, c: number, d: number): number => a * w[0] + b * g1 + c * (w[2] + w[1] - g1) + d * w[3] /* saçın gölgesi ve boyası: kalan genç tel kadar (42–50'de tepede kızıl leke kalıyordu) */; return [t(0, 0.1, 1, 0.06) * yum(16, 23.5, yas), t(0.9, 0.85, 1, 0.06), ts(2.2, 2.6, 1, 0), t(0, 0, 0, 0.75), ts(2.3, 2.0, 1, 0), ts(0.92, 0.95, 0, 0), w[0] / Math.max(1e-6, w[0] + w[1]), 0.055 * w[1] * yum(16, 23.5, yas) + 0.16 * w[3], 0.42 * w[3], 0, 0, 0]; };
+export const deriPay = (yas: number): number[] => {
+  const w = yasAgirlik(yas),
+    t = (a: number, b: number, c: number, d: number): number =>
+      a * w[0] + b * w[1] + c * w[2] + d * w[3],
+    g1 = yas > 24 && yas < 58 ? Math.min(w[1], kis((55 - yas) / 28, 0, 1) ** 2.2) : w[1],
+    ts = (a: number, b: number, c: number, d: number): number =>
+      a * w[0] +
+      b * g1 +
+      c * (w[2] + w[1] - g1) +
+      d *
+        w[3]; /* saçın gölgesi ve boyası: kalan genç tel kadar (42–50'de tepede kızıl leke kalıyordu) */
+  return [
+    t(0, 0.1, 1, 0.06) * yum(16, 23.5, yas),
+    t(0.9, 0.85, 1, 0.06),
+    ts(2.2, 2.6, 1, 0),
+    t(0, 0, 0, 0.75),
+    ts(2.3, 2.0, 1, 0),
+    ts(0.92, 0.95, 0, 0),
+    w[0] / Math.max(1e-6, w[0] + w[1]),
+    0.055 * w[1] * yum(16, 23.5, yas) + 0.16 * w[3],
+    0.42 * w[3],
+    0,
+    0,
+    0,
+  ];
+};
 /** Sakal ve kaş telinin düştüğü yer (128² rgba8, 1 texel yayık); a: genç saç köklerinin sıklığı (24'ün çizgisi). İkinci yarısı aynı harita, a'sı 8'in çizgisiyle: tek harita ikisinin ortak yerini alınca çocuğun alın köşesinde saçın altı çıplak kalıyordu. */
-/** 24'ün sakal gölgesi haritası: sıklıkla doyar (tavan, 255'e göre hız); çene hattı 0,69, bıyık 0,54, boyun 0,33. */ const SAKALGOLGE = [0.85, 1.6];
-/** YAS_WGSL `gurultu`nun eşi: harita telin girintisini izlesin. */ const rastJ = (x: number): number => { let h = (Math.imul(x, 747796405) + 2891336453) >>> 0; h = Math.imul(((h >>> ((h >>> 28) + 4)) ^ h) >>> 0, 277803737) >>> 0; return (((h >>> 22) ^ h) >>> 0) / 4294967296; };
-const gurultuJ = (p: number[], b: number, k: number): number => { const q = p.map((v) => v / b + k), i = q.map(Math.floor), w = q.map((v, a) => { const f = v - i[a]; return f * f * (3 - 2 * f); }); let t = 0; for (let j = 0; j < 8; j++) { const c = [j & 1, (j >> 1) & 1, j >> 2], [x, y, z] = c.map((v, a) => i[a] + v + 512); t += (c[0] ? w[0] : 1 - w[0]) * (c[1] ? w[1] : 1 - w[1]) * (c[2] ? w[2] : 1 - w[2]) * rastJ((Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) >>> 0); } return 2 * t - 1; };
-/** 8'in öbür şakağındaki açık kuşak (YAS_WGSL SAK8): altındaki deri saç altı gibi kararmaz. */ const kus8 = (x: number, y: number, z: number): number => x > -28 || y < 22 || y > 106 || z < 5 ? 0 : yum(28, 40, -x) * yum(22, 36, y) * yum(106, 96, y) * yum(-10, 26, z - 25 - 4 * Math.exp(-(((y - 62) / 16) ** 2)) - 6 * gurultuJ([x, y, z], 12, 87) - 4 * gurultuJ([x, y, z], 4.5, 13));
+/** 24'ün sakal gölgesi haritası: sıklıkla doyar (tavan, 255'e göre hız); çene hattı 0,69, bıyık 0,54, boyun 0,33. */ const SAKALGOLGE =
+  [0.85, 1.6];
+/** YAS_WGSL `gurultu`nun eşi: harita telin girintisini izlesin. */ const rastJ = (
+  x: number,
+): number => {
+  let h = (Math.imul(x, 747796405) + 2891336453) >>> 0;
+  h = Math.imul(((h >>> ((h >>> 28) + 4)) ^ h) >>> 0, 277803737) >>> 0;
+  return (((h >>> 22) ^ h) >>> 0) / 4294967296;
+};
+const gurultuJ = (p: number[], b: number, k: number): number => {
+  const q = p.map((v) => v / b + k),
+    i = q.map(Math.floor),
+    w = q.map((v, a) => {
+      const f = v - i[a];
+      return f * f * (3 - 2 * f);
+    });
+  let t = 0;
+  for (let j = 0; j < 8; j++) {
+    const c = [j & 1, (j >> 1) & 1, j >> 2],
+      [x, y, z] = c.map((v, a) => i[a] + v + 512);
+    t +=
+      (c[0] ? w[0] : 1 - w[0]) *
+      (c[1] ? w[1] : 1 - w[1]) *
+      (c[2] ? w[2] : 1 - w[2]) *
+      rastJ((Math.imul(x, 73856093) ^ Math.imul(y, 19349663) ^ Math.imul(z, 83492791)) >>> 0);
+  }
+  return 2 * t - 1;
+};
+/** 8'in öbür şakağındaki açık kuşak (YAS_WGSL SAK8): altındaki deri saç altı gibi kararmaz. */ const kus8 =
+  (x: number, y: number, z: number): number =>
+    x > -28 || y < 22 || y > 106 || z < 5
+      ? 0
+      : yum(28, 40, -x) *
+        yum(22, 36, y) *
+        yum(106, 96, y) *
+        yum(
+          -10,
+          26,
+          z -
+            25 -
+            4 * Math.exp(-(((y - 62) / 16) ** 2)) -
+            6 * gurultuJ([x, y, z], 12, 87) -
+            4 * gurultuJ([x, y, z], 4.5, 13),
+        );
 const MASKE = new WeakMap<Teller, Uint8Array<ArrayBuffer>>();
 /** Maskeyi kare aralarında hazırlar (dönen işlev en çok `ms` çalışır; false: bitti). Yapılmazsa `yasMaske` ilk yaş adımında hepsini birden hesaplar (~0,2 sn). */
-export function yasMaskeHazirla(T: Teller, kafa: Pick<Kafa, 'uv' | 'ucgen' | 'konum'>): (ms: number) => boolean { const it = maskeIsi(T, kafa); return (ms) => { if (MASKE.has(T)) return false; const t = performance.now(); do { const r = it.next(); if (r.done) { MASKE.set(T, r.value); return false; } } while (performance.now() - t < ms); return true; }; }
-export function yasMaske(T: Teller, kafa: Pick<Kafa, 'uv' | 'ucgen' | 'konum'>, n = 128): Uint8Array<ArrayBuffer> { const h = n === 128 ? MASKE.get(T) : undefined; if (h) return h; const it = maskeIsi(T, kafa, n); let r = it.next(); while (!r.done) r = it.next(); return r.value; }
-function* maskeIsi(T: Teller, kafa: Pick<Kafa, 'uv' | 'ucgen' | 'konum'>, n = 128): Generator<undefined, Uint8Array<ArrayBuffer>, undefined> { let adimNo = 0; const m = new Uint8Array(8 * n * n); for (let i = 0; i < T.kok.sayi; i++) { if ((i & 8191) === 8191) yield; const q = T.kok.tur[i] === TUR.sakal ? 0 : T.kok.tur[i] === TUR.kas ? 1 : T.kok.tur[i] === TUR.sac ? 2 : 3; if (q > 2) continue; const x = Math.floor(T.kok.uv[2 * i] * n), y = Math.floor(T.kok.uv[2 * i + 1] * n); for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (x + a >= 0 && x + a < n && y + b >= 0 && y + b < n) m[4 * ((y + b) * n + x + a) + q] = 255; }
-  const G = T.genc, s = gencSac(G), D = new Float32Array(n * n), D8 = new Float32Array(n * n), /** açık kuşağın payı (kus8): sıklık haritayı doyurduğu için sonradan çarpılır */ S24 = new Float32Array(n * n), T24 = new Float32Array(n * n), acik24 = (x: number, y: number, z: number): number => { const w = yum(38, 50, Math.abs(x)) * yum(8, 18, y) * yum(-22, -8, z); return w ? w * (1 - yum(2, 22, sakakIcJ(x, y, z)) ** 1.5) : 0; } /* şakağın kenarında (24) deri telle birlikte koyulur */, F8 = new Float32Array(n * n), W8 = new Float32Array(n * n), Ds = new Float32Array(n * n), /** alnın üstünde ve köşesinde saçlı yer: yayılıp derinin kenar külüne döner */ Dk = new Float32Array(n * n), onu_ = (y: number, z: number): number => yum(66, 76, y) * yum(-4, 10, z); if (G) for (let i = s; i < G.kok.sayi; i++) { if ((i & 1023) === 1023) yield; const w = i * KELIME; if ((G.tel[w + 7] & 255) !== TUR.sakal || G.tel[w + 11] < 2) continue; const u = G.tel[w], b1 = (G.tel[w + 1] & 0xffff) / 65535, b2 = (G.tel[w + 1] >>> 16) / 65535, k = [0, 1, 2].map((q) => 2 * kafa.ucgen[3 * u + q]), [X0, Y0] = [0, 1].map((e) => Math.floor(n * ((1 - b1 - b2) * kafa.uv[k[0] + e] + b1 * kafa.uv[k[1] + e] + b2 * kafa.uv[k[2] + e]))); for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) if (X0 + a >= 0 && X0 + a < n && Y0 + b >= 0 && Y0 + b < n) Ds[(Y0 + b) * n + X0 + a] += Math.exp(-(a * a + b * b) / 2); } if (G) for (let i = 0; i < s; i++) { if ((i & 1023) === 1023) yield; const u = G.tel[i * KELIME], w = G.tel[i * KELIME + 1], b1 = (w & 0xffff) / 65535, b2 = (w >>> 16) / 65535, k = [0, 1, 2].map((q) => 2 * kafa.ucgen[3 * u + q]), y = [0, 1].map((e) => n * ((1 - b1 - b2) * kafa.uv[k[0] + e] + b1 * kafa.uv[k[1] + e] + b2 * kafa.uv[k[2] + e])), [c8, c24] = new Float16Array(G.tel.buffer, G.tel.byteOffset + 4 * (i * KELIME + 11), 2), yk = 1 - 0.88 * yum(40, 54, Math.abs(1000 * kafa.konum[3 * kafa.ucgen[3 * u]])) * (1 - yum(70, 92, 1000 * kafa.konum[3 * kafa.ucgen[3 * u] + 1])) /* yanda kesim kısa: altındaki deri büsbütün kararmaz */, ys = yum(40, 54, Math.abs(1000 * kafa.konum[3 * kafa.ucgen[3 * u]])), q3 = [0, 1, 2].map((e) => 1000 * ((1 - b1 - b2) * kafa.konum[3 * kafa.ucgen[3 * u] + e] + b1 * kafa.konum[3 * kafa.ucgen[3 * u + 1] + e] + b2 * kafa.konum[3 * kafa.ucgen[3 * u + 2] + e])), kf8 = kus8(q3[0], q3[1], q3[2]), a24 = acik24(q3[0], q3[1], q3[2]), kn = c24 < 30 && q3[2] > 0 && ys < 1 ? 1 - ys : 0 /* yalnız alın çizgisi */, g8 = kn ? kn * (1.6 + 5.5 * gurultuJ(q3, 11, 5) + 3.5 * gurultuJ(q3, 4.5, 19)) : 0, g24 = kn ? kn * (2.8 * gurultuJ(q3, 13, 17) + 1.4 * gurultuJ(q3, 4.5, 19)) /* YAS_WGSL DAL24 ile aynı dalga: telsiz girintide deri koyu kalmaz */ : 0, ge = yum(34, 46, Math.abs(q3[0])) * 6 * yum(68, 86, q3[1]) * yum(110, 96, q3[1]), y24 = yum(66, 78, q3[1]), gk = ge / 10, k8 = (1 - 0.5 * (1 - yk)) * yum(8 - 4 * ys + 2 * gk, 31 - 5 * ys + 6 * gk, c8 + g8 - ge - 2 * (1 - ys)) ** (1 + 1.2 * ys) /* sıklık haritayı hemen doyuruyor: üs olmayınca yanda koyuluk 3 mm'de açılıp kesik kenar çiziyordu */, k24 = (1 - 0.6 * (1 - yk)) * ((1 - y24) * yum(5 + ys, 21.5 + 7 * ys, c24) + y24 * yum(9 + 0.1 * ys, 38 - 10 * ys, c24 + g24)) /* çizginin içinde kalan tel: gölge telsiz deriye taşmasın */; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const X = Math.floor(y[0]) + a, Y = Math.floor(y[1]) + b; if (X >= 0 && X < n && Y >= 0 && Y < n) { const e = Math.exp(-(a * a + b * b) / 3); D[Y * n + X] += k24 * e; Dk[Y * n + X] += e * onu_(q3[1], q3[2]) * yum(3, 12, c24); D8[Y * n + X] += k8 * e; F8[Y * n + X] += kf8 * e; S24[Y * n + X] += a24 * e; T24[Y * n + X] += e; W8[Y * n + X] += e; } } }
-  for (let i = 0; i < T.kok.sayi; i++) if (T.kok.tur[i] === TUR.sac && T.kok.cap[i] > 30) { if (!(++adimNo & 31)) yield; /* sırayla sayılır: numaraya bakınca aradaki öbür kıllar nefesi yutuyor, tek parça 85 ms'yi buluyordu */ const v = 3 * kafa.ucgen[3 * T.kok.ucgen[i]], [px, py, pz] = [0, 1, 2].map((e) => 1000 * kafa.konum[v + e]), w58 = (pz > 0 && py < 88 ? 1 - yum(34, 52, Math.abs(px)) * (1 - yum(0, 20, gencOnu(px, py) + 3 - pz)) : 1) * (pz < -20 ? yum(-72, -10, py) : 1) /* şakak ve ense kenarında teller seyrek: deri kararmaz */, X0 = Math.floor(T.kok.uv[2 * i] * n), Y0 = Math.floor(T.kok.uv[2 * i + 1] * n), Xa = Math.abs(px), sl = 0, ge = (6 + 5 * sl) * yum(68 - 12 * sl, 86 - 12 * sl, py) * yum(110, 96, py), ic0 = gencOnu(px, py) + 3 - pz, kf8 = kus8(px, py, pz), a24 = acik24(px, py, pz), w8 = w58 * (1 - yum(30 - 12 * sl, 44 - 14 * sl, Xa) * yum(46 - 14 * sl, 60 - 14 * sl, py) * yum(114, 100, py) * yum(-60, -30, pz) /* karar çizgiye uzaklığın: dar z geçidi dik kenar kesiyordu */ * (1 - yum(0, 24, ic0 - 0.6 * ge) ** 2)), w24 = w58 * (1 - yum(22, 34, Xa) * yum(74, 86, py) * yum(114, 100, py) * yum(8, 22, pz) * (1 - yum(4, 18, ic24(px, py, pz)))) /* köşede gölge saçla birlikte yumuşak başlar: 2 mm'de siyaha çıkıp kama gibi duruyordu */; for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) { const X = X0 + a, Y = Y0 + b; if (X >= 0 && X < n && Y >= 0 && Y < n) { const e = Math.exp(-(a * a + b * b) / 3); D[Y * n + X] += w24 * e; Dk[Y * n + X] += e * onu_(py, pz) * (w24 > 0.4 ? 1 : 0); D8[Y * n + X] += w8 * e; F8[Y * n + X] += kf8 * e; S24[Y * n + X] += a24 * e; T24[Y * n + X] += e; W8[Y * n + X] += e; } } }
-  /* 90'da saç kalan yer: YAS_WGSL `tac`ın dışı */ const Dy = new Float32Array(n * n); for (let i = 0; i < T.kok.sayi; i++) if (T.kok.tur[i] === TUR.sac) { if (!(++adimNo & 31)) yield; const v = 3 * kafa.ucgen[3 * T.kok.ucgen[i]], [px, py, pz] = [0, 1, 2].map((e) => 1000 * kafa.konum[v + e]), on = yum(-15, 42, pz), w = (1 - yum(80, 108, py + 14 * on) * (1 - (1 - 0.6 * on) * yum(28, 46, Math.abs(px))) * yum(-78, -44, pz)) * (1 - 0.6 * on) * (1 - yum(34, 52, Math.abs(px)) * yum(8, 22, py) /* gri, kaş kuyruğunun altına taşıyordu */ * yum(104, 88, py) * (1 - yum(2, 27, sacOnu(px, py) - pz))) * (1 - 0.7 * yum(4, -26, pz) * yum(66, 30, py)) /* kulağın arkası zaten gölgede */ * (1 - yum(24, 34, px) * yum(66, 80, py) * (1 - yum(0, 14, 39 - 6 * yum(84, 70, py) - pz))) /* KOSE90: çekilen çizginin önü çıplak deridir */, wt = Math.max(w, 0.55 * yum(84, 113, py)) /* tepede kısa tüyün grisi: hedefte deri kenara 15 mm kala 80'den 65 L*'a iner */; if (wt < 0.05) continue; const X0 = Math.floor(T.kok.uv[2 * i] * n), Y0 = Math.floor(T.kok.uv[2 * i + 1] * n); for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) if (X0 + a >= 0 && X0 + a < n && Y0 + b >= 0 && Y0 + b < n) Dy[(Y0 + b) * n + X0 + a] += wt * Math.exp(-(a * a + b * b) / 3); }
-  yield; { let a: Float32Array = Dk.map((v) => Math.min(1, v / 90)); for (const [dx, dy] of [[1, 0], [0, 1]]) { const b = new Float32Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { let s = 0, w = 0; for (let q = -9; q <= 9; q++) { const x = i + q * dx, z = j + q * dy; if (x < 0 || z < 0 || x >= n || z >= n) continue; const g = Math.exp(-0.5 * (q / KENARYAY) ** 2); s += g * a[z * n + x]; w += g; } b[j * n + i] = s / w; } a = b; yield; } for (let i = 0; i < n * n; i++) { const u = Math.abs((((i % n) + 0.5) / n) * 400 - 200), v = ((Math.floor(i / n) + 0.5) / n) * 400; m[4 * (n * n + i) + 2] = 255 * Math.min(1, 2 * a[i]) * yum(322, 344, v) /* köşenin altında deri hedefte de açık; aşağı uzatınca saçtan kopuk koyu leke oluyor */ * (0.12 + 0.16 * yum(26, 50, u)) /* 0,88 idi: köşede saçtan kopuk, 13 × 8 mm gri-kahve leke duruyordu */; } }
-  for (let i = 0; i < n * n; i++) { m[4 * i + 3] = Math.min(255, 0.8 * D[i]) * (1 - S24[i] / Math.max(T24[i], 1e-6)); m[4 * (n * n + i) + 3] = Math.min(255, 0.8 * D8[i]) * (1 - F8[i] / Math.max(W8[i], 1e-6)); m[4 * (n * n + i)] = 255 * SAKALGOLGE[0] * (1 - Math.exp((-SAKALGOLGE[1] * Ds[i]) / 255)); m[4 * (n * n + i) + 1] = Math.min(255, 0.9 * Dy[i]); } return m; }
-
+export function yasMaskeHazirla(
+  T: Teller,
+  kafa: Pick<Kafa, 'uv' | 'ucgen' | 'konum'>,
+): (ms: number) => boolean {
+  const it = maskeIsi(T, kafa);
+  return (ms) => {
+    if (MASKE.has(T)) return false;
+    const t = performance.now();
+    do {
+      const r = it.next();
+      if (r.done) {
+        MASKE.set(T, r.value);
+        return false;
+      }
+    } while (performance.now() - t < ms);
+    return true;
+  };
+}
+export function yasMaske(
+  T: Teller,
+  kafa: Pick<Kafa, 'uv' | 'ucgen' | 'konum'>,
+  n = 128,
+): Uint8Array<ArrayBuffer> {
+  const h = n === 128 ? MASKE.get(T) : undefined;
+  if (h) return h;
+  const it = maskeIsi(T, kafa, n);
+  let r = it.next();
+  while (!r.done) r = it.next();
+  return r.value;
+}
+function* maskeIsi(
+  T: Teller,
+  kafa: Pick<Kafa, 'uv' | 'ucgen' | 'konum'>,
+  n = 128,
+): Generator<undefined, Uint8Array<ArrayBuffer>, undefined> {
+  let adimNo = 0;
+  const m = new Uint8Array(8 * n * n);
+  for (let i = 0; i < T.kok.sayi; i++) {
+    if ((i & 8191) === 8191) yield;
+    const q =
+      T.kok.tur[i] === TUR.sakal
+        ? 0
+        : T.kok.tur[i] === TUR.kas
+          ? 1
+          : T.kok.tur[i] === TUR.sac
+            ? 2
+            : 3;
+    if (q > 2) continue;
+    const x = Math.floor(T.kok.uv[2 * i] * n),
+      y = Math.floor(T.kok.uv[2 * i + 1] * n);
+    for (let b = -1; b <= 1; b++)
+      for (let a = -1; a <= 1; a++)
+        if (x + a >= 0 && x + a < n && y + b >= 0 && y + b < n)
+          m[4 * ((y + b) * n + x + a) + q] = 255;
+  }
+  const G = T.genc,
+    s = gencSac(G),
+    D = new Float32Array(n * n),
+    D8 = new Float32Array(n * n),
+    /** açık kuşağın payı (kus8): sıklık haritayı doyurduğu için sonradan çarpılır */ S24 =
+      new Float32Array(n * n),
+    T24 = new Float32Array(n * n),
+    acik24 = (x: number, y: number, z: number): number => {
+      const w = yum(38, 50, Math.abs(x)) * yum(8, 18, y) * yum(-22, -8, z);
+      return w ? w * (1 - yum(2, 22, sakakIcJ(x, y, z)) ** 1.5) : 0;
+    } /* şakağın kenarında (24) deri telle birlikte koyulur */,
+    F8 = new Float32Array(n * n),
+    W8 = new Float32Array(n * n),
+    Ds = new Float32Array(n * n),
+    /** alnın üstünde ve köşesinde saçlı yer: yayılıp derinin kenar külüne döner */ Dk =
+      new Float32Array(n * n),
+    onu_ = (y: number, z: number): number => yum(66, 76, y) * yum(-4, 10, z);
+  if (G)
+    for (let i = s; i < G.kok.sayi; i++) {
+      if ((i & 1023) === 1023) yield;
+      const w = i * KELIME;
+      if ((G.tel[w + 7] & 255) !== TUR.sakal || G.tel[w + 11] < 2) continue;
+      const u = G.tel[w],
+        b1 = (G.tel[w + 1] & 0xffff) / 65535,
+        b2 = (G.tel[w + 1] >>> 16) / 65535,
+        k = [0, 1, 2].map((q) => 2 * kafa.ucgen[3 * u + q]),
+        [X0, Y0] = [0, 1].map((e) =>
+          Math.floor(
+            n *
+              ((1 - b1 - b2) * kafa.uv[k[0] + e] + b1 * kafa.uv[k[1] + e] + b2 * kafa.uv[k[2] + e]),
+          ),
+        );
+      for (let b = -2; b <= 2; b++)
+        for (let a = -2; a <= 2; a++)
+          if (X0 + a >= 0 && X0 + a < n && Y0 + b >= 0 && Y0 + b < n)
+            Ds[(Y0 + b) * n + X0 + a] += Math.exp(-(a * a + b * b) / 2);
+    }
+  if (G)
+    for (let i = 0; i < s; i++) {
+      if ((i & 1023) === 1023) yield;
+      const u = G.tel[i * KELIME],
+        w = G.tel[i * KELIME + 1],
+        b1 = (w & 0xffff) / 65535,
+        b2 = (w >>> 16) / 65535,
+        k = [0, 1, 2].map((q) => 2 * kafa.ucgen[3 * u + q]),
+        y = [0, 1].map(
+          (e) =>
+            n *
+            ((1 - b1 - b2) * kafa.uv[k[0] + e] + b1 * kafa.uv[k[1] + e] + b2 * kafa.uv[k[2] + e]),
+        ),
+        [c8, c24] = new Float16Array(G.tel.buffer, G.tel.byteOffset + 4 * (i * KELIME + 11), 2),
+        yk =
+          1 -
+          0.88 *
+            yum(40, 54, Math.abs(1000 * kafa.konum[3 * kafa.ucgen[3 * u]])) *
+            (1 -
+              yum(
+                70,
+                92,
+                1000 * kafa.konum[3 * kafa.ucgen[3 * u] + 1],
+              )) /* yanda kesim kısa: altındaki deri büsbütün kararmaz */,
+        ys = yum(40, 54, Math.abs(1000 * kafa.konum[3 * kafa.ucgen[3 * u]])),
+        q3 = [0, 1, 2].map(
+          (e) =>
+            1000 *
+            ((1 - b1 - b2) * kafa.konum[3 * kafa.ucgen[3 * u] + e] +
+              b1 * kafa.konum[3 * kafa.ucgen[3 * u + 1] + e] +
+              b2 * kafa.konum[3 * kafa.ucgen[3 * u + 2] + e]),
+        ),
+        kf8 = kus8(q3[0], q3[1], q3[2]),
+        a24 = acik24(q3[0], q3[1], q3[2]),
+        kn = c24 < 30 && q3[2] > 0 && ys < 1 ? 1 - ys : 0 /* yalnız alın çizgisi */,
+        g8 = kn ? kn * (1.6 + 5.5 * gurultuJ(q3, 11, 5) + 3.5 * gurultuJ(q3, 4.5, 19)) : 0,
+        g24 = kn
+          ? kn *
+            (2.8 * gurultuJ(q3, 13, 17) +
+              1.4 *
+                gurultuJ(
+                  q3,
+                  4.5,
+                  19,
+                )) /* YAS_WGSL DAL24 ile aynı dalga: telsiz girintide deri koyu kalmaz */
+          : 0,
+        ge = yum(34, 46, Math.abs(q3[0])) * 6 * yum(68, 86, q3[1]) * yum(110, 96, q3[1]),
+        y24 = yum(66, 78, q3[1]),
+        gk = ge / 10,
+        k8 =
+          (1 - 0.5 * (1 - yk)) *
+          yum(8 - 4 * ys + 2 * gk, 31 - 5 * ys + 6 * gk, c8 + g8 - ge - 2 * (1 - ys)) **
+            (1 +
+              1.2 *
+                ys) /* sıklık haritayı hemen doyuruyor: üs olmayınca yanda koyuluk 3 mm'de açılıp kesik kenar çiziyordu */,
+        k24 =
+          (1 - 0.6 * (1 - yk)) *
+          ((1 - y24) * yum(5 + ys, 21.5 + 7 * ys, c24) +
+            y24 *
+              yum(
+                9 + 0.1 * ys,
+                38 - 10 * ys,
+                c24 + g24,
+              )); /* çizginin içinde kalan tel: gölge telsiz deriye taşmasın */
+      for (let b = -2; b <= 2; b++)
+        for (let a = -2; a <= 2; a++) {
+          const X = Math.floor(y[0]) + a,
+            Y = Math.floor(y[1]) + b;
+          if (X >= 0 && X < n && Y >= 0 && Y < n) {
+            const e = Math.exp(-(a * a + b * b) / 3);
+            D[Y * n + X] += k24 * e;
+            Dk[Y * n + X] += e * onu_(q3[1], q3[2]) * yum(3, 12, c24);
+            D8[Y * n + X] += k8 * e;
+            F8[Y * n + X] += kf8 * e;
+            S24[Y * n + X] += a24 * e;
+            T24[Y * n + X] += e;
+            W8[Y * n + X] += e;
+          }
+        }
+    }
+  for (let i = 0; i < T.kok.sayi; i++)
+    if (T.kok.tur[i] === TUR.sac && T.kok.cap[i] > 30) {
+      if (!(++adimNo & 31)) yield;
+      /* sırayla sayılır: numaraya bakınca aradaki öbür kıllar nefesi yutuyor, tek parça 85 ms'yi buluyordu */ const v =
+          3 * kafa.ucgen[3 * T.kok.ucgen[i]],
+        [px, py, pz] = [0, 1, 2].map((e) => 1000 * kafa.konum[v + e]),
+        w58 =
+          (pz > 0 && py < 88
+            ? 1 - yum(34, 52, Math.abs(px)) * (1 - yum(0, 20, gencOnu(px, py) + 3 - pz))
+            : 1) *
+          (pz < -20
+            ? yum(-72, -10, py)
+            : 1) /* şakak ve ense kenarında teller seyrek: deri kararmaz */,
+        X0 = Math.floor(T.kok.uv[2 * i] * n),
+        Y0 = Math.floor(T.kok.uv[2 * i + 1] * n),
+        Xa = Math.abs(px),
+        sl = 0,
+        ge = (6 + 5 * sl) * yum(68 - 12 * sl, 86 - 12 * sl, py) * yum(110, 96, py),
+        ic0 = gencOnu(px, py) + 3 - pz,
+        kf8 = kus8(px, py, pz),
+        a24 = acik24(px, py, pz),
+        w8 =
+          w58 *
+          (1 -
+            yum(30 - 12 * sl, 44 - 14 * sl, Xa) *
+              yum(46 - 14 * sl, 60 - 14 * sl, py) *
+              yum(114, 100, py) *
+              yum(-60, -30, pz) /* karar çizgiye uzaklığın: dar z geçidi dik kenar kesiyordu */ *
+              (1 - yum(0, 24, ic0 - 0.6 * ge) ** 2)),
+        w24 =
+          w58 *
+          (1 -
+            yum(22, 34, Xa) *
+              yum(74, 86, py) *
+              yum(114, 100, py) *
+              yum(8, 22, pz) *
+              (1 -
+                yum(
+                  4,
+                  18,
+                  ic24(px, py, pz),
+                ))); /* köşede gölge saçla birlikte yumuşak başlar: 2 mm'de siyaha çıkıp kama gibi duruyordu */
+      for (let b = -2; b <= 2; b++)
+        for (let a = -2; a <= 2; a++) {
+          const X = X0 + a,
+            Y = Y0 + b;
+          if (X >= 0 && X < n && Y >= 0 && Y < n) {
+            const e = Math.exp(-(a * a + b * b) / 3);
+            D[Y * n + X] += w24 * e;
+            Dk[Y * n + X] += e * onu_(py, pz) * (w24 > 0.4 ? 1 : 0);
+            D8[Y * n + X] += w8 * e;
+            F8[Y * n + X] += kf8 * e;
+            S24[Y * n + X] += a24 * e;
+            T24[Y * n + X] += e;
+            W8[Y * n + X] += e;
+          }
+        }
+    }
+  /* 90'da saç kalan yer: YAS_WGSL `tac`ın dışı */ const Dy = new Float32Array(n * n);
+  for (let i = 0; i < T.kok.sayi; i++)
+    if (T.kok.tur[i] === TUR.sac) {
+      if (!(++adimNo & 31)) yield;
+      const v = 3 * kafa.ucgen[3 * T.kok.ucgen[i]],
+        [px, py, pz] = [0, 1, 2].map((e) => 1000 * kafa.konum[v + e]),
+        on = yum(-15, 42, pz),
+        w =
+          (1 -
+            yum(80, 108, py + 14 * on) *
+              (1 - (1 - 0.6 * on) * yum(28, 46, Math.abs(px))) *
+              yum(-78, -44, pz)) *
+          (1 - 0.6 * on) *
+          (1 -
+            yum(34, 52, Math.abs(px)) *
+              yum(8, 22, py) /* gri, kaş kuyruğunun altına taşıyordu */ *
+              yum(104, 88, py) *
+              (1 - yum(2, 27, sacOnu(px, py) - pz))) *
+          (1 - 0.7 * yum(4, -26, pz) * yum(66, 30, py)) /* kulağın arkası zaten gölgede */ *
+          (1 -
+            yum(24, 34, px) *
+              yum(66, 80, py) *
+              (1 -
+                yum(
+                  0,
+                  14,
+                  39 - 6 * yum(84, 70, py) - pz,
+                ))) /* KOSE90: çekilen çizginin önü çıplak deridir */,
+        wt = Math.max(
+          w,
+          0.55 * yum(84, 113, py),
+        ); /* tepede kısa tüyün grisi: hedefte deri kenara 15 mm kala 80'den 65 L*'a iner */
+      if (wt < 0.05) continue;
+      const X0 = Math.floor(T.kok.uv[2 * i] * n),
+        Y0 = Math.floor(T.kok.uv[2 * i + 1] * n);
+      for (let b = -2; b <= 2; b++)
+        for (let a = -2; a <= 2; a++)
+          if (X0 + a >= 0 && X0 + a < n && Y0 + b >= 0 && Y0 + b < n)
+            Dy[(Y0 + b) * n + X0 + a] += wt * Math.exp(-(a * a + b * b) / 3);
+    }
+  yield;
+  {
+    let a: Float32Array = Dk.map((v) => Math.min(1, v / 90));
+    for (const [dx, dy] of [
+      [1, 0],
+      [0, 1],
+    ]) {
+      const b = new Float32Array(n * n);
+      for (let j = 0; j < n; j++)
+        for (let i = 0; i < n; i++) {
+          let s = 0,
+            w = 0;
+          for (let q = -9; q <= 9; q++) {
+            const x = i + q * dx,
+              z = j + q * dy;
+            if (x < 0 || z < 0 || x >= n || z >= n) continue;
+            const g = Math.exp(-0.5 * (q / KENARYAY) ** 2);
+            s += g * a[z * n + x];
+            w += g;
+          }
+          b[j * n + i] = s / w;
+        }
+      a = b;
+      yield;
+    }
+    for (let i = 0; i < n * n; i++) {
+      const u = Math.abs((((i % n) + 0.5) / n) * 400 - 200),
+        v = ((Math.floor(i / n) + 0.5) / n) * 400;
+      m[4 * (n * n + i) + 2] =
+        255 *
+        Math.min(1, 2 * a[i]) *
+        yum(
+          322,
+          344,
+          v,
+        ) /* köşenin altında deri hedefte de açık; aşağı uzatınca saçtan kopuk koyu leke oluyor */ *
+        (0.12 +
+          0.16 *
+            yum(26, 50, u)); /* 0,88 idi: köşede saçtan kopuk, 13 × 8 mm gri-kahve leke duruyordu */
+    }
+  }
+  for (let i = 0; i < n * n; i++) {
+    m[4 * i + 3] = Math.min(255, 0.8 * D[i]) * (1 - S24[i] / Math.max(T24[i], 1e-6));
+    m[4 * (n * n + i) + 3] = Math.min(255, 0.8 * D8[i]) * (1 - F8[i] / Math.max(W8[i], 1e-6));
+    m[4 * (n * n + i)] = 255 * SAKALGOLGE[0] * (1 - Math.exp((-SAKALGOLGE[1] * Ds[i]) / 255));
+    m[4 * (n * n + i) + 1] = Math.min(255, 0.9 * Dy[i]);
+  }
+  return m;
+}

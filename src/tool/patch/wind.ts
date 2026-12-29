@@ -7,7 +7,7 @@
 import type { AletMetin, KilYama } from '../type.ts';
 import { ISLAKW } from './wet.ts';
 
-const KOD = /* wgsl */`
+const KOD = /* wgsl */ `
 struct Ruzgar { T: vec3f, K: vec3f, don: f32 }
 /** Akış yönüne dönme (T0'a dik yön × açı). on: kirpikte başın önü, ötekilerde kök normali: tel bu düzlemin altına yatmaz. guc: saç ve kaşta tutamın birlikte aldığı yük (tek tel fiziğinin altına inmez). */
 fn ruzgarDon(W0: vec3f, on: vec3f, enAz: f32, T0: vec3f, L: f32, r: f32, pay: f32, yana: f32, guc: f32) -> vec4f {
@@ -51,10 +51,22 @@ fn ruzgar(tur: u32, tek: bool, uc: u32, toh: u32, ort: f32, ust: f32, kok: vec3f
   if (esk) { let h = 0.5 * th; let c = dot(KK, y); return Ruzgar(cos(h) * T0 + sin(h) * y, KK + c * ((cos(h) - 1.0) * y - sin(h) * T0), th); } /* kıvrımı yarıda ters dönen kaş teli kökünden döner */
   let h = select(0.35, 0.0, kirpik) * th; let ch = cos(h); let sh = sin(h); /* kısa tel dibinden de yatar */ return Ruzgar(ch * T0 + sh * y, (KK + b * ((ch - 1.0) * y - sh * T0)) * (1.0 - th / a) + (ch * y - sh * T0) * ((th - h) / max(L, 1e-3)), th);
 }`;
-/** Örtü payı: en alttaki ve en üstteki tel (sık saçta). `RZ_KAL`: fön gidince saçta kalan biçimin payı (kalıntı ~8 sn'de söner). */ const ORTU = 'const RZ_ALT = 0.65; const RZ_UST = 1.0; const RZ_KAL = 0.25;\n';
+/** Örtü payı: en alttaki ve en üstteki tel (sık saçta). `RZ_KAL`: fön gidince saçta kalan biçimin payı (kalıntı ~8 sn'de söner). */ const ORTU =
+  'const RZ_ALT = 0.65; const RZ_UST = 1.0; const RZ_KAL = 0.25;\n';
 const BUL = 'let k = max(length(KK), 1e-3); let U = KK / k;';
 
-export const KIL = (m: AletMetin): KilYama | null => m.hava ? {
-  ad: 'ruzgar', bag: '', kod: m.hava + ISLAKW + ORTU + KOD, gor: '',
-  degis: [{ bul: BUL, koy: `if (havaU.acik > 0.0 && L > select(0.0025, 0.0012, tur == 1u)) { let rzG = saturate(-8.0 * unpack2x16float(q.kume).x); let rzO = sikligi(tur, S.y, BR.x); let rz = ruzgar(tur, tur == 0u && m == 6u && rzG > 0.0, q.ucgen, toh, rzO, ustPayi(rzO, toh, q.ucgen), kok, N, L, r0, T0, KK, esk); T0 = rz.T; KK = rz.K; } ${BUL}` }],
-} : null;
+export const KIL = (m: AletMetin): KilYama | null =>
+  m.hava
+    ? {
+        ad: 'ruzgar',
+        bag: '',
+        kod: m.hava + ISLAKW + ORTU + KOD,
+        gor: '',
+        degis: [
+          {
+            bul: BUL,
+            koy: `if (havaU.acik > 0.0 && L > select(0.0025, 0.0012, tur == 1u)) { let rzG = saturate(-8.0 * unpack2x16float(q.kume).x); let rzO = sikligi(tur, S.y, BR.x); let rz = ruzgar(tur, tur == 0u && m == 6u && rzG > 0.0, q.ucgen, toh, rzO, ustPayi(rzO, toh, q.ucgen), kok, N, L, r0, T0, KK, esk); T0 = rz.T; KK = rz.K; } ${BUL}`,
+          },
+        ],
+      }
+    : null;

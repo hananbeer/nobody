@@ -7,12 +7,44 @@
  */
 import type { AletMetin, KilYama } from '../type.ts';
 
-/** Yamaların ortak değişkeni: telin ıslaklığı, 0 kuru. */ export const ISLAKW = 'var<private> islakW: f32 = 0.0;\n';
+/** Yamaların ortak değişkeni: telin ıslaklığı, 0 kuru. */ export const ISLAKW =
+  'var<private> islakW: f32 = 0.0;\n';
 /** Tutam boyu, mm: 24, 8, 58 ve sonrası, kaş, kirpik; uca varan toplanma; tellerin birleştiği yol, m; saçın ortak yöne dönmesi, tutamdan tutama sapma, kalkıklık, kanca; koyulaşma, 24'ün derinlik payının ondan düştüğü; pürüzün azalması; tutam sırtındaki çizgi; çocuğun payı. */
-export const ISLAK = { sac: 5.5, sac8: 3.6, sac58: 3, /* TERLİ KIR SAÇ (58, 90): deriye yapışmaz, teli okunur; uçları küçük tutamlarda birleşir, dibi koyu, parıltı telin kendi boyunca. [yatma ve ortak yön payı, dibin koyuluğu, tutam çizgisi, pürüz payı] */ terYat: 0.28, terDip: 0.34, terPar: 0.12, terPuruz: 0.3, kas: 2, kirpik: 1.5, kSac: 0.97, bir: 0.008, yon: 0.985, sap: 0.45, kalk: 0.3, kanca: 1.6, kKas: 0.95, kKirpik: 0.9, yat: 0.5, koyu: 0.42, derin: 0.6, puruz: 0.35, parla: 0.5, cocuk: 0.8, es: 0.03, esY: 0.45, esG: 0.16, ana: 1.9, kisa: 5, uzar: 15, yana: 1.3 };
+export const ISLAK = {
+  sac: 5.5,
+  sac8: 3.6,
+  sac58: 3,
+  /* TERLİ KIR SAÇ (58, 90): deriye yapışmaz, teli okunur; uçları küçük tutamlarda birleşir, dibi koyu, parıltı telin kendi boyunca. [yatma ve ortak yön payı, dibin koyuluğu, tutam çizgisi, pürüz payı] */ terYat: 0.28,
+  terDip: 0.34,
+  terPar: 0.12,
+  terPuruz: 0.3,
+  kas: 2,
+  kirpik: 1.5,
+  kSac: 0.97,
+  bir: 0.008,
+  yon: 0.985,
+  sap: 0.45,
+  kalk: 0.3,
+  kanca: 1.6,
+  kKas: 0.95,
+  kKirpik: 0.9,
+  yat: 0.5,
+  koyu: 0.42,
+  derin: 0.6,
+  puruz: 0.35,
+  parla: 0.5,
+  cocuk: 0.8,
+  es: 0.03,
+  esY: 0.45,
+  esG: 0.16,
+  ana: 1.9,
+  kisa: 5,
+  uzar: 15,
+  yana: 1.3,
+};
 const s = (x: number): string => x.toFixed(4);
 
-const KOD = (a: typeof ISLAK): string => /* wgsl */`
+const KOD = (a: typeof ISLAK): string => /* wgsl */ `
 /** Tutamın kendi sayıları, 0–1. */ var<private> islakR: vec3f = vec3f(0.5);
 /** Telin tutamın enindeki yeri, −1 … 1. */ var<private> islakYan: f32 = 0.0;
 /** 24'ün saçı: yatan teli yükseklik gölgesi (derin24) zaten karartır, koyulaşma payı kısılır. */ var<private> islakDerin: f32 = 0.0;
@@ -77,16 +109,37 @@ fn islakRenk(isi: vec3f, tur: u32, P: vec3f, T: vec3f, V: vec3f, N: vec3f, go: v
 `;
 const BUL = 'let k = max(length(KK), 1e-3); let U = KK / k;';
 export const islakKur = (a: typeof ISLAK = ISLAK): KilYama => ({
-  ad: 'islak', bag: '@bag var havaO: sampler;\n@bag var islakV: texture_3d<f32>;', kod: ISLAKW + KOD(a), gor: '',
+  ad: 'islak',
+  bag: '@bag var havaO: sampler;\n@bag var islakV: texture_3d<f32>;',
+  kod: ISLAKW + KOD(a),
+  gor: '',
   degis: [
     { bul: 'let L = BR.x * 1e-3;', koy: 'var L = BR.x * 1e-3;' },
-    { bul: 'let y = dot(P - kok0, N) * 1e3 / (0.2 * f32((u >> 5u) & 31u));', koy: 'let y = dot(P - kok0, N) * 1e3 / (0.2 * f32((u >> 5u) & 31u) * (1.0 - 0.6 * islakW)); /* ıslak tabaka incelir: yatan tel kuru saçın dibindeymiş gibi kararmaz */' },
-    { bul: BUL, koy: `var isP = -1.0; { let isO = islakOnce(telKare[i]); if (isO >= 0.0 || textureDimensions(islakV).x > 1u) { let isB = islakBas(kok0); let isG = select(0.0, saturate(-8.0 * unpack2x16float(q.kume).x), tur == 0u); let isC = isG * (1.0 - f32((q.sira >> 16u) & 31u) / 31.0); islakSic = 0.0; if (tur == 0u) { islakSic = 1.0 - smoothstep(0.25, 0.6, islakHedef(isB, true)); } islakTer = islakSic * max(1.0 - 2.0 * isG, 0.0); let isM = islakBoy(tur, isG, isC); var isY = IslakTutam(vec3f(0.0), vec3f(0.5)); if (tur != 1u) { isY = islakTutam(select(isB, vec3f(isB.x, 0.0, 0.0), tur == 3u || tur == 4u) / isM); }
-      let isK = isB + select(0.0, isM, tur == 0u) * isY.d; var isH = islakHedef(isK, tur == 0u); if (tur == 0u) { let D = durus(); let isN = vec3f(dot(D[0].xyz, N), dot(D[1].xyz, N), dot(D[2].xyz, N)); isH = max(isH, islakKilcal(isK, isN)); if (isH < 0.95 && isC < 0.5) { let isU = islakUzak(isK, isN) * (1.0 - 2.0 * isC); isH = max(isH, isU); islakSic = min(islakSic, 1.0 - smoothstep(0.25, 0.6, isU)); islakTer = islakSic * max(1.0 - 2.0 * isG, 0.0); } } isP = islakAdim(isH, isO); if (isP > 0.0 && (tur != 1u || S.y > 0.0)) { let isT = islakTel(i, tur, isG, isC, select(0.0, f32((q.sira >> 16u) & 31u) / 31.0, tur == 0u), toh, isP, isY, isM, isB, N, L, T0, KK, esk); T0 = isT.T; KK = isT.K; L *= isT.L; } } } ${BUL}` },
-    { bul: 'telKare[i] = vec4u(bitcast<vec3u>(N), pack4x8unorm(go));', koy: 'telKare[i] = vec4u(bitcast<vec3u>(N), pack4x8unorm(vec4f(go.xyz, 0.0))); if (isP >= 0.0) { telKare[i] = islakDamga(N, go, isP); }' },
-    { bul: 'let v = v0(); let s = so * CA', koy: `var v = v0(); if (islakW > 0.0) { v *= kare2(1.0 - ${s(a.puruz)} * islakW * mix(1.0, ${s(a.terPuruz)}, islakTer)); } let s = so * CA` },
-    { bul: 'if (ucI.r > 0.0) { isi += ucI * smoothstep(0.1, 0.9, t); }', koy: 'if (ucI.r > 0.0) { isi += ucI * smoothstep(0.1, 0.9, t); } if (islakW > 0.0) { if (tur == 2u && ak > 0.5 && rast(toh * 3u + i * 7u + 733u) < 0.05) { islakUc = true; } /* kaşın ak telinde boncuk */ isi = islakRenk(isi, tur, P, T, V, N, go, t); }' },
-    { bul: 'let simdi = vec4f(e, rp); nokta[q.ilk + j]', koy: 'var simdi = vec4f(e, rp); if (islakW > 0.0 && tur == 0u) { simdi.w *= 1.0 + (0.05 + 0.25 * islakGenc) * islakW; } /* su teli sarar: diken alnın önünde seçilir; kısa kır saç kalınlaşınca alında siyah çizgi oluyordu */ if (islakUc && j == mk - 1u) { simdi.w *= 1.0 + 2.0 * islakW; } nokta[q.ilk + j]' },
+    {
+      bul: 'let y = dot(P - kok0, N) * 1e3 / (0.2 * f32((u >> 5u) & 31u));',
+      koy: 'let y = dot(P - kok0, N) * 1e3 / (0.2 * f32((u >> 5u) & 31u) * (1.0 - 0.6 * islakW)); /* ıslak tabaka incelir: yatan tel kuru saçın dibindeymiş gibi kararmaz */',
+    },
+    {
+      bul: BUL,
+      koy: `var isP = -1.0; { let isO = islakOnce(telKare[i]); if (isO >= 0.0 || textureDimensions(islakV).x > 1u) { let isB = islakBas(kok0); let isG = select(0.0, saturate(-8.0 * unpack2x16float(q.kume).x), tur == 0u); let isC = isG * (1.0 - f32((q.sira >> 16u) & 31u) / 31.0); islakSic = 0.0; if (tur == 0u) { islakSic = 1.0 - smoothstep(0.25, 0.6, islakHedef(isB, true)); } islakTer = islakSic * max(1.0 - 2.0 * isG, 0.0); let isM = islakBoy(tur, isG, isC); var isY = IslakTutam(vec3f(0.0), vec3f(0.5)); if (tur != 1u) { isY = islakTutam(select(isB, vec3f(isB.x, 0.0, 0.0), tur == 3u || tur == 4u) / isM); }
+      let isK = isB + select(0.0, isM, tur == 0u) * isY.d; var isH = islakHedef(isK, tur == 0u); if (tur == 0u) { let D = durus(); let isN = vec3f(dot(D[0].xyz, N), dot(D[1].xyz, N), dot(D[2].xyz, N)); isH = max(isH, islakKilcal(isK, isN)); if (isH < 0.95 && isC < 0.5) { let isU = islakUzak(isK, isN) * (1.0 - 2.0 * isC); isH = max(isH, isU); islakSic = min(islakSic, 1.0 - smoothstep(0.25, 0.6, isU)); islakTer = islakSic * max(1.0 - 2.0 * isG, 0.0); } } isP = islakAdim(isH, isO); if (isP > 0.0 && (tur != 1u || S.y > 0.0)) { let isT = islakTel(i, tur, isG, isC, select(0.0, f32((q.sira >> 16u) & 31u) / 31.0, tur == 0u), toh, isP, isY, isM, isB, N, L, T0, KK, esk); T0 = isT.T; KK = isT.K; L *= isT.L; } } } ${BUL}`,
+    },
+    {
+      bul: 'telKare[i] = vec4u(bitcast<vec3u>(N), pack4x8unorm(go));',
+      koy: 'telKare[i] = vec4u(bitcast<vec3u>(N), pack4x8unorm(vec4f(go.xyz, 0.0))); if (isP >= 0.0) { telKare[i] = islakDamga(N, go, isP); }',
+    },
+    {
+      bul: 'let v = v0(); let s = so * CA',
+      koy: `var v = v0(); if (islakW > 0.0) { v *= kare2(1.0 - ${s(a.puruz)} * islakW * mix(1.0, ${s(a.terPuruz)}, islakTer)); } let s = so * CA`,
+    },
+    {
+      bul: 'if (ucI.r > 0.0) { isi += ucI * smoothstep(0.1, 0.9, t); }',
+      koy: 'if (ucI.r > 0.0) { isi += ucI * smoothstep(0.1, 0.9, t); } if (islakW > 0.0) { if (tur == 2u && ak > 0.5 && rast(toh * 3u + i * 7u + 733u) < 0.05) { islakUc = true; } /* kaşın ak telinde boncuk */ isi = islakRenk(isi, tur, P, T, V, N, go, t); }',
+    },
+    {
+      bul: 'let simdi = vec4f(e, rp); nokta[q.ilk + j]',
+      koy: 'var simdi = vec4f(e, rp); if (islakW > 0.0 && tur == 0u) { simdi.w *= 1.0 + (0.05 + 0.25 * islakGenc) * islakW; } /* su teli sarar: diken alnın önünde seçilir; kısa kır saç kalınlaşınca alında siyah çizgi oluyordu */ if (islakUc && j == mk - 1u) { simdi.w *= 1.0 + 2.0 * islakW; } nokta[q.ilk + j]',
+    },
   ],
 });
 /** `havaO` örnekleyicisi hava metniyle birlikte gelir; metin gerekmez. */
