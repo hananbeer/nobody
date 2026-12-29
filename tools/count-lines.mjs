@@ -1,7 +1,7 @@
 /**
  * How many lines of code is the man?   npm run count   (add --list for every file)
  *
- * Starts at src/sayfa/ana.ts, the page's entry, and follows every import (also `?raw`, `?kod`, import(), import.meta.glob and workers).
+ * Starts at src/page/main.ts, the page's entry, and follows every import (also `?raw`, `?kod`, import(), import.meta.glob and workers).
  * Counts the .ts, .wgsl and .css files it reaches. Blank lines and lines that hold only a comment are not counted.
  * Files that are only imported as types are not counted either: they leave nothing in the page.
  */
@@ -38,7 +38,7 @@ function count(file) {
   return code;
 }
 
-const seen = new Set(), queue = ['src/sayfa/ana.ts'];
+const seen = new Set(), queue = ['src/page/main.ts'];
 while (queue.length) { const f = queue.pop(); if (seen.has(f) || !all.has(f) || !KIND.test(f)) continue; seen.add(f); queue.push(...imports(f)); }
 const kinds = {}; let total = 0;
 for (const f of [...seen].sort()) { const n = count(f), k = (kinds[path.extname(f)] ??= { files: 0, lines: 0 }); k.files++; k.lines += n; total += n; if (process.argv.includes('--list')) console.log(String(n).padStart(6), f); }

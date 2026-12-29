@@ -15,7 +15,7 @@ html, body { margin: 0; height: 100%; background: #050506; overflow: hidden; ove
 #sahne { position: fixed; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 400ms cubic-bezier(.23, 1, .32, 1); touch-action: none; outline: none; cursor: default; }
 #sahne.acik { opacity: 1; }
 .sekme #sahne:focus-visible { outline: 1.5px solid rgb(236 231 222 / .5); outline-offset: -6px; } /* yalnız Tab ile gezene (girdi.ts): fareyle tıklayıp 1–3 ya da Esc'e basana çerçeve çizilmez. İçeri: gölge tuvalin altında kalır, çizgi üstünde */
-/* BOŞ ÇİZGİ: dosya inerken de görünür. Betik aynı yere, aynı piksellerle gerçeğini koyar (src/yas/kaydirici.css `.yukle`); üstündeki ad `#soz` (src/sayfa/arayuz.css). */
+/* BOŞ ÇİZGİ: dosya inerken de görünür. Betik aynı yere, aynı piksellerle gerçeğini koyar (src/age/slider.css `.yukle`); üstündeki ad `#soz` (src/page/ui.css). */
 #on { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 32px); width: min(380px, calc(100vw - 72px)); height: 1px; transform: translateX(-50%); background: rgb(236 231 222 / .2); opacity: .88; pointer-events: none; }
 #on i { position: absolute; left: -6px; top: -5.5px; width: 12px; height: 12px; border-radius: 50%; background: #ece7de; box-shadow: 0 0 0 4px rgb(5 5 6 / .55); transform: scale(.42); }
 body:has(#betiksiz) :is(#on, #soz) { animation: sonsun 300ms ease 10s forwards; }
@@ -30,7 +30,7 @@ body:has(#betiksiz) :is(#on, #soz) { animation: sonsun 300ms ease 10s forwards; 
 <canvas id="sahne" tabindex="0"></canvas>
 <div id="ui"><p id="soz" class="var ad" aria-hidden="true"><svg viewBox="101.12 31.4 443.76 51.2" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M102.72 81V33L141.12 81V33M179.12 57a24 24 0 1 1 48 0a24 24 0 1 1 -48 0ZM265.12 56.52V33H286.04a11.76 11.76 0 0 1 0 23.52H265.12V81H288.4a12.24 12.24 0 0 0 0 -24.48M338.64 57a24 24 0 1 1 48 0a24 24 0 1 1 -48 0ZM424.64 33H440a24 24 0 0 1 0 48H424.64ZM502 33L522.64 58.92L543.28 33M522.64 58.92V81"/></svg></p></div>
 <div id="on" aria-hidden="true"><i></i></div>
-<script type="module" src="/src/sayfa/ana.ts"></script>
+<script type="module" src="/src/page/main.ts"></script>
 <noscript><style>#betiksiz, #on, #soz { display: none; }</style><p id="betikkapali">He is drawn with JavaScript, and it is turned off here. Turn it on and reload the page.</p></noscript>
 <p id="betiksiz">He could not start. Something here blocks the page’s script, or the browser is too old. A current Chrome or Edge will show him.</p>
 </body>

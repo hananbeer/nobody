@@ -56,29 +56,29 @@ On a touch screen one finger pulls. Two fingers that land together move the came
 
 ## How it works
 
-**The head.** One control mesh is subdivided three times into about 165,000 points. Age and expression only move those points, their order never changes, so everything that is attached to the skin stays attached. See [`src/kafes/kafa.ts`](src/kafes/kafa.ts).
+**The head.** One control mesh is subdivided three times into about 165,000 points. Age and expression only move those points, their order never changes, so everything that is attached to the skin stays attached. See [`src/cage/head.ts`](src/cage/head.ts).
 
-**Skin colour is blood and melanin.** Every spot of skin stores how much melanin, blood and oxygen it holds. A two-layer model over 31 wavelengths turns that into a colour. Light then spreads under the surface over distances from 0.12 to 4 mm, and shines red through his ears when you hold the flashlight behind them. See [`src/cizici/renk.ts`](src/cizici/renk.ts), [`src/cizici/yuzey.wgsl`](src/cizici/yuzey.wgsl) and [`src/cizici/fenerderi.wgsl`](src/cizici/fenerderi.wgsl).
+**Skin colour is blood and melanin.** Every spot of skin stores how much melanin, blood and oxygen it holds. A two-layer model over 31 wavelengths turns that into a colour. Light then spreads under the surface over distances from 0.12 to 4 mm, and shines red through his ears when you hold the flashlight behind them. See [`src/drawer/color.ts`](src/drawer/color.ts), [`src/drawer/surface.wgsl`](src/drawer/surface.wgsl) and [`src/drawer/flashlight_skin.wgsl`](src/drawer/flashlight_skin.wgsl).
 
-**Pores and creases.** A compute shader scatters the pores once at the start and connects them with fine lines. Close up, the finest relief is a three-dimensional cell pattern cut by the surface of the skin. It is computed in real millimetres, so it does not stretch where the texture map does. See [`src/doku/uret.wgsl`](src/doku/uret.wgsl) and [`src/hucre/kubbe.wgsl`](src/hucre/kubbe.wgsl).
+**Pores and creases.** A compute shader scatters the pores once at the start and connects them with fine lines. Close up, the finest relief is a three-dimensional cell pattern cut by the surface of the skin. It is computed in real millimetres, so it does not stretch where the texture map does. See [`src/texture/generate.wgsl`](src/texture/generate.wgsl) and [`src/cell/dome.wgsl`](src/cell/dome.wgsl).
 
-**A cheek you can pull.** Under the skin is a body of 51,855 small tetrahedra, soft for fat and stiff for cartilage. It is solved on the graphics card 480 times per second. The same tissue makes his expressions: 23 muscles, driven by action codes in the style of the Facial Action Coding System. Pressure pushes the blood out of the skin and it comes back when you let go. See [`src/fizik/coz.wgsl`](src/fizik/coz.wgsl), [`src/fizik/kas.ts`](src/fizik/kas.ts) and [`src/fizik/harita.wgsl`](src/fizik/harita.wgsl).
+**A cheek you can pull.** Under the skin is a body of 51,855 small tetrahedra, soft for fat and stiff for cartilage. It is solved on the graphics card 480 times per second. The same tissue makes his expressions: 23 muscles, driven by action codes in the style of the Facial Action Coding System. Pressure pushes the blood out of the skin and it comes back when you let go. See [`src/physics/solve.wgsl`](src/physics/solve.wgsl), [`src/physics/muscle.ts`](src/physics/muscle.ts) and [`src/physics/map.wgsl`](src/physics/map.wgsl).
 
-**Hair without triangles.** 197,162 hairs grow from a seed at the start. Compute shaders draw them one by one, work out exactly how much of a pixel each hair covers, and keep the three nearest per pixel. See [`src/kil/kok.ts`](src/kil/kok.ts) and [`src/kil/kil.wgsl`](src/kil/kil.wgsl).
+**Hair without triangles.** 197,162 hairs grow from a seed at the start. Compute shaders draw them one by one, work out exactly how much of a pixel each hair covers, and keep the three nearest per pixel. See [`src/hair/root.ts`](src/hair/root.ts) and [`src/hair/hair.wgsl`](src/hair/hair.wgsl).
 
-**Studio light.** Three rectangular lamps, seen from 32 points for their soft shadows. Light that bounces from skin to skin is ray traced in compute shaders, a little in every frame. See [`src/cizici/studyo.ts`](src/cizici/studyo.ts), [`src/cizici/ltc.ts`](src/cizici/ltc.ts) and [`src/cizici/sekme.wgsl`](src/cizici/sekme.wgsl).
+**Studio light.** Three rectangular lamps, seen from 32 points for their soft shadows. Light that bounces from skin to skin is ray traced in compute shaders, a little in every frame. See [`src/drawer/studio.ts`](src/drawer/studio.ts), [`src/drawer/ltc.ts`](src/drawer/ltc.ts) and [`src/drawer/bounce.wgsl`](src/drawer/bounce.wgsl).
 
 ![One of his eyes from close up: green and brown iris, the wet edge of the lid, lashes and the creases around them.](docs/eye.jpg)
 
-**Eyes.** The eye is a sphere joined to a cornea. Every view ray is bent by the cornea before it meets the relief of the iris, and a small table knows where the cornea focuses the light. He follows your cursor, and blinks when he should. See [`src/goz/goz.wgsl`](src/goz/goz.wgsl), [`src/goz/kostik.ts`](src/goz/kostik.ts) and [`src/goz/bakis.ts`](src/goz/bakis.ts).
+**Eyes.** The eye is a sphere joined to a cornea. Every view ray is bent by the cornea before it meets the relief of the iris, and a small table knows where the cornea focuses the light. He follows your cursor, and blinks when he should. See [`src/eye/eye.wgsl`](src/eye/eye.wgsl), [`src/eye/cornea.ts`](src/eye/cornea.ts) and [`src/eye/gaze.ts`](src/eye/gaze.ts).
 
-**Water.** A full glass is 34,800 particles with surface tension. What hits him becomes a thin film and single drops, and a drop only runs when it is heavy enough. See [`src/su/cozucu.wgsl`](src/su/cozucu.wgsl) and [`src/su/deri.wgsl`](src/su/deri.wgsl).
+**Water.** A full glass is 34,800 particles with surface tension. What hits him becomes a thin film and single drops, and a drop only runs when it is heavy enough. See [`src/water/solver.wgsl`](src/water/solver.wgsl) and [`src/water/skin.wgsl`](src/water/skin.wgsl).
 
-**Wind, frost and heat.** The hair dryer fills a small field of air, and hair, shirt, water, breath and snow all read the same field. Cold brings visible breath, a red nose, shivering and snow. Heat brings sweat that starts at the pores. See [`src/alet`](src/alet).
+**Wind, frost and heat.** The hair dryer fills a small field of air, and hair, shirt, water, breath and snow all read the same field. Cold brings visible breath, a red nose, shivering and snow. Heat brings sweat that starts at the pores. See [`src/tool`](src/tool).
 
-**Ages.** Four heads with their own skin, for 8, 24, 58 and 90, are blended into each other. The physics is always solved on the 58-year-old and carried over to the age you see. See [`src/yas/yas.ts`](src/yas/yas.ts).
+**Ages.** Four heads with their own skin, for 8, 24, 58 and 90, are blended into each other. The physics is always solved on the 58-year-old and carried over to the age you see. See [`src/age/age.ts`](src/age/age.ts).
 
-**One HTML file.** Short Vite plugins pack the workers and shaders into the page. Two to six workers compute the head, the skin and the hair while a silhouette is on the screen. The results stay in your browser's own storage, so the next visit is faster. See [`vite.config.ts`](vite.config.ts), [`src/sayfa/sahne_isci.ts`](src/sayfa/sahne_isci.ts) and [`src/cizici/onbellek.ts`](src/cizici/onbellek.ts).
+**One HTML file.** Short Vite plugins pack the workers and shaders into the page. Two to six workers compute the head, the skin and the hair while a silhouette is on the screen. The results stay in your browser's own storage, so the next visit is faster. See [`vite.config.ts`](vite.config.ts), [`src/page/scene_worker.ts`](src/page/scene_worker.ts) and [`src/drawer/cache.ts`](src/drawer/cache.ts).
 
 The page sends nothing anywhere. Sound is made in the browser too, and stays off until you turn it on.
 
@@ -86,7 +86,7 @@ The page sends nothing anywhere. Sound is made in the browser too, and stays off
 
 Not everything here is a formula, and that should be clear before you read the source.
 
-His shape, his skin and his expressions were measured from portraits that Gemini generated of one man who does not exist, at 8, 24, 58 and 90 years. The portraits are not in this repository and not in the page. The numbers read from them are, packed as text in files such as [`src/doku/ogrenci.ts`](src/doku/ogrenci.ts):
+His shape, his skin and his expressions were measured from portraits that Gemini generated of one man who does not exist, at 8, 24, 58 and 90 years. The portraits are not in this repository and not in the page. The numbers read from them are, packed as text in files such as [`src/texture/student.ts`](src/texture/student.ts):
 
 - **Creases and spots.** 12,000 creases and 17,196 spots for the 58-year-old, between 15,000 and 22,000 of each for the other ages. Each one is a stroke with a place, a direction, a size and a strength.
 - **Grids** for colour, shine and relief. Some of them are, in effect, very small pictures: 104 × 104 cells of skin colour for the face, 48 × 36 around one eye. One of the largest is 384 × 384, for the relief of the loose skin at 90.
@@ -101,27 +101,27 @@ Some numbers have other sources. The absorption of blood and melanin comes from 
 
 We worked in Turkish, so the comments and most names are Turkish. Where a comment says *fotoğraf* (photo), *portre* or *hedef* (target), it means the generated portraits. The few places that mean a real photograph say *gerçek fotoğraf*.
 
-Start with [`src/sayfa/ana.ts`](src/sayfa/ana.ts), the page, then [`src/sayfa/sahne_isci.ts`](src/sayfa/sahne_isci.ts), the worker that runs everything, and [`src/cizici/cizici.ts`](src/cizici/cizici.ts), which draws a frame.
+Start with [`src/page/main.ts`](src/page/main.ts), the page, then [`src/page/scene_worker.ts`](src/page/scene_worker.ts), the worker that runs everything, and [`src/drawer/drawer.ts`](src/drawer/drawer.ts), which draws a frame.
 
-| Folder | Word | What is in it |
+| Folder | Turkish | What is in it |
 |---|---|---|
-| [`src/sayfa`](src/sayfa) | page | Start-up, workers, input, camera, interface, quality levels |
-| [`src/cizici`](src/cizici) | drawer | The renderer: lights, shadows, skin shading, anti-aliasing, lens and film look |
-| [`src/yontu`](src/yontu) | sculpture | The first head, a signed distance field shaped like clay |
-| [`src/kafes`](src/kafes) | cage | The control mesh and its subdivision |
-| [`src/doku`](src/doku) | texture | Pores, creases, spots, veins, colour and shine |
-| [`src/hucre`](src/hucre) | cell | The finest skin relief, close up |
-| [`src/fizik`](src/fizik) | physics | Soft tissue, muscles, jaw, contact, blood |
-| [`src/kil`](src/kil) | hair | Scalp, beard, brows, lashes, fuzz |
-| [`src/goz`](src/goz) | eye | Eyeballs, lids, tears, gaze |
-| [`src/agiz`](src/agiz) | mouth | Teeth, gums, tongue, lips |
-| [`src/giysi`](src/giysi) | garment | The T-shirt: pattern, cloth, knit |
-| [`src/su`](src/su) | water | The glass, the splash, drops on the skin |
-| [`src/alet`](src/alet) | tool | Flashlight, dryer, sweat, snow, breath |
-| [`src/yas`](src/yas) | age | Blending the four ages |
-| [`src/huy`](src/huy) | temper | What he does when nothing happens, and how he reacts |
-| [`src/ses`](src/ses) | sound | Sound synthesis |
-| [`src/ortak`](src/ortak), [`src/sozlesme`](src/sozlesme) | shared, contract | WebGPU plumbing, shared types |
+| [`src/page`](src/page) | sayfa | Start-up, workers, input, camera, interface, quality levels |
+| [`src/drawer`](src/drawer) | cizici | The renderer: lights, shadows, skin shading, anti-aliasing, lens and film look |
+| [`src/sculpture`](src/sculpture) | yontu | The first head, a signed distance field shaped like clay |
+| [`src/cage`](src/cage) | kafes | The control mesh and its subdivision |
+| [`src/texture`](src/texture) | doku | Pores, creases, spots, veins, colour and shine |
+| [`src/cell`](src/cell) | hucre | The finest skin relief, close up |
+| [`src/physics`](src/physics) | fizik | Soft tissue, muscles, jaw, contact, blood |
+| [`src/hair`](src/hair) | kil | Scalp, beard, brows, lashes, fuzz |
+| [`src/eye`](src/eye) | goz | Eyeballs, lids, tears, gaze |
+| [`src/mouth`](src/mouth) | agiz | Teeth, gums, tongue, lips |
+| [`src/garment`](src/garment) | giysi | The T-shirt: pattern, cloth, knit |
+| [`src/water`](src/water) | su | The glass, the splash, drops on the skin |
+| [`src/tool`](src/tool) | alet | Flashlight, dryer, sweat, snow, breath |
+| [`src/age`](src/age) | yas | Blending the four ages |
+| [`src/temper`](src/temper) | huy | What he does when nothing happens, and how he reacts |
+| [`src/sound`](src/sound) | ses | Sound synthesis |
+| [`src/shared`](src/shared), [`src/contract`](src/contract) | ortak, sozlesme | WebGPU plumbing, shared types |
 
 A few words you will meet often: `kare` frame, `ciz` draw, `kur` build, `adim` step, `isik` light, `golge` shadow, `deri` skin, `yuz` face, `kas` muscle, `kapak` eyelid, `dudak` lip, `cene` jaw, `olcu` measure, `tablo` table, `isci` worker, `usul` gently, `hafif` light (not heavy).
 

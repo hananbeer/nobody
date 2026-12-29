@@ -5,8 +5,8 @@ published code whose licence asks for its notice to be kept. They are listed her
 
 ## Linearly transformed cosines, by Eric Heitz, Jonathan Dupuy, Stephen Hill and David Neubelt
 
-`kenarK` and `kenarN` in `src/cizici/temel.wgsl` follow `IntegrateEdgeVec` of the reference shader. The fitting program in `src/cizici/ltc.ts`
-follows the steps of `fitLTC.cpp`, rewritten in TypeScript. The table in `src/cizici/ltc_tablo.ts` is the output of that program, not the published table.
+`kenarK` and `kenarN` in `src/drawer/base.wgsl` follow `IntegrateEdgeVec` of the reference shader. The fitting program in `src/drawer/ltc.ts`
+follows the steps of `fitLTC.cpp`, rewritten in TypeScript. The table in `src/drawer/ltc_table.ts` is the output of that program, not the published table.
 Source: https://github.com/selfshadow/ltc_code
 
     Copyright (c) 2017, Eric Heitz, Jonathan Dupuy, Stephen Hill and David Neubelt.
@@ -43,8 +43,8 @@ Source: https://github.com/selfshadow/ltc_code
 
 ## pcg3d, by Mark Jarzynski and Marc Olano
 
-The integer hash with the factor `1664525u` in `src/doku/ortak.wgsl`, and its variants in `src/hucre/kubbe.wgsl`,
-`src/goz/goz.wgsl` and `src/fizik/cikis.wgsl`.
+The integer hash with the factor `1664525u` in `src/texture/common.wgsl`, and its variants in `src/cell/dome.wgsl`,
+`src/eye/eye.wgsl` and `src/physics/output.wgsl`.
 From "Hash Functions for GPU Rendering" (JCGT 2020). Source: https://github.com/markjarzynski/PCG3D
 
     Copyright 2020 Mark Jarzynski & Marc Olano
@@ -53,9 +53,9 @@ MIT License, text below.
 
 ## Noise with analytic derivatives, by Inigo Quilez
 
-The value noise gradient in `src/agiz/agiz.wgsl`, the gradient noise in `src/doku/ortak.wgsl` and `src/doku/gurkisa.wgsl`, the shorter forms in
-`src/cizici/deri_yer.wgsl`, `src/giysi/giysi.wgsl` and `src/hucre/kubbe.wgsl`, the polynomial smooth minimum in `src/goz/goz.wgsl`, `src/goz/olcu.ts`,
-`src/doku/yuz90.wgsl` and `src/yontu/sdf.ts`, and the ellipsoid bound in `src/yontu/sdf.ts`.
+The value noise gradient in `src/mouth/mouth.wgsl`, the gradient noise in `src/texture/common.wgsl` and `src/texture/wr_short.wgsl`, the shorter forms in
+`src/drawer/skin_place.wgsl`, `src/garment/garment.wgsl` and `src/cell/dome.wgsl`, the polynomial smooth minimum in `src/eye/eye.wgsl`, `src/eye/measure.ts`,
+`src/texture/face90.wgsl` and `src/sculpture/sdf.ts`, and the ellipsoid bound in `src/sculpture/sdf.ts`.
 Source: https://iquilezles.org/articles/morenoise/, https://iquilezles.org/articles/gradientnoise/ and https://iquilezles.org/articles/smin/.
 The code snippets of his articles are published under the MIT License.
 

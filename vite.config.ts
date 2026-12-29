@@ -3,20 +3,20 @@ import { deflateRawSync } from 'node:zlib';
 import { readFileSync } from 'node:fs';
 import { build, defineConfig, type Plugin } from 'vite';
 
-/** KÖPRÜ: çizicinin iki ağır açılış hesabı (`dikis.ts` ve içindeki `yumusat`) yerine aynı sonucu veren, işçide hazırlanan hâlleri (src/sayfa/dikis.ts, yumusat.ts). Yolda eğik çizgi `/` olmalı: yoksa aynı dosya iki modül olur. */
-const cizici = (id: string | undefined): boolean => /\/src\/cizici\/cizici\.ts$/.test((id ?? '').replace(/\\/g, '/'));
+/** KÖPRÜ: çizicinin iki ağır açılış hesabı (`dikis.ts` ve içindeki `yumusat`) yerine aynı sonucu veren, işçide hazırlanan hâlleri (src/page/stitch.ts, yumusat.ts). Yolda eğik çizgi `/` olmalı: yoksa aynı dosya iki modül olur. */
+const cizici = (id: string | undefined): boolean => /\/src\/drawer\/drawer\.ts$/.test((id ?? '').replace(/\\/g, '/'));
 const kopru = (): Plugin => ({
-  name: 'kopru', enforce: 'pre', resolveId(id, kim) { return id === './dikis.ts' && cizici(kim) ? fileURLToPath(new URL('./src/sayfa/dikis.ts', import.meta.url)).replace(/\\/g, '/') : null; },
+  name: 'kopru', enforce: 'pre', resolveId(id, kim) { return id === './stitch.ts' && cizici(kim) ? fileURLToPath(new URL('./src/page/stitch.ts', import.meta.url)).replace(/\\/g, '/') : null; },
   transform(kod, id) {
     if (!cizici(id)) return null; /* aletli hattın çapaları kaynak metindeki satır başı boşluğuyla yazılı; `sade` onu atıyor */ const cap = 'for (const [a, b] of L) { const n = kod.split(a)'; if (kod.includes(cap)) kod = kod.replace(cap, 'for (let [a, b] of L) { if (!kod.includes(a)) a = a.trimStart(); const n = kod.split(a)');
-    if (kod.split('function yumusat(').length !== 2) { this.warn('köprü: cizici.ts içinde yumusat yok; açılış ~0,5 sn uzar, src/sayfa/yumusat.ts silinebilir'); return { code: kod, map: null }; } return { code: `${kod.replace('function yumusat(', 'function yumusatOzgun(')}\nimport { yumusat } from '../sayfa/yumusat.ts';\n`, map: null }; },
+    if (kod.split('function yumusat(').length !== 2) { this.warn('köprü: cizici.ts içinde yumusat yok; açılış ~0,5 sn uzar, src/page/soften.ts silinebilir'); return { code: kod, map: null }; } return { code: `${kod.replace('function yumusat(', 'function yumusatOzgun(')}\nimport { yumusat } from '../page/soften.ts';\n`, map: null }; },
 });
 /** Gölgelendirici metninden yorum ve girinti atılır (~55 KB). TS'in metni bölerken aradığı işaretler kalır: `//=== ad`, `//# …`, `// 3) …`, `//ONDE`, `// ZAR_BAS`, `/** Bikübik`, aletli deri hattının çapası (`// Ayva tabakası`). Denetimi: SADE=0 ile ve onsuz aynı kodlar çıkmalı. */
 const ISARET = /^\/\/(===|#|ONDE| \d+\)| [A-Z]{3,}_[A-Z]{3,}| Ayva tabakası: saçlı deride yok;)|^\/\*\* Bikübik/;
 const sade = (): Plugin => ({
   name: 'sade', enforce: 'pre', load(id) {
     if (!/\.wgsl\?raw$/.test(id) || process.env.SADE === '0') return null; const yol = id.slice(0, -4); this.addWatchFile(yol);
-    if (/\/src\/giysi\//.test(yol.replace(/\\/g, '/'))) return null; /* ıslak kumaşın metni (`islakKod`) çapa olarak yorum ve satır başı boşluğu arıyor */
+    if (/\/src\/garment\//.test(yol.replace(/\\/g, '/'))) return null; /* ıslak kumaşın metni (`islakKod`) çapa olarak yorum ve satır başı boşluğu arıyor */
     const t = readFileSync(yol, 'utf8').replace(/\r\n/g, '\n').replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (y) => (ISARET.test(y) ? y : y.startsWith('/*') ? ' ' : '')).replace(/^[ \t]+(?![ \t]|\/\/)/gm, '').replace(/[ \t]+$/gm, '').replace(/\n{2,}/g, '\n'); return `export default ${JSON.stringify(t)};`;
   },
 });
