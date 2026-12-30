@@ -84,14 +84,17 @@ s(C.ceneYan, -6, 6, 30, 70, 2000);
 s(C.basinc, 0, 1.2, 40, 14, 700);
 for (const y of [0, 1]) {
   s(C.ust + y, -0.5, 1, 60, 20, 1400);
-  /* şaşkınlıkta kaş, güçlü kasılmanın üstüne çıkar */ for (const a of [
+  /* şaşkınlıkta kaş, güçlü kasılmanın üstüne çıkar */
+  for (const a of [
     'alin_ic',
     'alin_dis',
   ] as const)
     s(kasKanal(a, y), 0, 1.6, 32, 7, 480);
   s(kasKanal('elmacik_buyuk', y), 0, 1, 32, 7, 400);
-  /* gülerken yüzüne vurulunca gülüş 0,1 sn'de söner: 6,6/sn */ s(C.alt + y, 0, 1, 50, 18, 1200);
-  /* kırpmanın tepe hızı 1,5 / 90 ms ≈ 17/sn */ s(C.omuz + y, -8, 24, 24, 220, 5000);
+  /* gülerken yüzüne vurulunca gülüş 0,1 sn'de söner: 6,6/sn */
+  s(C.alt + y, 0, 1, 50, 18, 1200);
+  /* kırpmanın tepe hızı 1,5 / 90 ms ≈ 17/sn */
+  s(C.omuz + y, -8, 24, 24, 220, 5000);
 }
 s(C.sap, -28, 28, 20, 120, 2600);
 s(C.egi, -22, 18, 20, 120, 2600);
@@ -163,7 +166,8 @@ export class Durus {
   private readonly r: () => number;
   private readonly g: number[];
   readonly x: number[];
-  /** Bu adımda yeni harekete başladı. */ yeni = false;
+  /** Bu adımda yeni harekete başladı. */
+  yeni = false;
   constructor(r: () => number, g: number[]) {
     this.r = r;
     this.g = g;
@@ -172,7 +176,8 @@ export class Durus {
     this.x = [...this.a];
     this.bek = 3 + 6 * r();
   }
-  /** Beklemeyi kısaltır: süren hareket biter, sonra başka duruşa geçer. */ yenile(): void {
+  /** Beklemeyi kısaltır: süren hareket biter, sonra başka duruşa geçer. */
+  yenile(): void {
     this.bek = 0;
   }
   adim(h: number): number[] {
@@ -196,7 +201,8 @@ export class Durus {
   }
 }
 /** Bütün kanalların son süzgeci (kritik sönümlü ikinci derece); hız sınırı burada uygulanır: üst üste binen işler hiçbir kası insandan hızlı oynatmaz. */
-/** Kanalın üst sınırı. */ export const EN_COK = Float64Array.from(SINIR, (q) => q[1]);
+/** Kanalın üst sınırı. */
+export const EN_COK = Float64Array.from(SINIR, (q) => q[1]);
 const EN_AZ = Float64Array.from(SINIR, (q) => q[0]),
   W = Float64Array.from(SINIR, (q) => q[2]),
   HIZ = Float64Array.from(SINIR, (q) => 0.98 * q[3]);

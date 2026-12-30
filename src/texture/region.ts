@@ -8,24 +8,32 @@ export interface Yuz {
   mm: number;
   konum(u: number, v: number): [number, number];
   uv(x: number, y: number): [number, number];
-  /** `ADLAR` sırasında */ agirlik?(u: number, v: number): number[];
-  /** √metrik (a11, a12, a22): UV'de 1 mm'lik adım → gerçek mm */ olcek?(
+  /** `ADLAR` sırasında */
+  agirlik?(u: number, v: number): number[];
+  /** √metrik (a11, a12, a22): UV'de 1 mm'lik adım → gerçek mm */
+  olcek?(
     u: number,
     v: number,
   ): [number, number, number];
-  /** oluk yönü (cos2θ, sin2θ), √metrik çerçevesinde */ yonu?(
+  /** oluk yönü (cos2θ, sin2θ), √metrik çerçevesinde */
+  yonu?(
     u: number,
     v: number,
   ): [number, number];
   sakal?(u: number, v: number): number;
-  /** deri noktasının yeri, mm (ada dışında en yakın kenar) */ yer?(
+  /** deri noktasının yeri, mm (ada dışında en yakın kenar) */
+  yer?(
     u: number,
     v: number,
   ): [number, number, number];
-  /** kırmızı kenara uzaklık, mm, + içeride */ dudak?(u: number, v: number): number;
-  /** ağız içine geçiş çizgisine uzaklık, mm */ islak?(u: number, v: number): number;
-  /** göz kapağı içi ve ağız içi zarı, 0–1 */ ic?(u: number, v: number): number;
-  /** > 0,05: hücre kaydı tutulur; < 0: ada dışı */ oncelik?(u: number, v: number): number;
+  /** kırmızı kenara uzaklık, mm, + içeride */
+  dudak?(u: number, v: number): number;
+  /** ağız içine geçiş çizgisine uzaklık, mm */
+  islak?(u: number, v: number): number;
+  /** göz kapağı içi ve ağız içi zarı, 0–1 */
+  ic?(u: number, v: number): number;
+  /** > 0,05: hücre kaydı tutulur; < 0: ada dışı */
+  oncelik?(u: number, v: number): number;
 }
 
 /** n: bütün ağızlar, nG: gözle görülen (adet/cm²); d mm; Dg µm; uz: uzama; L mm; D µm; a: yönlülük; yag 0–1; mel, kan: ADAM'a göre çarpan (yanak = 1); ok: oksijen; sakal 0–1. */

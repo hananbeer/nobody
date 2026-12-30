@@ -13,20 +13,25 @@ import { kasKanal } from './channel.ts';
 import type { Mizac } from './temperament.ts';
 
 export interface GozHal {
-  /** Işık ekseni, başa göre (derece). */ x: number;
+  /** Işık ekseni, başa göre (derece). */
+  x: number;
   y: number;
   don: [V3, V3, V3];
-  /** Üst kapağın inişi, alt kapağın yükselişi, yana kayması (mm; `kapak_oynat.ts` KapakHal). */ ust: number;
+  /** Üst kapağın inişi, alt kapağın yükselişi, yana kayması (mm; `kapak_oynat.ts` KapakHal). */
+  ust: number;
   alt: number;
   altYan: number;
-  /** 0 açık, 1 kapalı. */ kapali: number;
+  /** 0 açık, 1 kapalı. */
+  kapali: number;
 }
 export interface CanliCikti {
   huy: HuyCikti;
   bakis: BakisCikti;
-  /** Huyun kasları + bakışın kaşı + kırpmanın göz halkası; 0–1, `fizik` kas numarasıyla. */ kas: Float32Array;
+  /** Huyun kasları + bakışın kaşı + kırpmanın göz halkası; 0–1, `fizik` kas numarasıyla. */
+  kas: Float32Array;
   goz: Record<'L' | 'R', GozHal>;
-  /** Göz bebeği yarıçapı, mm. */ rp: number;
+  /** Göz bebeği yarıçapı, mm. */
+  rp: number;
   bas: HuyCikti['bas'];
 }
 const KAPALI = 9.3,
@@ -50,7 +55,8 @@ class Agir {
 /** Başın bakıştan aldığı pay (derece): rahat açının içinde az, dışında çok (göz kasları 18°, dikeyde 12° ötesini uzun tutmaz). */
 const pay = (v: number, ic: number, dis: number, s: number): number =>
   Math.sign(v) * (ic * Math.min(Math.abs(v), s) + dis * Math.max(0, Math.abs(v) - s));
-/** Yumuşak sınır (derece): `k`ye dek olduğu gibi, ötesi `L`ye yaslanır. */ const sinirla = (
+/** Yumuşak sınır (derece): `k`ye dek olduğu gibi, ötesi `L`ye yaslanır. */
+const sinirla = (
   v: number,
   k: number,
   L: number,
@@ -68,7 +74,8 @@ export const GOZ_SINIR = { rahat: [10, 9], en: [18, 16], cocuk: [1.5, 2.5] } as 
     ) - x,
     sinirla(y, GOZ_SINIR.rahat[1], GOZ_SINIR.en[1]) - y,
   ];
-/** Başın sapmaya eşliği: küçük kaymada az (yoksa boşta durmadan sallanır), 5°'den sonra çok; 18°'de payı 0,32. */ const basPay =
+/** Başın sapmaya eşliği: küçük kaymada az (yoksa boşta durmadan sallanır), 5°'den sonra çok; 18°'de payı 0,32. */
+const basPay =
   (v: number, az: number, orta: number, s: number): number => {
     const a = Math.abs(v);
     return (
@@ -79,11 +86,14 @@ export const GOZ_SINIR = { rahat: [10, 9], en: [18, 16], cocuk: [1.5, 2.5] } as 
     );
   };
 export class Canli {
-  /** Başın bakışa eşliği (sapma, eğim). */ private readonly es = [new Agir(), new Agir()];
-  /** Bakışla oynayan kaş. */ private readonly kasi = new Agir();
+  /** Başın bakışa eşliği (sapma, eğim). */
+  private readonly es = [new Agir(), new Agir()];
+  /** Bakışla oynayan kaş. */
+  private readonly kasi = new Agir();
   private readonly kirpK = new Agir();
   private dinc = 1;
-  /** Gövdenin bakışla dönen başa eşliği. */ private readonly gvS = new Agir();
+  /** Gövdenin bakışla dönen başa eşliği. */
+  private readonly gvS = new Agir();
   private esW = 4.5;
   private topSon: number[] = [0, 0];
   private art = 0;
@@ -98,16 +108,21 @@ export class Canli {
   private atis: NonNullable<HuyGirdi['arac']>['atis'];
   private carpti: NonNullable<HuyGirdi['arac']>['carpti'];
   private sonArac: HuyGirdi['arac'];
-  /** Yaş kaydırıcısı: huy, göz bebeği, kapağın ağırlığı. */ yasla(yas: number): void {
+  /** Yaş kaydırıcısı: huy, göz bebeği, kapağın ağırlığı. */
+  yasla(yas: number): void {
     if (Math.abs(yas - this.huy.Y.yas) > 1e-3) this.huy.yasOyna();
     this.huy.yasla(yas);
     this.bakis.yasla(yas, this.huy.Y);
   }
-  /** Kırpmadan kalkan kapak (90'da ağır). */ private readonly agirKapak = [0, 0];
-  /** Kahkahanın tepesinde başlayan kırpma gösterilmez. */ private kirpKes = false;
+  /** Kırpmadan kalkan kapak (90'da ağır). */
+  private readonly agirKapak = [0, 0];
+  /** Kahkahanın tepesinde başlayan kırpma gösterilmez. */
+  private kirpKes = false;
   private acikUst = 0;
-  /** Gülen gözün alt kapağı, mm [sol, sağ]. */ private readonly gulAlt = [0, 0];
-  /** Yana bakan gözün üst kapağının kalkışı, 0–1. */ private readonly yanK = [
+  /** Gülen gözün alt kapağı, mm [sol, sağ]. */
+  private readonly gulAlt = [0, 0];
+  /** Yana bakan gözün üst kapağının kalkışı, 0–1. */
+  private readonly yanK = [
     new Agir(),
     new Agir(),
   ];
@@ -208,7 +223,8 @@ export class Canli {
       ] /* 26.12: büyük açıda gözün payı azaldı (yandan bakınca iris köşeye dayanıyordu) */,
       ac = Math.hypot(kis(pb[0], -en, en) - this.es[0].x, kis(pb[1], -en, en) - this.es[1].x),
       wh = (fare ? 5.5 : 4.5) + 4 * kis((ac - 1.5) / 3);
-    /* bakış uzağa sıçrayınca baş gözün hemen ardından kalkar, ~0,6 sn'de varır; küçük kaymada ağır kalır */ this.esW +=
+    /* bakış uzağa sıçrayınca baş gözün hemen ardından kalkar, ~0,6 sn'de varır; küçük kaymada ağır kalır */
+    this.esW +=
       ((wh - this.esW) * H) / (wh > this.esW ? 0.08 : 0.5);
     const eb = this.huy.aletEs,
       [es, ee] = [0, 1].map((q) => {
@@ -245,7 +261,8 @@ export class Canli {
         kas[k('alin_dis')] += 0.08 * s;
       }
     const agir = 8 * kis((h.kapak[0] + h.kapak[2]) / 2 - 0.1, 0, 0.5);
-    /* ağırlaşan kapakla göz de iner; yoksa iris kapağın altında kalır, bayılmış gibi durur */ const sap =
+    /* ağırlaşan kapakla göz de iner; yoksa iris kapağın altında kalır, bayılmış gibi durur */
+    const sap =
         h.bas.sapma + es,
       egi = h.bas.egim + ee,
       dx = b.bas[0] - sap,
@@ -303,7 +320,8 @@ export class Canli {
                 ),
             ),
           );
-        /* tam kırpma tam kapanır: açılan ya da yukarı bakan göz de */ return {
+        /* tam kırpma tam kapanır: açılan ya da yukarı bakan göz de */
+        return {
           x,
           y,
           don: gozDon(x, y),
@@ -332,7 +350,8 @@ export class Canli {
     }
     return { huy: h, bakis: b, kas, goz, rp: b.rp, bas: { ...h.bas, sapma: sap, egim: egi } };
   }
-  /** İlk izlenim: açılışta ve yaş kaydırıcısı durunca (`sahne_isci.ts`). */ karsila(
+  /** İlk izlenim: açılışta ve yaş kaydırıcısı durunca (`sahne_isci.ts`). */
+  karsila(
     yas = false,
   ): void {
     this.huy.karsila(yas);
@@ -421,7 +440,8 @@ export class Canli {
     }
   }
 }
-/** max(0, v), köşesi yuvarlak (türevi sürekli). */ const yumusak = (v: number): number =>
+/** max(0, v), köşesi yuvarlak (türevi sürekli). */
+const yumusak = (v: number): number =>
   v <= -0.3 ? 0 : v >= 0.3 ? v : (v + 0.3) ** 2 / 1.2;
 /** `src/fizik/denetim.ts` Denetim'in huya açık alanları: doğrudan kas, çene, basınç, kırpma. Mimik süzgecinden geçmez (`mimik()` çağrılmaz): zamanı huy verir. */
 export interface FizikDenetim {
@@ -437,14 +457,18 @@ export const etkinlik = (v: number): number => {
   const b = 2.3 * v - 0.16;
   return (b + Math.sqrt(b * b + 19.872 * v)) / 9.2;
 };
-/** Kapağın fiziğe giden payı: kapağı ve çevresini `goz` eki kendi yerine koyar; fizikteki tam iniş üstündeki deriyi sürükler, her kırpmada alın saç dibine dek 0,6 mm inip kalkıyordu. */ const KAPAK_FIZIK = 0.3;
-/** Huyun kanalı olmayan `yanak_sisir` (`KASLAR` sırası). */ const SISIR = 2 * 22,
-  /** Gırtlak (`KASLAR` sırası): yutkununca kalkar. */ GIRTLAK = 2 * 21;
+/** Kapağın fiziğe giden payı: kapağı ve çevresini `goz` eki kendi yerine koyar; fizikteki tam iniş üstündeki deriyi sürükler, her kırpmada alın saç dibine dek 0,6 mm inip kalkıyordu. */
+const KAPAK_FIZIK = 0.3;
+/** Huyun kanalı olmayan `yanak_sisir` (`KASLAR` sırası). */
+const SISIR = 2 * 22,
+  /** Gırtlak (`KASLAR` sırası): yutkununca kalkar. */
+  GIRTLAK = 2 * 21;
 export function fizige(d: FizikDenetim, c: CanliCikti): void {
   for (let i = 0; i < c.kas.length; i++) d.kasEk.set(i, etkinlik(c.kas[i]));
   for (const y of [0, 1]) d.kasEk.set(SISIR + y, 0.4 * kis(c.huy.basinc));
   for (const y of [0, 1]) d.kasEk.set(GIRTLAK + y, etkinlik(c.huy.yutkunma));
-  /* şişen yanağı basınç tek başına kaldıramaz */ d.ceneEk = c.huy.cene;
+  /* şişen yanağı basınç tek başına kaldıramaz */
+  d.ceneEk = c.huy.cene;
   d.ceneYana = c.huy.ceneYan;
   d.basincEk = c.huy.basinc > 0.01 ? 6000 * c.huy.basinc : 0;
   d.kirp = [(KAPAK_FIZIK * c.goz.L.ust) / KAPALI, (KAPAK_FIZIK * c.goz.R.ust) / KAPALI];

@@ -78,8 +78,10 @@ export interface Teller {
   tel: Uint32Array;
   nokta: Uint32Array;
   parca: Uint32Array;
-  /** yalnız gençken olan teller (yas.ts); 58'de çizilmez, kök listesinde yoktur */ genc?: Teller;
-  /** yakın biçimlerin satırları (yakin.ts) */ yakin?: Uint32Array;
+  /** yalnız gençken olan teller (yas.ts); 58'de çizilmez, kök listesinde yoktur */
+  genc?: Teller;
+  /** yakın biçimlerin satırları (yakin.ts) */
+  yakin?: Uint32Array;
 }
 
 /** Küçük, tekrarlanır rastgele (mulberry32). */
@@ -190,7 +192,8 @@ export function sacMaske(
       m[i] = 0;
       continue;
     }
-    /* heliksin altından ak teller çıkıyordu */ if (!sakal && z < -10 && y < ENSE.bas[1]) {
+    /* heliksin altından ak teller çıkıyordu */
+    if (!sakal && z < -10 && y < ENSE.bas[1]) {
       const w = kis((ENSE.bas[1] - y) / (ENSE.bas[1] - ENSE.bas[0]), 0, 1);
       m[i] =
         (1 - w) * m[i] + (y < -92 ? 0 : w * kis(0.5 + (egri(ENSE.on, y) - z) / ENSE.gec, 0, 1));
@@ -335,7 +338,8 @@ export type Kas = {
   v: number;
   h: number;
   t: V3;
-  /** eksene gerçek uzaklık, mm */ uzak: number;
+  /** eksene gerçek uzaklık, mm */
+  uzak: number;
 };
 export function kasEksen(kafa: Pick<Kafa, 'konum' | 'egri'>): {
   kasY: { e: 'L' | 'R'; n: V3[]; u: number[]; L: number }[];
@@ -348,7 +352,8 @@ export function kasEksen(kafa: Pick<Kafa, 'konum' | 'egri'>): {
     if (!k) return [];
     let n = [...k].map(kose);
     while (n.length > 8 && Math.abs(n[0][0]) < 0.0175) n.shift();
-    /* ağdaki eğri burun kökünden dik çıkar; fotoğrafta kaş iki yanda orta çizginin 16–17 mm dışında başlar */ {
+    /* ağdaki eğri burun kökünden dik çıkar; fotoğrafta kaş iki yanda orta çizginin 16–17 mm dışında başlar */
+    {
       const i = n.findIndex((p) => Math.abs(p[0]) > 0.025),
         y0 = i > 0 ? n[i][1] - 0.002 : -1;
       n = n.map((p, j) => (j < i ? [p[0], Math.max(p[1], y0), p[2]] : p));
@@ -566,7 +571,8 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
     varmi = false,
     Z0 = rast(kisi.tohum + (SAC_ ? 0 : 7001));
   const R = (): number => Z0(),
-    /** zar dizisinin n'inci adımına geçer */ zarKur = (n: number, y: number): void => {
+    /** zar dizisinin n'inci adımına geçer */
+    zarKur = (n: number, y: number): void => {
       Z0 = rast((kisi.tohum + 7001 + Math.imul(n, 0x6d2b79f5)) | 0);
       yedek = y;
       varmi = y !== 0;
@@ -631,7 +637,8 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
             ? 0
             : kis((13 + 16 * ac - d) / (7 + 16 * ac), 0, 1) *
               (1 - (P[3 * i] > 0 ? 0.2 : 0.45) * ac);
-      /* kulak ortasının altında şerit değil: yanağa seyrelerek yayılır (aG60) */ sakalM[i] =
+      /* kulak ortasının altında şerit değil: yanağa seyrelerek yayılır (aG60) */
+      sakalM[i] =
         kisi.erkek *
         Math.min(
           1,
@@ -659,7 +666,8 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
       girdap(x, y, z, n, sacA, i * A);
       duzelt(DUZ[0], x, y, z, n, sacA, i * A);
       tonV[i] *= 1 - 0.55 * yanlik(x) * kis(x / 20, 0, 1);
-      /* yanda bulut bulut açıklık yarıya */ const yn = yanSac(x, y);
+      /* yanda bulut bulut açıklık yarıya */
+      const yn = yanSac(x, y);
       sacA[i * A + 7] *=
         1 +
         1.5 *
@@ -671,7 +679,8 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
       );
       sacA[i * A + 4] *= 1 + yn * (YANSAC.sik - 1);
       const us = yanlik(x) * kis((y - 72) / 12, 0, 1) * kis((118 - y) / 10, 0, 1);
-      /* üst şakak: teller öne ve hafif aşağı akar (aS90, aS60), daha uzun ve sıktır */ if (
+      /* üst şakak: teller öne ve hafif aşağı akar (aS90, aS60), daha uzun ve sıktır */
+      if (
         us > 0
       ) {
         const o = i * A,
@@ -688,7 +697,11 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
       sacA[i * A + 5] *= 1 - 0.2 * tp * (1 - yanlik(x));
       sacA[i * A + 6] *= 1 - 0.32 * tp * (1 - 0.75 * yanlik(x));
       sacA[i * A + 7] *= 1 - 0.45 * tp * (1 - yanlik(x));
-      /* üst şakak tepe kadar koyu değil (aS30: L 45) */ /* tepeden (aUst) ak tel az */ /* dik durduğu için kısalır: silüet fotoğraftaki yükseklikte kalsın */ /* tepe: silüetteki ince karşıtlık fotoğrafın iki katıydı → daha ince, daha sık */ if (
+      /* üst şakak tepe kadar koyu değil (aS30: L 45) */
+      /* tepeden (aUst) ak tel az */
+      /* dik durduğu için kısalır: silüet fotoğraftaki yükseklikte kalsın */
+      /* tepe: silüetteki ince karşıtlık fotoğrafın iki katıydı → daha ince, daha sık */
+      if (
         x > 0
       ) {
         const w = alinKose(x, y) * kis((z - sacOnu(x, y) + 2) / 6, 0, 1);
@@ -696,7 +709,8 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
         sacA[i * A + 4] *= 1 + 0.5 * w;
         sacA[i * A + 5] *= 1 + 0.22 * w;
       }
-      /* solda köşenin önü ince ak tellerle dolu: gümüş şerit saça onlarla bağlanır (a00r) */ const ew =
+      /* solda köşenin önü ince ak tellerle dolu: gümüş şerit saça onlarla bağlanır (a00r) */
+      const ew =
         enseMi(y, z);
       if (ew > 0) {
         const o = i * A,
@@ -715,7 +729,8 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
           s = YANSAC.sol,
           kul = kis((48 - y) / 10, 0, 1) * kis((11 - z) / 8, 0, 1) * kis((z + 34) / 10, 0, 1);
         sacA[i * A + 6] *= 1 - 0.42 * kul * yanlik(x) * (1 - ew);
-        /* kulağın dibinde kısa: uçlar kulak kepçesini delip içeride ak diş gibi görünüyordu */ sacA[
+        /* kulağın dibinde kısa: uçlar kulak kepçesini delip içeride ak diş gibi görünüyordu */
+        sacA[
           i * A + 5
         ] *= 1 + q * (s[0] - 1);
         sacA[i * A + 6] *= 1 + q * (s[1] - 1) * (1 - kul);
@@ -1158,7 +1173,8 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
         pz = b0 * P[A0 + 2] + b1 * P[B0 + 2] + b2 * P[C0 + 2],
         al = (e: number): number => b0 * F[a * A + e] + b1 * F[b * A + e] + b2 * F[c * A + e];
       let ense = 1;
-      /* ense çizgisi bıçakla kesilmiş değil: 30 mm'de seyrelir ve kısalır */ const m =
+      /* ense çizgisi bıçakla kesilmiş değil: 30 mm'de seyrelir ve kısalır */
+      const m =
           b0 * mk[a] + b1 * mk[b] + b2 * mk[c],
         birim_ = t ? 1.15 : 2.15,
         kn0 = 3.2 * m * (1 - m);
@@ -1191,7 +1207,8 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
         0.12,
         1.5,
       );
-      /* öbek öbek: eşit serpilmiş sakal "konfeti" gibi okunuyordu */ n *= t ? g : 0.5 + g * 0.5;
+      /* öbek öbek: eşit serpilmiş sakal "konfeti" gibi okunuyordu */
+      n *= t ? g : 0.5 + g * 0.5;
       if (
         n < 0.5 ||
         zar > n / tavan ||
@@ -1220,7 +1237,8 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
         const q = tutamOrta(px, py, pz),
           o = q[0] * Nx + q[1] * Ny + q[2] * Nz,
           w = 110 * (1 - (1 - YANSAC.tutam) * solYan(1000 * px, 1000 * py)) * ense;
-        /* 0,65 / 6 mm; yanda ve ensede teller koşut */ yx += w * (q[0] - o * Nx);
+        /* 0,65 / 6 mm; yanda ve ensede teller koşut */
+        yx += w * (q[0] - o * Nx);
         yy += w * (q[1] - o * Ny);
         yz += w * (q[2] - o * Nz);
         l = 1 / (Math.sqrt(yx * yx + yy * yy + yz * yz) || 1);
@@ -1229,7 +1247,8 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
         yz *= l;
       }
       if (t) {
-        /* bıyık (BIYIK) ve çenenin önü (ceneAc): dışa-aşağı akış, yüzeyin kendi yatay / dikey ekseninde */ const X =
+        /* bıyık (BIYIK) ve çenenin önü (ceneAc): dışa-aşağı akış, yüzeyin kendi yatay / dikey ekseninde */
+        const X =
             1000 * Math.abs(px),
           Y = 1000 * py,
           ust = Y > -70,
@@ -1302,11 +1321,13 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
               ? BIYIK.sap
               : 15 /* sakal komşularıyla akar; sapma tek telde değil öbekte (tu) */
             : 10) * RAD,
-        /* aynı kökün telleri: saçta parıltı komşu telde aynı yere düşsün (tutamda bant) */ or1 = t
+        /* aynı kökün telleri: saçta parıltı komşu telde aynı yere düşsün (tutamda bant) */
+        or1 = t
           ? 0.35
           : 0.65,
         or2 = t ? 0.94 : 0.76,
-        /* ortak yana kıvrım: 5 mm'lik öbek aynı yana bükülür */ kv = t
+        /* ortak yana kıvrım: 5 mm'lik öbek aynı yana bükülür */
+        kv = t
           ? 2.4 * (gurultu(px * 200, py * 200, pz * 200, 61) - 0.5)
           : 0,
         inceP = t
@@ -1318,7 +1339,8 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
           !t &&
           ((py > 0.075 && pz > 0.05 && R() > kis((Math.abs(px) - 0.034) / 0.014, 0, 1)) ||
             (pz > 0.02 && R() < kis((1000 * py - 92) / 10, 0, 1))),
-        /* sınıra uzaklığa göre: 1 olgun saç, 0 en öndeki ince tüy */ og = t
+        /* sınıra uzaklığa göre: 1 olgun saç, 0 en öndeki ince tüy */
+        og = t
           ? 1
           : olgun(1000 * px, 1000 * py, 1000 * pz),
         tuy = alinda ? 0 : 1 - og,
@@ -1326,7 +1348,8 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
         gt = gauss(),
         ge = gauss(),
         kar_ = t && bogaz && R() < 0.35 ? Math.PI : 0,
-        /* tutam: komşu birimler birlikte sapar (3 mm ve 9 mm) */ tu =
+        /* tutam: komşu birimler birlikte sapar (3 mm ve 9 mm) */
+        tu =
           (gurultu(px * 330, py * 330, pz * 330, 21 + t) - 0.5) *
             (t ? (biyik ? BIYIK.tu : 1) : 0.4) +
           (gurultu(px * 110, py * 110, pz * 110, 31 + t) - 0.5) *
@@ -1354,7 +1377,8 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
             Math.exp((tn < 0 ? -0.12 : -0.08) * tn),
           ); /* sınır: arka ışıkta kömür karası tel olmasın */
       }
-      /* alın çizgisi (yakın plan, a00r): teller ince, kıvrık, birbirini keser; öne doğru daha çok. Şakakta çizginin 7 mm'den önündeki tek tük tel ayva tüyü kadar ince */ const fr =
+      /* alın çizgisi (yakın plan, a00r): teller ince, kıvrık, birbirini keser; öne doğru daha çok. Şakakta çizginin 7 mm'den önündeki tek tük tel ayva tüyü kadar ince */
+      const fr =
           alinda ? 1.25 - og : 0,
         dk = fr
           ? 2 * (gurultu(px * 220, py * 220, pz * 220, 63) - 0.5)
@@ -1540,7 +1564,8 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
           0,
           L,
           d0 *
-            /* iki boy kalınlık: dörtte biri belirgin kalın */ (t
+            /* iki boy kalınlık: dörtte biri belirgin kalın */
+            (t
               ? kis(
                   (ak
                     ? SAKALAYAR.akTel.cap
@@ -1689,7 +1714,8 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
           if (h_ - Math.floor(h_) < 0.38 * kis((-px - 0.002) / 0.008, 0, 1)) nT--;
         } /* bıyığın sağ yarısı fotoğrafta seyrek (a00r, aS30: −15 L*); R() harcanmaz: sakal, kaş, kirpik aynı kalır */
         if (t && e < adet && pz > 0.02 && py < -0.08 && Ny < -0.5 && Math.abs(px) > 0.02) {
-          /* çene kemiğinin altı: aşağı bakan deride teller üst üste biner, kıvrımda kara çizgi oluyordu */ const h_ =
+          /* çene kemiğinin altı: aşağı bakan deride teller üst üste biner, kıvrımda kara çizgi oluyordu */
+          const h_ =
             Math.sin(i * 23.713 + e * 58.31 + b1 * 81.17) * 27183.551;
           if (h_ - Math.floor(h_) < ALTKIYI * kis((-0.5 - Ny) / 0.25, 0, 1)) kS[4 * nT - 1] = 0;
         }
@@ -1728,7 +1754,8 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
           }
         } /* ağız çevresi kendi geçişinde (SERP); R() harcanmaz: yanak aynı kalır */
         if (t && !biyik && py > -0.06 && Math.abs(px) > 0.034) {
-          /* yanak kıyısı seyrelerek başlar; favoride ak tel azalır. Yine R() yok */ const h_ =
+          /* yanak kıyısı seyrelerek başlar; favoride ak tel azalır. Yine R() yok */
+          const h_ =
               Math.sin(i * 45.164 + e * 94.673 + b1 * 61.13) * 24634.6345,
             h1 = h_ - Math.floor(h_),
             Z = 1000 * pz,
@@ -1893,7 +1920,8 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
         tel(k.i, k.b1, k.b2, k.N, k.y, 9, 0, 0.03, 0, 0, 0, 0, TUR.kas, g ? 8 : 0, 0, [1, 0, 0, 0]);
       };
     let dn = 0;
-    /* boşlar araya serpilir: sonda kalsa uzaklık düzeyi yalnız onları siler, kalanlar boşuna kalınlaşırdı */ for (const [
+    /* boşlar araya serpilir: sonda kalsa uzaklık düzeyi yalnız onları siler, kalanlar boşuna kalınlaşırdı */
+    for (const [
       j,
       k,
     ] of kt.entries()) {
@@ -1984,7 +2012,8 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
     let kalan = 0,
       cek = 0,
       uc: V3 = [0, 0, 0];
-    /* Eksik yerler öbek öbek; tel sayısı sabit (`adet`) */ Array.from(
+    /* Eksik yerler öbek öbek; tel sayısı sabit (`adet`) */
+    Array.from(
       { length: sayi },
       (_, i): [number, number] => [
         R() - 1.3 * gurultu(i * 0.23, ust ? 3 : 7, s * 5, 91 + kisi.tohum),
@@ -2079,7 +2108,8 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
         KIRPIKBOYA,
       );
       {
-        /* gözün dışa bakan ekseni telin tabanında (h, N, N×h), sekizyüzlü kodla: kil.wgsl uzak gözü bundan tanır */ const v =
+        /* gözün dışa bakan ekseni telin tabanında (h, N, N×h), sekizyüzlü kodla: kil.wgsl uzak gözü bundan tanır */
+        const v =
             [s * h[0], s * N[0], s * Bs[0]],
           l = 1 / (Math.abs(v[0]) + Math.abs(v[1]) + Math.abs(v[2]));
         let x = v[0] * l,
@@ -2600,7 +2630,8 @@ export function kilYari(kafa: Kafa, kisi: Kisi, yari: Yari): Teller {
             (dogru_(ONSAC.var, s) * (1 + 0.75 * yum_(2, 22, x) * yum_(34, 14, s))),
         );
       const ky = yum_(-34, -46, x) * yum_(3, 10, s);
-      /* şakağın üstü: sık ve uzun, −22°'de deri görünüyordu */ return onKod(
+      /* şakağın üstü: sık ve uzun, −22°'de deri görünüyordu */
+      return onKod(
         (1 - sag) *
           a *
           (1 -

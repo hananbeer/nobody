@@ -19,7 +19,8 @@ const YB = 25u;
 const YA = 7300u;
 const YO = 36u;
 const YK = 7592u;
-/* göz başına kapanma payı: iki kenarın ortadaki arası (dinlenirken 10 mm), 7,5 mm → 0, 0,5 mm → 1 */ fn dugum(m: u32, c: u32, r: u32) -> vec3f {
+/* göz başına kapanma payı: iki kenarın ortadaki arası (dinlenirken 10 mm), 7,5 mm → 0, 0,5 mm → 1 */
+fn dugum(m: u32, c: u32, r: u32) -> vec3f {
   let d = yamaD[(m * YS + c) * YB + r];
   let b = unpack2x16unorm(d.y);
   let q = 3u * d.x;
@@ -58,7 +59,8 @@ fn katYeri(m: u32) -> f32 {
   if (G < 0.03) {
     return 127.0;
   }
-  /* kat açıldı (göz çok aşağıda): yer en üstte, güç 0 */ return clamp(round((0.2 * T / G - 1.5) * 20.0), 1.0, 127.0) + 128.0 * round(31.0 * min(G, 1.0));
+  /* kat açıldı (göz çok aşağıda): yer en üstte, güç 0 */
+  return clamp(round((0.2 * T / G - 1.5) * 20.0), 1.0, 127.0) + 128.0 * round(31.0 * min(G, 1.0));
 }
 @compute @workgroup_size(4) fn yay(@builtin(global_invocation_id) id: vec3u) {
   if (id.x >= 4u * YS) {
@@ -112,14 +114,17 @@ fn yerMm(m: u32, c: f32, s: f32) -> vec2f {
 fn payi(m: u32, c: f32, s: f32, y: f32 /* gerçek mm */) -> f32 {
   let alt = (m & 1u) == 1u;
   let kap = smoothstep(0.35, 0.95, yamaY[YK + (m & 2u)]);
-  /* kapanan kapakta sınır dinlenme milimetresinde değil gerçek milimetrede: kat çizgisi eski yerinde ters V gibi keskin kalıyordu */ let k = mix(smoothstep(2.0, 7.0, c) * (1.0 - smoothstep(64.0, 70.0, c)), smoothstep(0.5, 5.0, c) * (1.0 - smoothstep(68.0, 72.5, c)), select(kap, 0.0, alt)) /* kapalıyken dış köşede düz kenarlı açık üçgen kalıyordu */ * (1.0 - select(mix(smoothstep(5.6 + 3.4 * yamaA.e.z, 7.8 + 3.4 * yamaA.e.z, s), smoothstep(9.5, 15.0, y), kap) /* 58'den gençte kapağın karosu kıvrımın üstüne sürer */ /* kapanınca katın içinden çıkan deri de gerçek mm'de: dikey çizgilenmez */, smoothstep(2.2, 4.4, s), alt)) * smoothstep(-1.1, -0.35, s);
+  /* kapanan kapakta sınır dinlenme milimetresinde değil gerçek milimetrede: kat çizgisi eski yerinde ters V gibi keskin kalıyordu */
+  let k = mix(smoothstep(2.0, 7.0, c) * (1.0 - smoothstep(64.0, 70.0, c)), smoothstep(0.5, 5.0, c) * (1.0 - smoothstep(68.0, 72.5, c)), select(kap, 0.0, alt)) /* kapalıyken dış köşede düz kenarlı açık üçgen kalıyordu */ * (1.0 - select(mix(smoothstep(5.6 + 3.4 * yamaA.e.z, 7.8 + 3.4 * yamaA.e.z, s), smoothstep(9.5, 15.0, y), kap) /* 58'den gençte kapağın karosu kıvrımın üstüne sürer */ /* kapanınca katın içinden çıkan deri de gerçek mm'de: dikey çizgilenmez */, smoothstep(2.2, 4.4, s), alt)) * smoothstep(-1.1, -0.35, s);
   let e = 1e-3 * smoothstep(17.0, 26.0, c) * (1.0 - smoothstep(58.0, 66.0, c));
   let q = 0.02 * max(kap, select(0.0, smoothstep(0.0, 0.3, yamaA.e.z), alt)) * smoothstep(0.5, 5.0, c) * (1.0 - smoothstep(68.0, 72.5, c)) * smoothstep(-1.1, -0.35, s) * (1.0 - select(smoothstep(14.0, 18.5, y), mix(smoothstep(8.6, 11.0, s), smoothstep(4.6, 5.9, s), kap), alt));
-  /* kapalı gözün ışığı (goz/isik.wgsl kapaliIsik) katmanların söndüğü yerin ötesine sürer; açıkken yalnız gençte alt kapak: göz altının tonu (KTON) 9 mm'ye dek ister, pay 3 mm'de sönüyordu */ let w = max(max(k, e), q);
+  /* kapalı gözün ışığı (goz/isik.wgsl kapaliIsik) katmanların söndüğü yerin ötesine sürer; açıkken yalnız gençte alt kapak: göz altının tonu (KTON) 9 mm'ye dek ister, pay 3 mm'de sönüyordu */
+  let w = max(max(k, e), q);
   return select(w, -w, alt);
   /* işareti irisin üstünde hep kalır: üst kapağın içi ondan bilinir (cizim.wgsl); iç üçte birde kapağın altı gölgesiz de koyu */
 }
-/** Köşenin _a'sı: 1 + kapanma payı (deri kapanan kapağın rengini ondan bilir). */ fn kapanma(m: u32) -> f32 {
+/** Köşenin _a'sı: 1 + kapanma payı (deri kapanan kapağın rengini ondan bilir). */
+fn kapanma(m: u32) -> f32 {
   if (m > 3u) {
     return 1.0;
   }
@@ -130,11 +135,13 @@ fn payi(m: u32, c: f32, s: f32, y: f32 /* gerçek mm */) -> f32 {
       return 1.25 + 0.5 * k + 2.0 * q;
     }
   }
-  /* kat da aynı sayıda (deri.wgsl kapakYeri açar) */ return 1.0 + k;
+  /* kat da aynı sayıda (deri.wgsl kapakYeri açar) */
+  return 1.0 + k;
 }
 /** KAPALI DIŞ KÖŞE (dört yaş): yay tablosunun son sütunlarında (üst 70–71, alt 71–72) kenarın üstündeki düğümler boştur, hepsi köşe noktasında durur: köşenin 2–5 mm yukarısı "kenardan 0 mm" okunuyor, kapalı gözün kirpik gölgesi oraya dik, kara bir yarık çiziyordu. Üst kapağın payı da köşenin üstündeki üst / alt sınırında 0,77'de bıçak gibi kesiliyordu; iki kapağa birden değen üçgenlerin içi boştu (yer 0, 0). Kapanan kapakta (kapanma payı > 0,35; açık gözde ve bakışta hiç koşmaz) yer köşeye göre gerçek konumdan okunur, pay köşenin 3 mm ötesine kadar yumuşak söner. */
 const KOSE_SON = 68;
-/* yay tablosunun köşedeki son dolu sütunu */ fn kenardan(m: u32, c: f32, s: f32) -> f32 {
+/* yay tablosunun köşedeki son dolu sütunu */
+fn kenardan(m: u32, c: f32, s: f32) -> f32 {
   let x = clamp(c, 0.0, 71.999);
   let i = i32(x);
   let f = x - floor(x);
@@ -169,7 +176,8 @@ fn koseYeri(m: u32, c: f32, s: f32, p: vec3f, o: vec3f) -> vec3f {
   let q = 1000.0 * (p - P);
   let dx = dot(q, d);
   let dy = dot(q, u);
-  /* köşeden dışa ve yukarı, mm */ let ku = kenardan(e, c, s);
+  /* köşeden dışa ve yukarı, mm */
+  let ku = kenardan(e, c, s);
   let yk = smoothstep(-0.6, 0.6, dy) * smoothstep(-3.0, -0.8, dx);
   let v = vec2f(mix(yamaY[YA + e * YS + min(u32(c), 71u)], yamaY[YA + e * YS + min(u32(c), 71u) + 1u], fract(min(c, 71.999))), select(mix(kenardan(e + 1u, c, s), ku, yk), ku, ust));
   let ilk = select(o.xy, v * smoothstep(0.0, 0.1, K), kar);
@@ -184,7 +192,8 @@ fn yer3(m: u32, cs_: vec2f, p: vec3f) -> vec3f {
   let y = yerMm(m, cs_.x, cs_.y);
   return koseYeri(m, cs_.x, cs_.y, p, vec3f(y, payi(m, cs_.x, cs_.y, y.y)));
 }
-/** Köşede üst kapağın görünüşünü alan yer (alt ya da iki kapak arası, payı artı) onun kapanma ve kat sayısını da alır. */ fn kapanmaK(m: u32, c: f32, w: f32) -> f32 {
+/** Köşede üst kapağın görünüşünü alan yer (alt ya da iki kapak arası, payı artı) onun kapanma ve kat sayısını da alır. */
+fn kapanmaK(m: u32, c: f32, w: f32) -> f32 {
   if (m < 4u && ((m & 1u) == 0u || w <= 0.0)) {
     return kapanma(m);
   }

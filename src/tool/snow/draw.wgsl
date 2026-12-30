@@ -87,7 +87,8 @@ fn golgesi(P: vec3f, l: vec3f) -> f32 {
   }
   let V = normalize(S.goz - P);
   let c0 = dot(N, S.ileri);
-  /* bakışın ekseni: göz yönüyle ölçülünce kadraj kenarında yan duran tane onlarca kat uzuyor, dörtgenin kenarında düz kesiliyordu */ let ince = select(0.68, 0.36, k.u.w >= 10.0); // kenardan bakınca en az bu kadar en
+  /* bakışın ekseni: göz yönüyle ölçülünce kadraj kenarında yan duran tane onlarca kat uzuyor, dörtgenin kenarında düz kesiliyordu */
+  let ince = select(0.68, 0.36, k.u.w >= 10.0); // kenardan bakınca en az bu kadar en
   let X0 = normalize(cross(N, select(vec3f(0.0, 0.0, 1.0), vec3f(1.0, 0.0, 0.0), abs(N.z) > 0.8)));
   let Y0 = cross(N, X0);
   let fi = TAM * g + select(0.0, 1.7 * karU.z.x * (g - 0.5), hal == 1u);
@@ -110,7 +111,8 @@ fn golgesi(P: vec3f, l: vec3f) -> f32 {
   let ard = select(0.0, smoothstep(0.0, 0.35, u - S.odak), hal == 1u);
   let on = select(0.0, smoothstep(0.15, 0.6, S.odak - u), hal == 1u);
   let cz = co * mix(1.0, 0.5, ard);
-  /* arkadaki tane gerçek dairesinde (yarıçap ~12 px) fona karışıp yok oluyordu: küçük, yumuşak nokta kalır */ let c = sqrt(cz * cz + 0.4);
+  /* arkadaki tane gerçek dairesinde (yarıçap ~12 px) fona karışıp yok oluyordu: küçük, yumuşak nokta kalır */
+  let c = sqrt(cz * cz + 0.4);
   let o = pikselde(P - k.b.xyz * IZ);
   var iz = s.xy - o.xy;
   let hl = 0.5 * length(iz);
@@ -129,7 +131,8 @@ fn golgesi(P: vec3f, l: vec3f) -> f32 {
       pay *= smoothstep(1.18, 1.42, u);
     }
     pay *= mix(1.0, 2.6, ard) * mix(1.0, 4.0, on);
-    /* yağışın kalabalığı arkada, yakınlığı önde okunur; üst sınırı `fs`te */ if (g > 0.25) {
+    /* yağışın kalabalığı arkada, yakınlığı önde okunur; üst sınırı `fs`te */
+    if (g > 0.25) {
       pay *= smoothstep(0.56, 0.68, u);
     }
     pay *= smoothstep(0.22, 0.36, u);
@@ -188,9 +191,11 @@ fn golgesi(P: vec3f, l: vec3f) -> f32 {
   if (hal == 1u) {
     L *= 1.7;
   }
-  /* karın kendi çarpanı: kenar lambası kısılınca (HEYKEL.kenar 0,14) taneler fonda kayboldu */ L = yasla(L + F * (sacma(dot(-fy, V)) + 0.25)) + kiv;
+  /* karın kendi çarpanı: kenar lambası kısılınca (HEYKEL.kenar 0,14) taneler fonda kayboldu */
+  L = yasla(L + F * (sacma(dot(-fy, V)) + 0.25)) + kiv;
   let adet = clamp(ceil(7.0 * hl / rx), 1.0, 16.0);
-  /* iz boyunca okuma: aralığı biçimin kademesinden sık, kopyalar seçilmez */ let kade = log2(max(1.0, BOY * max(max(1.0, 1.1 * c), 2.4 * hl / adet) / (2.0 * rx)));
+  /* iz boyunca okuma: aralığı biçimin kademesinden sık, kopyalar seçilmez */
+  let kade = log2(max(1.0, BOY * max(max(1.0, 1.1 * c), 2.4 * hl / adet) / (2.0 * rx)));
   let en = max(R + ke, select(0.0, rx * (1.2 + 1.5 * exp2(kade) / BOY), t < 1.0)) + 1.0;
   let kose = vec2f(f32(vi == 1u || vi == 2u || vi == 4u), f32(vi == 2u || vi == 4u || vi == 5u)) * 2.0 - 1.0;
   let q = iz * kose.x * (en + hl) + vec2f(-iz.y, iz.x) * kose.y * en;
@@ -209,7 +214,8 @@ fn golgesi(P: vec3f, l: vec3f) -> f32 {
       let p = vec2f(v.ters.x * q.x + v.ters.z * q.y, v.ters.y * q.x + v.ters.w * q.y) / 1.06;
       let b = textureSampleLevel(bicimH, ornK2, 0.5 + 0.5 * p, u32(v.b.x), v.b.y).xy;
       let ic_ = pencere(i, n) * saturate(0.5 + (1.0 - length(p)) * BOY / (2.0 * exp2(v.b.y))) * mix(1.0, 1.2, smoothstep(4.0, 7.0, v.b.y));
-      /* pencere yuvarlak: kaba kademede kare leke olmasın */ o += ic_ * vec2f(b.x, b.x * b.y);
+      /* pencere yuvarlak: kaba kademede kare leke olmasın */
+      o += ic_ * vec2f(b.x, b.x * b.y);
     }
     a = o.x / f32(n);
     g = o.y / max(o.x, 1e-4);
@@ -226,7 +232,8 @@ fn golgesi(P: vec3f, l: vec3f) -> f32 {
     g = mix(g, v.g.x, t);
   }
   a = min(a * v.L.w, mix(1.0, 0.42, t));
-  /* bulanık tane en çok ~L* 60: pul parlamaz */ if (a < 1e-5) {
+  /* bulanık tane en çok ~L* 60: pul parlamaz */
+  if (a < 1e-5) {
     discard;
   }
   // Yumuşak derinlik: dört yerden; tane yüzeyin arkasındaysa örtülür.

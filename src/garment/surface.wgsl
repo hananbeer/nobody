@@ -8,8 +8,10 @@ struct Kose {
 @bag var<uniform> durus: mat4x4f;
 @bag var<uniform> gy: array<vec4f, 9>; // [0]: yaka boşluğu, gövde boşluğu (m), satır sayısı, vekil başlangıcı; [1].x: vekil sayısı
 @bag var<storage, read> kum: array<vec4f>;
-/** yaşın bedeni: ölçek, kayma (m); 58'de 1 ve 0. Kumaş 58'in bedeninde çözülür, burada küçülür. */ @bag var<uniform> gyY: array<vec4f, 3>; // [2].x: çocuğun biçim payı (8'de 1, 24 ve üstünde tam 0); [2].y: kolun sarkma payı, [2].z: 58 dışı payı (doku), [2].w: bu karede önceki yer yazıldı
-/** çocuğun tişörtü − küçülmüş 58 (m, köşe başına; cocuk.ts) */ @bag var<storage, read> cocD: array<vec4f>;
+/** yaşın bedeni: ölçek, kayma (m); 58'de 1 ve 0. Kumaş 58'in bedeninde çözülür, burada küçülür. */
+@bag var<uniform> gyY: array<vec4f, 3>; // [2].x: çocuğun biçim payı (8'de 1, 24 ve üstünde tam 0); [2].y: kolun sarkma payı, [2].z: 58 dışı payı (doku), [2].w: bu karede önceki yer yazıldı
+/** çocuğun tişörtü − küçülmüş 58 (m, köşe başına; cocuk.ts) */
+@bag var<storage, read> cocD: array<vec4f>;
 @bag var<storage, read> satir: array<vec4f>;
 @bag var<storage, read> beden: array<vec4f>;
 @bag var<storage, read_write> ince: array<Ince>;
@@ -98,7 +100,8 @@ fn cocAl(i: i32, j: i32) -> vec3f {
   let yuk = -normalize(T);
   q += 1e-3 * (s.y * N + s.z * yuk);
   {
-    /* yaka cetvelle çizilmiş halka değil: kenarı hafif dalgalı; yalnız dışa ve yukarı */ let f = u * 6.2831853 / f32(A);
+    /* yaka cetvelle çizilmiş halka değil: kenarı hafif dalgalı; yalnız dışa ve yukarı */
+    let f = u * 6.2831853 / f32(A);
     let w = 0.6 * sin(4.0 * f + 1.3) + 0.25 * sin(7.0 * f + 4.0) + 0.07 * sin(13.0 * f + 0.7);
     let g = saturate(1.0 - s.x / f32(YK));
     q += 1e-3 * g * ((0.2 + 0.2 * w) * N + 0.55 * w * yuk);
@@ -107,11 +110,14 @@ fn cocAl(i: i32, j: i32) -> vec3f {
   if (gyY[2].w < 0.5) {
     inceOnce[no] = vec4f(ince[no].p, 1.0);
   }
-  /* yaş akarken aynı karede iki kez çalışır (yasla, kare): ikincisi önceki yeri ezerse kumaşın hareketi sıfır okunur, zaman süzgeci yaka kenarını yumuşatamaz */ let kuc = max(0.0, -0.24 - q.y) / 0.234;
-  /* küçülen tişörtün eteği ve kol ucu kadraja girmesin: aşağıya uzar */ ince[no] = Ince(M * (q * gyY[0].xyz + gyY[1].xyz - vec3f(0.0, gyY[0].w * 2.0 * kuc * kuc / (kuc + 0.15), 0.0)) + durus[3].xyz, P.w, normalize(M * ((cos(s.w) * N + sin(s.w) * yuk) / gyY[0].xyz)), ara + 1e-3 * s.y);
+  /* yaş akarken aynı karede iki kez çalışır (yasla, kare): ikincisi önceki yeri ezerse kumaşın hareketi sıfır okunur, zaman süzgeci yaka kenarını yumuşatamaz */
+  let kuc = max(0.0, -0.24 - q.y) / 0.234;
+  /* küçülen tişörtün eteği ve kol ucu kadraja girmesin: aşağıya uzar */
+  ince[no] = Ince(M * (q * gyY[0].xyz + gyY[1].xyz - vec3f(0.0, gyY[0].w * 2.0 * kuc * kuc / (kuc + 0.15), 0.0)) + durus[3].xyz, P.w, normalize(M * ((cos(s.w) * N + sin(s.w) * yuk) / gyY[0].xyz)), ara + 1e-3 * s.y);
   let cw = gyY[2].x;
   if (cw > 0.0) {
-    /* çocuk: kendi biçimi ve onun normali; kalınlık yeni yüzeye göre */ var D = vec3f(0.0);
+    /* çocuk: kendi biçimi ve onun normali; kalınlık yeni yüzeye göre */
+    var D = vec3f(0.0);
     var DU = vec3f(0.0);
     var DT = vec3f(0.0);
     for (var y = 0; y < 4; y++) {
@@ -132,7 +138,8 @@ fn cocAl(i: i32, j: i32) -> vec3f {
     let oy = mix(dot(gyY[0].xyz, vec3f(1.0 / 3.0)), 1.0, cw);
     var b8 = taban * gyY[0].xyz + gyY[1].xyz - vec3f(0.0, gyY[0].w * 2.0 * kt * kt / (kt + 0.15), 0.0) + cw * D;
     {
-      /* gülünce boynu kabarır, başı eğilir: yaka derinin bugünkü yerinin içine girmez, ağzı açılır */ let yk = 1.0 - smoothstep(f32(YK), f32(YK) + 3.0, s.x);
+      /* gülünce boynu kabarır, başı eğilir: yaka derinin bugünkü yerinin içine girmez, ağzı açılır */
+      let yk = 1.0 - smoothstep(f32(YK), f32(YK) + 3.0, s.x);
       if (yk > 0.0) {
         let f = yokla((b8 - gyY[1].xyz) / gyY[0].xyz);
         let bo = gy[0].x + 5e-4;
@@ -141,13 +148,15 @@ fn cocAl(i: i32, j: i32) -> vec3f {
         }
       }
     }
-    /* çocuğun yakası geniş: boyna doğru yükselen astar derinin önüne geçip yakanın içinde diş yapıyordu; onda aşağı iner */ let asn = select(0.0, cw * 6e-4 * max(0.0, -s.y - 0.75), s.w > 9.0);
+    /* çocuğun yakası geniş: boyna doğru yükselen astar derinin önüne geçip yakanın içinde diş yapıyordu; onda aşağı iner */
+    let asn = select(0.0, cw * 6e-4 * max(0.0, -s.y - 0.75), s.w > 9.0);
     let p8 = b8 + oy * (dot(dis, N) * N8 + (dot(dis, yuk) - asn) * y8);
     ince[no] = Ince(M * p8 + durus[3].xyz, P.w, normalize(M * (cos(s.w) * N8 + sin(s.w) * y8)), ara + 1e-3 * s.y);
   }
   let kw = gyY[2].y;
   if (kw > 0.0) {
-    /* kol: kalıp omuzdan düz dışa gidip kadrajın içinde bitiyordu; omuz başından yuvarlanıp aşağı sarkar (ek.ts kolPay) */ let l = (ince[no].p - durus[3].xyz) * M;
+    /* kol: kalıp omuzdan düz dışa gidip kadrajın içinde bitiyordu; omuz başından yuvarlanıp aşağı sarkar (ek.ts kolPay) */
+    let l = (ince[no].p - durus[3].xyz) * M;
     let xs = KOLX * gyY[0].x;
     let e = abs(l.x) - xs;
     if (e > 0.0) {

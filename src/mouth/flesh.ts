@@ -131,7 +131,8 @@ const oku = (X: Float32Array, s: number, h: number): number => {
 };
 
 export interface Sirt {
-  /** şeridin son sırası (dil yanı): [x, y, z] sütun başına; damak ve taban buraya dikilir */ uc: V3[];
+  /** şeridin son sırası (dil yanı): [x, y, z] sütun başına; damak ve taban buraya dikilir */
+  uc: V3[];
   s: number[];
   son: number;
 }
@@ -215,7 +216,8 @@ export function disEti(Y: Yigin, dis: Dis[], y: Yay, k: AgizKisi): Sirt {
               yum(0.25, 0.9, d) *
               (1 - yum(1.8, 3.4, d));
           if (!ic) {
-            /* dişe sarılan et: serbest kenarın dolgun halkası, her kökün üstünde tümsek, aralarında oluk */ const kok =
+            /* dişe sarılan et: serbest kenarın dolgun halkası, her kökün üstünde tümsek, aralarında oluk */
+            const kok =
               Math.exp(
                 -((Math.min(...S.map((v, q) => Math.abs(s - v) / sirali[q].tur.W)) / 0.3) ** 2),
               );
@@ -402,7 +404,8 @@ export function damak(Y: Yigin, a: Sirt, k: AgizKisi): void {
         p: V3 = [
           23 * (1 - 0.3 * yum(-52, -80, y)) * Math.sin(q * 1.35),
           y,
-          /* alçak ve geniş köşeleri çocuğun boynunu deliyordu */ 12.5 +
+          /* alçak ve geniş köşeleri çocuğun boynunu deliyordu */
+          12.5 +
             15 * (1 - Math.cos(q * 1.35)) +
             0.4 * Math.sin(y * 0.6 + 5 * q),
         ];

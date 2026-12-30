@@ -25,7 +25,8 @@ export class Gpu {
     d.addEventListener('uncapturederror', (e) => {
       this.hata ??= (e as GPUUncapturedErrorEvent).error.message;
     });
-    /* derleme sayacı ve sırası: bütün hatlar buradan geçer */ const D = d as unknown as Record<
+    /* derleme sayacı ve sırası: bütün hatlar buradan geçer */
+    const D = d as unknown as Record<
         string,
         (q: {
           label?: string;
@@ -108,7 +109,8 @@ export class Gpu {
 
   /** Derleme hatasını satırıyla birlikte fırlatır. */
   async modul(kod: string, ad = 'wgsl'): Promise<GPUShaderModule> {
-    /* hata burada satırıyla fırlatılır; kapsam olmazsa `hata`ya da yazılır, seçmeli bir parçanın reddi sonraki `bitti`de bütün yüzü düşürürdü */ await OKUMA.okut(
+    /* hata burada satırıyla fırlatılır; kapsam olmazsa `hata`ya da yazılır, seçmeli bir parçanın reddi sonraki `bitti`de bütün yüzü düşürürdü */
+    await OKUMA.okut(
       kod.length,
       ad,
     );

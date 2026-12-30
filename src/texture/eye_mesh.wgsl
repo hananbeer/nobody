@@ -1,15 +1,24 @@
 // HÜCRE AĞI, 24 ve 8: portre uzaklığında derinin ince dokusu (0,3–1,2 mm). Hedefin bu bandı bizde yarı güçteydi, deri mumsu duruyordu. Üç parça: yumuşak hücre ağı, yönlü ince tane, yer yer parlayan adacık.
 // Güç haritası (GAM): iki bakışta √(hedef² − biz²), 12 mm'lik ızgarada 0–15; resim değil. Yakınlaşınca söner (orada hucre/kubbe.wgsl'in kendi hücreleri görünür).
 const GAA = vec2f(0.98, 0.74);
-/* hücre aralığı, mm: 24, 8 */ const GAE = vec2f(1.16, 1.24);
-/* uzama (en-boy = karesi) */ const GAW = 0.135;
-/* oluğun yarı eni σ, mm */ const GAT = vec2f(0.50, 0.44);
-/* tanenin boyu, mm */ const GAU = vec4f(1.25, 1.6, 1.45, 3.3);
-/* tanenin yatay uzaması: yanakta 24, 8; alında 24, 8 (hedefte ince yatay çizgiler) */ const GAG = vec2f(0.41, 0.39);
-/* güç (ln koyuluk; harita 15 iken): 24, 8 */ const GAP = vec3f(0.38, 0.95, 0.85);
-/* pay: ağ, tane, parlayan adacık */ const GAR = vec4f(0.30, 0.43, 0.52, 1.50);
-/* loşluk, ln melanin, ln kan, parıltı */ const GAH = vec2f(0.008, 0.005);
-/* kabartı, mm */ const GAM = array<u32, 76>(0x11110000u, 0x12211u, 0x42110000u, 0x1223u, 0x63210000u, 0x2345u, 0x63321100u, 0x124556u, 0x53223210u, 0x2344335u, 0x32345432u, 0x24676423u, 0x55799843u, 0x668aa855u, 0x889bba44u, 0x77abb988u, 0x67accb44u, 0x77bbb987u, 0x57abaa64u, 0x779aa986u, 0x67996653u, 0x66767986u, 0x67885433u, 0x46657876u, 0xa7799422u, 0x24589769u, 0xc9675321u, 0x2346768bu, 0xdc975421u, 0x226789bcu, 0xccb86421u, 0x336889bcu, 0x88766311u, 0x12365578u, 0x32222100u, 0x112123u, 0x31110000u, 0x2u, 0x13100001u, 0x11000111u, 0x12231011u, 0x97112321u, 0x5437a531u, 0xda347766u, 0x75578531u, 0x98789779u, 0xc7985331u, 0x89988aadu, 0x68875331u, 0xa98889a8u, 0x58678754u, 0xdaccc886u, 0x777acc98u, 0xcceedb88u, 0x657adba6u, 0xacded625u, 0x348a9853u, 0xdacdc312u, 0x45bb9655u, 0xea987433u, 0x47effed9u, 0xfb9dc854u, 0x76afffe6u, 0x9a8cd967u, 0xa8458621u, 0x137a857au, 0xb9642110u, 0x12689989u, 0x99741111u, 0x44324777u, 0x56311111u, 0x13211243u, 0x11101110u, 0x1241011u, 0x1000u, 0x10000u);
+/* hücre aralığı, mm: 24, 8 */
+const GAE = vec2f(1.16, 1.24);
+/* uzama (en-boy = karesi) */
+const GAW = 0.135;
+/* oluğun yarı eni σ, mm */
+const GAT = vec2f(0.50, 0.44);
+/* tanenin boyu, mm */
+const GAU = vec4f(1.25, 1.6, 1.45, 3.3);
+/* tanenin yatay uzaması: yanakta 24, 8; alında 24, 8 (hedefte ince yatay çizgiler) */
+const GAG = vec2f(0.41, 0.39);
+/* güç (ln koyuluk; harita 15 iken): 24, 8 */
+const GAP = vec3f(0.38, 0.95, 0.85);
+/* pay: ağ, tane, parlayan adacık */
+const GAR = vec4f(0.30, 0.43, 0.52, 1.50);
+/* loşluk, ln melanin, ln kan, parıltı */
+const GAH = vec2f(0.008, 0.005);
+/* kabartı, mm */
+const GAM = array<u32, 76>(0x11110000u, 0x12211u, 0x42110000u, 0x1223u, 0x63210000u, 0x2345u, 0x63321100u, 0x124556u, 0x53223210u, 0x2344335u, 0x32345432u, 0x24676423u, 0x55799843u, 0x668aa855u, 0x889bba44u, 0x77abb988u, 0x67accb44u, 0x77bbb987u, 0x57abaa64u, 0x779aa986u, 0x67996653u, 0x66767986u, 0x67885433u, 0x46657876u, 0xa7799422u, 0x24589769u, 0xc9675321u, 0x2346768bu, 0xdc975421u, 0x226789bcu, 0xccb86421u, 0x336889bcu, 0x88766311u, 0x12365578u, 0x32222100u, 0x112123u, 0x31110000u, 0x2u, 0x13100001u, 0x11000111u, 0x12231011u, 0x97112321u, 0x5437a531u, 0xda347766u, 0x75578531u, 0x98789779u, 0xc7985331u, 0x89988aadu, 0x68875331u, 0xa98889a8u, 0x58678754u, 0xdaccc886u, 0x777acc98u, 0xcceedb88u, 0x657adba6u, 0xacded625u, 0x348a9853u, 0xdacdc312u, 0x45bb9655u, 0xea987433u, 0x47effed9u, 0xfb9dc854u, 0x76afffe6u, 0x9a8cd967u, 0xa8458621u, 0x137a857au, 0xb9642110u, 0x12689989u, 0x99741111u, 0x44324777u, 0x56311111u, 0x13211243u, 0x11101110u, 0x1241011u, 0x1000u, 0x10000u);
 fn gaHar(g: vec2f, y: u32) -> f32 {
   let q = clamp((g - vec2f(112.0, 144.0)) / 12.0, vec2f(0.0), vec2f(14.999, 17.999));
   let c = vec2u(q);
@@ -21,7 +30,8 @@ fn gaHar(g: vec2f, y: u32) -> f32 {
   }
   return mix(mix(v[0], v[1], f.x), mix(v[2], v[3], f.x), f.y) / 15.0;
 }
-/** 24'ün payı: portredeki 30'luk adamın alın çizgisi ve göz altı kırışığı gençte kısılır (yasgenc.ts ile aynı niyet). */ fn gaGenc(g: vec2f) -> f32 {
+/** 24'ün payı: portredeki 30'luk adamın alın çizgisi ve göz altı kırışığı gençte kısılır (yasgenc.ts ile aynı niyet). */
+fn gaGenc(g: vec2f) -> f32 {
   let a = smoothstep(284.0, 312.0, g.y);
   let e = (vec2f(abs(g.x - 200.0), g.y) - vec2f(43.0, 264.0)) / vec2f(24.0, 13.0);
   return mix(0.95, 0.92, a) * (1.0 - 0.6 * exp(-dot(e, e) * dot(e, e)));
@@ -81,14 +91,16 @@ fn gozAg(y0: Yz90, uv: vec2f, fp: f32) -> Yz90 {
   if (max(gw.x, gw.y) < 0.006) {
     return o;
   }
-  /* gücün olmadığı yerde (saçlı deri, dudak, boyun) gürültü hesaplanmaz */ gw *= smoothstep(0.80, 0.50, fp) * mix(0.3, 1.0, smoothstep(0.07, 0.22, fp)) * min(1.0, 3.75 * dPk(1, uv).z);
+  /* gücün olmadığı yerde (saçlı deri, dudak, boyun) gürültü hesaplanmaz */
+  gw *= smoothstep(0.80, 0.50, fp) * mix(0.3, 1.0, smoothstep(0.07, 0.22, fp)) * min(1.0, 3.75 * dPk(1, uv).z);
   if (max(gw.x, gw.y) < 0.006) {
     return o;
   }
   let A = dPk(4, uv).xyz * 3.0 - vec3f(0.0, 1.5, 0.0);
   let yn = yonu(dPk(0, uv).xy * 2.0 - 1.0);
   let olm = sqrt(max(0.25, A.x * A.z - A.y * A.y));
-  /* gerçek mm / UV mm */ let b1b2_ = gurCift(g / 1.9, g / 1.9 + 31.7, dA.tohum ^ 611u, dA.tohum ^ 612u);
+  /* gerçek mm / UV mm */
+  let b1b2_ = gurCift(g / 1.9, g / 1.9 + 31.7, dA.tohum ^ 611u, dA.tohum ^ 612u);
   let b1 = b1b2_[0];
   let b2 = b1b2_[1];
   let bk = vec2f(b1.x, b2.x);
@@ -108,11 +120,13 @@ fn gozAg(y0: Yz90, uv: vec2f, fp: f32) -> Yz90 {
     let tb = select(GAT.x, GAT.y, y == 1u);
     let alin = g.y > 287.0 + 6.0 * bk.x;
     let tu = select(select(GAU.x, GAU.y, y == 1u), select(GAU.z, GAU.w, y == 1u), alin);
-    /* geçiş kaş hizasında: taneler rastgele, dikiş görünmez */ let t = gur(vec2f(dot(q, vec2f(1.0, 0.0)) / tu, q.y) / tb, dA.tohum ^ (630u + y));
+    /* geçiş kaş hizasında: taneler rastgele, dikiş görünmez */
+    let t = gur(vec2f(dot(q, vec2f(1.0, 0.0)) / tu, q.y) / tb, dA.tohum ^ (630u + y));
     let par = max(0.0, t.x - 0.10) * (0.4 + 1.2 * c.r);
     let G = w * select(GAG.x, GAG.y, y == 1u);
     let k = G * (GAP.x * (L - 0.33) - GAP.y * t.x);
-    /* ortalaması sıfır: ten renginin ölçülmüş haritası yerinde kalır */ o.oyuk *= exp(-GAR.x * k);
+    /* ortalaması sıfır: ten renginin ölçülmüş haritası yerinde kalır */
+    o.oyuk *= exp(-GAR.x * k);
     o.renk += GAR.yz * k;
     o.parlak *= exp(-GAR.w * k + 3.0 * G * GAP.z * (par - 0.07));
     let H = w * select(GAH.x, GAH.y, y == 1u);

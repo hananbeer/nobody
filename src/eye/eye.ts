@@ -26,40 +26,54 @@ export interface Isik {
   a: V3;
   b: V3;
   renk: V3;
-  /** Yansımada kenarın yumuşaklığı (yarım kenarın payı). */ yumusak?: number;
-  /** Yansımadaki payı (dolguda 0,12: göz bebeği siyah kalsın). */ yansi?: number;
-  /** Başın geri kalanının (burun, kaş) gözde bıraktığı görünürlük, 0–1; kapak gölgesi buna girmez, onu göz kendisi hesaplar. */ acik?: number;
+  /** Yansımada kenarın yumuşaklığı (yarım kenarın payı). */
+  yumusak?: number;
+  /** Yansımadaki payı (dolguda 0,12: göz bebeği siyah kalsın). */
+  yansi?: number;
+  /** Başın geri kalanının (burun, kaş) gözde bıraktığı görünürlük, 0–1; kapak gölgesi buna girmez, onu göz kendisi hesaplar. */
+  acik?: number;
 }
 export interface GozGirdi {
-  /** Küre merkezi (m) ve başın dönmesi (yuva → dünya sütunları). */ merkez: V3;
+  /** Küre merkezi (m) ve başın dönmesi (yuva → dünya sütunları). */
+  merkez: V3;
   bas?: Don;
-  /** Dünya (m) → kırpma uzayı, sütun önce: titretmeli, titretmesiz, önceki kare (önceki baş yeri `merkezOnceki`, `basOnceki`). */ gor: Float32Array;
+  /** Dünya (m) → kırpma uzayı, sütun önce: titretmeli, titretmesiz, önceki kare (önceki baş yeri `merkezOnceki`, `basOnceki`). */
+  gor: Float32Array;
   gorDuz?: Float32Array;
   gorOnceki?: Float32Array;
   merkezOnceki?: V3;
   basOnceki?: Don;
   kamera: V3;
-  /** Bir pikselin açısı, radyan. */ pikselAci: number;
-  /** Göz uzayı → yuva (bakis.ts `gozDon`), şimdi ve önceki kare. */ don: Don;
+  /** Bir pikselin açısı, radyan. */
+  pikselAci: number;
+  /** Göz uzayı → yuva (bakis.ts `gozDon`), şimdi ve önceki kare. */
+  don: Don;
   donOnceki?: Don;
-  /** Göz bebeği yarıçapı, mm. */ rp: number;
+  /** Göz bebeği yarıçapı, mm. */
+  rp: number;
   rpOnceki?: number;
   egri: Egri;
   kirpik: Kirpik[];
-  /** 0–1 */ islak?: number;
+  /** 0–1 */
+  islak?: number;
   isiklar: Isik[];
   ortam: { ust: V3; on: V3; alt: V3 };
-  /** Kapak derisinin ortalama ışıması. */ deri: V3;
-  /** Göz bebeğinin dibinden dönen çok sönük ışığın çarpanı (1 = stüdyo). */ pozlama?: number;
-  /** Sınama kipi: R = göz bebeği değil, G = ak örtüsü; 2 = akın ışıksız rengi. */ maske?:
+  /** Kapak derisinin ortalama ışıması. */
+  deri: V3;
+  /** Göz bebeğinin dibinden dönen çok sönük ışığın çarpanı (1 = stüdyo). */
+  pozlama?: number;
+  /** Sınama kipi: R = göz bebeği değil, G = ak örtüsü; 2 = akın ışıksız rengi. */
+  maske?:
     boolean | 2;
 }
 type Goz1 = {
   veri: GPUBuffer;
   kume: GPUBindGroup;
   kirpik: GPUTexture;
-  /** haritanın kurulduğu ıslaklık */ islak: number;
-  /** pınarın kurulduğu köşe ve bakış */ iz: number[];
+  /** haritanın kurulduğu ıslaklık */
+  islak: number;
+  /** pınarın kurulduğu köşe ve bakış */
+  iz: number[];
   aglar: { sivi: AgT; pinar: AgT; raf: AgT | null } | null;
 };
 /** `o`: önceki karedeki yer; `bas`: ilk üçgen numarası. */
@@ -122,7 +136,8 @@ type Sirala = <T>(f: () => Promise<T>) => Promise<T>;
 export class Goz {
   private g: Gpu;
   private boru: Record<'kure' | 'pinar' | 'sivi' | 'raf', GPURenderPipeline> | null;
-  /** Dört çizim hattı gelince çözülür (`hatSonra`); o ana dek göz çizilmez. */ hatlar!: Promise<void>;
+  /** Dört çizim hattı gelince çözülür (`hatSonra`); o ana dek göz çizilmez. */
+  hatlar!: Promise<void>;
   private goz: Record<Yan, Goz1>;
   private constructor(g: Gpu, boru: Goz['boru'], goz: Goz['goz']) {
     this.g = g;
@@ -133,14 +148,18 @@ export class Goz {
     g: Gpu,
     kisi: Pick<Kisi, 'tohum'> & Partial<Kisi> & { goz?: Partial<GozKisi> },
     bicim: {
-      /** Önceden (işçide) kurulmuş haritalar: `haritaKur`; söz de olur: gölgelendiriciler onu beklemeden derlenir. */ harita?:
+      /** Önceden (işçide) kurulmuş haritalar: `haritaKur`; söz de olur: gölgelendiriciler onu beklemeden derlenir. */
+      harita?:
         Harita | Promise<Harita>;
       renk?: GPUTextureFormat;
       hareket?: GPUTextureFormat;
       derinlik?: GPUTextureFormat;
-      /** Ters derinlik (yakın 1). */ ters?: boolean;
-      /** İlk görüntü çabuk derlenen hatlarla (ilk.ts); asılları `tam()` getirir. */ ilk?: boolean;
-      /** Çizim hatlarını beklemeden döner: açılışta sahne onlar derlenirken kurulur, perde `hatlar` çözülmeden açılmaz. */ hatSonra?: boolean;
+      /** Ters derinlik (yakın 1). */
+      ters?: boolean;
+      /** İlk görüntü çabuk derlenen hatlarla (ilk.ts); asılları `tam()` getirir. */
+      ilk?: boolean;
+      /** Çizim hatlarını beklemeden döner: açılışta sahne onlar derlenirken kurulur, perde `hatlar` çözülmeden açılmaz. */
+      hatSonra?: boolean;
     } = {},
   ): Promise<Goz> {
     const K = gozKisi({ ...ADAM, ...kisi }),
@@ -246,7 +265,8 @@ export class Goz {
         ]).then(([kure, pinar, sivi, raf]) => ({ kure, pinar, sivi, raf })),
       asil = (kod = gozKod(0), ad = 'goz', sirala?: Sirala) => {
         let m: Promise<GPUShaderModule> | undefined;
-        /* metin de sırasında okunur */ return borular(() => (m ??= g.modul(kod, ad)), sirala);
+        /* metin de sırasında okunur */
+        return borular(() => (m ??= g.modul(kod, ad)), sirala);
       }; // raf ağın yuvarlak kenarının önünde sayılır: pay `rafKose`de, yerine göre
     let hafif = false;
     const boruP = (async () => {
@@ -357,11 +377,14 @@ export class Goz {
     z.yasla(kisi.yas ?? ADAM.yas);
     return z;
   }
-  /** Yalnız canlı ölçü oturumu: goz.wgsl diskten yeniden. */ taze?: (kod: string) => Promise<void>;
-  /** Hafif hatların asıllarını derler; dönen işlev o an, tek karede yerine koyar. `sirala`: hattı derleyicinin sırasına koyan (`Cizici.sirala`). */ tam!: (
+  /** Yalnız canlı ölçü oturumu: goz.wgsl diskten yeniden. */
+  taze?: (kod: string) => Promise<void>;
+  /** Hafif hatların asıllarını derler; dönen işlev o an, tek karede yerine koyar. `sirala`: hattı derleyicinin sırasına koyan (`Cizici.sirala`). */
+  tam!: (
     sirala?: Sirala,
   ) => Promise<() => void>;
-  /** Hafif hatların yerinde asılları var mı (hafifi yalnız 58'i çizer). */ asil!: () => boolean;
+  /** Hafif hatların yerinde asılları var mı (hafifi yalnız 58'i çizer). */
+  asil!: () => boolean;
   private k!: GozKisi;
   private kisiV = new Float32Array(20);
   private kose: Record<Yan, [number, number]> = { L: [-15.5, 12.8], R: [-15.5, 12.8] };
@@ -378,7 +401,8 @@ export class Goz {
     v.set([this.kose[yan][0] + k[0], this.kose[yan][1] + k[1]], 14);
     return v;
   }
-  /** Canlı yaş: iki köşenin x'inin 58'dekinden farkı, mm (`yasla`dan önce). */ koseKay: Record<
+  /** Canlı yaş: iki köşenin x'inin 58'dekinden farkı, mm (`yasla`dan önce). */
+  koseKay: Record<
     Yan,
     readonly [number, number]
   > = { L: [0, 0], R: [0, 0] };
@@ -474,13 +498,15 @@ export class Goz {
     };
     return egim;
   }
-  /** Ağları karttan alır (kapak_kart.ts): sahibi odur, burada silinmez. */ agBagla(
+  /** Ağları karttan alır (kapak_kart.ts): sahibi odur, burada silinmez. */
+  agBagla(
     yan: Yan,
     a: { sivi: AgT; pinar: AgT; raf: AgT },
   ): void {
     this.goz[yan].aglar = a;
   }
-  /** Yansıma ve gölgedeki kirpik perdesi: haritası (yalnız ıslaklıkla değişir). */ perde(
+  /** Yansıma ve gölgedeki kirpik perdesi: haritası (yalnız ıslaklıkla değişir). */
+  perde(
     yan: Yan,
     egri: Egri,
     kirpik: Kirpik[],
@@ -495,7 +521,8 @@ export class Goz {
       ),
     );
   }
-  /** GzVeri tamponu (düzen: goz.wgsl): başa takılıyken işlemci `veriYaz`, gerisini ekran kartı doldurur (ek.ts). */ veri(
+  /** GzVeri tamponu (düzen: goz.wgsl): başa takılıyken işlemci `veriYaz`, gerisini ekran kartı doldurur (ek.ts). */
+  veri(
     yan: Yan,
   ): GPUBuffer {
     return this.goz[yan].veri;
@@ -526,5 +553,6 @@ export class Goz {
   }
 }
 const DIS = 168 + PAKET_N * 8;
-/** GzVeri, 32 bitlik sözcük sayısı; son 20'si kişi ve yaş (kisilik.ts `yasSayi`). */ export const VERI =
+/** GzVeri, 32 bitlik sözcük sayısı; son 20'si kişi ve yaş (kisilik.ts `yasSayi`). */
+export const VERI =
   DIS + 4 * 96 + 20;

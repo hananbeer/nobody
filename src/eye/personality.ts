@@ -9,26 +9,38 @@ import type { Kisi } from '../contract/person.ts';
 import { agirlik } from '../age/age.ts';
 import { ara, kis, yum } from './measure.ts';
 export interface Iris {
-  /** Liflerin rengi, yaka çevresindeki açık halka ve payı, göz bebeği dibinin koyuluğu. */ ana: V3;
+  /** Liflerin rengi, yaka çevresindeki açık halka ve payı, göz bebeği dibinin koyuluğu. */
+  ana: V3;
   halka: V3;
   halkaPay: number;
   icKoyu: number;
-  /** Halkanın başladığı yer (0: göz bebeğinden). */ halkaBas: number;
-  /** Kök halkasının koyuluğu ve eni, mm. */ dis: number;
+  /** Halkanın başladığı yer (0: göz bebeğinden). */
+  halkaBas: number;
+  /** Kök halkasının koyuluğu ve eni, mm. */
+  dis: number;
   disEn: number;
-  /** Liflerin parlaklık farkı, 1 = gri göz; pigment çok ise düşer. */ lif: number;
-  /** Lif boyunca parlak–koyu beneklenme, 0–0,5. */ benek?: number;
-  /** Yaka çevresinde altın rengi topaklar, 0–1. */ altin?: number;
-  /** Işıkta renk çarpanı ve doygunluk. */ ton: V3;
+  /** Liflerin parlaklık farkı, 1 = gri göz; pigment çok ise düşer. */
+  lif: number;
+  /** Lif boyunca parlak–koyu beneklenme, 0–0,5. */
+  benek?: number;
+  /** Yaka çevresinde altın rengi topaklar, 0–1. */
+  altin?: number;
+  /** Işıkta renk çarpanı ve doygunluk. */
+  ton: V3;
   doygun: number;
-  /** Yarıçap boyunca renk çarpanı, `YARI` duraklarında: altın yaka, mavi-yeşil-gri orta halka (hedefin yakınından ölçülü). */ yari?: V3[];
+  /** Yarıçap boyunca renk çarpanı, `YARI` duraklarında: altın yaka, mavi-yeşil-gri orta halka (hedefin yakınından ölçülü). */
+  yari?: V3[];
 }
 export interface GozKisi {
   iris: Iris;
-  /** Genç (25) akın beyazlığı çarpanı. */ ak: number;
-  /** Damar çarpanı. */ damar: number;
-  /** Limbus halkasının ek koyuluğu, gençken. */ limbus: number;
-  /** Üst kapak kıvrımı; yoksa ağın kendi kıvrımı kalır. */ kapak?: KapakBicim;
+  /** Genç (25) akın beyazlığı çarpanı. */
+  ak: number;
+  /** Damar çarpanı. */
+  damar: number;
+  /** Limbus halkasının ek koyuluğu, gençken. */
+  limbus: number;
+  /** Üst kapak kıvrımı; yoksa ağın kendi kıvrımı kalır. */
+  kapak?: KapakBicim;
 }
 export const GRI_YESIL: Iris = {
   ana: [0.16, 0.158, 0.108],
@@ -75,7 +87,8 @@ export function gozKisi(k: Kisi & { goz?: Partial<GozKisi> }): GozKisi {
     ...k.goz,
   };
 }
-/** Anahtar yaşlar (akın rengi): 8, 25, 58, 75, 90; arası doğrusal. */ const uc = (
+/** Anahtar yaşlar (akın rengi): 8, 25, 58, 75, 90; arası doğrusal. */
+const uc = (
   y: number,
   ...d: readonly V3[]
 ): V3 => {
@@ -89,11 +102,14 @@ export function gozKisi(k: Kisi & { goz?: Partial<GozKisi> }): GozKisi {
 export const KAPAK_YAS = {
   acik: [9.2, 9.2, 9.1, 8.4],
   sark: [0, 0, 0, -0.1],
-  /** iç köşenin darlığı ve ön dudağın sarkması, mm (kapak_oynat.ts KapakHal): kapağın kalınlığı irisin üstünde açık şerit gibi görünmez */ pinar:
+  /** iç köşenin darlığı ve ön dudağın sarkması, mm (kapak_oynat.ts KapakHal): kapağın kalınlığı irisin üstünde açık şerit gibi görünmez */
+  pinar:
     [0, 0, 0, 0],
   dudak: [1.4, 0.5, 0, 0.25],
-  /** dış köşede kapağın ıslak duvarının inceliği, 0–1 */ disKose: [1, 1, 0, 1],
-  /** alt ıslak kenarın görünen payı, mm */ altDudak: [0.25, 0.3, 0, 1.0],
+  /** dış köşede kapağın ıslak duvarının inceliği, 0–1 */
+  disKose: [1, 1, 0, 1],
+  /** alt ıslak kenarın görünen payı, mm */
+  altDudak: [0.25, 0.3, 0, 1.0],
 } as const;
 /** GzVeri'nin son 16 sayısı: ak (orta rgb, damar), ak (köşe rgb, arcus), iris tonu (rgb, doygunluk), limbus, arcus çepeçevre payı, –, – (köşelerin x'i), sonra yaş: gençlik (8'de 1, 24'te 0,6), yaşlılık (90'da 1), irisin büyüklük payı (0: tek kişi, çap aynı), boş. 58'de [0, 0, 0, 0]: hiçbir şey değişmez. */
 export function yasSayi(k: GozKisi, yas: number): number[] {

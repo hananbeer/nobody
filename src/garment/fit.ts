@@ -12,10 +12,12 @@ const OMUZ: [number, number, number][] = [
   [252, -262, -30],
   [262, -480, -22],
 ];
-/** Kumaşın bırakıldığı yer: omuz çizgisi ve gövde ölçeği (58: 1). */ export interface Aski {
+/** Kumaşın bırakıldığı yer: omuz çizgisi ve gövde ölçeği (58: 1). */
+export interface Aski {
   OMUZ: [number, number, number][];
   s: number;
-  /** yerçekimi çarpanı */ agir?: number;
+  /** yerçekimi çarpanı */
+  agir?: number;
 }
 function omuz(s: number, { OMUZ, s: q }: Aski): [number, number, number] {
   if (s < 0)

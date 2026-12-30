@@ -4,7 +4,8 @@ import type { V3 } from '../contract/head.ts';
 
 const kis = (x: number, a = 0, b = 1): number => Math.max(a, Math.min(b, x)),
   ARA = 0.06;
-/** Yüze sn'de çarpan suyun (60 ml'lik birimle, `AracGirdi.carpti`) tam sayıldığı yer: bir bardağı dökmek ~2. */ const TAM_DEBI = 2.2;
+/** Yüze sn'de çarpan suyun (60 ml'lik birimle, `AracGirdi.carpti`) tam sayıldığı yer: bir bardağı dökmek ~2. */
+const TAM_DEBI = 2.2;
 export class SesHaber {
   private fon = { guc: 0, uzak: 0, yer: 'bos' as NonNullable<AletSes['yer']>, yan: 0 };
   private fonT = 9;

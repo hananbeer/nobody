@@ -39,8 +39,10 @@ const DERIN: Partial<Record<Bolge, number>> = {
   kafaderisi: 1.5,
   kapak: 2,
 };
-/** Baş elin peşinden gider; eti tutan el de başla birlikte gider, yoksa baş her çekişi boşa çıkarır, yanak hiç uzamaz. Başın yolunun etten düşen payı. */ const BASTAN = 0.3;
-/** Adam eti tutulurken ağzını açarsa parmaklar çeneyi bu kadar izler; hiç izlemezse dudak dişin önünde asılı kalır, yanında dik bir basamak oluşur. */ const CENEYLE = 0.75;
+/** Baş elin peşinden gider; eti tutan el de başla birlikte gider, yoksa baş her çekişi boşa çıkarır, yanak hiç uzamaz. Başın yolunun etten düşen payı. */
+const BASTAN = 0.3;
+/** Adam eti tutulurken ağzını açarsa parmaklar çeneyi bu kadar izler; hiç izlemezse dudak dişin önünde asılı kalır, yanında dik bir basamak oluşur. */
+const CENEYLE = 0.75;
 /** Fare yalnız ekran düzleminde çeker; el ise tuttuğu eti kendine doğru da alır, dudak dışa döner. Yolun kaçta kaçı kameraya doğru: deneme çekişlerinden (dudak 14 mm aşağı, 9 mm öne). */
 const ONE: Partial<Record<Bolge, number>> = {
     yanak: 0.2,
@@ -59,8 +61,10 @@ const ONE: Partial<Record<Bolge, number>> = {
     burunsirti: 0,
   },
   ONE_ = 0.37;
-/** Bırakınca parmaklar bu sürede açılır, sn: bir anda koparsa et tek karede yerine atlar, geri çarptığı görülmez. */ const ACILMA = 0.06;
-/** Tutulmaz: kumaş, ağzın ve burnun içi. */ const TUTULMAZ = new Set<string>([
+/** Bırakınca parmaklar bu sürede açılır, sn: bir anda koparsa et tek karede yerine atlar, geri çarptığı görülmez. */
+const ACILMA = 0.06;
+/** Tutulmaz: kumaş, ağzın ve burnun içi. */
+const TUTULMAZ = new Set<string>([
   'govde',
   'agizici',
   'burunici',
@@ -71,11 +75,13 @@ export const tutulur = (b: Bolge | 'goz'): boolean => !TUTULMAZ.has(b);
 export interface Goren {
   isin(x: number, y: number): { o: V3; d: V3 };
   ileri: V3;
-  /** 1 m uzakta bir pikselin boyu, m */ piksel: number;
+  /** 1 m uzakta bir pikselin boyu, m */
+  piksel: number;
   dunya(P: V3, g: number): V3;
   bas(m: V3, g: number): V3;
   govdePay(P: V3): number;
-  /** Alt çeneyle tam giden bir noktanın şimdiki yer değiştirmesi, baş uzayı, m. */ cene?(
+  /** Alt çeneyle tam giden bir noktanın şimdiki yer değiştirmesi, baş uzayı, m. */
+  cene?(
     P: V3,
   ): V3;
 }
@@ -87,7 +93,8 @@ interface Dokunus {
   x0: number;
   y0: number;
   evre: 'ara' | 'bas' | 'tut' | 'goz';
-  /** bulunduğundan beri, sn */ t: number;
+  /** bulunduğundan beri, sn */
+  t: number;
   bolge: Bolge;
   yan: 'L' | 'R';
   yer: Bulunan | null;
@@ -95,33 +102,43 @@ interface Dokunus {
   P: V3;
   n: V3;
   g: number;
-  /** tutuş başlarken noktanın yeri, dünya */ W0: V3;
-  /** tekerlek: + kameraya doğru, m */ z: Yay;
+  /** tutuş başlarken noktanın yeri, dünya */
+  W0: V3;
+  /** tekerlek: + kameraya doğru, m */
+  z: Yay;
   zHedef: number;
   birakti: boolean;
-  /** bırakıldığından beri, sn */ sal: number;
+  /** bırakıldığından beri, sn */
+  sal: number;
   derin: number;
   soyledi: boolean;
   yeni: boolean;
-  /** süzülmüş işaretçi (`suz`) ve hızı, piksel, piksel/sn */ sx: number;
+  /** süzülmüş işaretçi (`suz`) ve hızı, piksel, piksel/sn */
+  sx: number;
   sy: number;
   hiz: number;
-  /** noktanın çeneye bağlılığı; tutuş başlarken çenenin orada yaptığı yol */ cp: number;
+  /** noktanın çeneye bağlılığı; tutuş başlarken çenenin orada yaptığı yol */
+  cp: number;
   C0: V3;
 }
 
 export class El {
-  /** Ağzın içi daha çizilmiyor: dudak ve üstündeki deri tutulmaz. */ dudakYok = false;
-  /** Tutulan yama: parmaklar görünmediği için yuvarlak ve geniş; dar kıstırma boynuz gibi durur. */ tutus: {
+  /** Ağzın içi daha çizilmiyor: dudak ve üstündeki deri tutulmaz. */
+  dudakYok = false;
+  /** Tutulan yama: parmaklar görünmediği için yuvarlak ve geniş; dar kıstırma boynuz gibi durur. */
+  tutus: {
     kisa: boolean;
     R: number;
   } = { kisa: false, R: 0.014 };
-  /** Araç: `ONE`nin çarpanı. */ one = 1;
+  /** Araç: `ONE`nin çarpanı. */
+  one = 1;
   private d: (Dokunus | null)[] = [null, null];
   private say = 0;
-  /** Bulunamayan basışlar: sahne kamerayı çevirmeye geçer. */ readonly kacan: number[] = [];
+  /** Bulunamayan basışlar: sahne kamerayı çevirmeye geçer. */
+  readonly kacan: number[] = [];
   private olay: DokunOlay[] = [];
-  /** Deriye değen el var mı. */ get dolu(): boolean {
+  /** Deriye değen el var mı. */
+  get dolu(): boolean {
     return this.d.some(Boolean);
   }
   tutan(no: number): boolean {
@@ -167,14 +184,16 @@ export class El {
       d.y = y;
     }
   }
-  /** Tekerlek: tutulanı kameraya çeker (kat > 1) ya da iter. */ teker(kat: number): void {
+  /** Tekerlek: tutulanı kameraya çeker (kat > 1) ya da iter. */
+  teker(kat: number): void {
     for (const d of this.d) if (d) d.zHedef = kis(d.zHedef + 0.018 * Math.log(kat), -0.03, 0.05);
   }
   birak(no: number): void {
     const d = this.d[no];
     if (d) d.birakti = true;
   }
-  /** Basış geri alındı (iki parmak kameraymış). */ iptal(no: 0 | 1, f: Parmaklar): void {
+  /** Basış geri alındı (iki parmak kameraymış). */
+  iptal(no: 0 | 1, f: Parmaklar): void {
     if (this.d[no]) this.kopar(no, f);
   }
   private kopar(no: 0 | 1, f: Parmaklar): void {
@@ -200,7 +219,8 @@ export class El {
         ? { kim: d.kim, tur: 'izle', ucgen: d.yer.ucgen, pay: d.yer.pay }
         : { kim: d.kim, tur: 'isin', x: d.x0, y: d.y0 };
   }
-  /** Fiziğin yer değiştirmeleri de gerekli mi: tutuş başlarken et olduğu yerden tutulsun. */ get dugumIster(): boolean {
+  /** Fiziğin yer değiştirmeleri de gerekli mi: tutuş başlarken et olduğu yerden tutulsun. */
+  get dugumIster(): boolean {
     return this.d.some((d) => d && (d.evre === 'ara' || d.evre === 'bas'));
   }
   geldi(
@@ -266,7 +286,8 @@ export class El {
         if (d.t > 1) this.d[no] = null;
         continue;
       }
-      /** İşaretçinin basıldığı yerden beri yolu, derinin uzaklığında, dünya. */ const W = g.dunya(
+      /** İşaretçinin basıldığı yerden beri yolu, derinin uzaklığında, dünya. */
+      const W = g.dunya(
           d.P,
           d.g,
         ),
@@ -337,7 +358,8 @@ export class El {
       f.tutCek(no, iz ? ekle(h, iz) : h);
       const t = f.tut[no],
         cek = t ? (iz ? ekle(t.yer, iz, -1) : t.yer) : ([0, 0, 0] as V3);
-      /* çenenin kendi yolu çekiş sayılmaz: yoksa ağız açıldıkça canı yanar, yandıkça açılır */ this.olay.push(
+      /* çenenin kendi yolu çekiş sayılmaz: yoksa ağız açıldıkça canı yanar, yandıkça açılır */
+      this.olay.push(
         {
           tur: 'tut',
           no,

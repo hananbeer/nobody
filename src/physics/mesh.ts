@@ -22,7 +22,8 @@ export const MAL = {
   cene: [5500, 0.45, 1000, 5],
 } as const;
 export const KULAK_ASIRI = 1.6;
-/** 1: yaşla gevşeyen et (yağ, kas, deri); 0: kıkırdak ve meme (sönümünden tanınır). */ export const gevsekPay =
+/** 1: yaşla gevşeyen et (yağ, kas, deri); 0: kıkırdak ve meme (sönümünden tanınır). */
+export const gevsekPay =
   (eta: number): 0 | 1 =>
     [MAL.kulak, MAL.meme, MAL.kanat, MAL.burun].some((m) => m[3] === Math.round(eta)) ? 0 : 1;
 export type MalAd = keyof typeof MAL;
@@ -37,37 +38,51 @@ export interface Ag {
   n: number;
   X: Float64Array;
   kutle: Float64Array;
-  /** 4 köşe; gradyanın 1–3'ü (0'ıncı = −toplam); hacim; [μ, λ, η]. */ m: number;
+  /** 4 köşe; gradyanın 1–3'ü (0'ıncı = −toplam); hacim; [μ, λ, η]. */
+  m: number;
   tet: Uint32Array;
   G: Float64Array;
   V: Float64Array;
   mal: Float64Array;
-  /** Kas payı: dörtyüzlü başına 3 yer: kas no (−1 boş), lif yönü, w·k (Pa). */ kasNo: Int16Array;
+  /** Kas payı: dörtyüzlü başına 3 yer: kas no (−1 boş), lif yönü, w·k (Pa). */
+  kasNo: Int16Array;
   kasA: Float64Array;
   kasK: Float64Array;
-  /** Deri zarı: kenar yayları. */ kenar: Uint32Array;
+  /** Deri zarı: kenar yayları. */
+  kenar: Uint32Array;
   L0: Float64Array;
   K: Float64Array;
-  /** Kemik bağı: normal ve teğet sertlik (N/m), yön, alt çene payı. */ kn: Float64Array;
+  /** Kemik bağı: normal ve teğet sertlik (N/m), yön, alt çene payı. */
+  kn: Float64Array;
   kt: Float64Array;
   yon: Float64Array;
   cene: Float64Array;
-  /** Orta yüzey dikişi: u[a] − Σ b·u[1..3] → 0. */ es: Uint32Array;
+  /** Orta yüzey dikişi: u[a] − Σ b·u[1..3] → 0. */
+  es: Uint32Array;
   esB: Float64Array;
   esK: Float64Array;
-  /** Renk başları (düğümler renge göre sıralı, renk = bitişik aralık). */ renk: number[];
-  /** Her rengin başındaki kaç düğüm dudak ya da kapakta: dokunulmayan yüzde yalnız bunlar tam taranır (`kur.ts` turSakin). */ hassas?: number[];
-  /** Bir adımda en çok yol (0,3 × en kısa kenar). */ adim: Float64Array;
-  /** Taramada aşırı gevşetme ω: kulak kıkırdağı eğilirken 4 tarama yetmiyor (sertlik, kütle sıklığı değiştirmiyor). */ asiri: Float64Array;
+  /** Renk başları (düğümler renge göre sıralı, renk = bitişik aralık). */
+  renk: number[];
+  /** Her rengin başındaki kaç düğüm dudak ya da kapakta: dokunulmayan yüzde yalnız bunlar tam taranır (`kur.ts` turSakin). */
+  hassas?: number[];
+  /** Bir adımda en çok yol (0,3 × en kısa kenar). */
+  adim: Float64Array;
+  /** Taramada aşırı gevşetme ω: kulak kıkırdağı eğilirken 4 tarama yetmiyor (sertlik, kütle sıklığı değiştirmiyor). */
+  asiri: Float64Array;
 }
 export interface YuzAg extends Ag {
-  /** `kafa.fizik` köşesi → düğüm (−1: oynamaz). */ deri: Int32Array;
-  /** düğüm → `kafa.fizik` köşesi (içerideyse −1). */ deriNo: Int32Array;
-  /** düğümün geldiği `kafa.fizik` köşesi, katmanı (0 deri … son). */ kok: Int32Array;
+  /** `kafa.fizik` köşesi → düğüm (−1: oynamaz). */
+  deri: Int32Array;
+  /** düğüm → `kafa.fizik` köşesi (içerideyse −1). */
+  deriNo: Int32Array;
+  /** düğümün geldiği `kafa.fizik` köşesi, katmanı (0 deri … son). */
+  kok: Int32Array;
   kat: Uint8Array;
-  /** düğümün şablon uzayındaki yeri, mm (kas yolları ve bölge sınırları orada yazılı: `sablon.ts`) */ XR: Float64Array;
+  /** düğümün şablon uzayındaki yeri, mm (kas yolları ve bölge sınırları orada yazılı: `sablon.ts`) */
+  XR: Float64Array;
   bolge: Uint8Array;
-  /** deri düğümüne düşen alan, m² */ alan: Float64Array;
+  /** deri düğümüne düşen alan, m² */
+  alan: Float64Array;
   normal: Float64Array;
   olcu: Record<string, number | string>;
 }
@@ -305,7 +320,8 @@ const BOL: Record<Bolge, [number, number, MalAd]> = {
 const HASSAS: Set<Bolge> = new Set(['dudak', 'agizici', 'ustdudakderisi', 'kapak', 'kapakici']);
 const AGIZDA: Set<Bolge> = new Set(['dudak', 'agizici', 'ustdudakderisi', 'cene']);
 export interface AgAyar {
-  /** Oynamayan düğüm: true dönerse deri düğümü ağa girmez. */ sabit?: (
+  /** Oynamayan düğüm: true dönerse deri düğümü ağa girmez. */
+  sabit?: (
     b: Bolge,
     p: [number, number, number],
     n: [number, number, number],
@@ -707,7 +723,8 @@ export function agKur(kafa: Kafa, { sabit = SABIT }: AgAyar = {}): YuzAg {
     for (const v of d) {
       z = 1 + ((kok[v] * 7919 + kat[v] * 104729 + tur2 * 1299709) % 2147483645);
       ras();
-      /* her düğümün kendi dizisi: bir yerdeki biçim değişikliği öbür yerlerin ağını kaydırmasın */ if (
+      /* her düğümün kendi dizisi: bir yerdeki biçim değişikliği öbür yerlerin ağını kaydırmasın */
+      if (
         en(v) < 0
       )
         ac(v);
@@ -795,7 +812,8 @@ export function agKur(kafa: Kafa, { sabit = SABIT }: AgAyar = {}): YuzAg {
       [mu, la] = lame(E * kat_, nu);
     if (kat_ > 1) kucuk++;
     mal.set([mu, la, eta], 3 * t);
-    /* köşe kuvveti boyla (E·h) gider: kırıntı dörtyüzlü komşusuna direnemez, ters döner. Ağızda 20 kat, dört taramada çözülemiyor, köşeyi yapışkan gibi tutuyordu: dönüş 240 ms, 16 taramada 75; 4 katla ~130. Yalnız ağız köşesinin 30 mm çevresinde: çene altında 4 kat, esnerken kırıntıyı ters çeviriyordu */ for (
+    /* köşe kuvveti boyla (E·h) gider: kırıntı dörtyüzlü komşusuna direnemez, ters döner. Ağızda 20 kat, dört taramada çözülemiyor, köşeyi yapışkan gibi tutuyordu: dönüş 240 ms, 16 taramada 75; 4 katla ~130. Yalnız ağız köşesinin 30 mm çevresinde: çene altında 4 kat, esnerken kırıntıyı ters çeviriyordu */
+    for (
       let j = 0;
       j < 4;
       j++
@@ -945,7 +963,8 @@ export function agKur(kafa: Kafa, { sabit = SABIT }: AgAyar = {}): YuzAg {
         kt[v] = 8 * o;
       } else if (b === 'burunsirti') {
         const kik = yum(8, 0, pr[1]);
-        /* kıkırdak: kemikten aşağısı yaylanır */ kn[v] = (400 - 280 * kik) * o;
+        /* kıkırdak: kemikten aşağısı yaylanır */
+        kn[v] = (400 - 280 * kik) * o;
         kt[v] = (60 - 35 * kik) * o;
       } else if (['kapak', 'kapakici', 'kulak'].includes(b)) {
         if (b === 'kulak' && kokte[i]) {

@@ -9,7 +9,8 @@ const TEKER = 0.0022,
   IZ = 0.011,
   BIRLIKTE = 150,
   OYNADI = 10,
-  /** Shift+ok, m */ NISAN = 0.008;
+  /** Shift+ok, m */
+  NISAN = 0.008;
 interface Parmak {
   x: number;
   y: number;
@@ -23,7 +24,8 @@ export function dinle(
   t: HTMLCanvasElement,
   yolla: (g: Girdi) => void,
   oynadi: (basti: boolean) => void,
-  /** alet kipi: boşluk basılı tutmanın, Shift+ok nişanın yerine */ alet?: {
+  /** alet kipi: boşluk basılı tutmanın, Shift+ok nişanın yerine */
+  alet?: {
     elde(): boolean;
     yolla(m: AletGiden): void;
   },
@@ -82,7 +84,8 @@ export function dinle(
       const q = p.get(e.pointerId),
         bosta = !!q && e.pointerType !== 'touch' && !e.buttons;
       if (bosta) kalk(e, true);
-      /* düğme başka pencerede bırakılmış */ if (!q || bosta) {
+      /* düğme başka pencerede bırakılmış */
+      if (!q || bosta) {
         if (e.pointerType !== 'touch')
           yolla({ tur: 'oyna', no: 0, x: nx(e.clientX), y: ny(e.clientY) });
         return;
@@ -91,7 +94,8 @@ export function dinle(
         kalk(e);
         return;
       }
-      /* düğme başka pencerede bırakıldı (Alt+Tab, ekran alıntısı): tarayıcı `pointerup` yollamaz */ const dx =
+      /* düğme başka pencerede bırakıldı (Alt+Tab, ekran alıntısı): tarayıcı `pointerup` yollamaz */
+      const dx =
           e.clientX - q.x,
         dy = e.clientY - q.y;
       q.x = e.clientX;
@@ -120,7 +124,8 @@ export function dinle(
         });
     },
   );
-  /** `iptal`: dokunuşu sistem geri aldı, tık sayılmaz. */ const kalk = (
+  /** `iptal`: dokunuşu sistem geri aldı, tık sayılmaz. */
+  const kalk = (
     e: PointerEvent,
     iptal = e.type === 'pointercancel',
   ) => {

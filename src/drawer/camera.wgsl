@@ -108,15 +108,19 @@ fn benek(p: vec2f, t: u32) -> vec3f {
   }
   var h = karma(id.x, id.y, u32(S.goster.z) + 7u);
   let q = (vec2f(id.xy) + 0.4) * min(1.0, 1152.0 / f32(b.y));
-  /* tane resmin boyuna bağlı (portreler 1152 satır) */ let g = benek(0.9 * q, u32(S.goster.z) + 7u).x;
+  /* tane resmin boyuna bağlı (portreler 1152 satır) */
+  let g = benek(0.9 * q, u32(S.goster.z) + 7u).x;
   let r = benek(0.5 * q, u32(S.goster.z) + 11u);
-  /* renk tanesi 2 piksel: fotoğrafta Cb bantları 0,18 / 0,21 / 0,13 */ let u = pcg(&h) - pcg(&h);
+  /* renk tanesi 2 piksel: fotoğrafta Cb bantları 0,18 / 0,21 / 0,13 */
+  let u = pcg(&h) - pcg(&h);
   let m = vec2f(textureDimensions(hareketH));
   let kay = length(textureLoad(hareketH, vec2i((vec2f(p) + 0.5) / vec2f(b) * m), 0).xy * m);
   let ek = select((0.12 + 0.22 * smoothstep(0.05, 0.4, kay)) * (1.0 - smoothstep(1.0, 2.5, abs(daire))), 0.0, S.portre > 0.5);
-  /* gerçek zaman: zaman süzgeci ince bandı dururken 0,9'a, oynarken (geçmiş yeniden örneklenir) 0,8'e indirir; keskinlik o kadar artar; mercekle bulanan yerde artmaz */ var e = (S.goster.w + ek) * (parlak(r0) - parlak(bul));
+  /* gerçek zaman: zaman süzgeci ince bandı dururken 0,9'a, oynarken (geçmiş yeniden örneklenir) 0,8'e indirir; keskinlik o kadar artar; mercekle bulanan yerde artmaz */
+  var e = (S.goster.w + ek) * (parlak(r0) - parlak(bul));
   if (e < -0.015 && S.portre < 0.5) {
-    /* fona değen piksel: keskinlik onu fondan kara yapıyor, başın çevresinde kesik siyah çizgi kalıyordu */ let o = vec2f(textureDimensions(ham)) / vec2f(b);
+    /* fona değen piksel: keskinlik onu fondan kara yapıyor, başın çevresinde kesik siyah çizgi kalıyordu */
+    let o = vec2f(textureDimensions(ham)) / vec2f(b);
     var f = 1.0;
     for (var i = 0; i < 4; i++) {
       f = min(f, abs(textureLoad(ham, vec2i((vec2f(clamp(p + array<vec2i, 4>(vec2i(2, 0), vec2i(-2, 0), vec2i(0, 2), vec2i(0, -2))[i], vec2i(0), b - 1)) + 0.5) * o), 0).a));

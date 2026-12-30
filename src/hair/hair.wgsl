@@ -46,7 +46,8 @@ const PI = 3.14159265;
 const BOS = 0xffffffffu;
 const DILIM_SON = 2000000u;
 const DILIM_YARI = 1000000u;
-/* ince teller baştan, geniş tel + gölge + kök sondan */ const AYVA_SON = 24000u;
+/* ince teller baştan, geniş tel + gölge + kök sondan */
+const AYVA_SON = 24000u;
 const ETA = 1.55;
 const KALIN = 1.3; // piksel: bundan geniş yarıçapta gerçek kesit
 fn kare2(x: f32) -> f32 {
@@ -59,7 +60,8 @@ fn rast(x: u32) -> f32 {
 }
 // ───────────── Tel ışığı: Chiang 2016 / pbrt-v4 §9.9. M boylamasına, N çevresel; R, TT, TRT, kalan.
 const OZ = 0.42;
-/* ak telin havalı özü ışığın bu payını her yöne dağıtır (t) */ const ALFA = 0.0436;
+/* ak telin havalı özü ışığın bu payını her yöne dağıtır (t) */
+const ALFA = 0.0436;
 const BM = 0.18; // pul eğimi 2,5°, boylamasına pürüz
 fn v0() -> f32 {
   return kare2(0.726 * BM + 0.812 * BM * BM + 3.7 * pow(BM, 20.0));
@@ -194,15 +196,18 @@ fn parilti(tur: u32, ak: f32, toh: u32, t: f32) -> f32 {
   let u = pow(rast(toh + 9u), 2.0) * exp(-q * q);
   return select(1.0, mix(1.45 + 3.0 * u /* 58 olduğu gibi kalır (25.12) */, 0.86 * (0.75 + 0.95 * rast(toh + 12u)) /* 90: tonu telden tele, hepsi bembeyaz çizikti */ + 0.748 * u, akKis) * golgede(toh) * mix(0.6, 1.3, t) /* dipten uca açılır */, tur == 1u && ak > 0.5);
 }
-/** Ak telin payı telden tele: altıda biri komşusunun gölgesinde kalır, gerisi 0,8–1,35 (eş parlaklık derinin üstüne serpilmiş gösteriyordu). */ fn golgede(toh: u32) -> f32 {
+/** Ak telin payı telden tele: altıda biri komşusunun gölgesinde kalır, gerisi 0,8–1,35 (eş parlaklık derinin üstüne serpilmiş gösteriyordu). */
+fn golgede(toh: u32) -> f32 {
   let r = rast(toh + 21u);
   return select(0.8 + 0.55 * (r - 0.17) / 0.83, 0.4, r < 0.17);
 }
 /** Saç telinin kendi gölgesi: tabakanın dibi ışığın %10–20'sini alır, uç tamamını; seyrek yerde (o küçük) dip de açık. */
-/* renk: dibe inen ışık deriden ve komşu tellerden seker, kırmızısı daha derine iner (yan saç nötr gölgeyle yeşile kaçıyordu: a* 3, fotoğraf 4,7) */ fn dipGolge(t: f32, o: f32) -> vec3f {
+/* renk: dibe inen ışık deriden ve komşu tellerden seker, kırmızısı daha derine iner (yan saç nötr gölgeyle yeşile kaçıyordu: a* 3, fotoğraf 4,7) */
+fn dipGolge(t: f32, o: f32) -> vec3f {
   return mix(vec3f(1.0), exp(-DIP * vec3f(0.9, 1.04, 1.08) * (1.0 - t)), o);
 }
-/** Sık saçın dibine inen ışığın sönümü. */ const DIP = 0.95;
+/** Sık saçın dibine inen ışığın sönümü. */
+const DIP = 0.95;
 fn sikligi(tur: u32, nd: f32, L: f32) -> f32 {
   return select(0.0, clamp(nd * L / 0.45, 0.0, 1.0), tur == 0u);
 }
@@ -218,30 +223,39 @@ fn ustPayi(o: f32, toh: u32, uc: u32) -> f32 {
 const TUT58A = vec4f(2.4, 0.65, 0.1, 0.6);
 const TUT58B = vec4f(0.07, 0.7, 0.1, 0.5);
 const TUT90A = vec4f(2.1, 0.9, 1.4, 0.28);
-/** 90'ın ışıklı yanı: kulağın gerisi parlak gümüş, şakağı koyu (y90 aS30; tek çarpanda +54° 7 L* koyuydu). Arka, ön çarpanı. */ const ARKA90 = vec2f(2.0, 1.18);
+/** 90'ın ışıklı yanı: kulağın gerisi parlak gümüş, şakağı koyu (y90 aS30; tek çarpanda +54° 7 L* koyuydu). Arka, ön çarpanı. */
+const ARKA90 = vec2f(2.0, 1.18);
 const TUT90B = vec4f(0.35, 1.3, 0.1, 1.3);
-/** 58'in yeni yolu (ortPay; 64'ten sonra da bu): dip kara değil, fark telden tele. */ const TUT58YA = vec4f(3.1, 0.3, 1.5, 0.3);
+/** 58'in yeni yolu (ortPay; 64'ten sonra da bu): dip kara değil, fark telden tele. */
+const TUT58YA = vec4f(3.1, 0.3, 1.5, 0.3);
 const TUT58YB = vec4f(0.4, 0.7, 0.1, 0.5);
-/** 58'in yeni yolu: adamın sağ yanında (−54°) kazancın payı (orası hedefte zaten), ak telin tavanı. */ const SAG58 = 0.95;
+/** 58'in yeni yolu: adamın sağ yanında (−54°) kazancın payı (orası hedefte zaten), ak telin tavanı. */
+const SAG58 = 0.95;
 const TAV58 = 1.6;
-/** 90'ın ışıklı yanı (−22°): tel arası kara değil. */ const ISIK90A = vec4f(1.0, 0.25, 0.9, 0.08);
+/** 90'ın ışıklı yanı (−22°): tel arası kara değil. */
+const ISIK90A = vec4f(1.0, 0.25, 0.9, 0.08);
 const ISIK90B = 0.5;
 fn genclik() -> f32 {
   return select(clamp(2.5 * K._a.x, 0.0, 1.0), K.isiklar[3].yay, K.isik < 4u);
 }
-/** 90'ın payı (yakinPay). */ fn yasliPay() -> f32 {
+/** 90'ın payı (yakinPay). */
+fn yasliPay() -> f32 {
   return bitcast<f32>(teller[arrayLength(&teller) - 1u].aci);
 }
 fn tutamli(k: u32, t: f32, toh: u32, A: vec4f, B: vec4f, ilik: vec3f) -> vec3f {
   let f = (1.0 + A.y * (2.0 * f32(k & 15u) / 15.0 - 1.0)) * (1.0 + A.z * (1.2 * rast(toh + 12u) - 0.6)) * (1.0 - A.w * smoothstep(0.35, 1.0, f32((k >> 8u) & 15u) / 15.0)) * mix(B.x, 1.0, pow(saturate((t - B.z) / (1.0 - B.z)), B.y));
   return A.x * f * mix(ilik, vec3f(1.0), smoothstep(0.0, 0.8, f));
 }
-/** Tutamın dibi: ışık saçtan ve deriden seke seke girer, ılıklaşır. */ const TUTILIK58 = vec3f(1.05, 1.0, 0.94);
+/** Tutamın dibi: ışık saçtan ve deriden seke seke girer, ılıklaşır. */
+const TUTILIK58 = vec3f(1.05, 1.0, 0.94);
 const TUTILIK90 = vec3f(1.32, 0.96, 0.7);
-/** Tutamın ucu bu yansımadan sonra yumuşakça doyar [başladığı yer, kalan pay]: ışığa bakan tek tük uç ak nokta gibi yanıyordu. */ const TUTAVAN = vec2f(0.24, 0.16);
-/** 46–60 YAŞIN KIR SAÇI: ana lambada telin içinden geçen ışık altın sarısı yanıyordu (−22…−54° bakışta sarışın). Tel kendi parlaklığını korur, rengi kır tona döner. KIR: dönen pay, koyulan telin parlaklığı, ışıklı yanda tutam karşıtlığının kalan payı. KOYUY: ışıklı yanda tepeye doğru koyulan bölge (baş uzayı, mm: y iki uç, x iki uç). 8, 24 ve 90'da payı 0. */ const KIR = vec3f(0.95, 0.2, 0.3);
+/** Tutamın ucu bu yansımadan sonra yumuşakça doyar [başladığı yer, kalan pay]: ışığa bakan tek tük uç ak nokta gibi yanıyordu. */
+const TUTAVAN = vec2f(0.24, 0.16);
+/** 46–60 YAŞIN KIR SAÇI: ana lambada telin içinden geçen ışık altın sarısı yanıyordu (−22…−54° bakışta sarışın). Tel kendi parlaklığını korur, rengi kır tona döner. KIR: dönen pay, koyulan telin parlaklığı, ışıklı yanda tutam karşıtlığının kalan payı. KOYUY: ışıklı yanda tepeye doğru koyulan bölge (baş uzayı, mm: y iki uç, x iki uç). 8, 24 ve 90'da payı 0. */
+const KIR = vec3f(0.95, 0.2, 0.3);
 const KIRYAN = vec3f(1.16, 0.968, 0.86);
-/** ışıklı yanda [parlaklık, dipteki pay, telden tele fark, boy, kalınlık] */ const KIRTEL = vec4f(0.72, 0.35, 0.35, 1.3);
+/** ışıklı yanda [parlaklık, dipteki pay, telden tele fark, boy, kalınlık] */
+const KIRTEL = vec4f(0.72, 0.35, 0.35, 1.3);
 const KIRINCE = 0.86;
 const KIRKOYU = vec3f(1.45, 0.9, 0.66);
 const KOYUY = vec4f(68.0, 95.0, -16.0, -38.0);
@@ -261,16 +275,19 @@ fn basYeri(P: vec3f) -> vec3f {
 }
 fn koyuYer(p: vec3f) -> f32 {
   let ys = bitcast<f32>(teller[arrayLength(&teller) - 1u].egri);
-  /* yaş (yakinPay); 58'in kendi tablosunda 0 */ return select(1.0, smoothstep(42.0, 58.0, ys), ys > 1.0) * smoothstep(KOYUY.x, KOYUY.y, p.y) * smoothstep(KOYUY.z, KOYUY.w, p.x);
+  /* yaş (yakinPay); 58'in kendi tablosunda 0 */
+  return select(1.0, smoothstep(42.0, 58.0, ys), ys > 1.0) * smoothstep(KOYUY.x, KOYUY.y, p.y) * smoothstep(KOYUY.z, KOYUY.w, p.x);
 }
-/** t: tel boyunca yer, z: telin zarı. Koyulan yerde tellerin yarısının ucu ak kalır (fonda ak uç, dipte koyu). */ const KIRSAG = vec4f(1.2, 0.96, 0.8, 0.6);
+/** t: tel boyunca yer, z: telin zarı. Koyulan yerde tellerin yarısının ucu ak kalır (fonda ak uç, dipte koyu). */
+const KIRSAG = vec4f(1.2, 0.96, 0.8, 0.6);
 fn kirTon(c: vec3f, p: vec3f, k: f32, t: f32, z: f32) -> vec3f {
   let uc = smoothstep(0.45, 0.9, t) * smoothstep(0.55, 0.95, z);
   let y = koyuYer(p);
   let sg = smoothstep(-10.0, 20.0, p.x);
   return mix(c, dot(c, vec3f(0.2126, 0.7152, 0.0722)) * mix(mix(KIRYAN, KIRSAG.xyz, sg), KIRKOYU, y * (1.0 - uc)), k * mix(KIR.x, KIRSAG.w, sg)) * mix(1.0, mix(KIR.y, 0.85, uc), k * y);
 }
-/** ÖN SAÇ VE TEPE (58–90; tutam.ts onKod). ONC: kalınlık çarpanı (tepe, ön), yana kıvrım 1/m (taban, artı). ONU: dipteki pay, ucun açıldığı yer (boyun payı, iki uç), ucun ışığı. ONK: öndeki telin parlaklığı, ucundaki ışığın kısılan payı, tepedeki telin parlaklığı, ucu açılmayan tel payı. */ const ONC = vec4f(1.05, 1.0, 180.0, 260.0);
+/** ÖN SAÇ VE TEPE (58–90; tutam.ts onKod). ONC: kalınlık çarpanı (tepe, ön), yana kıvrım 1/m (taban, artı). ONU: dipteki pay, ucun açıldığı yer (boyun payı, iki uç), ucun ışığı. ONK: öndeki telin parlaklığı, ucundaki ışığın kısılan payı, tepedeki telin parlaklığı, ucu açılmayan tel payı. */
+const ONC = vec4f(1.05, 1.0, 180.0, 260.0);
 const ONU = vec4f(0.2, 0.05, 0.6, 0.26);
 const ONK = vec4f(0.35, 0.9, 0.5, 0.55);
 const ONRENK = vec3f(1.12, 0.98, 0.86);
@@ -282,29 +299,41 @@ fn sigma(p: vec2f) -> vec3f {
   return p.x * vec3f(0.419, 0.697, 1.37) + max(p.y, 0.0) * vec3f(0.187, 0.4, 1.05) + max(-p.y, 0.0) * vec3f(1.0, 1.04, 1.12);
 }
 /** T: kökten uca yön, V: kameraya, N: kök normali; t: 0 kök, 1 uç; nL: n·L·d (tabaka), H: tabaka yüksekliği mm; h < −1 ise tel ortalaması (tablo), değilse kesitin o noktası. */
-/** Sık ve koyu saçın içinde telin altındaki ten karanlıktır: alttan gelen ten rengi ışığın kısılan payı. Yaş geçişi yazar (saçta sözcük 11); 58'de 0. */ var<private> yuva: f32 = 0.0;
-/** Ak kaş telinin ılıklığı. */ var<private> ilikSac: f32 = 0.0;
-/** Genç saç (sözcük 11): gençlik payı −8 · x (58'de 0), y: ortam ışığının payı. */ var<private> gencSac: f32 = 0.0;
+/** Sık ve koyu saçın içinde telin altındaki ten karanlıktır: alttan gelen ten rengi ışığın kısılan payı. Yaş geçişi yazar (saçta sözcük 11); 58'de 0. */
+var<private> yuva: f32 = 0.0;
+/** Ak kaş telinin ılıklığı. */
+var<private> ilikSac: f32 = 0.0;
+/** Genç saç (sözcük 11): gençlik payı −8 · x (58'de 0), y: ortam ışığının payı. */
+var<private> gencSac: f32 = 0.0;
 var<private> ortamK: f32 = 0.0;
-/** Gencin tek tek seçilen teli (yas.ts TEKTEL; altı noktalı saç): dar iki parıltısı var. 58'de hiç yok. */ var<private> tekTel: f32 = 0.0;
-/** Çocuğun ince kaş teli: kendi parlamaz, altındaki deriyi süzer (sözcük 11 · y; 58'de 0). */ var<private> kasK: f32 = 0.0;
-/** 58 ve sonrasının ak sakalı (25.12): donuk ve eş parlak değil; ışığa dik duran parlar, öteki altındaki derinin tonuna iner. */ var<private> akS: f32 = 0.0;
-/** 90'da ak telin yalnız en parlak ucu kısılır (58 ve 75'te 0). */ var<private> akKis: f32 = 0.0;
-/** 58'in yakındaki ak sakalı: telin ışıması yanındaki derininkinin en çok AKTAVAN katı (≈ +18 L*). Kenar lambası deriyi sıyırır, teli tam aydınlatır: tavansız pirinç tanesi gibi yanıyordu. */ var<private> akTavan: f32 = 0.0;
+/** Gencin tek tek seçilen teli (yas.ts TEKTEL; altı noktalı saç): dar iki parıltısı var. 58'de hiç yok. */
+var<private> tekTel: f32 = 0.0;
+/** Çocuğun ince kaş teli: kendi parlamaz, altındaki deriyi süzer (sözcük 11 · y; 58'de 0). */
+var<private> kasK: f32 = 0.0;
+/** 58 ve sonrasının ak sakalı (25.12): donuk ve eş parlak değil; ışığa dik duran parlar, öteki altındaki derinin tonuna iner. */
+var<private> akS: f32 = 0.0;
+/** 90'da ak telin yalnız en parlak ucu kısılır (58 ve 75'te 0). */
+var<private> akKis: f32 = 0.0;
+/** 58'in yakındaki ak sakalı: telin ışıması yanındaki derininkinin en çok AKTAVAN katı (≈ +18 L*). Kenar lambası deriyi sıyırır, teli tam aydınlatır: tavansız pirinç tanesi gibi yanıyordu. */
+var<private> akTavan: f32 = 0.0;
 const AKTAVAN = 3.0;
 fn akKisOku(tur: u32, k: u32) -> f32 {
   return select(0.0, clamp(-unpack2x16float(k).y, 0.0, 1.0), tur == 1u);
 }
-/** İnce açık tel deriyi geçirir: ileri saçılan ışık arkasındaki deriden gelir, tel derinin üstünde kara çizgi olmaz (çocuğun kaşı, gencin ayva tüyü). Yaş geçişi yazar; 58'de 0. */ var<private> saydam: f32 = 0.0;
+/** İnce açık tel deriyi geçirir: ileri saçılan ışık arkasındaki deriden gelir, tel derinin üstünde kara çizgi olmaz (çocuğun kaşı, gencin ayva tüyü). Yaş geçişi yazar; 58'de 0. */
+var<private> saydam: f32 = 0.0;
 fn saydamOku(tur: u32, kume: u32, sik: f32) -> f32 {
   return select(select(0.0, 0.8, tur == 1u && sik <= 0.0), select(unpack2x16float(kume).x, KAS58.x, kume == 0u), tur == 2u);
 }
-/** 58'in kaşı: odanın ışığından ek pay (eksi), telin derideki izinin payı: kaşın altı boyalı gibi doluyordu. */ const KAS58 = vec2f(-0.25, 0.35);
+/** 58'in kaşı: odanın ışığından ek pay (eksi), telin derideki izinin payı: kaşın altı boyalı gibi doluyordu. */
+const KAS58 = vec2f(-0.25, 0.35);
 const ACIK58 = vec3f(1.3, 1.2, 1.08);
-/** Genç saçın dibi koyu: tutam araları açılır (58'de gencSac 0: 1 döner). */ fn gencDip(tur: u32, t: f32) -> f32 {
+/** Genç saçın dibi koyu: tutam araları açılır (58'de gencSac 0: 1 döner). */
+fn gencDip(tur: u32, t: f32) -> f32 {
   return mix(1.0, exp(-1.1 * (1.0 - t) * (1.0 - t)), select(0.0, gencSac, tur == 0u));
 }
-/** 90'ın ak kaşı kaş kemiğinin gölgesinde yeşile çalıyordu: ılıtır. 58'in ak kaş telinde sarı en çok 0,079: ona dokunmaz. */ fn akKas(tur: u32, p: vec2f) -> f32 {
+/** 90'ın ak kaşı kaş kemiğinin gölgesinde yeşile çalıyordu: ılıtır. 58'in ak kaş telinde sarı en çok 0,079: ona dokunmaz. */
+fn akKas(tur: u32, p: vec2f) -> f32 {
   return select(0.0, (0.8 + 0.1 * smoothstep(0.15, 0.24, p.x)) /* koyusu 0,9: ayrı ton */ * smoothstep(0.09, 0.15, p.y), tur == 2u && p.x < 0.55);
 }
 fn telIsik(P: vec3f, T: vec3f, V: vec3f, N: vec3f, t: f32, sa: vec3f, ak: f32, nL: f32, H: f32, gorunur: vec4f, h: f32, gen: f32) -> vec3f {
@@ -360,10 +389,12 @@ fn telIsik(P: vec3f, T: vec3f, V: vec3f, N: vec3f, t: f32, sa: vec3f, ak: f32, n
     /* iki lob: yüzeyden ak ve dar, içten renkli ve geniş */
   }
   L *= (1.0 + (0.6 - 1.08 * akKis) * akS * smoothstep(0.2, 0.7, N.x)) * (1.0 - 0.22 * akKis * akS) /* 90'ın kırı mat ak-gri: çene kenarında her tel bembeyaz kırık gibi parlıyordu */;
-  /* kenar lambasının yanı: hedefte ak teller orada yanar (0,35–0,7 mm bandı 4,0 | 2,6 idi) */ let tb = 0.785 * nL * (1.0 - t);
+  /* kenar lambasının yanı: hedefte ak teller orada yanar (0,35–0,7 mm bandı 4,0 | 2,6 idi) */
+  let tb = 0.785 * nL * (1.0 - t);
   let k = exp(-1.55 * tb);
   let ilik = clamp(0.45 - 0.9 * N.y, 0.0, 1.0);
-  /* aşağı bakan yerde (çene altı, boyun) tel odayı değil omuzdan ve boyundan seken ılık ışığı görür */ let ust = shE(normalize(N + 0.5 * V)) / PI * mix(vec3f(1.0), vec3f(1.7, 1.15, 0.9), ilik);
+  /* aşağı bakan yerde (çene altı, boyun) tel odayı değil omuzdan ve boyundan seken ılık ışığı görür */
+  let ust = shE(normalize(N + 0.5 * V)) / PI * mix(vec3f(1.0), vec3f(1.7, 1.15, 0.9), ilik);
   let alt = K.deri * Ed / PI * mix(1.0, 0.7, clamp(tb, 0.0, 1.0)) * (1.0 - max(yuva, 0.0) * (1.0 - 0.3 * t)); // tel yarı gökyüzü, yarı deri görür; 2·E3(τ) ≈ e^(−1,55τ)
   let son = (L * mix(vec3f(1.0), vec3f(1.03, 0.97, 0.98), gencSac) /* arkadan geçen ışık zeytin sarısına kaçıyordu */ * (1.0 - kasK) * (1.0 - gencSac * min(0.1 + 0.1 * ortamK, 0.45 + 0.06 * max(ortamK - 5.5, 0.0)) + 2.0 * max(-yuva - 0.125 * gencSac, 0.0)) + al[0] * (0.5 - 0.05 * akS) * (ust * (k + (1.0 - k) * al[1]) * (1.0 - saydam) * select(mix(1.0, ortamK, gencSac), 1.0 + ortamK, gencSac <= 0.0) /* yaşlının ak saçı: ek ortam ışığı; 58'de 0 */ + mix(alt, vec3f(dot(alt, vec3f(0.21, 0.72, 0.07))) * vec3f(1.06, 1.0, 0.9), 0.35 * gencSac * saturate(2.0 * ortamK - 1.0)) * (1.0 + saydam) * (1.0 + 0.45 * kasK) * mix(1.0, min(ortamK, 1.0 + 0.4 * max(ortamK - 1.0, 0.0)), gencSac))) * (1.0 + ilikSac * vec3f(0.1, -0.06, 0.0));
   if (akTavan > 0.0) {
@@ -377,8 +408,11 @@ fn telIsik(P: vec3f, T: vec3f, V: vec3f, N: vec3f, t: f32, sa: vec3f, ak: f32, n
   if (kasK > 0.0) {
     return mix(son, dot(son, vec3f(0.2126, 0.7152, 0.0722)) * vec3f(1.62, 0.845, 0.52), min(1.2 * kasK, 0.95));
   }
-  /* çocuğun kaşı küllü kahve */ return mix(1.0, mix(0.6, 1.6, smoothstep(0.0, 0.55, t)), min(1.25 * ilikSac, 1.0)) /* 90'ın kaşı: dibi koyu, ucu gümüş */ * mix(son, dot(son, vec3f(0.2126, 0.7152, 0.0722)) * select(vec3f(1.0) + (mix(mix(vec3f(1.36, 0.928, 0.64), vec3f(1.28, 0.943, 0.72), smoothstep(0.45, 0.8, sa.g / boyTonu(0u, t))), mix(vec3f(1.18, 0.959, 0.785), vec3f(1.15, 0.965, 0.82), smoothstep(0.45, 0.8, sa.g / boyTonu(0u, t))), smoothstep(0.1, 0.85, t)) - vec3f(1.0)) * mix(1.0, 0.68, smoothstep(0.95, 1.4, sa.g / boyTonu(0u, t))) /* 24'ün koyu teli soğuk kül-kahve */ * mix(2.15, 0.8, smoothstep(0.01, 0.12, 3.1416 * dot(son, vec3f(0.2126, 0.7152, 0.0722)) / max(dot(K.isiklar[0].E, vec3f(0.2126, 0.7152, 0.0722)), 1e-6))) /* koyu tel sıcak, ışığı çok yansıtan tel gri: portrede L* 20'de a* 5 b* 10, L* 40'ta 3 / 6 */ /* çocukta altın kahve, 24'te daha nötr */ /* dibi doygun, ucu soluk: portrede koyuda da açıkta da a* 5, b* 9 */, mix(vec3f(1.56, 0.85, 0.6), vec3f(1.25, 0.94, 0.81), saturate(9.0 - 10.0 * ilikSac) * saturate(2.4 * dot(L, vec3f(0.2126, 0.7152, 0.0722)) / max(dot(son, vec3f(0.2126, 0.7152, 0.0722)), 1e-6) - 0.25)) /* ışık gören ak tel kum rengi; gölgede kalan ve koyu olan deri kadar sıcak: gri tel turuncu derinin yanında petrol mavisi duruyordu */, gencSac <= 0.0), max(0.9 * gencSac, min(1.15 * ilikSac, 1.0)));
-  /* 90'ın kum rengi kaşı oda ışığında mavi-griye dönüyordu */ /* genç saç tek renk (portrelerde her ışıkta aynı kahve): solda kızıl, ortada mor, sağda zeytin sarısı üçe bölünüyordu; 58'de pay 0 */ /* eksi yuva: genç saçta tutam tutam parlama (yalnız doğrudan ışıkta: gölge tarafı koyu kalır) */
+  /* çocuğun kaşı küllü kahve */
+  return mix(1.0, mix(0.6, 1.6, smoothstep(0.0, 0.55, t)), min(1.25 * ilikSac, 1.0)) /* 90'ın kaşı: dibi koyu, ucu gümüş */ * mix(son, dot(son, vec3f(0.2126, 0.7152, 0.0722)) * select(vec3f(1.0) + (mix(mix(vec3f(1.36, 0.928, 0.64), vec3f(1.28, 0.943, 0.72), smoothstep(0.45, 0.8, sa.g / boyTonu(0u, t))), mix(vec3f(1.18, 0.959, 0.785), vec3f(1.15, 0.965, 0.82), smoothstep(0.45, 0.8, sa.g / boyTonu(0u, t))), smoothstep(0.1, 0.85, t)) - vec3f(1.0)) * mix(1.0, 0.68, smoothstep(0.95, 1.4, sa.g / boyTonu(0u, t))) /* 24'ün koyu teli soğuk kül-kahve */ * mix(2.15, 0.8, smoothstep(0.01, 0.12, 3.1416 * dot(son, vec3f(0.2126, 0.7152, 0.0722)) / max(dot(K.isiklar[0].E, vec3f(0.2126, 0.7152, 0.0722)), 1e-6))) /* koyu tel sıcak, ışığı çok yansıtan tel gri: portrede L* 20'de a* 5 b* 10, L* 40'ta 3 / 6 */ /* çocukta altın kahve, 24'te daha nötr */ /* dibi doygun, ucu soluk: portrede koyuda da açıkta da a* 5, b* 9 */, mix(vec3f(1.56, 0.85, 0.6), vec3f(1.25, 0.94, 0.81), saturate(9.0 - 10.0 * ilikSac) * saturate(2.4 * dot(L, vec3f(0.2126, 0.7152, 0.0722)) / max(dot(son, vec3f(0.2126, 0.7152, 0.0722)), 1e-6) - 0.25)) /* ışık gören ak tel kum rengi; gölgede kalan ve koyu olan deri kadar sıcak: gri tel turuncu derinin yanında petrol mavisi duruyordu */, gencSac <= 0.0), max(0.9 * gencSac, min(1.15 * ilikSac, 1.0)));
+  /* 90'ın kum rengi kaşı oda ışığında mavi-griye dönüyordu */
+  /* genç saç tek renk (portrelerde her ışıkta aynı kahve): solda kızıl, ortada mor, sağda zeytin sarısı üçe bölünüyordu; 58'de pay 0 */
+  /* eksi yuva: genç saçta tutam tutam parlama (yalnız doğrudan ışıkta: gölge tarafı koyu kalır) */
 }
 /** TELİN TONU (yan saç, 58'den sonra; 58 ve altında yok): hedefte loş tel ve tel arası doygun ılık (doğrusal R/B 2,1–3,5), parlak tel nötr (1,3–1,7); bizde her parlaklıkta aynıydı, 90'da bej kalıyordu. [ton, pay]: loş, parlak; GEC: geçişin parlaklığı ve adamın sağ yanında (−54°; orada parlak tel de ılık) nötrlüğün payı. Parlaklık değişmez. */
 const LOS90 = vec4f(1.2, 0.95, 0.88, 0.4);
@@ -392,15 +426,20 @@ fn telTonu(c: vec3f, a: vec4f, b: vec4f, e: vec3f, x: f32 /* kökün kafadaki x'
   let p = smoothstep(e.x, e.y, 3.1416 * y / (dot(K.isiklar[0].E, ISIKLIK) + 1e-6)) * mix(e.z, 1.0, smoothstep(-30.0, 10.0, x));
   return mix(c, y * mix(a.xyz, b.xyz, p), mix(a.w, b.w, p));
 }
-/** 24'ün saçı (yas.ts uy24; sözcük 10'un üst yarısı, 58'de 0): tabakanın içine ışık girmez. DERIN: dipteki pay, açıldığı yükseklik (tabakanın katı). SOGUK: renginden alınan pay. PIRIL: ışığa dik duran sırtın soğuk ve dar parıltısı. TAVAN24: tek telin parlaklığı bu paydan sonra yumuşakça doyar [başladığı yer, kalan pay] (parlak tekil teller genci kır saçlı gösteriyordu; yakında tel ince seçildiği için tavan yükselir). */ const TAVAN24 = vec2f(0.11, 0.17);
+/** 24'ün saçı (yas.ts uy24; sözcük 10'un üst yarısı, 58'de 0): tabakanın içine ışık girmez. DERIN: dipteki pay, açıldığı yükseklik (tabakanın katı). SOGUK: renginden alınan pay. PIRIL: ışığa dik duran sırtın soğuk ve dar parıltısı. TAVAN24: tek telin parlaklığı bu paydan sonra yumuşakça doyar [başladığı yer, kalan pay] (parlak tekil teller genci kır saçlı gösteriyordu; yakında tel ince seçildiği için tavan yükselir). */
+const TAVAN24 = vec2f(0.11, 0.17);
 const DERIN = vec3f(0.05, 0.22, 1.05);
 const SOGUK = vec2f(0.05, 0.3);
-/* yan, tepe */ const PIRIL = vec2f(0.022, 0.12);
-/** 8'in kenar telinin ılık sarısı (yas.ts SARI8; işareti: açık telde artı feomelanin) */ const SARI = vec3f(1.17, 0.955, 0.77);
+/* yan, tepe */
+const PIRIL = vec2f(0.022, 0.12);
+/** 8'in kenar telinin ılık sarısı (yas.ts SARI8; işareti: açık telde artı feomelanin) */
+const SARI = vec3f(1.17, 0.955, 0.77);
 const TAVAN8 = vec2f(0.058, 0.1);
-/** GENCİN YAN SAÇI (8 ve 24; 58 ve 90'da payı 0; yansac B): telin parlaklığı orta değere sıkışır: karanlık açılır, tek tek parlayan çizgi söner. [orta değer, sıkışma: tam karşıdan, sıyırırken; çarpan], anahtar ışığın payı. YANRENK: L* 38, a 4,5, b 8; yanSik'te `on`: tam karşıdan bakışta orta değerin payı. */ const YAN24 = vec4f(0.11, 0.35, 0.3, 1.1);
+/** GENCİN YAN SAÇI (8 ve 24; 58 ve 90'da payı 0; yansac B): telin parlaklığı orta değere sıkışır: karanlık açılır, tek tek parlayan çizgi söner. [orta değer, sıkışma: tam karşıdan, sıyırırken; çarpan], anahtar ışığın payı. YANRENK: L* 38, a 4,5, b 8; yanSik'te `on`: tam karşıdan bakışta orta değerin payı. */
+const YAN24 = vec4f(0.11, 0.35, 0.3, 1.1);
 const YAN8 = vec4f(0.165, 0.3, 0.6, 0.83);
-/** 24'ün yanında parıltının payı ve rengi, telin ılık çarpanı */ const YANPIR = 0.4;
+/** 24'ün yanında parıltının payı ve rengi, telin ılık çarpanı */
+const YANPIR = 0.4;
 const YANTON = vec3f(1.05, 0.984, 0.97);
 const YANRENK = vec3f(1.2, 0.96, 0.8);
 fn yanSik(q: f32, y: vec4f, on: f32, N: vec3f, V: vec3f) -> f32 {
@@ -410,7 +449,9 @@ fn yanSik(q: f32, y: vec4f, on: f32, N: vec3f, V: vec3f) -> f32 {
 fn yanRenk(c: vec3f, sk: f32) -> vec3f {
   return mix(c, dot(c, vec3f(0.2126, 0.7152, 0.0722)) * YANRENK, clamp(0.55 * (sk - 1.0), 0.0, 0.7)) * sk;
 }
-/* açılan koyu tel turuncuya değil saç kahvesine döner */ /** 24'ün ön ve tepe saçının rengi: koyusu, açığı (hedefte her ışıkta a 5, b 8: ılık kahve) */ const TON24A = vec3f(1.5, 0.89, 0.62);
+/* açılan koyu tel turuncuya değil saç kahvesine döner */
+/** 24'ün ön ve tepe saçının rengi: koyusu, açığı (hedefte her ışıkta a 5, b 8: ılık kahve) */
+const TON24A = vec3f(1.5, 0.89, 0.62);
 const TON24B = vec3f(1.33, 0.928, 0.72);
 fn derin24(u: u32, isi: vec3f, P: vec3f, T: vec3f, V: vec3f, kok0: vec3f, N: vec3f, go: vec4f, t: f32) -> vec3f {
   let w = f32(u & 31u) / 31.0;
@@ -430,7 +471,8 @@ fn derin24(u: u32, isi: vec3f, P: vec3f, T: vec3f, V: vec3f, kok0: vec3f, N: vec
   let c = mix(mix(g, vec3f(gl_), mix(SOGUK.x, SOGUK.y, kt)), gl_ * mix(TON24A, TON24B, smoothstep(0.015, 0.09, gl_)), 0.85 * kt * (1.0 - 0.6 * smoothstep(-0.008, 0.014, P.x)) /* ışıklı yanda ton az: hedefte a 3, b 5 */) + S * PIRIL.x * D * smoothstep(0.1, 0.5, t) * mix(YANPIR * vec3f(1.2, 0.96, 0.76), vec3f(1.15, 0.985, 0.8), kt);
   let q0 = 3.1416 * dot(c, lw) / max(dot(K.isiklar[0].E, lw), 1e-6);
   let sk = mix(yanSik(q0, YAN24, 0.55, N, V), 1.0, smoothstep(0.1, 0.75, N.y));
-  /* yandan tepeye geniş geçiş: dar iken saç iki renkli duruyordu */ let q = q0 * sk;
+  /* yandan tepeye geniş geçiş: dar iken saç iki renkli duruyordu */
+  let q = q0 * sk;
   let tv = TAVAN24 * mix(0.68, 1.0, kt) * mix(4.0, 1.0, smoothstep(0.08, 0.26, 1000.0 * dot(P - K.goz, K.ileri) / K.odak));
   return mix(isi, yanRenk(c, sk) * mix(YANTON, vec3f(1.0), max(kt, smoothstep(0.7, 0.3, abs(dot(N, V))))) * min(1.0, (tv.x + tv.y * (1.0 - exp(-max(q - tv.x, 0.0) / tv.y))) / max(q, 1e-6)), w);
 }
@@ -457,7 +499,8 @@ fn ekran(p: vec3f) -> vec3f {
   let z = max(dot(d, K.ileri), 1e-3);
   return vec3f(K.orta.x + K.odak * dot(d, K.sag) / z, K.orta.y - K.odak * dot(d, K.ust) / z, z);
 }
-/** Kirpiğin gözü kameranın öbür yanında mı (0–1)? k: gözün dışa bakan ekseni (kok.ts), telin tabanında. */ fn uzakGoz(k: u32, h: vec3f, N: vec3f, V: vec3f) -> f32 {
+/** Kirpiğin gözü kameranın öbür yanında mı (0–1)? k: gözün dışa bakan ekseni (kok.ts), telin tabanında. */
+fn uzakGoz(k: u32, h: vec3f, N: vec3f, V: vec3f) -> f32 {
   let p = unpack2x16snorm(k);
   let z = 1.0 - abs(p.x) - abs(p.y);
   let q = select((1.0 - abs(p.yx)) * select(vec2f(-1.0), vec2f(1.0), p >= vec2f(0.0)), p, z >= 0.0);
@@ -471,14 +514,16 @@ fn yaricapi(tur: u32, t: f32) -> f32 {
   if (tur == 1u) {
     return 1.0 - 0.72 * t * t;
   }
-  /* sakalın ucu ince (fotoğraf) */ if (tur == 2u || tur == 5u) {
+  /* sakalın ucu ince (fotoğraf) */
+  if (tur == 2u || tur == 5u) {
     return max(1.0 - pow(t, 2.5), 0.08);
   }
   return 1.0 - 0.92 * pow(t, 1.25);
   /* kirpik_olcu INCELME */
 }
 /** Uzaklık geçişi: a mm / piksel ve yakında 1, b ve uzakta 0, arası uzaklığın logaritmasında yumuşak. Yaklaşırken hiçbir şey birden belirmez: b / a en az 1,6. */
-/** Telin dibi: ilk 0,8 mm'si kendi temas gölgesindedir (deri, folikülün ağzı ve komşu tüy ışığı keser); uzakta da sürer, yoksa tel derinin üstüne konmuş gibi durur. s: kökten mm. */ fn kilAgzi(tur: u32, s: f32) -> f32 {
+/** Telin dibi: ilk 0,8 mm'si kendi temas gölgesindedir (deri, folikülün ağzı ve komşu tüy ışığı keser); uzakta da sürer, yoksa tel derinin üstüne konmuş gibi durur. s: kökten mm. */
+fn kilAgzi(tur: u32, s: f32) -> f32 {
   let yak = clamp(1.33 - K.mm / 0.18, 0.0, 1.0);
   return select(1.0, mix(1.0, mix(select(0.5, 0.3, tur == 1u), 1.0, smoothstep(-0.1, select(0.8, select(0.9, 0.42, yT) /* yakın biçim: 1–2 mm'lik telin yarısı gri kalıyordu */, tur == 1u), s)), max(yak, select(0.0, 0.8, tur == 1u))), tur == 1u || tur == 2u);
 }
@@ -496,7 +541,8 @@ fn yakX() -> f32 {
   }
   return 1.0 - smoothstep(log(YAK.x), log(YAK.y), log(v));
 }
-/** Son `telAl`ın sonucu. yT: yakın biçim; yPay: kalınlık payı; yA, yM: telin çizdiği parça aralığının başı ve bütünü; yInce: çocuğun kaş ucu payı. */ var<private> yT = false;
+/** Son `telAl`ın sonucu. yT: yakın biçim; yPay: kalınlık payı; yA, yM: telin çizdiği parça aralığının başı ve bütünü; yInce: çocuğun kaş ucu payı. */
+var<private> yT = false;
 var<private> yPay: f32 = 1.0;
 var<private> yA: f32 = 0.0;
 var<private> yM: f32 = 1.0;
@@ -504,10 +550,13 @@ var<private> yInce: f32 = 0.0;
 var<private> yIz: f32 = 1.0;
 /** 90'IN SAKALI YAKINDA (y90 ağız, çene, yanak yakın planı): evde tonu tutan kısa koyu tel 10 cm'de kara iğ gibiydi. Koyu tel gözeneğin içinde 0,10–0,18 mm'lik yumuşak nokta olur, ak telin fazlası incelip biter (b, yas.ts: 1 biter, 2 kalır, 3 kulak önünün uzun teli), kalanı 0,5–1,2 mm, ince, dibi açık. x: yakınlık payı. Ev bakışında (x = 0) çağrılmaz. */
 const NOK90 = vec4f(0.09, 48.0, 0.5, 0.28);
-/* koyu nokta: boy mm, yarıçap µm, boya, derideki iz */ const AK90 = vec4f(0.5, 0.7, 30.0, 0.2);
-/* ak tel: en az boy, artı, en çok yarıçap, iz */ fn sakal90(a: Tel, i: u32, b: u32, x0: f32) -> Tel {
+/* koyu nokta: boy mm, yarıçap µm, boya, derideki iz */
+const AK90 = vec4f(0.5, 0.7, 30.0, 0.2);
+/* ak tel: en az boy, artı, en çok yarıçap, iz */
+fn sakal90(a: Tel, i: u32, b: u32, x0: f32) -> Tel {
   let x = x0 * (2.0 - x0);
-  /* erken başlar: ince doku son iki adımda birden düşmesin */ var q = a;
+  /* erken başlar: ince doku son iki adımda birden düşmesin */
+  var q = a;
   let u = rast(i * 7u + 5u);
   let v = rast(i * 7u + 6u);
   let c = YGEC + (1.0 - 2.0 * YGEC) * u;
@@ -532,12 +581,14 @@ const NOK90 = vec4f(0.09, 48.0, 0.5, 0.28);
   q.boy = pack2x16float(B);
   return q;
 }
-/** 24'ün sakalı (tk 2) her uzaklıkta ikinci biçimindedir: portrede ve evde de tek tek seçilen, kavisli koyu teller. 58'inki yalnız yakında: evde kalın ak tel kenar lambasında pirinç tanesi gibi parlıyordu (l65), ince sık eski teller döndü. */ fn telX(tk: u32) -> f32 {
+/** 24'ün sakalı (tk 2) her uzaklıkta ikinci biçimindedir: portrede ve evde de tek tek seçilen, kavisli koyu teller. 58'inki yalnız yakında: evde kalın ak tel kenar lambasında pirinç tanesi gibi parlıyordu (l65), ince sık eski teller döndü. */
+fn telX(tk: u32) -> f32 {
   return select(yakX(), 1.0, tk == 2u);
 }
 /** ERGEN: tel kendi çıkış yaşında (yas.ts `cikis`) uzar; önce ince, kahverengi, yatık ve yumuşak, 24'e dek kalınlaşıp koyulaşır, kısalır. Köşede daha koyu. 24'te satırın kendisi. */
 const ERGEN = vec4f(0.52, 1.5, 0.75, 0.15);
-/* kalınlık, bıyığın boyu, boya (koyu, ılık) */ fn ergen(a: Tel, yas: f32) -> Tel {
+/* kalınlık, bıyığın boyu, boya (koyu, ılık) */
+fn ergen(a: Tel, yas: f32) -> Tel {
   var r = a;
   let c = unpack4x8unorm(r.ilk);
   let g = smoothstep(0.0, 1.5, yas - 8.0 - 16.0 * c.x);
@@ -557,7 +608,8 @@ const ERGEN = vec4f(0.52, 1.5, 0.75, 0.15);
   }
   return r;
 }
-/* soluk ve ucu parlak tel ergende ak kırıntı gibi duruyordu */ fn telAl(i: u32) -> Tel {
+/* soluk ve ucu parlak tel ergende ak kırıntı gibi duruyordu */
+fn telAl(i: u32) -> Tel {
   var q = teller[i];
   let w = q.ilk >> 21u;
   q.ilk &= 0x1fffffu;
@@ -602,7 +654,8 @@ const ERGEN = vec4f(0.52, 1.5, 0.75, 0.15);
     q.kume = pack2x16float(vec2f(k.x, max(k.y, 0.75 * yInce)));
     return q;
   }
-  /* 8'in kaşının iç ucu: kalın gri değil, ince, açık kahve */ let c = YGEC + (1.0 - 2.0 * YGEC) * rast(select(i * 7u + 5u, no * 7u + 3u + (tk << 20u), no > 0u));
+  /* 8'in kaşının iç ucu: kalın gri değil, ince, açık kahve */
+  let c = YGEC + (1.0 - 2.0 * YGEC) * rast(select(i * 7u + 5u, no * 7u + 3u + (tk << 20u), no > 0u));
   if (x <= c) {
     yPay = 1.0 - smoothstep(c - YGEC, c, x);
     return q;
@@ -659,33 +712,41 @@ fn izPay(i: u32, N: vec3f, P: vec3f, z: f32) -> f32 {
   let ak = unpack2x16float(q.pigment).x < 0.16;
   let kalin = unpack2x16float(q.boy).y >= select(32.0, 17.0, tur == 1u && ak);
   let seyrek = tur != 0u || unpack2x16float(q.alan).y < 0.042;
-  /* saçta tel başına alan × çap: ~70 tel/cm² altında (alın çizgisi, tutam arası) kök ve gölge görünür */ return yPay * yIz * (1.0 - select(0.0, SOL58.x * sol58(P), tur == 1u)) * select(0.6 * gecis(mm, INCE_IZ.x, INCE_IZ.y), 1.0, kalin) * select(gecis(mm, 0.036, 0.075), 1.0, seyrek) * select(1.0, smoothstep(0.1, 0.24, dot(N, normalize(K.goz - P))), tur == 1u) * select(1.0, mix(0.4, 0.75, gecis(mm, 0.07, 0.16)) + 0.25 * gecis(mm, 0.05, 0.1), tur == 1u && q.kume == 2u) /* gencin sık kısa sakalı (GENCSAKAL): portre uzaklığında tel tel iz deriyi benekliyordu (0,35–0,7 mm bandı hedefin 1,4 katı); topluca koyuluğu harita verir */;
+  /* saçta tel başına alan × çap: ~70 tel/cm² altında (alın çizgisi, tutam arası) kök ve gölge görünür */
+  return yPay * yIz * (1.0 - select(0.0, SOL58.x * sol58(P), tur == 1u)) * select(0.6 * gecis(mm, INCE_IZ.x, INCE_IZ.y), 1.0, kalin) * select(gecis(mm, 0.036, 0.075), 1.0, seyrek) * select(1.0, smoothstep(0.1, 0.24, dot(N, normalize(K.goz - P))), tur == 1u) * select(1.0, mix(0.4, 0.75, gecis(mm, 0.07, 0.16)) + 0.25 * gecis(mm, 0.05, 0.1), tur == 1u && q.kume == 2u) /* gencin sık kısa sakalı (GENCSAKAL): portre uzaklığında tel tel iz deriyi benekliyordu (0,35–0,7 mm bandı hedefin 1,4 katı); topluca koyuluğu harita verir */;
 }
 const INCE_IZ = vec2f(0.045, 0.15);
 /** Gölgesi çizilen boy payı. Canlıda yakında yalnız kök yarısı: ucunki hem en geniş hem en sönük iz. */
 /** Genç sakal telinin payı, 0–1: 24'ün kendi teli (küme 2 ve 3) 1; 58'in teli gençken yas.ts'in yazdığı, 46'dan 56'ya söner. 58'de ve sonrasında 0: aşağıdaki üç yer orada koşmaz. */
-/** 8 ve 24'ün yanak tüyü altın / bal. */ const TUYBAL = vec3f(1.38, 1.2, 0.93);
+/** 8 ve 24'ün yanak tüyü altın / bal. */
+const TUYBAL = vec3f(1.38, 1.2, 0.93);
 const TUYIPEK = vec3f(0.98, 1.02, 1.1);
-/** 58'in yakın biçimindeki ak tel, geçişin başında (uzaklaşırken) sönük. */ const AKUZAK = vec3f(0.6, 0.58, 0.55);
-/** 24: koyu ve açık telin portredeki tonu (yakında 0,5 / 0,28 / 0,15 ve 1,12 / 1,06 / 0,93). */ const KOYUUZAK = vec3f(0.21, 0.175, 0.135);
+/** 58'in yakın biçimindeki ak tel, geçişin başında (uzaklaşırken) sönük. */
+const AKUZAK = vec3f(0.6, 0.58, 0.55);
+/** 24: koyu ve açık telin portredeki tonu (yakında 0,5 / 0,28 / 0,15 ve 1,12 / 1,06 / 0,93). */
+const KOYUUZAK = vec3f(0.21, 0.175, 0.135);
 const ACIKUZAK = vec3f(0.4, 0.36, 0.29) /* 0,8'de sağ çenede sarı-ak kıvılcım (l65) */;
-/** Gencin koyu sakal teli: yüzey parıltısı soğuk griydi (tel a* 13 b* 9,5; hedef 16 / 15, en koyusu L* 8). */ fn sakalTon(tur: u32, k: u32, ak: f32, P: vec3f) -> vec3f {
+/** Gencin koyu sakal teli: yüzey parıltısı soğuk griydi (tel a* 13 b* 9,5; hedef 16 / 15, en koyusu L* 8). */
+fn sakalTon(tur: u32, k: u32, ak: f32, P: vec3f) -> vec3f {
   if (k == 1u && tur == 1u) {
     return TUYBAL;
   }
   if (k == 8u && tur == 1u) {
     return TUYIPEK;
   }
-  /* çocuğun kenar tüyü (yas.ts KENAR TÜYÜ) */ if (k == 0u && tur == 1u && yT && ak > 0.5) {
+  /* çocuğun kenar tüyü (yas.ts KENAR TÜYÜ) */
+  if (k == 0u && tur == 1u && yT && ak > 0.5) {
     return mix(AKUZAK, vec3f(1.0), yakX());
   }
   if (k == 3u && tur == 1u && yT) {
     return mix(ACIKUZAK, vec3f(1.12, 1.06, 0.93), yakX());
   }
-  /* yakında açık tel soluk bej, altın değil */ if (k == 3u && tur == 1u) {
+  /* yakında açık tel soluk bej, altın değil */
+  if (k == 3u && tur == 1u) {
     return vec3f(1.22, 1.08, 0.72) * mix(0.4, 1.0, gecis(1000.0 * dot(P - K.goz, K.ileri) / K.odak, 0.06, 0.2));
   }
-  /* ışığı yakalayan açık tel; 1,6 / 1,45 / 1,1 portrede sarı benek yaptı. Portre uzaklığında (piksel ≥ 0,2 mm) çenede ışıldayan nokta oluyordu: hedefte yalnız yakında seçilir, uzakta derinin tonuna karışır */ return mix(vec3f(1.0), select(vec3f(0.72, 0.34, 0.14), mix(KOYUUZAK, vec3f(0.5, 0.28, 0.15), yakX()), yT), gencSakal(tur, k) * (1.0 - ak)) * (1.0 - select(0.0, SOL58.y * sol58(P), tur == 1u && ak < 0.5));
+  /* ışığı yakalayan açık tel; 1,6 / 1,45 / 1,1 portrede sarı benek yaptı. Portre uzaklığında (piksel ≥ 0,2 mm) çenede ışıldayan nokta oluyordu: hedefte yalnız yakında seçilir, uzakta derinin tonuna karışır */
+  return mix(vec3f(1.0), select(vec3f(0.72, 0.34, 0.14), mix(KOYUUZAK, vec3f(0.5, 0.28, 0.15), yakX()), yT), gencSakal(tur, k) * (1.0 - ak)) * (1.0 - select(0.0, SOL58.y * sol58(P), tur == 1u && ak < 0.5));
 }
 /** 8 ve 24'ün yanak tüyü yüzün KENARINDA (kör sınav 21: "jagged, speckled bright pixels along the cheek contour"): kenar lambası bal rengini altın noktalar gibi yakıyordu. Hedefte kenar ak ve sönük bir hav (L* 46, b* 9; bizde 54 / 15). Yakında tüy tek tek seçilir, bal rengi kalır. */
 fn kenarTuy(tur: u32, k: u32, nv: f32) -> vec3f {
@@ -698,11 +759,13 @@ fn gencSakal(tur: u32, k: u32) -> f32 {
   return select(0.0, select(max(unpack2x16float(k).y, 0.0), 1.0, k == 2u || k == 3u || k == 7u), tur == 1u);
 }
 /** Sıyıran açıda bakış, eğri çenenin kıl tabakasında ~10 mm yol alır; teller üst üste sayılınca kenarda düz siyah çizgi oluyordu (kesit: deri 95 → 41 → 46; hedef 115 → 67 → 60). Üç katmanın altındakilerin örtmesi en çok 1 / SAKALUST; gölgeleri de birbirini tekrar karartmaz. Uçlar deriden seken ışığı alır, fona karşı tek tek okunur. */
-/** 24'ün koyu kılının ucundaki anizotropik parıltı (1,5 portre uzaklığında kırıntı gibi durdu). */ const UCPARLA = 0.9;
+/** 24'ün koyu kılının ucundaki anizotropik parıltı (1,5 portre uzaklığında kırıntı gibi durdu). */
+const UCPARLA = 0.9;
 const SAKALUST = 5.0;
 const SAKALGOL = 0.35;
 const SAKALUC = 0.7;
-/** SAÇIN VE KAŞIN UZAK KENARI: aynı sayım saç çizgisinde ve kaş kuyruğunda. Şakağın son milimetresinde deri derine 30 mm kaçar; önden seyrek duran teller orada üst üste binip parlak tenin üstünde koyu dipleriyle tam örtüyordu: tenle saç arasında siyah kontur, kaşın ucunda koyu blok. Kök derisi bakışa yatıkken (|n·v|: tam, yok; saç ve kaş) en öndeki tel olduğu gibi kalır, arkasındaki yığının örtmesi `SIYIRUST`te doyar. Yalnız altındaki ten yığından parlakken (kat: saçta 1,5–4, kaşta 1,15–2,2); saçın içinde (altı koyu) 0. Ev ve portre uzaklığında (piksel > 0,28 mm) 0. */ const SIYIR = mat2x2f(0.12, 0.4, 0.2, 0.6);
+/** SAÇIN VE KAŞIN UZAK KENARI: aynı sayım saç çizgisinde ve kaş kuyruğunda. Şakağın son milimetresinde deri derine 30 mm kaçar; önden seyrek duran teller orada üst üste binip parlak tenin üstünde koyu dipleriyle tam örtüyordu: tenle saç arasında siyah kontur, kaşın ucunda koyu blok. Kök derisi bakışa yatıkken (|n·v|: tam, yok; saç ve kaş) en öndeki tel olduğu gibi kalır, arkasındaki yığının örtmesi `SIYIRUST`te doyar. Yalnız altındaki ten yığından parlakken (kat: saçta 1,5–4, kaşta 1,15–2,2); saçın içinde (altı koyu) 0. Ev ve portre uzaklığında (piksel > 0,28 mm) 0. */
+const SIYIR = mat2x2f(0.12, 0.4, 0.2, 0.6);
 const SIYIRUST = 0.25;
 fn siyirir(i: u32) -> f32 {
   let t = teller[i].tur & 255u;
@@ -711,7 +774,8 @@ fn siyirir(i: u32) -> f32 {
   }
   let e = select(SIYIR[1], SIYIR[0], t == 0u);
   let ic = select(0.0, smoothstep(8.0, 10.0, bitcast<f32>(teller[arrayLength(&teller) - 1u].egri)) * smoothstep(0.0, 0.15, genclik()) /* iki uçta yumuşak: sürgü 8'den ve 46'dan geçerken bir karede atlıyordu */, t == 0u && ((teller[i].sira >> 21u) & 31u) > 5u);
-  /* genç saçın içi (yas.ts tabaka sözcüğü; kenarda 1–4): tepenin sırtında 4–10 kat tel dörtte bire iniyor, 40'ta ön kümenin arkasında çıplak deri, 8'in şakağında yay, 24'te düz gri şerit açılıyordu */ return (1.0 - ic) * (1.0 - smoothstep(e.x, e.y, abs(dot(bitcast<vec3f>(telKareO[i].xyz), K.ileri)))) * (1.0 - smoothstep(0.21, 0.28, K.mm));
+  /* genç saçın içi (yas.ts tabaka sözcüğü; kenarda 1–4): tepenin sırtında 4–10 kat tel dörtte bire iniyor, 40'ta ön kümenin arkasında çıplak deri, 8'in şakağında yay, 24'te düz gri şerit açılıyordu */
+  return (1.0 - ic) * (1.0 - smoothstep(e.x, e.y, abs(dot(bitcast<vec3f>(telKareO[i].xyz), K.ileri)))) * (1.0 - smoothstep(0.21, 0.28, K.mm));
 }
 fn golgeBoy(z: f32) -> f32 {
   return select(1.0, mix(1.0, 0.6, gecis(1000.0 * z / K.odak, 0.06, 0.15)), K._a.y > 1.0);
@@ -728,34 +792,43 @@ fn durus() -> mat4x4f {
 fn kirpikYon(a0: f32 /* pay (0–1) + 2 × gençlik (0–8): yas.ts */, D: mat4x4f, kokD: vec3f, alt: bool, i: u32, L: f32, T: vec3f, K0: vec3f, dinY: f32 /* kökün açık gözdeki yüksekliği, mm */) -> mat2x3f {
   let gn_ = floor(0.5 * a0);
   let k8 = floor(gn_ / 9.0) / 8.0;
-  /* yalnız 8 yaş */ let gk = (gn_ - 72.0 * k8) / 8.0;
+  /* yalnız 8 yaş */
+  let gk = (gn_ - 72.0 * k8) / 8.0;
   let a = a0 - 2.0 * gn_;
   let w24 = select(0.0, gk - k8, alt);
-  /* 24'ün alt kirpiği: daha kıvrık, dışta daha yatık */ let R = mat3x3f(D[0].xyz, D[1].xyz, D[2].xyz);
+  /* 24'ün alt kirpiği: daha kıvrık, dışta daha yatık */
+  let R = mat3x3f(D[0].xyz, D[1].xyz, D[2].xyz);
   let kok = transpose(R) * (kokD - D[3].xyz);
   let s = sign(kok.x);
   let x = 1e3 * abs(kok.x);
   let r = vec3f(rast(i * 5u + 71u), rast(i * 5u + 72u), rast(i * 5u + 73u)) - 0.5;
-  /* öbek: 1–4 tel, uçları birbirine değer; komşu öbek başka yana yatar */ let b = select(x / 0.95 + 0.33 * sin(1.7 * x + 2.0 * s) + 0.15 * sin(4.1 * x + s), x / 1.35 + 0.42 * sin(1.15 * x + 2.6 * s) + 0.20 * sin(2.9 * x + s) + 0.4, alt);
+  /* öbek: 1–4 tel, uçları birbirine değer; komşu öbek başka yana yatar */
+  let b = select(x / 0.95 + 0.33 * sin(1.7 * x + 2.0 * s) + 0.15 * sin(4.1 * x + s), x / 1.35 + 0.42 * sin(1.15 * x + 2.6 * s) + 0.20 * sin(2.9 * x + s) + 0.4, alt);
   let ob = floor(b) + 0.5 - b;
   let on = u32(i32(floor(b)) + 64 * i32(2.0 + s)) + select(0u, 977u, alt);
   let tb = rast(on) - 0.5;
   let tc = rast(on + 4001u) - 0.5;
   let dis = select(smoothstep(37.0, 44.0, x), 0.0, alt);
-  /* yön açısı, düşeyden dışa (yakın portrelerden): içte buruna, ortada dik, dışta şakağa */ let ic = smoothstep(20.0, 34.0, x) - 1.0;
+  /* yön açısı, düşeyden dışa (yakın portrelerden): içte buruna, ortada dik, dışta şakağa */
+  let ic = smoothstep(20.0, 34.0, x) - 1.0;
   let th = select(mix(0.45, 0.85, gk) * ic + mix(0.40, 1.50, gk) * smoothstep(31.0, 44.5, x) + 1.05 * tb * (1.0 - 0.6 * gk * dis) /* 8 ve 24'te dış köşede teller öbek öbek üst üste binip tek kara topak oluyordu: orada eşit yelpaze */ + 0.65 * r.x + 0.35 * k8 * smoothstep(33.0, 43.0, x), 0.75 * ic + 1.05 * smoothstep(31.0, 44.0, x) + mix(0.55, 1.0, gk) * tb + mix(0.35, 0.65, gk) * r.x, alt) + w24 * 0.22 * smoothstep(30.0, 42.0, x);
   let fi = select(clamp((dinY - 1e3 * kok.y - 1.8) / 7.5, 0.0, 1.05), 0.0, alt);
   let DON = mat3x3f(1.0, 0.0, 0.0, 0.0, cos(fi), sin(fi), 0.0, -sin(fi), cos(fi));
-  /* kapanan kapakla birlikte kirpik de öne ve aşağı döner */ let ac = 1.0 - smoothstep(0.0, 0.45, fi);
-  /* J: kök öne ve az aşağı çıkar, uç yukarı kıvrılır */ let t = DON * normalize(select(vec3f(s * (0.35 + 0.55 * dis + 0.50 * k8) * sin(th) + 0.5 * k8 * tc, -ac * (mix(0.12, mix(0.08, 0.12, k8), gk) /* 0,26–0,55 iken gözün ortasında tel izleyiciye uzanıp 1 mm görünüyordu: kapağın kenarı çıplak, kesilmiş gibi. Kök yataya yakın çıkar, uç yukarı kıvrılır: önden 2–2,5 mm (hedef a00r) */ + 0.04 * k8 + 0.85 * k8 * dis) * (1.0 - 0.25 * dis) + 0.25 * r.y + 0.2 * tc, 1.0), vec3f(s * 1.15 * sin(th), -0.30 + 0.2 * r.y, 1.0), alt));
+  /* kapanan kapakla birlikte kirpik de öne ve aşağı döner */
+  let ac = 1.0 - smoothstep(0.0, 0.45, fi);
+  /* J: kök öne ve az aşağı çıkar, uç yukarı kıvrılır */
+  let t = DON * normalize(select(vec3f(s * (0.35 + 0.55 * dis + 0.50 * k8) * sin(th) + 0.5 * k8 * tc, -ac * (mix(0.12, mix(0.08, 0.12, k8), gk) /* 0,26–0,55 iken gözün ortasında tel izleyiciye uzanıp 1 mm görünüyordu: kapağın kenarı çıplak, kesilmiş gibi. Kök yataya yakın çıkar, uç yukarı kıvrılır: önden 2–2,5 mm (hedef a00r) */ + 0.04 * k8 + 0.85 * k8 * dis) * (1.0 - 0.25 * dis) + 0.25 * r.y + 0.2 * tc, 1.0), vec3f(s * 1.15 * sin(th), -0.30 + 0.2 * r.y, 1.0), alt));
   let ty = th * (1.0 - 0.35 * k8);
-  /* 8: kök dışa ve aşağı çıkar, uç yukarı döner: önden yay görünür, diken değil */ let y = DON * select(vec3f(s * sin(ty), cos(ty) + 0.12 * dis, -0.05), vec3f(s * sin(0.6 * th), -cos(0.6 * th), -0.1), alt);
+  /* 8: kök dışa ve aşağı çıkar, uç yukarı döner: önden yay görünür, diken değil */
+  let y = DON * select(vec3f(s * sin(ty), cos(ty) + 0.12 * dis, -0.05), vec3f(s * sin(0.6 * th), -cos(0.6 * th), -0.1), alt);
   let u = normalize(y - dot(y, t) * t);
   let kiv = u * (select(mix(1.0 - 0.45 * fi, mix(1.60, mix(1.85, 1.70, k8), gk) * (1.0 - (0.15 + 0.62 * k8) * dis), ac), 1.15, alt) + w24 * (0.75 + 0.5 * r.y) + 0.7 * r.z + 0.4 * tc) / L + vec3f(s * ob * select(2.0e-3 * (1.0 - 0.75 * gk * dis), 3.0e-3, alt) / (L * L) + select(0.45 * s * sin(th) + 0.5 * tc, 0.0, alt) / L, 0.0, 0.0);
   return mat2x3f(normalize(mix(T, R * t, a)), mix(K0, R * (kiv - dot(kiv, t) * t), a));
 }
-/** KAPANAN GÖZÜN ÜST KİRPİĞİ: sıra birlikte öne ve aşağı yatar, ucu az kıvrılır. Dönme yalnız kökün inişinden gelince ortadaki tel izleyiciye bakıp 2 mm görünüyor, köşedeki yukarıda kalıyordu. kp: kapanma; açıklık iki kapak kenarının ortası arasından (KAPAKORTA: kapak_ust_on ve kapak_alt_on [36]), 6 mm'den açık gözde sıfır. Dik aşağı tel alt kapağın içine girer: ACI ile öne çıkar. */ const KAPAKORTA = vec4u(4296u, 4314u, 6939u, 6957u);
-/* sol üst, sol alt, sağ üst, sağ alt */ fn kirpikKapali(kp: f32, i: u32, T: vec3f, K0: vec3f, y58: f32 /* 58'in payı: alt kapağı 45° öne çıkar, 62° aşağı bakan tel derinin içinde kalıyordu; kök önden çıkar, uç aşağı bükülür (hedef mimik/gozKapali: 5–7 mm'lik fırça) */, kx: f32 /* kökün kafadaki x'i, mm: sıra dışa taranır (kapali_l65), komşu teller uçta birleşir */) -> mat2x3f {
+/** KAPANAN GÖZÜN ÜST KİRPİĞİ: sıra birlikte öne ve aşağı yatar, ucu az kıvrılır. Dönme yalnız kökün inişinden gelince ortadaki tel izleyiciye bakıp 2 mm görünüyor, köşedeki yukarıda kalıyordu. kp: kapanma; açıklık iki kapak kenarının ortası arasından (KAPAKORTA: kapak_ust_on ve kapak_alt_on [36]), 6 mm'den açık gözde sıfır. Dik aşağı tel alt kapağın içine girer: ACI ile öne çıkar. */
+const KAPAKORTA = vec4u(4296u, 4314u, 6939u, 6957u);
+/* sol üst, sol alt, sağ üst, sağ alt */
+fn kirpikKapali(kp: f32, i: u32, T: vec3f, K0: vec3f, y58: f32 /* 58'in payı: alt kapağı 45° öne çıkar, 62° aşağı bakan tel derinin içinde kalıyordu; kök önden çıkar, uç aşağı bükülür (hedef mimik/gozKapali: 5–7 mm'lik fırça) */, kx: f32 /* kökün kafadaki x'i, mm: sıra dışa taranır (kapali_l65), komşu teller uçta birleşir */) -> mat2x3f {
   let D = durus();
   let R = mat3x3f(D[0].xyz, D[1].xyz, D[2].xyz);
   let t = transpose(R) * T;
@@ -808,7 +881,8 @@ fn kirpikYon(a0: f32 /* pay (0–1) + 2 × gençlik (0–8): yas.ts */, D: mat4x
   var onf = 0.0;
   var onR = 0.0;
   if (ust16 > 0x0fffu && ust16 < 0x8000u && !gencMi) {
-    /* ön saç ve tepe: tutam.ts onKod */ ow = f32(ust16 >> 12u) / 7.0 * (1.0 - saturate(-8.0 * unpack2x16float(q.kume).x));
+    /* ön saç ve tepe: tutam.ts onKod */
+    ow = f32(ust16 >> 12u) / 7.0 * (1.0 - saturate(-8.0 * unpack2x16float(q.kume).x));
     onf = f32((ust16 >> 10u) & 3u) / 3.0;
     let y9 = yasliPay();
     let bk = (ust16 >> 6u) & 15u;
@@ -829,7 +903,8 @@ fn kirpikYon(a0: f32 /* pay (0–1) + 2 × gençlik (0–8): yas.ts */, D: mat4x
   var tB = TUT58B;
   var tI = TUTILIK58;
   var tP = 1e-6;
-  /* tele düşen en parlak ışık (fener de) */ if (ust16 > 0x7fffu && !gencMi) {
+  /* tele düşen en parlak ışık (fener de) */
+  if (ust16 > 0x7fffu && !gencMi) {
     let y9 = yasliPay();
     let y5 = ortPay();
     tA = mix(mix(TUT58A, TUT58YA, y5), TUT90A * vec4f(mix(ARKA90.x, ARKA90.y, smoothstep(-30.0, 0.0, kirY.z)), 1.0, 1.0, 1.0), y9);
@@ -860,7 +935,8 @@ fn kirpikYon(a0: f32 /* pay (0–1) + 2 × gençlik (0–8): yas.ts */, D: mat4x
     let b8 = A.y / 0.002;
     r0 *= mix(1.0 / ((1.0 + 2.3 * b8) * (1.0 + 0.8 * b8)), 1.0, 1.0 - smoothstep(log(225.0), log(350.0), log(yakV())));
   }
-  /* çocuğun yanak tüyü ev bakışında eski örtmesinde */ var kok = kok0 + N * A.y * 1e-3;
+  /* çocuğun yanak tüyü ev bakışında eski örtmesinde */
+  var kok = kok0 + N * A.y * 1e-3;
   if (tur == 3u && S.x < 0.0) {
     let y_ = durus()[1].xyz;
     let g_ = floor(-0.5 * S.x);
@@ -872,7 +948,8 @@ fn kirpikYon(a0: f32 /* pay (0–1) + 2 × gençlik (0–8): yas.ts */, D: mat4x
   var T0 = cos(te) * h + sin(te) * N;
   let Bn = -sin(te) * h + cos(te) * N;
   let esk = tur == 2u && E.x > 0.0;
-  /* S kıvrımlı kaş teli: yarısından sonra kıvrım ters döner */ var KK = select(E.x, -E.x, esk) * Bn + E.y * cross(N, h);
+  /* S kıvrımlı kaş teli: yarısından sonra kıvrım ters döner */
+  var KK = select(E.x, -E.x, esk) * Bn + E.y * cross(N, h);
   if ((tur == 3u || tur == 4u) && S.x < 0.0) {
     let q_ = kirpikYon(-S.x, durus(), kok0, tur == 4u, i, max(L, 1e-3), T0, KK, S.y);
     T0 = q_[0];
@@ -907,22 +984,26 @@ fn kirpikYon(a0: f32 /* pay (0–1) + 2 × gençlik (0–8): yas.ts */, D: mat4x
   }
   // Uzaklık düzeyi: listenin başı kalır, kalanlar kalınlaşır (n·L·d korunur).
   let f = clamp(dpx / (max(K._a.y, 1.0) * select(0.14, 0.26, tur == 0u)), select(0.18, 0.7, tur == 1u && S.y <= 0.0) /* gencin ayva tüyü seyrelmez: az ve kalın kalınca yanakta ak nokta oluyordu */, 1.0);
-  /* eşik 0,35 piksel (tasarım) sakalı kabalaştırıyordu */ let ro = f32(q.sira & 65535u) / 65535.0;
+  /* eşik 0,35 piksel (tasarım) sakalı kabalaştırıyordu */
+  let ro = f32(q.sira & 65535u) / 65535.0;
   let yandan = select(1.0, mix(1.0, smoothstep(0.3, 0.65, dot(T0, V0)), uzakGoz(q.kume, h, N, V0)), kirpik);
-  /* yandan görülen (uzak) gözün kirpiği üst üste binip koyu küme oluyordu: seyrelir, ışığı geçirir */ let pay = seyrelt(ro, f) * smoothstep(0.0, 1.0, (1.1 * mix(0.6, 1.0, yandan) * uzakFavori(tur, kirY, dot(N, V0)) - ro) / 0.1) * yPay;
+  /* yandan görülen (uzak) gözün kirpiği üst üste binip koyu küme oluyordu: seyrelir, ışığı geçirir */
+  let pay = seyrelt(ro, f) * smoothstep(0.0, 1.0, (1.1 * mix(0.6, 1.0, yandan) * uzakFavori(tur, kirY, dot(N, V0)) - ro) / 0.1) * yPay;
   if (pay <= 0.0) {
     telKare[i] = vec4u(bitcast<vec3u>(N), 0u);
     return;
   }
   var go = vec4f(0);
   let kg = select(kok0, kok0 + 0.7 * L * T0, kirpik || (tur == 2u && unpack2x16float(q.kume).x < 1e-4)) /* 58 ve 90'ın kaşı: gövde deriden kalkar, kaş kemiğinin gölgesinden çıkar; kökten bakınca ortası kara kamaydı */;
-  /* kirpiğin dibi kapak ve kaş gölgesinde, gövdesi dışarıda: ışığı orası görür */ for (var l = 0u; l < K.isik; l++) {
+  /* kirpiğin dibi kapak ve kaş gölgesinde, gövdesi dışarıda: ışığı orası görür */
+  for (var l = 0u; l < K.isik; l++) {
     go[l] = max(gor(l, kg, N, normalize(K.isiklar[l].m - kg)), select(0.0, 0.6 * (1.0 - yandan), tur == 3u));
     /* uzak kirpiğin ucu kapağın gölgesinden çıkar, kenar ışığını alır (harita bunu ayırt edemiyor) */
   }
   telKare[i] = vec4u(bitcast<vec3u>(N), pack4x8unorm(go));
   if (ow > 0.0) {
-    /* telin yerine düşen ışık: ucun aklığı bununla açılır */ let lw = vec3f(0.2126, 0.7152, 0.0722);
+    /* telin yerine düşen ışık: ucun aklığı bununla açılır */
+    let lw = vec3f(0.2126, 0.7152, 0.0722);
     for (var l = 0u; l < K.isik; l++) {
       let d = K.isiklar[l].m - kok0;
       let r2 = dot(d, d);
@@ -942,7 +1023,8 @@ fn kirpikYon(a0: f32 /* pay (0–1) + 2 × gençlik (0–8): yas.ts */, D: mat4x
     tekTel *= uz;
     yuva = mix(-0.125 * gencSac, yuva, uz);
   }
-  /* pikselden ince telin parıltısı uzakta söner: portrede ak çizgi değil ince doku */ ilikSac = akKas(tur, unpack2x16float(q.pigment));
+  /* pikselden ince telin parıltısı uzakta söner: portrede ak çizgi değil ince doku */
+  ilikSac = akKas(tur, unpack2x16float(q.pigment));
   saydam = saydamOku(tur, q.kume, S.y);
   let pig = unpack2x16float(q.pigment);
   let sa = sigma(pig);
@@ -951,7 +1033,8 @@ fn kirpikYon(a0: f32 /* pay (0–1) + 2 × gençlik (0–8): yas.ts */, D: mat4x
   akTavan = select(0.0, 1.0, yT && tur == 1u && ak > 0.5 && q.kume == 0u);
   akKis = akKisOku(tur, q.kume);
   let nL = select(S.y * BR.x * select(0.7, select(0.9, 0.05, ak > 0.5), tur == 1u), 0.05, kirpik);
-  /* üç günlük sakal seyrektir, telleri birbirini tam örtmez: ak uçlar ışığı alır */ let H = BR.x * abs(sin(te));
+  /* üç günlük sakal seyrektir, telleri birbirini tam örtmez: ak uçlar ışığı alır */
+  let H = BR.x * abs(sin(te));
   let yasa = select(1.2, 1.31, tur == 1u);
   let psi0 = 6.2832 * rast(toh); // √(a/b): 1,44 saç, 1,72 sakal
   let ort = sikligi(tur, S.y, BR.x);
@@ -964,13 +1047,15 @@ fn kirpikYon(a0: f32 /* pay (0–1) + 2 × gençlik (0–8): yas.ts */, D: mat4x
   let mk = clamp(u32(ceil(max(boyPx / 7.0, sqrt(k * L * boyPx / 2.4)))) + 1u, select(select(2u, min(3u, m), tur >= 2u), m, yT || dalgali /* dalga uzaklıkla değişmesin */), m);
   let bol = select(f32(mk - 1u), yM, yT);
   let bitis = !yT || yA + f32(m - 1u) >= yM;
-  /* kirişin yaydan sapması ≤ 0,3 piksel: nokta eklenince tel yerinden oynamaz */ let md = select(min(m, 3u), 2u, K._a.y > 1.0);
+  /* kirişin yaydan sapması ≤ 0,3 piksel: nokta eklenince tel yerinden oynamaz */
+  let md = select(min(m, 3u), 2u, K._a.y > 1.0);
   let mb = golgeBoy(zk);
   var onceki = vec4f(0);
   let parca0 = q.ilk - i;
   let hx = 0.5 * DIP * ustu / bol;
   let kiris = mix(1.0, tanh(hx) / hx, ort);
-  /* iki nokta arası düz çizgi üstel sönümün üstünde kalır: ortalama korunur */ var ucI = vec3f(0.0);
+  /* iki nokta arası düz çizgi üstel sönümün üstünde kalır: ortalama korunur */
+  var ucI = vec3f(0.0);
   let gs = gencSakal(tur, q.kume);
   if (gs > 0.0) {
     let ke = gs * (1.0 - smoothstep(0.1, 0.5, dot(N, V0)));
@@ -985,7 +1070,8 @@ fn kirpikYon(a0: f32 /* pay (0–1) + 2 × gençlik (0–8): yas.ts */, D: mat4x
     }
   }
   let acik58 = tur == 2u && q.kume == 0u && pig.x < 0.18 && dot(durus()[0].xyz, kok0 - durus()[3].xyz) > 0.0;
-  /* 58'in gölgedeki kaşında açık ve ak teller ışık tutar (yakın göz hedefi) */ for (var j = 0u; j < mk; j++) {
+  /* 58'in gölgedeki kaşında açık ve ak teller ışık tutar (yakın göz hedefi) */
+  for (var j = 0u; j < mk; j++) {
     let t = (yA + f32(j)) / bol;
     let s = select(L * t, -0.0003 * clamp(1.33 - K.mm / 0.3, 0.0, 1.0), j == 0u && yA == 0.0);
     let c = cos(k * s);
@@ -1005,7 +1091,8 @@ fn kirpikYon(a0: f32 /* pay (0–1) + 2 × gençlik (0–8): yas.ts */, D: mat4x
     if (dalgali) {
       T = normalize(T + 4.0 * dalgaPay(q.tur, j) * cross(T, V));
     }
-    /* ışık telin o yerdeki gerçek yönünü görür: dalga boyunca parlar, söner */ let psi = psi0 + s * 1e3 * select(0.4, 0.7, tur == 1u);
+    /* ışık telin o yerdeki gerçek yönünü görür: dalga boyunca parlar, söner */
+    let psi = psi0 + s * 1e3 * select(0.4, 0.7, tur == 1u);
     let r = r0 * yaricapi(tur, t) * select(1.0, mix(0.4, 1.0, smoothstep(0.0, select(0.5, 0.35, yT), t * BR.x)), akS > 0.0) /* ak telin dibi derinin içinde kaybolur */ * select(1.0, select((1.0 - 0.45 * t * t) / (1.0 - 0.72 * t * t), mix(1.0 - 0.45 * t * t, select(1.12 * (1.0 - 0.88 * pow(max(t, 0.0), 1.5)), 1.0 - 0.55 * pow(max(t, 0.0), 7.0), yT) /* 24, yakında: boyunca aynı kalınlık, yalnız ucu incelir; iğ gibi duruyordu */, gs) / (1.0 - 0.72 * t * t), gs > 0.0) /* genç: dibi kalın ve net, ucu incelir */, tur == 1u && ak < 0.5) /* koyu sakal teli uca dek seçilir (ölçülen boyu fotoğraftan kısaydı) */ * select(1.0, select(mix(select(0.55, 0.8, gs > 0.0), 1.0, smoothstep(0.0, select(0.8, 0.25, gs > 0.0), t * BR.x)), select(1.0, mix(0.72, 1.0, smoothstep(0.0, 0.3, t * BR.x)), ak < 0.5 && gs <= 0.0), tur == 1u), yT) /* yakın biçim deriden incelerek çıkar, kesik çubuk gibi başlamaz */ * select(1.0, sqrt(kare2(yasa * sin(psi)) + kare2(cos(psi) / yasa)), tur < 2u);
     let e = ekran(P);
     let rp = r * select(1.0, 1.0 - mix(max(0.6 * yasliPay(), 0.45 * ortPay() * (1.0 - yasliPay())), 0.7, gencSac) * t * t * t, tur == 0u) /* genç saçın ucu sivrilir; 58'de sözcük 11 sıfırdır */ * pay * K.odak / e.z;
@@ -1016,23 +1103,28 @@ fn kirpikYon(a0: f32 /* pay (0–1) + 2 × gençlik (0–8): yas.ts */, D: mat4x
     }
     onceki = simdi;
     let pd = select(0.41, 0.67, j == 0u || j == mk - 1u) / bol;
-    /* parıltının tepesi iki nokta arasına düşünce kayboluyordu: noktanın payına düşen aralığın ortalaması */ let gkk = select(0.0, min(floor(-0.5 * min(S.x, 0.0)), 8.0) / 8.0, kirpik);
-    /* 8 ve 24: kirpiğin boyası uca dek koyu; açılan ucun içinden geçen kenar ışığı turuncu yanıyordu. 58 ve 90da 0 */ var tutI = vec3f(tutamIsik(ort, toh, q.ucgen));
+    /* parıltının tepesi iki nokta arasına düşünce kayboluyordu: noktanın payına düşen aralığın ortalaması */
+    let gkk = select(0.0, min(floor(-0.5 * min(S.x, 0.0)), 8.0) / 8.0, kirpik);
+    /* 8 ve 24: kirpiğin boyası uca dek koyu; açılan ucun içinden geçen kenar ışığı turuncu yanıyordu. 58 ve 90da 0 */
+    var tutI = vec3f(tutamIsik(ort, toh, q.ucgen));
     if (tw > 0.0) {
       tutI = mix(tutI, tutamli(ust16, max(t, 0.0), toh, tA, tB, tI), tw);
     }
     var isi = telIsik(P, T, V, N, max(t, 0.0) * ustu, sa * select(boyTonu(tur, t), mix(boyTonu(tur, t), select(1.15, 1.8, tur == 4u), gkk), gkk > 0.0) * select(mix(1.3, 1.0, yandan), mix(0.65, 1.0, yandan), tur == 3u), ak, nL, H, go, -2.0, 0.0) * 0.5 * (parilti(tur, ak, toh, max(t - pd, 0.0)) + parilti(tur, ak, toh, min(t + pd, 1.0))) * dipGolge(t * ustu, ort) * gencDip(tur, t) * kiris * tutI * select(kilAgzi(tur, t * BR.x), mix(kilAgzi(tur, t * BR.x), select(1.0, mix(0.7, 1.9, max(t, 0.0)), ak < 0.5), gs), gs > 0.0) /* yakında kılın ağzı gölgeli: tel derinin üstüne konmuş gibi durmasın */ * select(vec3f(1.0), mix(vec3f(0.78, 0.82, 0.9), vec3f(1.07, 0.97, 0.95), smoothstep(0.05, 0.4, dot(N, V))), tur == 1u && ak > 0.5) /* ince ak tel deriden seken pembe ışığı geçirir (yanakta a* 2 eksikti); yüzün kenarında arkadan gelen ışık nötr */ * select(1.0, mix(1.4 - 0.05 * min(floor(-0.5 * min(S.x, 0.0)), 8.0) /* 8 ve 24: kenar lambasında sarı yanıyordu */, 1.0, yandan), tur == 3u) * mix(vec3f(1.0), vec3f(1.02, 0.76, 0.62), select(0.0, min(floor(-0.5 * S.x), 8.0) / 8.0, tur == 3u));
-    /* arkadan ışık alan kirpik kahve yanar; 8 ve 24 gölgede gri değil koyu kahve */ isi *= sakalTon(tur, q.kume, ak, P) * kenarTuy(tur, q.kume, dot(N, V));
+    /* arkadan ışık alan kirpik kahve yanar; 8 ve 24 gölgede gri değil koyu kahve */
+    isi *= sakalTon(tur, q.kume, ak, P) * kenarTuy(tur, q.kume, dot(N, V));
     if (tur == 1u && S.y <= 0.0 && A.y > 0.0) {
       isi *= mix(vec3f(1.0), vec3f(1.3, 1.45, 1.7), min(1.0, A.y / 0.002) * (1.0 - smoothstep(log(225.0), log(350.0), log(yakV()))));
     }
-    /* çocuğun yanak tüyü yakında açık: bal rengi gölgede turuncu çizik oluyordu */ if (tur == 2u && ak > 0.5 && q.kume != 0u) {
+    /* çocuğun yanak tüyü yakında açık: bal rengi gölgede turuncu çizik oluyordu */
+    if (tur == 2u && ak > 0.5 && q.kume != 0u) {
       let ku = unpack2x16float(q.kume);
       if (ku.x < -0.2 && ku.y == 0.0) {
         isi *= select(vec3f(1.35, 1.28, 1.15) /* ışıktaki kaş: ak tel parlak deride seçilmiyordu */, vec3f(1.7, 1.6, 1.46), ku.x < -0.5);
       }
     }
-    /* 90'ın gölgedeki kaşında uzun ak tel (kasAk): gri kalıyordu, hedefte fildişi parlar */ if (acik58) {
+    /* 90'ın gölgedeki kaşında uzun ak tel (kasAk): gri kalıyordu, hedefte fildişi parlar */
+    if (acik58) {
       isi *= ACIK58;
     }
     if (gkk > 0.0 && tur == 4u) {
@@ -1048,7 +1140,8 @@ fn kirpikYon(a0: f32 /* pay (0–1) + 2 × gençlik (0–8): yas.ts */, D: mat4x
         isi += K.isiklar[l].E * K.isiklar[l].d2 / r2 * go[l] * gs * UCPARLA * select(1.0, mix(0.4, 1.0, yakX()), yT) * clamp(2.0 * dpx - 0.14, 0.12, 1.0) /* pikselden ince telin ucu uzakta söner: canlıda dudak altı ak kırıntı doluyordu */ * (0.25 + ps * ps) * smoothstep(-0.45, 0.3, dot(N, w)) * exp(-kare2(sh / 0.3)) * smoothstep(0.3, 0.75, t) * vec3f(1.05, 0.9, 0.62);
       }
     }
-    /* ışığı alan koyu kılın ucu altın-ak yanar: ayrı ak tel değil */ if (ow > 0.0) {
+    /* ışığı alan koyu kılın ucu altın-ak yanar: ayrı ak tel değil */
+    if (ow > 0.0) {
       let v = smoothstep(ONU.y, ONU.z, t);
       isi = mix(isi, vec3f(dot(isi, vec3f(0.2126, 0.7152, 0.0722))), 0.55 * ow);
       isi = isi * mix(vec3f(1.0), mix(ONU.x, 1.0, v) * mix(ONK.z, ONK.x, onf) * ONRENK, ow) + ow * (1.0 - ONK.y * onf) * v * ONU.w * onR * 2.0 * smoothstep(ONK.w, 1.0, rast(toh + 33u)) * vec3f(1.05, 1.0, 0.91);
@@ -1064,7 +1157,8 @@ fn kirpikYon(a0: f32 /* pay (0–1) + 2 × gençlik (0–8): yas.ts */, D: mat4x
       isi = derin24(ust16, isi, P, T, V, kok0, N, go, t);
     }
     if (gencSac > 0.0) {
-      /* ÇOCUĞUN SAÇI mat: tek telin parlaklığı yumuşakça doyar (24'ün tavanı derin24'te). Kulağın üstünde ve tepede altın-gümüş tutamlar vardı */ let lw = vec3f(0.2126, 0.7152, 0.0722);
+      /* ÇOCUĞUN SAÇI mat: tek telin parlaklığı yumuşakça doyar (24'ün tavanı derin24'te). Kulağın üstünde ve tepede altın-gümüş tutamlar vardı */
+      let lw = vec3f(0.2126, 0.7152, 0.0722);
       var q8 = 3.1416 * dot(isi, lw) / max(dot(lw, K.isiklar[0].E), 1e-6);
       if (tur == 0u) {
         let sk = mix(1.0, yanSik(q8, YAN8, 0.21, N, V), gencSac * (1.0 - f32(select(0u, ust16, gencMi) & 31u) / 31.0) * smoothstep(0.75, 0.1, N.y));
@@ -1100,7 +1194,8 @@ fn kirpikYon(a0: f32 /* pay (0–1) + 2 × gençlik (0–8): yas.ts */, D: mat4x
       let s = select(mb * L * f32(j) / f32(md - 1u), -0.0003 * clamp(1.33 - K.mm / 0.3, 0.0, 1.0), j == 0u);
       let P = kok + sin(k * s) / k * T0 + (1.0 - cos(k * s)) / k * U;
       let r = r0 * yaricapi(tur, f32(j) / f32(md - 1u));
-      /* sakal: deriden 0,7 mm yükselen parçanın gölgesi telin 10 katı geniş ve %10 koyudur: resimde yok, yakın çene karesinde dilimlerin üçte biri */ let yuk = max(dot(P - kok0, N), 0.0);
+      /* sakal: deriden 0,7 mm yükselen parçanın gölgesi telin 10 katı geniş ve %10 koyudur: resimde yok, yakın çene karesinde dilimlerin üçte biri */
+      let yuk = max(dot(P - kok0, N), 0.0);
       let G = P - w0 * min(yuk / nw, 0.004);
       let eg = ekran(G + N * 2e-5);
       let gen = r + yuk * 0.364 / sqrt(nw);
@@ -1114,7 +1209,8 @@ fn kirpikYon(a0: f32 /* pay (0–1) + 2 × gençlik (0–8): yas.ts */, D: mat4x
   }
   // Deri altındaki kök: 0,6 mm geriye. Ak sakal telinde pigment yoktur ama kıl ağzının gölgesi vardır (0,6): yoksa ak tel deriye saplanmış çizgi gibi duruyor.
   let dar = yT && tur == 1u && gs <= 0.0;
-  /* 58'in yakın sakalı: kök 0,15 mm'lik keskin nokta; dibi 3,2 kat genişleyince her telin çevresinde gri bulut oluyordu */ let a = ekran(kok0);
+  /* 58'in yakın sakalı: kök 0,15 mm'lik keskin nokta; dibi 3,2 kat genişleyince her telin çevresinde gri bulut oluyordu */
+  let a = ekran(kok0);
   let z = ekran(kok0 - T0 * select(0.0006, 0.00028, yT && gs > 0.0) /* 24: telin arkasında uzun gri kuyruk kalıyordu */);
   let kr = agizPay * select(select(select(0.0, 1.45, tur == 1u), select(1.0, select(1.15, 0.95, yT && gs > 0.0), tur == 1u), pig.x > 0.2), 1.0, dar) * select(1.0, 0.0, kirpik || iz <= 0.004) * pay * select(1.0, 0.62, tur == 2u) * select(1.0, yatik, tur == 1u) * (r0 * select(1.0, 0.9, dar) + select(mix(3.8e-5, min(3.8e-5, 0.7 * r0), select(yInce, 1.0, yT)), select(select(3.0e-5, 2.0e-5, dar), mix(3.0e-5, 1.5e-5, gs), gs > 0.0), tur == 1u) /* koca nokta 'toplu iğne başı' gibiydi */) * K.odak / a.z;
   nokta[2u * n0 + 2u * i] = nokYaz(vec4f(a, kr));
@@ -1154,7 +1250,8 @@ fn ayvaBas() -> u32 {
   let nv = dot(N0, normalize(K.goz - p0));
   let yakin = gecis(K.mm, 0.05, 0.11);
   let kenar = (1.0 - smoothstep(0.07, 0.095, nv)) * gecis(K.mm, 0.12, 0.2);
-  /* 0,21'den uzakta sayfa tüyü hiç vermez: orada zaten sönmüş */ let pay0 = max(yakin, kenar);
+  /* 0,21'den uzakta sayfa tüyü hiç vermez: orada zaten sönmüş */
+  let pay0 = max(yakin, kenar);
   if (nv < -0.05 || pay0 <= 0.0) {
     return;
   }
@@ -1168,9 +1265,11 @@ fn ayvaBas() -> u32 {
   let s = unpack4x8unorm(w);
   let E = 0.5 * length(cross(e1, e2)) * 1e4 * s.z * 500.0;
   let azal = max(mix(0.16, 1.0, gecis(K.mm, 0.024, 0.075)), 0.5 * smoothstep(0.1, 0.15, K.mm));
-  /* bütün yüz görünürken AYVA_SON taşmasın: taşan tüy kareden kareye rastgele düşerdi */ let n = min(u32(E + rast(i * 13u + 5u)), 12u);
+  /* bütün yüz görünürken AYVA_SON taşmasın: taşan tüy kareden kareye rastgele düşerdi */
+  let n = min(u32(E + rast(i * 13u + 5u)), 12u);
   let kulak = s.z > 0.9;
-  /* kok.ts: kulakta 460 /cm², başka yerde ≤ 440. Arkadan fener vurunca diken diken, ak iğne gibi duruyordu (26.12): ince, kısa, dağınık ve sönük */ var h0 = y.x * e1 + y.y * e2;
+  /* kok.ts: kulakta 460 /cm², başka yerde ≤ 440. Arkadan fener vurunca diken diken, ak iğne gibi duruyordu (26.12): ince, kısa, dağınık ve sönük */
+  var h0 = y.x * e1 + y.y * e2;
   h0 = normalize(h0 - dot(h0, N0) * N0);
   let gy = select(clamp(2.5 * K._a.x, 0.0, 1.0), K.isiklar[3].yay, K.isik < 4u);
   var bur = 1.0;
@@ -1181,10 +1280,13 @@ fn ayvaBas() -> u32 {
       return;
     }
   }
-  /* 8 ve 24: burunda ve üst dudakta tüy seçilmez */ /* gençlik (ek.ts): 8 ve 24'te 1, 58 ve 90'da 0. sh[].w başın duruşu, orada durmaz */ for (var j = 0u; j < n; j++) {
+  /* 8 ve 24: burunda ve üst dudakta tüy seçilmez */
+  /* gençlik (ek.ts): 8 ve 24'te 1, 58 ve 90'da 0. sh[].w başın duruşu, orada durmaz */
+  for (var j = 0u; j < n; j++) {
     let t = i * 97u + j * 11u;
     let pk = pay0 * seyrelt(rast(t + 10u), azal);
-    /* uzakta yarısı, kalanı kalın */ if (pk <= 0.0) {
+    /* uzakta yarısı, kalanı kalın */
+    if (pk <= 0.0) {
       continue;
     }
     var a = rast(t);
@@ -1199,7 +1301,8 @@ fn ayvaBas() -> u32 {
     let h1 = normalize(h0 - dot(h0, N) * N);
     let h = cos(az) * h1 + sin(az) * cross(N, h1);
     let L = s.w * 3e-3 * (0.55 + 0.9 * rast(t + 4u)) * select(select(1.0, 0.35, rast(t + 5u) < 0.45), 1.8, rast(t + 5u) > 0.94) * (1.0 - 0.38 * gy) * select(1.0, 0.78, kulak);
-    /* yarısı dinlenme evresinde: kısa */ let te = select(0.35 + 0.35 * rast(t + 6u), 0.18 + 0.62 * rast(t + 6u), kulak);
+    /* yarısı dinlenme evresinde: kısa */
+    let te = select(0.35 + 0.35 * rast(t + 6u), 0.18 + 0.62 * rast(t + 6u), kulak);
     let r0 = 0.5e-6 * (12.0 + 11.0 * rast(t + 7u)) * select(1.0, 0.66, kulak);
     let T0 = cos(te) * h + sin(te) * N;
     let U = normalize(-sin(te) * h + cos(te) * N + (1.0 + 1.6 * gy) * (rast(t + 8u) - 0.5) * cross(N, h)) * -(60.0 + 240.0 * rast(t + 9u)) * (1.0 + 0.9 * gy);
@@ -1215,7 +1318,8 @@ fn ayvaBas() -> u32 {
     if (kulak) {
       go[3] *= 0.42;
     }
-    /* yalnız fener */ var onceki = vec4f(0);
+    /* yalnız fener */
+    var onceki = vec4f(0);
     for (var k = 0u; k < 3u; k++) {
       let c = L * f32(k) * 0.5;
       let P = P0 + c * T0 + 0.5 * c * c * U;
@@ -1234,7 +1338,8 @@ fn ayvaBas() -> u32 {
   }
 }
 // ───────────── 2. Dilim: ana eksende ≤ 16 piksel
-/** Yakında, bu yarıçaptan (piksel) kalın düğümde parçanın ucu telin yönüne dik kesilir, 0,3 piksel komşusunun üstüne biner; incesinde ve ev bakışında ana eksende. Komşu iki parça aynı düğümü görür, aynı kesimi yapar: 45° dolayında biri yatay biri dikey kesilince ek yerinde çentik kalıyordu. */ fn ucDik() -> f32 {
+/** Yakında, bu yarıçaptan (piksel) kalın düğümde parçanın ucu telin yönüne dik kesilir, 0,3 piksel komşusunun üstüne biner; incesinde ve ev bakışında ana eksende. Komşu iki parça aynı düğümü görür, aynı kesimi yapar: 45° dolayında biri yatay biri dikey kesilince ek yerinde çentik kalıyordu. */
+fn ucDik() -> f32 {
   return select(1e9, 0.6, yakV() < YAK.y);
 }
 fn ucKesim(q: vec2f, A: vec4f, B: vec4f, s: f32, l: f32, x: bool) -> f32 {
@@ -1265,7 +1370,8 @@ fn kapsam(A: vec4f, B: vec4f, bas: bool, son: bool, tel: bool) -> Kap {
   let ud = ucDik();
   let p = u.x - s * select(select(0.0, A.w + 1.0, tel && A.w > ud), ek, bas && !tel);
   let q = u.y + s * select(select(0.0, B.w + 1.0, tel && B.w > ud), ek, son && ek > 0.0);
-  /* yuvarlak uç ve kesik yalnız gerçek uçlarda taşar */ return Kap(y, clamp(i32(floor(min(p, q))), 0, N), clamp(i32(ceil(max(p, q))), 0, N), c, (r + 0.71) / max(c, 0.1));
+  /* yuvarlak uç ve kesik yalnız gerçek uçlarda taşar */
+  return Kap(y, clamp(i32(floor(min(p, q))), 0, N), clamp(i32(ceil(max(p, q))), 0, N), c, (r + 0.71) / max(c, 0.1));
 }
 /** Kaba pikselde deri derinliği piksel ortasındadır, tel başka yerinde: eğim × ~yarım piksel kadar pay (m); uzun saçta kök payı azdır, daha azı yeter. */
 fn egimPayi(i: u32) -> f32 {
@@ -1354,7 +1460,8 @@ fn golgeKapla(q: vec2f, A: vec4f, B: vec4f, bas: bool, son: bool) -> Ort {
   o.a += gk * u0 * u1 * 1.25 * k * k;
   return o;
 }
-/** Geniş telin (piksel başına ışık, kesik uç) payı: yarıçap KALIN'da 0, iki katında 1. */ fn genisPay(r: f32) -> f32 {
+/** Geniş telin (piksel başına ışık, kesik uç) payı: yarıçap KALIN'da 0, iki katında 1. */
+fn genisPay(r: f32) -> f32 {
   return smoothstep(KALIN, 2.0 * KALIN, r);
 }
 struct Ort {
@@ -1401,7 +1508,8 @@ fn parcaKapla(q: vec2f, A: vec4f, B: vec4f, son: bool, nk: vec3f) -> Ort {
   }
   o.a = max(o.a * govde, 0.0) * bas + yuz;
   let g = genisPay(r);
-  /* kesik yüz birden açılmaz */ o.yuz = g * yuz / max(o.a, 1e-4);
+  /* kesik yüz birden açılmaz */
+  o.yuz = g * yuz / max(o.a, 1e-4);
   o.a = mix(duz, min(o.a, 1.0), g);
   return o;
 }
@@ -1437,7 +1545,8 @@ fn karoBas() -> u32 {
 }
 /** KALAN TELLER: piksele 6–14 parça düşer, üçü katmandır. Altta kalanların rengi üçüncü telinki sayılınca (eski yol) komşu pikselde başka tel denk gelip renk sıçrıyordu: saç boncuk boncuk, kısa ve kalın dikenliydi. Yeni yol onların gerçek ortalama parlaklığını tutar. Baş saçında her yaşta bu yol (ortPay; YENI58 = 0.0: 58 eski yolunda, bit bit); sakal, kaş, kirpik ve ayva tüyünde 58 eski yolunda, altı yaş ötesi yeni yolda (yuzPay; yaş: yakinPay). */
 const YENI58 = 0.0;
-/** 62–74: ak pay 58'inkinden çok, kazanç onunki; ışıklı yan 58 ile 90'ın üstüne çıkıyordu (56, 68, 62 L*). 58 ve 90'da etkisi 0. */ const ARA66 = 0.22;
+/** 62–74: ak pay 58'inkinden çok, kazanç onunki; ışıklı yan 58 ile 90'ın üstüne çıkıyordu (56, 68, 62 L*). 58 ve 90'da etkisi 0. */
+const ARA66 = 0.22;
 fn ortPay() -> f32 {
   return max(YENI58, yuzPay());
 }
@@ -1446,9 +1555,11 @@ fn yuzPay() -> f32 {
   return select(0.0, smoothstep(58.0, 64.0, y), y > 1.0);
 }
 const ISIKLIK = vec3f(0.2126, 0.7152, 0.0722);
-/** Kalanın tonu. Düz ortalama en alttaki karanlık telleri üsttekilerle bir sayar, oysa üsttekiler onları örter: sık yerde çarpanla geri alınır, evde saç eski yoldaki kadar açık kalır. KALANTON: bütünün çarpanı; KALANK: sık yerde 8, 24, 58, 90. */ const KALANTON = 1.0;
+/** Kalanın tonu. Düz ortalama en alttaki karanlık telleri üsttekilerle bir sayar, oysa üsttekiler onları örter: sık yerde çarpanla geri alınır, evde saç eski yoldaki kadar açık kalır. KALANTON: bütünün çarpanı; KALANK: sık yerde 8, 24, 58, 90. */
+const KALANTON = 1.0;
 const KALANK = vec4f(1.25, 1.2, 1.5, 1.13);
-/** Yaşa göre değer: 8, 24, 58, 90. */ fn yasa4(v: vec4f) -> f32 {
+/** Yaşa göre değer: 8, 24, 58, 90. */
+fn yasa4(v: vec4f) -> f32 {
   let y = bitcast<f32>(teller[arrayLength(&teller) - 1u].egri);
   return mix(mix(v.x, v.y, smoothstep(8.0, 24.0, y)), mix(v.z, v.w, smoothstep(58.0, 90.0, y)), select(smoothstep(30.0, 50.0, y), 1.0, y < 1.0 /* 58'in kendi tablosu */));
 }
@@ -1459,7 +1570,8 @@ const ORTKAT = 65536.0;
 fn parlak(i: u32) -> f32 {
   return clamp(dot(noktaRengi(i), ISIKLIK), 0.0, 15.0);
 }
-/** Düğümün rengi `renkO`da: ayva tüyününki tel düğümlerinin ardında. */ fn renkNo(i: u32, ay: bool) -> u32 {
+/** Düğümün rengi `renkO`da: ayva tüyününki tel düğümlerinin ardında. */
+fn renkNo(i: u32, ay: bool) -> u32 {
   return select(i, i - ayvaBas() + K.nokta, ay);
 }
 /** SAÇIN DALGASI. Taban saç iki–üç düz parçadır, tel cetvel gibi duruyordu; hedefte tel tel dalgalı. Düğüm eklenmez (parça tablosu dolu): art arda parçalar ters yana kavislenir, düğümlerden düzgün bir S geçer. Değer: tepenin parça boyuna oranı [8, 24, 58, 90], telden tele 0,2–1,8 katı. 58'in eski yolunda 0. t: Tel.tur, j: parçanın sırası. */
@@ -1658,7 +1770,8 @@ fn anaPay(i: u32, P: vec3f) -> f32 {
   var golK = 1.2;
   if (tur == 1u) {
     golK = select(1.2, 2.0, (teller[bilgi[ilk] & 0xfffffu].tur & 255u) == 1u);
-    /* sakal: tel deriye gölgesiyle bağlanır */ let ti = bilgi[ilk] & 0xfffffu;
+    /* sakal: tel deriye gölgesiyle bağlanır */
+    let ti = bilgi[ilk] & 0xfffffu;
     let kokP = dunya(A.xy, A.z);
     ana = anaPay(ti, kokP) * izPay(ti, bitcast<vec3f>(telKareO[ti].xyz), kokP, A.z);
     if (ana < 0.004) {
@@ -1789,7 +1902,8 @@ fn U_kapla(q: vec2f, A: vec4f, B: vec4f, ti: u32, son: bool, ay: bool) -> Ort {
 fn Y_renk(q: vec2f, o: Ort, A: vec4f, B: vec4f, ti: u32, ilk: u32, son: bool) -> vec3f {
   var Td = dunyaYon(A, B);
   if (yakX() > 0.0) {
-    /* parçalar arası yön yumuşar: yoksa kavisli kalın telde basamak basamak parlaklık */ let sr = (bilgi[ilk] >> 20u) & 63u;
+    /* parçalar arası yön yumuşar: yoksa kavisli kalın telde basamak basamak parlaklık */
+    let sr = (bilgi[ilk] >> 20u) & 63u;
     let m = bilgi[ilk] >> 26u;
     var T0 = Td;
     var T1 = Td;
@@ -1844,7 +1958,8 @@ fn Y_renk(q: vec2f, o: Ort, A: vec4f, B: vec4f, ti: u32, ilk: u32, son: bool) ->
     }
   }
   if (yT && tu == 1u && ak > 0.5 && gencSakal(tu, t.kume) <= 0.0) {
-    /* ak sakal teli silindir gibi: ışığa dönük yanı açık, kenarları koyu, üstünde ince parıltı bandı */ let Vd = normalize(V - so * Td);
+    /* ak sakal teli silindir gibi: ışığa dönük yanı açık, kenarları koyu, üstünde ince parıltı bandı */
+    let Vd = normalize(V - so * Td);
     let hh = clamp(H, -0.98, 0.98);
     let n = sqrt(1.0 - hh * hh) * Vd + hh * Y;
     let d = K.isiklar[0].m - P;
@@ -1953,18 +2068,21 @@ fn U_renk(q: vec2f, o: Ort, A: vec4f, B: vec4f, ti: u32, ilk: u32, son: bool) ->
     if (!ay && sacMi) {
       c = max(c, vec3f(0.0));
     }
-    /* dalgada o.t dışarı taşar: renk eksiye iniyordu */ ust += a * c;
+    /* dalgada o.t dışarı taşar: renk eksiye iniyordu */
+    ust += a * c;
     if (ay && kimlikBit() == 20u) {
       c = max(c, 0.85 * deri.rgb);
     }
-    /* ayva tüyü saydamdır, arkasındaki deriden koyu olamaz: çocuğun ve 24'ün kulak kıvrımında kara kıl gibi duruyordu (58'de eskisi gibi) */ if (YAKIN && !ay) {
+    /* ayva tüyü saydamdır, arkasındaki deriden koyu olamaz: çocuğun ve 24'ün kulak kıvrımında kara kıl gibi duruyordu (58'de eskisi gibi) */
+    if (YAKIN && !ay) {
       let g = genisPay(max(A.w, B.w));
       if (g > 0.0) {
         c = mix(c, Y_renk(q, o, A, B, ti, ilk, son), g);
       }
     }
     let w = f32(1u + i * (i + 2u)) * a;
-    /* 1, 4, 9: kalan teller en arkadakine benzer, uç kadar parlak değildir */ ort += w * vec4f(c, 1.0);
+    /* 1, 4, 9: kalan teller en arkadakine benzer, uç kadar parlak değildir */
+    ort += w * vec4f(c, 1.0);
     top += a;
     if (T * a > 0.5 && z1 == zd) {
       z1 = o.z;
@@ -2003,14 +2121,16 @@ fn U_renk(q: vec2f, o: Ort, A: vec4f, B: vec4f, ti: u32, ilk: u32, son: bool) ->
   }
   if (kalan > 0.0 && ort.w > 0.0) {
     let e = exp(-kalan * mix(1.0, 0.97, smoothstep(0.25, 0.9, K.mm)));
-    /* aynı birimin telleri üst üste biner: kaba pikselde rastgele dağılım varsayımı kapsamayı şişirir */ var alt = T * (1.0 - e) * ort.rgb / ort.w * mix(1.0, 0.915, smoothstep(0.1, 0.6, K.mm)) * mix(1.0, 0.96, smoothstep(0.9, 1.5, K.mm)) * select(1.0, mix(1.0, 0.89, smoothstep(0.08, 0.25, K.mm)) * mix(1.0, 0.97, smoothstep(0.8, 1.6, K.mm)), sacMi) /* üç katmanın altındakiler daha loş; sınama 7'ye göre ayarlı */;
+    /* aynı birimin telleri üst üste biner: kaba pikselde rastgele dağılım varsayımı kapsamayı şişirir */
+    var alt = T * (1.0 - e) * ort.rgb / ort.w * mix(1.0, 0.915, smoothstep(0.1, 0.6, K.mm)) * mix(1.0, 0.96, smoothstep(0.9, 1.5, K.mm)) * select(1.0, mix(1.0, 0.89, smoothstep(0.08, 0.25, K.mm)) * mix(1.0, 0.97, smoothstep(0.8, 1.6, K.mm)), sacMi) /* üç katmanın altındakiler daha loş; sınama 7'ye göre ayarlı */;
     let yeni = select(mix(oyYuz, oySac, min(sacA / max(top, 1e-4), 1.0)), oyYuz, sacA <= 0.0) /* sakal, kaş, kirpik 58'de eski yolunda */;
     if (yeni > 0.0) {
       if (sacA > 0.0) {
         ust += vec3f(3e-4);
       }
       let up = max(dot(ust, ISIKLIK), 1e-6);
-      /* baş saçı: kapkara telin rengi 0'a bölünüp tek pikselde patlıyordu */ let kp = max(f32(kt[5]) / ORTKAT - up, 0.0) / max(kalan0, 1e-3);
+      /* baş saçı: kapkara telin rengi 0'a bölünüp tek pikselde patlıyordu */
+      let kp = max(f32(kt[5]) / ORTKAT - up, 0.0) / max(kalan0, 1e-3);
       alt = mix(alt, T * (1.0 - e) * ust * (mix(up / max(top, 1e-3), kp, smoothstep(0.01, 0.06, kalan0)) / up) * kalanTon(kalan0), yeni);
     }
     C += alt;

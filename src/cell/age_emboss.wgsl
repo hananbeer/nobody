@@ -7,7 +7,8 @@ struct HcK {
   return HcK(vec4f(f32(v & 1u) * 4.0 - 1.0, f32(v >> 1u) * 4.0 - 1.0, 0.0, 1.0), i);
 }
 struct HcB {
-  /** gözenek (mm; 90'da boynun yatay dalgasının payı), solucanın kısılması, ince ağın derinliği (mm) */ goz: f32, sol: f32, ag: f32
+  /** gözenek (mm; 90'da boynun yatay dalgasının payı), solucanın kısılması, ince ağın derinliği (mm) */
+  goz: f32, sol: f32, ag: f32
 }
 /** Bölgenin sayıları (kubbe.ts YASGOZ), i: 0 → 8, 1 → 24, 2 → 90. */
 fn hcBolge(uv: vec2f, i: u32) -> HcB {
@@ -26,16 +27,26 @@ fn hcBolge(uv: vec2f, i: u32) -> HcB {
   return HcB(select(0.04, 1.0, i == 2u) * a[i], b[i], 0.3 * a.w * f32(i == 2u));
 }
 const HCS = 2.0;
-/* kısılan payın süzgeci: σ, mm */ const HCP = vec2f(0.52, 1.05);
-/* gözenek aralığı, mm: ince ve orta */ const HCO = 0.85;
-/* ortanın payı */ const HCKAB = 0.95;
-/* 90'da sırtın kalan kabarıklığı. Sürüm 9'da 0,30'dan: harita ölçülü, sırtı ezince alın düzleşiyordu (0,3–2 mm gücü portreden ölçülen haritanın 0,8'i) */ const HCKES = 1.05;
-/* 90'da oluğun keskinleşme üssü (1,7'den: sığ kırışığı üçte bire indiriyordu) */ const HCGUC = vec3f(1.0, 1.1, 1.15);
-/* kalan atomların gücü: 8, 24, 90 */ const HCA = 0.16;
-/* oluğun üslü eğride ölçüsü, mm */ const HCAG = vec4f(1.15, 1.6, 2.9, 4.2);
-/* ağ: ince aralık (mm), uzaması; uzun çizginin aralığı, uzaması */ const HCAGK = vec3f(5.6, 3.2, 0.075);
-/* kıvrım: aralık (mm), uzama, eni */ const HCAGU = vec3f(0.35, 1.4, 2.2);
-/* ince, uzun ve kıvrımın payı */ const HCAGE = vec2f(0.17, 0.085);
+/* kısılan payın süzgeci: σ, mm */
+const HCP = vec2f(0.52, 1.05);
+/* gözenek aralığı, mm: ince ve orta */
+const HCO = 0.85;
+/* ortanın payı */
+const HCKAB = 0.95;
+/* 90'da sırtın kalan kabarıklığı. Sürüm 9'da 0,30'dan: harita ölçülü, sırtı ezince alın düzleşiyordu (0,3–2 mm gücü portreden ölçülen haritanın 0,8'i) */
+const HCKES = 1.05;
+/* 90'da oluğun keskinleşme üssü (1,7'den: sığ kırışığı üçte bire indiriyordu) */
+const HCGUC = vec3f(1.0, 1.1, 1.15);
+/* kalan atomların gücü: 8, 24, 90 */
+const HCA = 0.16;
+/* oluğun üslü eğride ölçüsü, mm */
+const HCAG = vec4f(1.15, 1.6, 2.9, 4.2);
+/* ağ: ince aralık (mm), uzaması; uzun çizginin aralığı, uzaması */
+const HCAGK = vec3f(5.6, 3.2, 0.075);
+/* kıvrım: aralık (mm), uzama, eni */
+const HCAGU = vec3f(0.35, 1.4, 2.2);
+/* ince, uzun ve kıvrımın payı */
+const HCAGE = vec2f(0.17, 0.085);
 /* çatlağın eni, aralığa göre */
 /** Çatlak: yastıkların arası, 0 tepe … 1 dip; dar ve dik. */
 fn hcCatlak(v: f32, k: f32) -> f32 {
@@ -45,7 +56,8 @@ fn hcCatlak(v: f32, k: f32) -> f32 {
 fn hcHucre(q0: vec2f, t: u32) -> vec3f {
   return hcHucreY(q0, q0 / 1.4, t);
 }
-/** qy: q0 / 1,4. Döngüyle çağıranlar ikisini her ızgaranın kendi sabitleriyle, döngüden önce ve dizide hesaplar: bölme döngüde ya da seçimin kollarında kalırsa derleyicinin sabit katlaması değişir, son bit oynar (kartta görüldü). */ fn hcHucreY(q0: vec2f, qy: vec2f, t: u32) -> vec3f {
+/** qy: q0 / 1,4. Döngüyle çağıranlar ikisini her ızgaranın kendi sabitleriyle, döngüden önce ve dizide hesaplar: bölme döngüde ya da seçimin kollarında kalırsa derleyicinin sabit katlaması değişir, son bit oynar (kartta görüldü). */
+fn hcHucreY(q0: vec2f, qy: vec2f, t: u32) -> vec3f {
   let q = q0 + 0.30 * gurIki(qy, t ^ 3u, t ^ 4u);
   let i = vec2i(floor(q));
   let f = q - floor(q);
@@ -77,7 +89,8 @@ fn hcHucre(q0: vec2f, t: u32) -> vec3f {
   let g = kar(h1 + h2, t ^ 5u).x;
   return vec3f(dot(0.5 * (r1 + r2), normalize(r2 - r1 + vec2f(1e-5, 0.0))), 0.12 + 0.88 * g * g, kar(h1, t ^ 6u).x);
 }
-/** İz: kenarın iki yanında `en` (hücre boyuna göre) genişlik; dörtte biri yayvan vadi. */ fn hcIz(c: vec3f, en: f32) -> f32 {
+/** İz: kenarın iki yanında `en` (hücre boyuna göre) genişlik; dörtte biri yayvan vadi. */
+fn hcIz(c: vec3f, en: f32) -> f32 {
   return c.y * (0.76 * exp(-c.x * c.x / (en * en)) + 0.24 * exp(-c.x * c.x / (9.0 * en * en)));
 }
 /** Tek kırışık: a → b, `yay` mm bombeli; döner: 0 … 1 (ince iz), yanında geniş vadinin payı. */
@@ -99,9 +112,12 @@ fn hcCizgi(q: vec2f, a: vec2f, b: vec2f, yay: f32, en: f32) -> vec2f {
 }
 /* 90'ın ağız çevresi, mm: başın önden düzlemi, sıfırı ağız çizgisinin ortası. [x0, y0, x1, y1], [bombe, eni σ, derinlik (mm), -] */
 const HCDK = 1.4;
-/* derinliğin portrede okunan katı */ const HCDE = 1.5;
-/* eninki: 0,3 mm'lik pikselde görünsün */ const HCAK = 1.9;
-/* ağın */ const HCN = 27;
+/* derinliğin portrede okunan katı */
+const HCDE = 1.5;
+/* eninki: 0,3 mm'lik pikselde görünsün */
+const HCAK = 1.9;
+/* ağın */
+const HCN = 27;
 const HCL = array<vec4f, HCN>(vec4f(-0.2, 1.6, -0.5, 15.0), vec4f(0.3, 9.0, 1.2, 20.0), vec4f(12.6, 1.8, 18.8, 15.5), vec4f(10.4, 3.2, 14.6, 11.0), vec4f(17.6, 2.6, 22.4, 18.0), vec4f(23.0, 2.0, 28.0, 10.5), vec4f(6.2, 2.0, 7.6, 9.5), vec4f(-6.0, 1.8, -7.4, 10.0), vec4f(-10.6, 2.0, -13.8, 12.0), vec4f(-15.6, 1.8, -20.0, 10.5), vec4f(-20.5, 1.4, -27.0, 8.0), vec4f(-2.0, -2.0, -1.8, -15.0), vec4f(2.2, -7.0, 3.4, -18.0), vec4f(17.6, -2.0, 23.6, -18.0), vec4f(12.6, -13.0, 20.6, -25.5), vec4f(-13.0, -3.0, -17.0, -13.0), vec4f(8.0, -3.0, 9.4, -11.0), vec4f(-7.6, -4.0, -8.4, -13.0), vec4f(1.5, -16.6, -16.0, -23.0), vec4f(-1.0, -16.6, 19.0, -24.0), vec4f(1.0, -12.4, -12.0, -14.6), vec4f(-1.0, -12.2, 13.0, -14.0), vec4f(0.6, -9.4, -9.0, -10.4), vec4f(-0.5, -9.6, 10.5, -10.6), vec4f(-2.6, -24.0, 0.2, -33.0), vec4f(0.0, -30.0, -1.4, -41.0), vec4f(-2.4, -24.5, -6.4, -30.5));
 const HCD = array<vec3f, HCN>(vec3f(0.7, 0.22, 0.34), vec3f(-0.4, 0.2, 0.16), vec3f(0.8, 0.24, 0.36), vec3f(0.5, 0.18, 0.20), vec3f(0.9, 0.24, 0.32), vec3f(0.6, 0.2, 0.24), vec3f(-0.3, 0.18, 0.18), vec3f(0.3, 0.18, 0.17), vec3f(-0.5, 0.2, 0.22), vec3f(-0.6, 0.2, 0.22), vec3f(-0.7, 0.2, 0.24), vec3f(0.4, 0.2, 0.28), vec3f(-0.8, 0.2, 0.26), vec3f(-1.2, 0.22, 0.32), vec3f(0.9, 0.2, 0.26), vec3f(0.7, 0.2, 0.22), vec3f(0.3, 0.16, 0.14), vec3f(-0.3, 0.16, 0.14), vec3f(-2.0, 0.24, 0.34), vec3f(2.0, 0.24, 0.34), vec3f(-0.5, 0.18, 0.18), vec3f(0.5, 0.18, 0.17), vec3f(-0.4, 0.16, 0.14), vec3f(0.4, 0.16, 0.13), vec3f(0.9, 0.24, 0.30), vec3f(-0.7, 0.22, 0.26), vec3f(-0.4, 0.2, 0.22));
 /** x: 90'ın ağız çevresine eklenen kabartı (mm), y: koyu iz (0–1), z: atomların burada kısılması. */
@@ -115,15 +131,19 @@ fn hcAgiz(uv: vec2f, X: vec3f, on: f32) -> vec3f {
   let q = p + 0.55 * gurIki(p / 3.1, t ^ 501u, t ^ 502u) + 0.22 * gurIki(p / 0.9, t ^ 503u, t ^ 504u);
   let dal = 0.75 + 0.7 * gur(p / 2.6, t ^ 505u).x;
   let al = smoothstep(-3.0, -7.0, p.y) * smoothstep(-19.0, -15.0, p.y) * smoothstep(18.0, 11.0, abs(p.x));
-  /* dudağın altı: kare hücreli çapraz ağ */ let to = smoothstep(-15.5, -20.0, p.y) * smoothstep(22.0, 13.0, abs(p.x));
-  /* çene topu */ let yel = max(0.0, q.y);
+  /* dudağın altı: kare hücreli çapraz ağ */
+  let to = smoothstep(-15.5, -20.0, p.y) * smoothstep(22.0, 13.0, abs(p.x));
+  /* çene topu */
+  let yel = max(0.0, q.y);
   let uf = q.x / (1.0 + 0.028 * yel);
   let ust = smoothstep(0.5, 2.5, q.y);
-  /* üst dudak: dudaktan yelpaze gibi açılan ince çizgiler */ let z0 = q / vec2f(1.25, 1.05);
+  /* üst dudak: dudaktan yelpaze gibi açılan ince çizgiler */
+  let z0 = q / vec2f(1.25, 1.05);
   let z1 = q / 2.3 + 3.7;
   let z2 = q / 1.05 + 9.1;
   let z3 = vec2f(uf / 1.25, yel / 5.5) + 21.3;
-  /* dört ızgara tek metinle: her tur biri, sıra kayar */ var z = array<vec2f, 4>(z0, z1, z2, z3);
+  /* dört ızgara tek metinle: her tur biri, sıra kayar */
+  var z = array<vec2f, 4>(z0, z1, z2, z3);
   var y = array<vec2f, 4>(z0 / 1.4, z1 / 1.4, z2 / 1.4, z3 / 1.4);
   var a = vec3f(0.0);
   var b = a;
@@ -243,8 +263,10 @@ fn hcDalga(x: vec2f, yn: vec2f, g: f32) -> f32 {
   return HCDAL.z * g * clamp(0.9 + 0.9 * gur(x / 7.0, t ^ 534u).x, 0.25, 1.5) * o;
 }
 const HCCEN = vec4f(0.22, 0.26, 0.12, 0.23);
-/* 90'ın çenesi (mm): dudak altındaki taşlı yama, çene topunun kısa katları, katların arasındaki yastık, alt dudaktan inen dik katlar */ const HCCEP = 0.8;
-/* boyasının katı */ const HCKOS = vec4f(1.45, 6.5, 0.20, 0.55);
+/* 90'ın çenesi (mm): dudak altındaki taşlı yama, çene topunun kısa katları, katların arasındaki yastık, alt dudaktan inen dik katlar */
+const HCCEP = 0.8;
+/* boyasının katı */
+const HCKOS = vec4f(1.45, 6.5, 0.20, 0.55);
 /* ağız köşesinden inen katın iki yanı ve üst dudak: ince çizgilerin aralığı, uzaması, derinliği (mm), boyası */
 /** Ağız köşesinden inen katın yanındaki ikincil ince çizgiler ve üst dudaktan açılan yelpaze: düşük karşıtlık, her çizgi kendi başına başlar ve söner. x mm, dışa +; y koyu iz */
 fn hcKose(p: vec2f, on: f32) -> vec2f {
@@ -296,7 +318,8 @@ fn hcCene(X: vec3f, on: f32) -> vec2f {
   let t = dA.tohum;
   let q = p + 0.55 * gurIki(p / 2.9, t ^ 541u, t ^ 542u) + 0.2 * gurIki(p / 0.9, t ^ 543u, t ^ 544u);
   let yay = -16.6 - 0.018 * q.x * q.x;
-  /* çene katının yayı */ let ust = smoothstep(yay - 0.6, yay + 0.8, p.y);
+  /* çene katının yayı */
+  let ust = smoothstep(yay - 0.6, yay + 0.8, p.y);
   let al = ust * smoothstep(17.0, 9.0, abs(p.x));
   let to = (1.0 - ust) * smoothstep(yay - 24.0, yay - 14.0, p.y);
   let gz = clamp(0.75 + 1.1 * gur(p / 4.6, t ^ 545u).x, 0.12, 1.5);
@@ -308,7 +331,8 @@ fn hcCene(X: vec3f, on: f32) -> vec2f {
   var z = array<vec2f, 4>(z0, z0, z0, z3);
   var y = array<vec2f, 4>(z0 / 1.4, z0, z0, z3 / 1.4);
   var g4 = array<vec3f, 4>();
-  /* dört ızgara tek metinle: taşlı yama; çene topunda yaydan aşağı açılan, birbirini kesen iki yön; dik katlar */ for (var n = 0u; n < 4u; n++) {
+  /* dört ızgara tek metinle: taşlı yama; çene topunda yaydan aşağı açılan, birbirini kesen iki yön; dik katlar */
+  for (var n = 0u; n < 4u; n++) {
     if (n == 1u || n == 2u) {
       let a = select(0.95, 2.05, n == 2u);
       let e = vec2f(cos(a), sin(a));
@@ -347,8 +371,10 @@ fn hcOrt(uv: vec2f, k: i32, sg: f32) -> f32 {
   return s / w;
 }
 const HCCG = vec3f(0.0, 0.50, 0.65);
-/* ölçülmüş çizgi ağının olduğu yerde atomların 5 mm'den ince payının kısılması (8, 24, 90): aynı çizginin erimiş kopyası */ const HCCY = 0.85;
-/* orada yordamlı ağın geri çekilmesi */ fn hcMetrik(uv: vec2f) -> vec3f {
+/* ölçülmüş çizgi ağının olduğu yerde atomların 5 mm'den ince payının kısılması (8, 24, 90): aynı çizginin erimiş kopyası */
+const HCCY = 0.85;
+/* orada yordamlı ağın geri çekilmesi */
+fn hcMetrik(uv: vec2f) -> vec3f {
   return dPk(4, uv).xyz * 3.0 - vec3f(0.0, 1.5, 0.0);
 }
 /** Çizim eğimi 58'in yüzeyinde hesaplar; 90'ın yüzeyi daha çok gerildiği yerde (ağız köşesinin altı: 3,6 kat) aynı yükseklik o kadar dik görünür, dikiş gibi parlak düğüm olurdu. Yüksekliğin katı: 58'in gerilmesi / 90'ınki. */
@@ -358,7 +384,8 @@ fn hcGerme(uv: vec2f) -> f32 {
   return clamp(sqrt((a.x * a.x + 2.0 * a.y * a.y + a.z * a.z) / max(b.x * b.x + 2.0 * b.y * b.y + b.z * b.z, 1e-3)), 0.28, 1.0);
 }
 struct HcOlcu {
-  /** ölçülmüş oluğun pişen derinliği (mm) */ h: f32, /** çizginin yanı, ölçülmüş alan */ q: vec2f, /** izi, kızıl izi (0–1) */ iz: vec2f
+  /** ölçülmüş oluğun pişen derinliği (mm) */
+  h: f32, /** çizginin yanı, ölçülmüş alan */ q: vec2f, /** izi, kızıl izi (0–1) */ iz: vec2f
 }
 fn hcOlcu(uv: vec2f, i: u32) -> HcOlcu {
   var o = HcOlcu(0.0, vec2f(0.0), vec2f(0.0));
@@ -415,7 +442,8 @@ fn hcKat(uv: vec2f, M: vec3f) -> f32 {
   }
   return o / W;
 }
-/** 90'ın tanesinin pişen payı (kbTane, çukursuz): x mm, yz ln boya. */ fn hcTane(uv: vec2f) -> vec3f {
+/** 90'ın tanesinin pişen payı (kbTane, çukursuz): x mm, yz ln boya. */
+fn hcTane(uv: vec2f) -> vec3f {
   let g = KTPS * kbYasP(uv).x;
   if (g < 0.004 || arrayLength(&dDug) < cgBas() + 8u) {
     return vec3f(0.0);
@@ -434,7 +462,8 @@ fn hcKat(uv: vec2f, M: vec3f) -> f32 {
   if (o.i != 2u && B.goz + B.sol + B.ag <= 0.0) {
     return vec4f(h);
   }
-  /* 90'da saç dibindeki çıplak deride de tane var */ let x = uv * dA.mm;
+  /* 90'da saç dibindeki çıplak deride de tane var */
+  let x = uv * dA.mm;
   let yn = yonu(dPk(0, uv).xy * 2.0 - 1.0);
   var ag = vec3f(0.0);
   if (o.i == 2u) {
@@ -461,12 +490,18 @@ fn hcKat(uv: vec2f, M: vec3f) -> f32 {
 }
 const HCKIZ = 0.55;
 const HCKIZP = vec3f(0.0, 0.75, 1.0);
-/* kızılın süzgeci: σ mm; payı 8, 24, 90 (çocukta yakın alaca zaten hedefte) */ const HCBO = vec2f(0.95, 0.15);
-/* oluğun boyası: ln melanin, ln kan */ const HCBOA = 1.0;
-/* ağız çevresinin kendi kırışığı: portrede bir piksellik koyu çizgi */ const HCBOK = 0.1;
-/* ağız çevresi dışında payı */ const HCBOD = vec2f(0.02, 0.22);
-/* oluğun derinliği (mm): boyanın başladığı, dolduğu yer */ const HCLEKE = vec4f(2.4, 0.40, 0.10, 0.70);
-/* 90'ın alnındaki köşeli küçük lekeler: boyu (mm), ln melanin, ln kan, seyreklik */ fn hcLeke(x: vec2f, X: vec3f) -> vec2f {
+/* kızılın süzgeci: σ mm; payı 8, 24, 90 (çocukta yakın alaca zaten hedefte) */
+const HCBO = vec2f(0.95, 0.15);
+/* oluğun boyası: ln melanin, ln kan */
+const HCBOA = 1.0;
+/* ağız çevresinin kendi kırışığı: portrede bir piksellik koyu çizgi */
+const HCBOK = 0.1;
+/* ağız çevresi dışında payı */
+const HCBOD = vec2f(0.02, 0.22);
+/* oluğun derinliği (mm): boyanın başladığı, dolduğu yer */
+const HCLEKE = vec4f(2.4, 0.40, 0.10, 0.70);
+/* 90'ın alnındaki köşeli küçük lekeler: boyu (mm), ln melanin, ln kan, seyreklik */
+fn hcLeke(x: vec2f, X: vec3f) -> vec2f {
   let al = smoothstep(36.0, 46.0, X.y) * smoothstep(108.0, 92.0, X.y);
   if (al < 0.01) {
     return vec2f(0.0);
@@ -495,7 +530,8 @@ const HCKIZP = vec3f(0.0, 0.75, 1.0);
     }
   }
   let kan = mix(c.y, kk / kw, HCKIZP[o.i]);
-  /* kan deride yayılır: taneli kızıl gürültü hedefte yok (a* 0,7–1,4 mm bandı 1,6–2,3 katıydı) */ let cg = hcOlcu(uv, o.i);
+  /* kan deride yayılır: taneli kızıl gürültü hedefte yok (a* 0,7–1,4 mm bandı 1,6–2,3 katıydı) */
+  let cg = hcOlcu(uv, o.i);
   let cb = c.z * CGPB * (vec2f(CGMEL, CGKAN) * cg.iz.x + vec2f(0.0, CGKZ * cg.iz.y)) * 100.0 / 255.0 + select(vec2f(0.0), kbKanat(uv).xy * 100.0 / 255.0, o.i == 2u);
   if (o.i != 2u) {
     return vec4f(clamp(vec2f(c.x, kan) + cb, vec2f(0.0), vec2f(1.0)), c.zw);

@@ -157,7 +157,8 @@ export function cevreYas(yas: number): Uint8Array<ArrayBuffer> {
           for (let c = 0; c < 3; c++) {
             let q = (HARF.indexOf(CEVRE_YAS[y][g][192 * c + i]) - 31) / 31;
             if (y < 2 && c < 2) {
-              /* 8 ve 24: 58'in mor kapağı gencin tenine geçmesin; kapak tabloda 7–9. satırlarda (4 mm'lik göz), kapanınca enine mor bant gibi açılıyordu */ const k =
+              /* 8 ve 24: 58'in mor kapağı gencin tenine geçmesin; kapak tabloda 7–9. satırlarda (4 mm'lik göz), kapanınca enine mor bant gibi açılıyordu */
+              const k =
                 [0.6, 1, 1][Math.floor(i / 16) - 7] ?? 0;
               q +=
                 k *

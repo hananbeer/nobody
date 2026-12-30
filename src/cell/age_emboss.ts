@@ -3,12 +3,15 @@ import { erisilen } from '../drawer/bud.ts';
 import gurKisa from '../texture/wr_short.wgsl?raw';
 import ham from './age_emboss.wgsl?raw';
 export interface Kabart {
-  /** boru hazır mı; ilk çağrıda arka planda derlemeye başlar */ hazir(): boolean;
-  /** yaş sırası [8, 24, 90], 0 kabartı / 1 boya; her `yield` bir kart işi */ gec(
+  /** boru hazır mı; ilk çağrıda arka planda derlemeye başlar */
+  hazir(): boolean;
+  /** yaş sırası [8, 24, 90], 0 kabartı / 1 boya; her `yield` bir kart işi */
+  gec(
     i: number,
     renk: number,
   ): Generator<boolean, void, undefined>;
-  /** ölçü oturumu: metni değiştirip yeniden derler */ metin(kod: string): void;
+  /** ölçü oturumu: metni değiştirip yeniden derler */
+  metin(kod: string): void;
 }
 /** Ölçü oturumu: `ham` iken geçiş yapılmaz, katman yaskatman'ın bıraktığı gibi kalır; `son`: sayfadaki geçiş. */
 export const KABART: { ham: boolean; son: Kabart | null } = { ham: false, son: null };
@@ -24,7 +27,8 @@ interface Onden {
   p: Promise<GPURenderPipeline>[];
 }
 const ONDEN = new WeakMap<GPUDevice, Onden>();
-/** Metin deriKod(0)'dan gelir, onda `gur` uzundur (dört köşe dört kez yazılı); bu iki hat da öteki pişen haritalar gibi kısa gövdeyle derlenir, değer aynı (doku/pisir_sina.ts). */ const kisaGur =
+/** Metin deriKod(0)'dan gelir, onda `gur` uzundur (dört köşe dört kez yazılı); bu iki hat da öteki pişen haritalar gibi kısa gövdeyle derlenir, değer aynı (doku/pisir_sina.ts). */
+const kisaGur =
   (kod: string): string => {
     const m = /fn gur\s*\(/.exec(kod);
     let y = kod;
@@ -42,7 +46,8 @@ const ONDEN = new WeakMap<GPUDevice, Onden>();
     if (y === kod) console.warn('yaş kabartısı: `gur` bulunamadı, uzun metin derleniyor');
     return y;
   };
-/** Derinin bütün metninden yalnız bu geçişin ulaştığı işlevler (293 → 34 bin harf): kart süreci metni tek ipliğinde okurken görüntü durur, en uzunu buydu. `boy`: derleme süresi değişmedi, sıradaki yeri eski boyuyla kalsın (gpu.ts). */ const modul =
+/** Derinin bütün metninden yalnız bu geçişin ulaştığı işlevler (293 → 34 bin harf): kart süreci metni tek ipliğinde okurken görüntü durur, en uzunu buydu. `boy`: derleme süresi değişmedi, sıradaki yeri eski boyuyla kalsın (gpu.ts). */
+const modul =
   (d: GPUDevice, kod: string): GPUShaderModule =>
     d.createShaderModule({
       label: 'yaş kabartısı',

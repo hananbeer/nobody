@@ -55,20 +55,26 @@ export class Ter implements Parca {
   private soguk = 0;
   private guc = 0;
   private borc = 0;
-  /** boynun ıslaklığı: 16.–23. terleme saniyesinde dolar, serinleyince ~14 sn'de söner */ private boy = 0;
-  /** ter görünümünün payı (TerU.giris) */ private giris = 0;
-  /** yüzdeki su, gecikmeli ortalaması; çarpan suyun yıkaması 1 → 0 */ private suOrt = 0;
+  /** boynun ıslaklığı: 16.–23. terleme saniyesinde dolar, serinleyince ~14 sn'de söner */
+  private boy = 0;
+  /** ter görünümünün payı (TerU.giris) */
+  private giris = 0;
+  /** yüzdeki su, gecikmeli ortalaması; çarpan suyun yıkaması 1 → 0 */
+  private suOrt = 0;
   private yika = 0;
   private kareNo = 0;
   private atla = false;
-  /** akan damlalar ve izleri */ readonly akan: AkanTer;
-  /** açıkken kart kaynakları; `n` bez sayısı */ b: {
+  /** akan damlalar ve izleri */
+  readonly akan: AkanTer;
+  /** açıkken kart kaynakları; `n` bez sayısı */
+  b: {
     n: number;
     k: Kaynaklar;
     bayt: number;
   } | null = null;
   private readonly U: GPUBuffer;
-  /** ölçü: defterli hat, sayaçlar */ readonly say: GPUBuffer | null;
+  /** ölçü: defterli hat, sayaçlar */
+  readonly say: GPUBuffer | null;
   private constructor(
     private readonly o: Ortam,
     private readonly h: Record<'sayim' | 'topla' | 'birles' | 'adim' | 'iz', Hesap>,
@@ -205,14 +211,16 @@ export class Ter implements Parca {
     // Yükselirken hızlı, 13–22 sn arasında dengeye iner; ısı düşerken yarım saniyede kesilir.
     const inis = ter < this.onceki - 0.02 * dt;
     this.onceki = ter;
-    /* serinliyor: nem işareti 30 sn daha söner; beklenmez, akı kesilir ve yüz kurumaya başlar */ const iner =
+    /* serinliyor: nem işareti 30 sn daha söner; beklenmez, akı kesilir ve yüz kurumaya başlar */
+    const iner =
       ter < 0.2 && nem < this.onNem - 0.002 * dt;
     this.onNem = nem;
     this.soguk = Math.max(0, Math.min(1, this.soguk + (iner || !ist ? dt / 0.8 : -dt / 0.4)));
     this.guc = Math.max(0, Math.min(1, this.guc + (inis ? -dt / 0.6 : dt / 0.8)));
     this.tTer = ter > 0.3 ? this.tTer + dt : Math.max(0, this.tTer - 2 * dt);
     this.tNem = nem > 0.02 ? this.tNem + dt : Math.max(0, this.tNem - 0.2 * dt);
-    /* su özeti 1–3 kare geriden gelir: karede kalan yerin dörtte biri verilir, tavan aşılmaz */ const acik =
+    /* su özeti 1–3 kare geriden gelir: karede kalan yerin dörtte biri verilir, tavan aşılmaz */
+    const acik =
         gercek(o.k.damlaNo),
       su = o.parca('su') as unknown as
         | { su?: { kuru: number; son?: { adet: number; film: number; damla: number } | null } }
@@ -223,13 +231,15 @@ export class Ter implements Parca {
     if (su?.su)
       su.su.kuru = 1 + 13 * this.soguk ** 2; /* serinleyince film ve boncuk 20–25 sn'de kurur */
     {
-      /* bardak çarptı: yüzdeki su bir anda artar (ter saniyede en çok ~100 mm³ verir) */ const s =
+      /* bardak çarptı: yüzdeki su bir anda artar (ter saniyede en çok ~100 mm³ verir) */
+      const s =
         su?.su?.son ? su.su.son.film + su.su.son.damla : 0;
       if (s > this.suOrt + 400) this.yika = 1;
       else this.yika = Math.max(0, this.yika - dt / 1.2);
       this.suOrt += (s - this.suOrt) * (1 - Math.exp(-dt / 0.8));
     }
-    /* akan terin eşiği yaşla iner: 90'da ter payı 0,45 */ const esik =
+    /* akan terin eşiği yaşla iner: 90'da ter payı 0,45 */
+    const esik =
       0.55 * (1 - 0.5 * yum(58, 85, q.yas));
     {
       const h =

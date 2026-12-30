@@ -12,7 +12,8 @@ export const ISI_KAN = {
   oks: 0.95,
   oksPay: 0.6,
 } as const;
-/** `Fizik.isi`: `IsiHal`in kana değen üç payı, 0–1 */ export interface IsiKan {
+/** `Fizik.isi`: `IsiHal`in kana değen üç payı, 0–1 */
+export interface IsiKan {
   al: number;
   sol: number;
   burun: number;
@@ -25,7 +26,8 @@ export const kanKat = (pay: number, eski = 1): number => {
 };
 export const kanPay = (i: IsiKan, r: number, g: number, b: number): number =>
   ISI_KAN.burun * r * i.burun + ISI_KAN.al * b * i.al - ISI_KAN.sol * g * i.sol;
-/** kızaran yerin oksijeni */ export const kanOks = (pay: number, dingin: number): number =>
+/** kızaran yerin oksijeni */
+export const kanOks = (pay: number, dingin: number): number =>
   Math.max(
     dingin,
     dingin + (ISI_KAN.oks - dingin) * Math.max(0, Math.min(1, pay / ISI_KAN.oksPay)),

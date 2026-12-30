@@ -3,7 +3,8 @@ import type { DokunOlay } from '../temper/temper.ts';
 import { kasNo } from '../physics/muscle.ts';
 import { agirlik, karis, SAYI } from './age.ts';
 
-/** 1: çocuk (≤ 14), 0: erişkin (≥ 18). */ export const nazikPay = (yas: number): number => {
+/** 1: çocuk (≤ 14), 0: erişkin (≥ 18). */
+export const nazikPay = (yas: number): number => {
   const t = Math.max(0, Math.min(1, (18 - yas) / 4));
   return t * t * (3 - 2 * t);
 };
@@ -25,7 +26,8 @@ const SUSAN = [
     ['gamze', 0.14],
     ['alin_dis', 0.1],
   ] as const;
-/** Çocuğun dingin yüzü: 58'in durgunluğu küskün okunuyor, ağız köşesi belli belirsiz kalkık durur. */ const DINGIN = 0.24;
+/** Çocuğun dingin yüzü: 58'in durgunluğu küskün okunuyor, ağız köşesi belli belirsiz kalkık durur. */
+const DINGIN = 0.24;
 export class Nazik {
   private gul = 0;
   private t = 0;
@@ -35,13 +37,15 @@ export class Nazik {
     this.pay = nazikPay(yas);
     this.tutus = karis(agirlik(yas), SAYI.tutus);
   }
-  /** Elin çekişinin çarpanı. */ get guc(): number {
+  /** Elin çekişinin çarpanı. */
+  get guc(): number {
     return this.tutus;
   }
   get sessiz(): boolean {
     return this.pay > 0.5;
   }
-  /** Huya giden dokunuşlar: tutma ve basma okşama sayılır. */ olaylar(
+  /** Huya giden dokunuşlar: tutma ve basma okşama sayılır. */
+  olaylar(
     o: DokunOlay[],
     dt: number,
   ): DokunOlay[] {

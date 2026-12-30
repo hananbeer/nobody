@@ -32,10 +32,13 @@ fn kanli(d: Deri, uv: vec2f) -> Deri {
   let k = textureSampleLevel(yuzH, orn, uv, 1, 0.0);
   let b = max(k.r, 0.0);
   let taban = mix(0.5, 0.92, clamp((alanKat(uv) - 1.0) * 3.0, 0.0, 1.0));
-  /* basılan yer solar, çekilen yer solmaz: hedef resimde çekilen yanak kızarır (ton 47 → 42 derece), bizde sararıyordu (44 → 47) */ o.kan *= select(b, mix(b, 1.0, taban), b < 1.0);
-  /* basınç derin damarı boşaltmaz: kan 0 olunca yalnız melanin kalıyor, ten sarı mum gibi duruyordu (yanak a* 3; %30 tabanla 14, dinlenmede 25) */ o.oksijen += k.g - OKS0;
+  /* basılan yer solar, çekilen yer solmaz: hedef resimde çekilen yanak kızarır (ton 47 → 42 derece), bizde sararıyordu (44 → 47) */
+  o.kan *= select(b, mix(b, 1.0, taban), b < 1.0);
+  /* basınç derin damarı boşaltmaz: kan 0 olunca yalnız melanin kalıyor, ten sarı mum gibi duruyordu (yanak a* 3; %30 tabanla 14, dinlenmede 25) */
+  o.oksijen += k.g - OKS0;
   let kat_ = alanKat(uv);
   o.sakal /= clamp(kat_, 1.0, 4.0);
   o.melanin /= clamp(kat_, 0.75, 2.5);
-  /* gerilen deride melanin de alana yayılır: yalnız kan seyrelince çekilen yanak zeytin sarısına dönüyordu (ton 38 → 49 derece) */ return o;
+  /* gerilen deride melanin de alana yayılır: yalnız kan seyrelince çekilen yanak zeytin sarısına dönüyordu (ton 38 → 49 derece) */
+  return o;
 }

@@ -15,7 +15,8 @@ fn cevreYer(uv: vec2f, i: u32) -> vec4f {
   let p = (uv - k.xy) / k.zw * vec2f(48.0, 32.0) - 0.5;
   let c = vec2u(clamp(p, vec2f(0.0), vec2f(46.0, 30.0)));
   let f = p - vec2f(c);
-  /* kutunun dışına doğrusal uzar */ let o = 386u + 1536u * i + 48u * c.y + c.x;
+  /* kutunun dışına doğrusal uzar */
+  let o = 386u + 1536u * i + 48u * c.y + c.x;
   return mix(mix(CI[o], CI[o + 1u], f.x), mix(CI[o + 48u], CI[o + 49u], f.x), f.y);
 }
 /// x: çiziğin gücü (0–1,5); yz: zeminin boyası (ln melanin, ln kan): 16 × 12 göz, yer ızgarasının ardında.
@@ -61,7 +62,8 @@ fn cakil(X: vec3f, e: vec3f, uz: f32, s: f32, p: f32, eg: f32, t: u32) -> f32 {
   }
   let b0 = 1.0 - pow(d1 / max(d2, 1e-6), p);
   let b = b0 * b0 * (1.0 + CE.y) / (b0 + CE.y);
-  /* dibi yuvarlak vadi: V dip, pul pul keskin çizgi gibi duruyordu */ return 1.18 * b * ((0.70 + 0.60 * kar(h1, t ^ 6u).x) * (0.86 + 0.5 * gur3(X / (1.7 * s), t ^ 5u)) + eg * dot(r1, 2.0 * kar(h1, t ^ 8u) - 1.0)) - 0.35 - 0.12 * p - CE.x * exp((d1 - d3) / 0.10) /* üç hücrenin buluştuğu köşe: koyu, kızıl çukur */;
+  /* dibi yuvarlak vadi: V dip, pul pul keskin çizgi gibi duruyordu */
+  return 1.18 * b * ((0.70 + 0.60 * kar(h1, t ^ 6u).x) * (0.86 + 0.5 * gur3(X / (1.7 * s), t ^ 5u)) + eg * dot(r1, 2.0 * kar(h1, t ^ 8u) - 1.0)) - 0.35 - 0.12 * p - CE.x * exp((d1 - d3) / 0.10) /* üç hücrenin buluştuğu köşe: koyu, kızıl çukur */;
 }
 /// ÇİZİK: tümseklerin üstünü kesen kıl gibi oluklar (σ ~0,04 mm, ~0,2 mm arayla). Deri ~1 mm'lik yamalara bölünür; her yamanın kendi yönü (kıvrım yönünden ±15–60°) ve aralığı var, komşu yama sönerek biner: baklavalar yer yer çıkar, yön yerden yere döner. Parıltıyı noktalara bölen budur. 0…1, oluk +.
 fn cizik(X: vec3f, e: vec3f, b: vec3f, s: f32, ar0: f32, t: u32) -> f32 {
@@ -87,7 +89,8 @@ fn cizik(X: vec3f, e: vec3f, b: vec3f, s: f32, ar0: f32, t: u32) -> f32 {
     let g = CB.z * (0.7 + 0.8 * c.z * c.z);
     let boyu = dot(d, cos(a) * e - sin(a) * b);
     let kop = smoothstep(-0.75, 0.35, sin(boyu * (4.5 + 5.0 * c.z) + 6.283 * c.x * 7.0));
-    /* çizik kopuk kopuk */ top += w * c.y * c.y * 1.5 * kop * exp(-0.5 * m * m / (g * g));
+    /* çizik kopuk kopuk */
+    top += w * c.y * c.y * 1.5 * kop * exp(-0.5 * m * m / (g * g));
     pay += w;
   }
   return top / pay;
@@ -96,15 +99,21 @@ const CE = vec4f(0.8, 0.45, 0.75, 1.30);
 /* köşe çukurunun derinliği; vadinin yuvarlaklığı; iki plaka boyu (mm) */
 /// Uzun kıvrımların arasını dolduran doku (mm, ortalaması ~0): plaka + çizik; ikisinin gücü göz göz ayrı ölçülü, yönü ve boyu da hedeften.
 const CA = vec4f(1.40, 0.42, 1.0, 0.25);
-/* plakanın boyu (× ölçülen boy), küçük plakanın boyu (mm), plakanın gücü, çiziğin en küçük açısı */ const CB = vec4f(0.35, 0.070, 0.040, 0.22);
-/* küçük plakanın gücü, çiziğin derinliği (mm), σ'sı (mm), aralığı (mm) */ const CC = vec4f(0.8, 0.60, 1.30, 1.5);
-/* çizik yamasının boyu (mm); yama yama güç: en az, en çok; tepenin düzlüğü */ const CD = vec4f(1.6, 0.0, 0.85, 0.0);
+/* plakanın boyu (× ölçülen boy), küçük plakanın boyu (mm), plakanın gücü, çiziğin en küçük açısı */
+const CB = vec4f(0.35, 0.070, 0.040, 0.22);
+/* küçük plakanın gücü, çiziğin derinliği (mm), σ'sı (mm), aralığı (mm) */
+const CC = vec4f(0.8, 0.60, 1.30, 1.5);
+/* çizik yamasının boyu (mm); yama yama güç: en az, en çok; tepenin düzlüğü */
+const CD = vec4f(1.6, 0.0, 0.85, 0.0);
 /* plakanın eğimi; çiziğin en büyük açısı (z); y, w > 0: iki güç tablodan değil sabit (ölçü karesi) */
 /// KAPAK DERİSİ: göz kapağının kendi dokusu her yerde aynı (önceden: iç üçte bir iri, camsı plakaydı; ortası birden dikey kıvrımdı). Hücre boyu tablodan değil, gerçek mm'den: ~0,3 mm'lik, kapak boyunca yatık hücreler; aralarında kopuk yatay kırışıklar ve onları kesen seyrek dikey çizikler.
 const CKA = vec4f(0.33, 1.5, 0.038, 1.3);
-/* hücrenin boyu (mm), kapak boyunca uzaması, gücü (mm), eğimi */ const CKB = vec4f(0.036, 0.40, 0.024, 0.50);
-/* yatay kırışık: derinlik, aralık; dikey çizik: derinlik, aralık (mm) */ const CKC = 0.75;
-/* ölçülmüş çizgilerin kapakta kalkan payı */ fn cevreKapak(uv: vec2f, i: u32) -> f32 {
+/* hücrenin boyu (mm), kapak boyunca uzaması, gücü (mm), eğimi */
+const CKB = vec4f(0.036, 0.40, 0.024, 0.50);
+/* yatay kırışık: derinlik, aralık; dikey çizik: derinlik, aralık (mm) */
+const CKC = 0.75;
+/* ölçülmüş çizgilerin kapakta kalkan payı */
+fn cevreKapak(uv: vec2f, i: u32) -> f32 {
   let k = CI[384u + i];
   let p = (uv - k.xy) / k.zw * vec2f(48.0, 32.0) - 0.5;
   let c = vec2u(clamp(p, vec2f(0.0), vec2f(46.0, 30.0)));
@@ -131,7 +140,8 @@ fn kapakKir(X: vec3f, e: vec3f, b: vec3f, ar: f32, t: u32) -> f32 {
 fn kapakInce(X: vec3f, Y: vec3f, e: vec3f, b: vec3f, t: u32) -> f32 {
   let ym = 0.45 + 1.0 * smoothstep(-0.35, 0.35, gur3(X / 1.3, t ^ 21u));
   let bo = smoothstep(-0.30, 0.30, gur3(X / 2.7, t ^ 31u));
-  /* hücre yer yer ince, yer yer iri: tek ölçek yılan derisi gibi duruyordu */ return ym * CKA.z * mix(0.85 * cakil(X, e, CKA.y, 0.80 * CKA.x, 0.8, CKA.w, t ^ 201u), 1.10 * cakil(X, e, CKA.y, 1.25 * CKA.x, 0.8, CKA.w, t ^ 207u), bo) + 0.055 * gur3((X + 0.35 * dot(X, b) * b) / 0.95, t ^ 22u) /* ~1 mm'lik yumuşak kabarık: parıltı öbek öbek toplanır */ - CKB.x * (kapakKir(Y, e, b, CKB.y, t ^ 211u) - 0.15) - CKB.z * (kapakKir(Y, b, e, CKB.w, t ^ 223u) - 0.12);
+  /* hücre yer yer ince, yer yer iri: tek ölçek yılan derisi gibi duruyordu */
+  return ym * CKA.z * mix(0.85 * cakil(X, e, CKA.y, 0.80 * CKA.x, 0.8, CKA.w, t ^ 201u), 1.10 * cakil(X, e, CKA.y, 1.25 * CKA.x, 0.8, CKA.w, t ^ 207u), bo) + 0.055 * gur3((X + 0.35 * dot(X, b) * b) / 0.95, t ^ 22u) /* ~1 mm'lik yumuşak kabarık: parıltı öbek öbek toplanır */ - CKB.x * (kapakKir(Y, e, b, CKB.y, t ^ 211u) - 0.15) - CKB.z * (kapakKir(Y, b, e, CKB.w, t ^ 223u) - 0.12);
 }
 /// KAPAK KAROSU (derinin son katmanı): hareketli kapağın derisi gerçek milimetrede, düz. Dört şerit (göz × üst / alt): x −20,48…20,48 mm kapak boyunca, y −1,5…11,3 mm kenardan. Yeri her karede kapaktan ölçülür (cizici/yama.wgsl): kapak açılıp kapanırken hücre uzamaz, katın içine girer.
 @fragment fn kapakH(@builtin(position) q: vec4f) -> @location(0) vec4f {
@@ -161,11 +171,13 @@ fn cevreInce(uv: vec2f) -> f32 {
   let b = normalize(e2 - dot(e2, e) * e + vec3f(0.0, 1e-4, 0.0));
   let uz = clamp(length(g.yz), 1.0, 2.3);
   let kaba = 1.0 - smoothstep(1.35, 2.1, max(length(cevreYer(uv + y, i).xyz - cevreYer(uv - y, i).xyz), length(e2)) / 2.4);
-  /* UV gerildikçe teksel irileşir: ince çizik basamak basamak, tel tel çıkıyordu */ let s = CA.x * P.w;
+  /* UV gerildikçe teksel irileşir: ince çizik basamak basamak, tel tel çıkıyordu */
+  let s = CA.x * P.w;
   let t = u.tohum;
   let X = P.xyz + 0.16 * vec3f(gur(P.yz / 1.1, t ^ 3u).x, gur(P.xz / 1.1, t ^ 4u).x, gur(P.xy / 1.1, t ^ 7u).x);
   let ym = mix(CC.y, CC.z, smoothstep(-0.32, 0.32, gur3(P.xyz / 2.4, t ^ 9u)));
-  /* yama yama: her yerde aynı tane sürüngen derisi gibi duruyordu */ let Y = P.xyz + 0.07 * vec3f(gur(P.yz / 0.55, t ^ 13u).x, gur(P.xz / 0.55, t ^ 14u).x, gur(P.xy / 0.55, t ^ 17u).x);
+  /* yama yama: her yerde aynı tane sürüngen derisi gibi duruyordu */
+  let Y = P.xyz + 0.07 * vec3f(gur(P.yz / 0.55, t ^ 13u).x, gur(P.xz / 0.55, t ^ 14u).x, gur(P.xy / 0.55, t ^ 17u).x);
   var ka = 0.0;
   if (kp > 0.004) {
     let eu = 0.003 * CVE[i];

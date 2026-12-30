@@ -2,21 +2,28 @@
 import type { V3 } from '../../contract/head.ts';
 export const JET = {
   D: 0.045,
-  /** ağız hızı (26.12'ye dek 18: evden bakınca fön "etkisiz" görünüyordu; evdeki makine 20–30 m/sn üfler) */ U0: 29,
+  /** ağız hızı (26.12'ye dek 18: evden bakınca fön "etkisiz" görünüyordu; evdeki makine 20–30 m/sn üfler) */
+  U0: 29,
   cocukU0: 5,
-  /** çocukta en az uzaklık */ cocukUzak: 0.25,
+  /** çocukta en az uzaklık */
+  cocukUzak: 0.25,
   cocukPa: 15,
   RO: 1.2,
-  /** yarı genişliğin uzaklıkla açılması */ AC: 0.17,
+  /** yarı genişliğin uzaklıkla açılması */
+  AC: 0.17,
 } as const;
-/** Ağız hızında durma basıncı, Pa. */ export const TEPE = 0.5 * JET.RO * JET.U0 ** 2;
-/** Eksende hız. */ export const eksen = (U0: number, x: number): number =>
+/** Ağız hızında durma basıncı, Pa. */
+export const TEPE = 0.5 * JET.RO * JET.U0 ** 2;
+/** Eksende hız. */
+export const eksen = (U0: number, x: number): number =>
   x <= 0 ? 0 : U0 * Math.min(1, (6 * JET.D) / x);
-/** Yarı hıza düşülen yarıçap. */ export const yariEn = (x: number): number =>
+/** Yarı hıza düşülen yarıçap. */
+export const yariEn = (x: number): number =>
   Math.max(JET.D / 2, JET.AC * x);
 export const ic = (a: readonly number[], b: readonly number[]): number =>
   a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-/** Noktadaki hız (engelsiz). */ export function jetHiz(
+/** Noktadaki hız (engelsiz). */
+export function jetHiz(
   U0: number,
   agiz: V3,
   yon: V3,
@@ -28,7 +35,8 @@ export const ic = (a: readonly number[], b: readonly number[]): number =>
     b = yariEn(x);
   return eksen(U0, x) * 2 ** (-r2 / b / b);
 }
-/** Duvara vurunca yana yayılan akış (yüzeyde), jet eksenine uzaklıktan. */ export function duvarHiz(
+/** Duvara vurunca yana yayılan akış (yüzeyde), jet eksenine uzaklıktan. */
+export function duvarHiz(
   U0: number,
   agiz: V3,
   yon: V3,

@@ -34,9 +34,11 @@ const SVG = (d: string): string => `<svg viewBox="0 0 20 20" aria-hidden="true">
   GEZDI = 'nobody-gez',
   YAVAS = 'nobody-yavas',
   SURE = 'nobody-sure-2',
-  /** 40 sn'lik açılışların ölçüsü: okunmaz, yalnız "daha önce geldi" der */ SURE_ESKI =
+  /** 40 sn'lik açılışların ölçüsü: okunmaz, yalnız "daha önce geldi" der */
+  SURE_ESKI =
     'nobody-sure',
-  /** depoda yoksa yazar; önceden varsa doğru */ gordu = (ad: string): boolean => {
+  /** depoda yoksa yazar; önceden varsa doğru */
+  gordu = (ad: string): boolean => {
     try {
       if (localStorage.getItem(ad)) return true;
       localStorage.setItem(ad, '1');
@@ -54,10 +56,12 @@ export class Arayuz {
     private readonly d: Dil,
     private readonly telefon: boolean,
     ses: (acik: boolean) => void,
-    /** `?kayit=1` */ private readonly kayit = false,
+    /** `?kayit=1` */
+    private readonly kayit = false,
   ) {
     this.kok.classList.toggle('kayit', kayit);
-    /* telefonda okunur boy: kayit.css */ if (kayit)
+    /* telefonda okunur boy: kayit.css */
+    if (kayit)
       addEventListener('keydown', (e) => {
         if (e.key.toLowerCase() === 'h' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat)
           this.kok.classList.toggle('gizli');
@@ -119,7 +123,8 @@ export class Arayuz {
   private yukSon = 0;
   private kareSon = 0;
   private yukRaf = 0;
-  /** ekrandaki pay, 0–1: gerçeğe koşar, geri gitmez */ private gor = 0;
+  /** ekrandaki pay, 0–1: gerçeğe koşar, geri gitmez */
+  private gor = 0;
   private akar = false;
   private sira: BekleSira | null = null;
   private sozAd: BekleSoz | null = null;
@@ -127,10 +132,12 @@ export class Arayuz {
   private get sozEl(): HTMLElement | null {
     return document.getElementById('soz');
   }
-  /** İlerleme (0–1), saniyede en çok dört kez: sahnedeki lamba onunla yürür. */ payHaber:
+  /** İlerleme (0–1), saniyede en çok dört kez: sahnedeki lamba onunla yürür. */
+  payHaber:
     ((pay: number) => void) | null = null;
   private payT = 0;
-  /** Betik başladı. `gecen`: çizelgenin saati, sn. */ yukBasla(gecen: number, ilk?: number): void {
+  /** Betik başladı. `gecen`: çizelgenin saati, sn. */
+  yukBasla(gecen: number, ilk?: number): void {
     if (this.yuk || document.getElementById('yok')) return;
     try {
       this.geldi = !!(localStorage.getItem(SURE) ?? localStorage.getItem(SURE_ESKI));
@@ -156,11 +163,13 @@ export class Arayuz {
       return {};
     }
   }
-  /** Hesaplar depodan geliyor: sonraki ziyaretin çizelgesi. */ yukSicak(): void {
+  /** Hesaplar depodan geliyor: sonraki ziyaretin çizelgesi. */
+  yukSicak(): void {
     this.geldi = true;
     const o = this.yuk;
     if (!o) return;
-    /* bu ziyaretin ölçüsü yoksa çizelge ilk ziyaretin yavaşlığıyla uzar; tavan: orada uyuyan sekme ölçüyü şişirmiş olabilir */ const s =
+    /* bu ziyaretin ölçüsü yoksa çizelge ilk ziyaretin yavaşlığıyla uzar; tavan: orada uyuyan sekme ölçüyü şişirmiş olabilir */
+    const s =
         this.sureler(true),
       k = Math.min(3, Math.max(1, (this.sureler(false).alet ?? 0) / ISLER.alet[0])),
       y = (this.yuk = new Yukleme(
@@ -175,7 +184,8 @@ export class Arayuz {
     y.pay = Math.max(o.pay, Math.min(y.pay, o.pay + 0.05));
     for (const k of Object.keys(o.biten) as Is[]) y.biten[k] = o.biten[k];
   }
-  /** Usul açılış (usul.ts): zayıf kart, pil, az bellek. Çizelge uzar ki sayı ışıktan önce %95'te beklemesin. */ yukUzat(
+  /** Usul açılış (usul.ts): zayıf kart, pil, az bellek. Çizelge uzar ki sayı ışıktan önce %95'te beklemesin. */
+  yukUzat(
     seviye: number,
     hafif: boolean,
   ): void {
@@ -185,7 +195,8 @@ export class Arayuz {
     this.yukYuru();
     this.yuk?.bitti(k);
   }
-  /** Kareler akıyor: sayı belirir, topuz gerçek yerine koşar, sözler başlar. */ yukAkiyor(): void {
+  /** Kareler akıyor: sayı belirir, topuz gerçek yerine koşar, sözler başlar. */
+  yukAkiyor(): void {
     const y = this.yuk;
     if (!y || this.akar) return;
     this.yukYuru();
@@ -204,12 +215,14 @@ export class Arayuz {
       L.push('sonra');
     this.sira = new BekleSira(L, Math.max(0, AD_SN - y.t));
   }
-  /** Bütün işler bitti, yalnız perde arkasındaki deneme kareleri kaldı. */ yukTopla(): void {
+  /** Bütün işler bitti, yalnız perde arkasındaki deneme kareleri kaldı. */
+  yukTopla(): void {
     this.yukYuru();
     if (this.yuk) this.yuk.pay = 0.99;
     this.sira?.topla();
   }
-  /** Sekme arkadayken kare gelmez: süre yine sayılır. */ private yukYuru(): void {
+  /** Sekme arkadayken kare gelmez: süre yine sayılır. */
+  private yukYuru(): void {
     const t = performance.now();
     this.yuk?.adim((t - this.yukSon) / 1000);
     this.yukSon = t;
@@ -245,7 +258,8 @@ export class Arayuz {
     setTimeout(() => {
       if (this.yuk && this.sozAd === soz) {
         e.classList.remove('ad');
-        /* çizgi yazı gider */ e.textContent = s[soz];
+        /* çizgi yazı gider */
+        e.textContent = s[soz];
         e.classList.add('var');
       }
     }, 170);
@@ -289,7 +303,8 @@ export class Arayuz {
   private secilen: number | null = null;
   private pay = 0;
   private aralik: [number, number] = [58, 58];
-  /** Aydınlık çizgi: [soldan, sağdan] kesilen pay. */ private cizgi(
+  /** Aydınlık çizgi: [soldan, sağdan] kesilen pay. */
+  private cizgi(
     sol: number,
     sag: number,
   ): void {
@@ -297,18 +312,21 @@ export class Arayuz {
     if (c)
       c.style.clipPath = `inset(-1px ${(100 * sag).toFixed(2)}% -1px ${(100 * sol).toFixed(2)}%)`;
   }
-  /** Seçilen yaş daha hazır değilse söz durur. */ private yasSoz(): void {
+  /** Seçilen yaş daha hazır değilse söz durur. */
+  private yasSoz(): void {
     const y = this.secilen ?? 58;
     this.yasEl?.classList.toggle('secildi', y < this.aralik[0] || y > this.aralik[1]);
   }
-  /** Biten hazırlık adımlarının payı (0–1): çizgi 58'den iki yana o kadar aydınlanır. */ yasAdim(
+  /** Biten hazırlık adımlarının payı (0–1): çizgi 58'den iki yana o kadar aydınlanır. */
+  yasAdim(
     pay: number,
   ): void {
     this.pay = pay;
     const o = (ADAM_YAS - EN_AZ) / (EN_COK - EN_AZ);
     if (this.aralik[0] === 58) this.cizgi(o * (1 - pay), (1 - o) * (1 - pay));
   }
-  /** Yüzün yürüyebildiği yaşlar: aydınlık çizgi o aralıktır. */ yasAralik(
+  /** Yüzün yürüyebildiği yaşlar: aydınlık çizgi o aralıktır. */
+  yasAralik(
     alt: number,
     ust: number,
   ): void {
@@ -316,16 +334,20 @@ export class Arayuz {
     this.cizgi((alt - EN_AZ) / (EN_COK - EN_AZ), (EN_COK - ust) / (EN_COK - EN_AZ));
     this.yasEl?.classList.toggle('kismi', alt > EN_AZ || ust < EN_COK);
     if (alt <= EN_AZ && ust >= EN_COK) this.yasEl?.removeAttribute('aria-describedby');
-    /* bütün yaşlar geldi: "hazırlanıyor" okunmaz */ this.yasSoz();
+    /* bütün yaşlar geldi: "hazırlanıyor" okunmaz */
+    this.yasSoz();
   }
-  /** İlk yaşlar hazır: kaydırıcı açılır, beklerken seçilen yaş yola çıkar. */ yas(
+  /** İlk yaşlar hazır: kaydırıcı açılır, beklerken seçilen yaş yola çıkar. */
+  yas(
     ilk: number | undefined,
     degisti: (yas: number) => void,
   ): void {
     this.yasDegisti = degisti;
     if (!this.yasEl && this.aralik[0] > EN_AZ) this.yasBekle(ilk);
-    /* çocuk yaşları açılamadı: kaydırıcı eksik aralığını göstersin */ if (!this.yasEl) {
-      /* açılışta hepsi hazır */ if (document.getElementById('yok')) return;
+    /* çocuk yaşları açılamadı: kaydırıcı eksik aralığını göstersin */
+    if (!this.yasEl) {
+      /* açılışta hepsi hazır */
+      if (document.getElementById('yok')) return;
       const k = this.kaydiriciKur(ilk);
       this.aralik = [EN_AZ, EN_COK];
       this.yasEl = document.getElementById('yas');
@@ -340,13 +362,15 @@ export class Arayuz {
     e.removeAttribute('aria-busy');
     if (this.secilen !== null) degisti(this.secilen);
   }
-  /** Yaşlar açılamadı: bekleyen kaydırıcı kalkar, yüz 58 kalır. */ yasOlmadi(): void {
+  /** Yaşlar açılamadı: bekleyen kaydırıcı kalkar, yüz 58 kalır. */
+  yasOlmadi(): void {
     this.kaydirici?.kaldir();
   }
   siluet(): void {
     this.tuval.classList.add('acik');
   }
-  /** İlk sözü daha önce okudu. */ get okudu(): boolean {
+  /** İlk sözü daha önce okudu. */
+  get okudu(): boolean {
     try {
       return !!localStorage.getItem(GORDU);
     } catch {
@@ -367,15 +391,18 @@ export class Arayuz {
     const p = (this.ipucuEl = el('p', { id: 'ipucu', role: 'status' }, this.kok));
     void p.offsetWidth;
     p.textContent = soz;
-    /* ekran okuyucu sonradan değişen metni okur */ p.classList.add('acik');
-    /* süre, söz gerçekten çizilince başlar: açılışta takılan makinede yarısı görünmeden bitiyordu */ requestAnimationFrame(
+    /* ekran okuyucu sonradan değişen metni okur */
+    p.classList.add('acik');
+    /* süre, söz gerçekten çizilince başlar: açılışta takılan makinede yarısı görünmeden bitiyordu */
+    requestAnimationFrame(
       () =>
         requestAnimationFrame(() => {
           if (this.ipucuEl === p) this.zaman = setTimeout(() => this.ipucuKapat(), ms);
         }),
     );
   }
-  /** Yüzde gezme: 'bekler' ilk yaklaşmada (öbür ipucu ekrandaysa o gidince), 'acik' ekranda, 'bitti' söylendi ya da zaten gezildi. */ private gez:
+  /** Yüzde gezme: 'bekler' ilk yaklaşmada (öbür ipucu ekrandaysa o gidince), 'acik' ekranda, 'bitti' söylendi ya da zaten gezildi. */
+  private gez:
     'yok' | 'bekler' | 'acik' | 'bitti' = 'yok';
   yakinda(): void {
     if (this.gez === 'bitti' || this.gez === 'acik' || document.getElementById('yok')) return;
@@ -389,7 +416,8 @@ export class Arayuz {
     this.gez = 'acik';
     this.soyle(SOZ[this.d][this.telefon ? 'gezDokun' : 'gez'], 4500);
   }
-  /** Ziyaretçi yolunu buldu: ipucu gereksiz. */ gezdi(): void {
+  /** Ziyaretçi yolunu buldu: ipucu gereksiz. */
+  gezdi(): void {
     const a = this.gez === 'acik';
     this.gez = 'bitti';
     gordu(GEZDI);
@@ -411,7 +439,8 @@ export class Arayuz {
       if (this.gez === 'bekler') this.yakinda();
     }, 300);
   }
-  /** Altta tek söz yeri var. Aletin sözü (ziyaretçi az önce ona bastı) öne geçer: buradaki çekilir, yarıda kalan gezme sözü ve yavaş kart sözü onun ardından gelir. Dönen: eskisi silinene dek süre, ms. */ private aletin = false;
+  /** Altta tek söz yeri var. Aletin sözü (ziyaretçi az önce ona bastı) öne geçer: buradaki çekilir, yarıda kalan gezme sözü ve yavaş kart sözü onun ardından gelir. Dönen: eskisi silinene dek süre, ms. */
+  private aletin = false;
   private gezYarim = false;
   private yavasBekler = false;
   aletSozu(acik: boolean): number {
@@ -466,14 +495,16 @@ export class Arayuz {
       el: this.kayit ? 'grabbing' : 'none',
     }[d];
   }
-  /** `dugme`: verilmezse yalnız söz (ve film). */ acilmadi(
+  /** `dugme`: verilmezse yalnız söz (ve film). */
+  acilmadi(
     neden: Neden,
     dugme?: { soz: 'yeniden' | 'hafifDene'; bas(): void },
   ): void {
     if (document.getElementById('yok')) return;
     cancelAnimationFrame(this.yukRaf);
     this.yuk = null;
-    /* yükleme çizgisi hatanın altında yürümesin */ this.sozEl?.remove();
+    /* yükleme çizgisi hatanın altında yürümesin */
+    this.sozEl?.remove();
     document.getElementById('on')?.remove();
     this.ipucuKapat();
     this.tuval.classList.remove('acik');
@@ -485,7 +516,8 @@ export class Arayuz {
     const s = SOZ[this.d],
       y = el('div', { id: 'yok', role: 'alert' }, this.kok);
     const film = document.querySelector<HTMLMetaElement>('meta[name="nobody-film"]')?.content;
-    /* yayın sayfası verir: kart yoksa kuru yazı yerine filmi */ if (film) {
+    /* yayın sayfası verir: kart yoksa kuru yazı yerine filmi */
+    if (film) {
       y.classList.add('filmli');
       const v = document.createElement('video');
       Object.assign(v, {

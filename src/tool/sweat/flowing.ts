@@ -9,15 +9,18 @@ import { PN, type TerHarita } from './list.ts';
 export const AKAN_ENCOK = 1024;
 const IRI = 5e-5,
   ADIM = 0.5;
-/** ter eşiği aşılınca ilk damlaya dek, sn: sıcağın ~5. saniyesi */ const ILK = 2;
+/** ter eşiği aşılınca ilk damlaya dek, sn: sıcağın ~5. saniyesi */
+const ILK = 2;
 const kis = (x: number, a = 0, b = 1): number => Math.max(a, Math.min(b, x));
 /** Yüz uzayında durak noktaları, mm (x: adamın solu). `kas`: ter kaşta toplanır. Sıra: kameranın gördüğü yan önce. */
 const YOLLAR: readonly {
   ad: string;
   p: readonly (readonly [number, number, number])[];
   kas?: number;
-  /** ilk nokta saç çizgisine çekilir */ sac?: boolean;
-  /** yalnız derin olukta (75 yaş üstü): dudağa inen oluğun içinden akar */ oluk?: boolean;
+  /** ilk nokta saç çizgisine çekilir */
+  sac?: boolean;
+  /** yalnız derin olukta (75 yaş üstü): dudağa inen oluğun içinden akar */
+  oluk?: boolean;
 }[] = [
   {
     ad: 'alnın yanı',
@@ -152,11 +155,15 @@ const dalga = (x: number, z: number): number => {
 export interface Yol {
   ad: string;
   oluk: boolean;
-  /** 0,5 mm arayla UV */ uv: Float32Array;
+  /** 0,5 mm arayla UV */
+  uv: Float32Array;
   boy: number;
-  /** durduğu yerler: [mm, sn] */ dur: [number, number][];
-  /** değdiği gözler: göz, örnek no, yer kodu, yön kodu */ goz: Uint32Array;
-  /** her örneğin tazeliği 0–1 ve ömrü, sn */ taze: Float32Array;
+  /** durduğu yerler: [mm, sn] */
+  dur: [number, number][];
+  /** değdiği gözler: göz, örnek no, yer kodu, yön kodu */
+  goz: Uint32Array;
+  /** her örneğin tazeliği 0–1 ve ömrü, sn */
+  taze: Float32Array;
   omur: Float32Array;
 }
 
@@ -195,7 +202,8 @@ export function yollariKur(K: Kafa, H: TerHarita): Yol[] {
     }
     return [((k % PN) + 0.5) / PN, (Math.floor(k / PN) + 0.5) / PN];
   };
-  /** Alında, ilk noktanın üstünde, saçlı deriye varmadan en yüksek yer. */ const alin =
+  /** Alında, ilk noktanın üstünde, saçlı deriye varmadan en yüksek yer. */
+  const alin =
       BOLGELER.indexOf('alin'),
     kafa = BOLGELER.indexOf('kafaderisi'),
     cizgi = (w: readonly number[]): readonly number[] => {
@@ -320,7 +328,8 @@ interface Damla {
   V: number;
   bekle: number;
   dur: number;
-  /** doğalı, sn */ t: number;
+  /** doğalı, sn */
+  t: number;
   bitti: number;
 }
 /** İşlemcide yürüyen damlalar (en çok 6) ve izler. */
@@ -330,11 +339,14 @@ export class AkanTer {
   private no = 0;
   private say = 0;
   private acik = new Set<Yol>();
-  /** gözün listedeki yeri */ private readonly sira = new Uint16Array(PN * PN);
-  /** önceki karede başların gözleri */ private readonly basta: number[] = [];
+  /** gözün listedeki yeri */
+  private readonly sira = new Uint16Array(PN * PN);
+  /** önceki karede başların gözleri */
+  private readonly basta: number[] = [];
   readonly liste = new Uint32Array(2 * AKAN_ENCOK);
   readonly yol: Yol[];
-  /** 75 yaşa dek; üstü: oluktan akan öne geçer */ private readonly genc: Yol[];
+  /** 75 yaşa dek; üstü: oluktan akan öne geçer */
+  private readonly genc: Yol[];
   private readonly yasli: Yol[];
   constructor(yol: Yol[]) {
     this.yol = yol;
@@ -349,7 +361,8 @@ export class AkanTer {
     this.no = 0;
     for (const y of this.yol) y.taze.fill(0);
   }
-  /** Şimdi başlat (sınama). */ simdi(): void {
+  /** Şimdi başlat (sınama). */
+  simdi(): void {
     this.bek = 0;
   }
   /** `ter`: terliyor (erişkin, akı açık). `solma`: izin solma katı. `yasli`: oluklu yol, seyrek ve ağır. `yika`: yüze su çarptı; damla ve iz 0,3 sn'de suya karışır, 5 sn yenisi çıkmaz. Dönüş: karta yazılacak göz sayısı. */
@@ -365,7 +378,8 @@ export class AkanTer {
         let y = Y[this.no++ % Y.length];
         for (let k = 1; k < Y.length && this.d.some((q) => q.yol === y); k++)
           y = Y[this.no++ % Y.length];
-        /* sıradaki yol doluysa boş olana */ if (!this.d.some((q) => q.yol === y))
+        /* sıradaki yol doluysa boş olana */
+        if (!this.d.some((q) => q.yol === y))
           this.d.push({ yol: y, s: 0, v: 0, V: 0.12, bekle: 1.1, dur: 0, t: 0, bitti: 0 });
         this.bek = (yasli ? 1.5 : 1) * (2.5 + 1.5 * rast(this.say++, 5));
       }
@@ -450,7 +464,8 @@ export class AkanTer {
         (yerKod(x, y) | (Math.min(65535, Math.round(q.V / IRI)) << 12) | (14 << 28)) >>> 0,
       );
     }
-    /* göz başına tek yazma: kart listeyi koşut işler, aynı göze iki yazmanın hangisi kalır belli değildir (baş kendi izine yenilip titreyebilirdi) */ let n = 1;
+    /* göz başına tek yazma: kart listeyi koşut işler, aynı göze iki yazmanın hangisi kalır belli değildir (baş kendi izine yenilip titreyebilirdi) */
+    let n = 1;
     const Z = this.sira;
     for (const B of [sil, iz, bas])
       for (let k = 0; k < B.length; k += 2) {

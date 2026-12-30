@@ -3,13 +3,18 @@ import type { Gpu } from '../shared/gpu.ts';
 import { Cizim, type CizimAyar, type Kaynaklar, SAAT } from './pipe.ts';
 import { BANT_YER, type Parcalar } from './split.ts';
 
-/** Ara dokuların bellek payı, MB: ekran ona sığan yatay bantlara bölünür (dört parçada 96 bayt / piksel: 1440p'de bütün ekran 354 MB). */ export const BANT_MB = 64;
+/** Ara dokuların bellek payı, MB: ekran ona sığan yatay bantlara bölünür (dört parçada 96 bayt / piksel: 1440p'de bütün ekran 354 MB). */
+export const BANT_MB = 64;
 export interface ParcaAyar {
-  /** 0: bant yok, ara dokular ekran boyunda */ mb?: number;
-  /** sınama: bant kayık görüş alanıyla değil, ışın yerden (taşan görüş alanı vermeyen tarayıcının yolu) */ yerden?: boolean;
-  /** ölçü: parça parça süre */ bitti?: (i: number) => void;
+  /** 0: bant yok, ara dokular ekran boyunda */
+  mb?: number;
+  /** sınama: bant kayık görüş alanıyla değil, ışın yerden (taşan görüş alanı vermeyen tarayıcının yolu) */
+  yerden?: boolean;
+  /** ölçü: parça parça süre */
+  bitti?: (i: number) => void;
 }
-/** Görüş alanı hedefin dışına taşabilir mi (yeni kural; eski tarayıcı denetimde reddeder): bant, bütün ekranın görüş alanı kaydırılarak çizilir. */ const kayarMi =
+/** Görüş alanı hedefin dışına taşabilir mi (yeni kural; eski tarayıcı denetimde reddeder): bant, bütün ekranın görüş alanı kaydırılarak çizilir. */
+const kayarMi =
   async (g: Gpu): Promise<boolean> => {
     g.d.pushErrorScope('validation');
     try {
@@ -47,7 +52,8 @@ export async function deriParcali(
       ),
     ),
   ]);
-  /* okuyanı kalmayan ara doku sonraki geçişin hedefi olur (dört parçada dokuz ad, altı doku) */ const yuva =
+  /* okuyanı kalmayan ara doku sonraki geçişin hedefi olur (dört parçada dokuz ad, altı doku) */
+  const yuva =
       new Map<string, number>(),
     okur: number[] = [];
   P.hedef.forEach((L, i) =>

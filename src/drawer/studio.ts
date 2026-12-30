@@ -18,7 +18,8 @@ export interface Isik {
   L: V3;
   gorunum: [number, number];
   karo: number;
-  /** siper: lambadan bakınca HEDEF'ten bu kadar öne (m) ışık geçer (golge.wgsl) */ siper?: number;
+  /** siper: lambadan bakınca HEDEF'ten bu kadar öne (m) ışık geçer (golge.wgsl) */
+  siper?: number;
 }
 export const HEDEF: V3 = [0, -0.01, 0.05];
 /** yan: derece, + izleyicinin sağı; 0 kameradan, 180 arkadan. */
@@ -56,22 +57,31 @@ export interface Oran {
   ana: number;
   dolgu: number;
   kenar: number;
-  /** ana ışığın yan açısı (derece; − izleyicinin solu) */ yan?: number;
-  /** ana ışığın yüksekliği (derece), eni ve boyu (m) */ yukari?: number;
+  /** ana ışığın yan açısı (derece; − izleyicinin solu) */
+  yan?: number;
+  /** ana ışığın yüksekliği (derece), eni ve boyu (m) */
+  yukari?: number;
   boy?: [number, number];
-  /** kamera yana dönünce ana lambanın dönme payı */ don?: number;
-  /** kenar lambası: yan, yukarı (derece), en, boy (m) */ kenarYer?: [
+  /** kamera yana dönünce ana lambanın dönme payı */
+  don?: number;
+  /** kenar lambası: yan, yukarı (derece), en, boy (m) */
+  kenarYer?: [
     number,
     number,
     number,
     number,
   ];
   kenarDon?: number;
-  /** kamera solda 60°'yi geçince kenar lambası derece başına bu kadar fazla döner: yoksa −90°'de burun, göz altının ışığını kesiyor */ kenarSol?: number;
-  /** kenar lambasının siperi (m; Isik.siper) */ siper?: number;
-  /** kamera sola (yan < 0) gidince siper derece başına bu kadar açılır (m): o yandan burun sırtı kenar ışığını ister */ siperAc?: number;
-  /** kamera sağa (yan > 0) dönünce kenar lambasının 30°'de tamamlanan geri kalması (derece) */ kenarGeri?: number;
-  /** yan lamba: en, boy (m) */ dolguBoy?: [number, number];
+  /** kamera solda 60°'yi geçince kenar lambası derece başına bu kadar fazla döner: yoksa −90°'de burun, göz altının ışığını kesiyor */
+  kenarSol?: number;
+  /** kenar lambasının siperi (m; Isik.siper) */
+  siper?: number;
+  /** kamera sola (yan < 0) gidince siper derece başına bu kadar açılır (m): o yandan burun sırtı kenar ışığını ister */
+  siperAc?: number;
+  /** kamera sağa (yan > 0) dönünce kenar lambasının 30°'de tamamlanan geri kalması (derece) */
+  kenarGeri?: number;
+  /** yan lamba: en, boy (m) */
+  dolguBoy?: [number, number];
 }
 /**
  * Varsayılan stüdyo, hedef adamın kil portrelerinden ÖLÇÜLDÜ: on resmin her noktasında 400 yönün gölgeli aktarımı + bir sekme,
@@ -170,9 +180,12 @@ export const kameraYani = (k: Kamera): [number, number] => {
 export interface Kamera {
   goz: V3;
   hedef: V3;
-  /** hedef düzleminde görülen yükseklik, m */ yukseklik: number;
-  /** odak düzlemi: kameradan uzaklık, m */ odak: number;
-  /** diyafram yarıçapı, m */ diyafram: number;
+  /** hedef düzleminde görülen yükseklik, m */
+  yukseklik: number;
+  /** odak düzlemi: kameradan uzaklık, m */
+  odak: number;
+  /** diyafram yarıçapı, m */
+  diyafram: number;
 }
 /** 85 mm, f/5 (24.12, 128 kareyle: portrelerin kulak kenarı f/5–5,8, saçın ince bandı f/4 ister; f/4 seçimi 20 karelik benekli görüntüdendi), 1,5 m; netlik yakın gözde. `yan`: bakış yatay dönüşü (derece). */
 export function kamera({

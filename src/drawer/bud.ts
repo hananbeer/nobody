@@ -6,7 +6,8 @@ const IM =
   /\/\/[^\n]*|\/\*[\s\S]*?\*\/|[A-Za-z_]\w*|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?[iufh]?|&&|\|\||[<>=!]=|->|[^\s\w]/g;
 interface Im {
   s: string;
-  /** metindeki yeri */ b: number;
+  /** metindeki yeri */
+  b: number;
 }
 /** Küçük ifade çözücü: tanımadığı her şey `undefined`. `L[i0..i1)`. */
 function coz(L: Im[], i0: number, i1: number, bak: (ad: string) => Deger): Deger {
@@ -190,7 +191,8 @@ export function buda(kod: string, sabit: Record<string, number | boolean>): stri
           // zincir: if … else if … else …
           const p = k + 1;
           if (L[p].s !== '(') {
-            /* parantezsiz koşul: dokunma */ const g = bul(p, '{');
+            /* parantezsiz koşul: dokunma */
+            const g = bul(p, '{');
             gez(g + 1, es[g], S);
             k = es[g] + 1;
             bitti = false;
@@ -229,7 +231,8 @@ export function buda(kod: string, sabit: Record<string, number | boolean>): stri
                   k = son;
                   break;
                 }
-                /* gövde gider, `else`in ardı onun yerine geçer */ at.push([L[k].b, L[son + 1].b]);
+                /* gövde gider, `else`in ardı onun yerine geçer */
+                at.push([L[k].b, L[son + 1].b]);
                 if (L[son + 1].s === 'if') {
                   k = son + 1;
                   continue;

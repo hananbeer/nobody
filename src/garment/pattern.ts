@@ -9,7 +9,8 @@ export const A = 160,
   R = 37,
   N = A * R,
   UC = 270;
-/** ince ızgara: sütun başına 4 */ export const INCE = 4;
+/** ince ızgara: sütun başına 4 */
+export const INCE = 4;
 export type V2 = [number, number];
 export type V3 = [number, number, number];
 /** Örgü karosu (orgu.wgsl): sütun (may) eni, sıra boyu, iplik yarıçapı mm; ribana: yan yana düz / ters sütun; kat: bükülü tel sayısı. */
@@ -19,17 +20,20 @@ export interface Orgu {
   ip: number;
   ribana: number;
   kat: number;
-  /** iplikteki tel oynaması ve kabarıklık */ tuylu: number;
+  /** iplikteki tel oynaması ve kabarıklık */
+  tuylu: number;
 }
 export interface Kumas {
   ad: string;
   tohum: number;
   yaka: {
-    /** omuz ucundan ortaya */ yari: number;
+    /** omuz ucundan ortaya */
+    yari: number;
     on: number;
     arka: number;
     bant: number;
-    /** yaka kenarının boyu / dikişin boyu: sağ, sol, ön, arka */ boy: [
+    /** yaka kenarının boyu / dikişin boyu: sağ, sol, ön, arka */
+    boy: [
       number,
       number,
       number,
@@ -37,31 +41,42 @@ export interface Kumas {
     ];
     kalin: number;
     sert: number;
-    /** verilirse yaka kenarı bu kadar harmoniğe iner: dalgasız halka (dik.ts) */ duz?: number;
+    /** verilirse yaka kenarı bu kadar harmoniğe iner: dalgasız halka (dik.ts) */
+    duz?: number;
   };
-  /** Kumaşın kalınlığı mm, eğilme payı, dökülmeden önceki kayma ve buruşma (mm) */ kalin: number;
+  /** Kumaşın kalınlığı mm, eğilme payı, dökülmeden önceki kayma ve buruşma (mm) */
+  kalin: number;
   sert: number;
   kay: V3;
-  /** gövdeye göre dönük duruş, derece */ don: number;
+  /** gövdeye göre dönük duruş, derece */
+  don: number;
   burus: number;
   omuzEgim: number;
-  /** giyilmekten bölge bölge esneme: ene, boya, dikişte büzgü (pay) */ esne: V3;
+  /** giyilmekten bölge bölge esneme: ene, boya, dikişte büzgü (pay) */
+  esne: V3;
   govde: Orgu;
   ribana: Orgu;
-  /** Doğrusal yansıtma; solma: aşınan yerin çarpanı; benek: iplik renginin oynaması */ renk: V3;
+  /** Doğrusal yansıtma; solma: aşınan yerin çarpanı; benek: iplik renginin oynaması */
+  renk: V3;
   solma: number;
-  /** ince buruşuğun payı (1) */ kiris?: number;
+  /** ince buruşuğun payı (1) */
+  kiris?: number;
   benek: number;
-  /** kırçılın gücü ve dikişte toplanan katların derinliği (yalnız görünüş; verilmezse yok) */ kircil?: number;
+  /** kırçılın gücü ve dikişte toplanan katların derinliği (yalnız görünüş; verilmezse yok) */
+  kircil?: number;
   kat?: number;
-  /** Hav: mm² başına tel, boy mm, çap µm */ hav: {
+  /** Hav: mm² başına tel, boy mm, çap µm */
+  hav: {
     sik: number;
     boy: number;
     cap: number;
-    /** boyanmamış açık lif payı */ ak: number;
+    /** boyanmamış açık lif payı */
+    ak: number;
   };
-  /** boncuk / cm² */ boncuk: number;
-  /** çift iğne dikiş: yaka dikişinden uzaklıklar (mm); boşsa yok */ igne: number[];
+  /** boncuk / cm² */
+  boncuk: number;
+  /** çift iğne dikiş: yaka dikişinden uzaklıklar (mm); boşsa yok */
+  igne: number[];
   iplik: V3;
 }
 /** TEK TİŞÖRT, her yaşta (24.12: kaydırırken rengi ve yakası değişmesin): siyah, az giyilmiş, yakası dar ve düz bir halka. */
@@ -140,19 +155,24 @@ export const uzak = (j: number): number => {
   return UC * (0.4 * x + 0.6 * x * x);
 };
 export interface Kalip {
-  /** Parça köşesi, düz kumaşta mm: [ön / arka][sütun (0..A), satır (YK..R−1)] → x sağa (izleyicinin), y aşağı; köken HPS çizgisinin ortası. */ yer(
+  /** Parça köşesi, düz kumaşta mm: [ön / arka][sütun (0..A), satır (YK..R−1)] → x sağa (izleyicinin), y aşağı; köken HPS çizgisinin ortası. */
+  yer(
     i: number,
     j: number,
     on: boolean,
   ): V2;
-  /** Yaka dikişi boyunca yol (mm), sütun 0..A */ yol: Float32Array;
-  /** satır j'de sütun aralığı i'nin boyu (yaka) */ yakaBoy(i: number, j: number): number;
-  /** Izgaranın her `st`inci köşesindeki kısıtlar (1, 2, 4); `esne`: giyilme esnemesinin payı. */ kisit(
+  /** Yaka dikişi boyunca yol (mm), sütun 0..A */
+  yol: Float32Array;
+  /** satır j'de sütun aralığı i'nin boyu (yaka) */
+  yakaBoy(i: number, j: number): number;
+  /** Izgaranın her `st`inci köşesindeki kısıtlar (1, 2, 4); `esne`: giyilme esnemesinin payı. */
+  kisit(
     st: number,
     esne?: number,
   ): Kisit;
 }
-/** Çiftler, düz boy, sertlik (çekme, basma). */ export interface Kisit {
+/** Çiftler, düz boy, sertlik (çekme, basma). */
+export interface Kisit {
   ij: Uint16Array;
   boy: Float32Array;
   k: Float32Array;
@@ -160,7 +180,8 @@ export interface Kalip {
 }
 export function kalipKur(
   K: Kumas,
-  /** satırın dikişten uzaklığı (çocuğunki ayrı) */ uz_: (j: number) => number = uzak,
+  /** satırın dikişten uzaklığı (çocuğunki ayrı) */
+  uz_: (j: number) => number = uzak,
 ): Kalip {
   const { yari, on, arka, bant, boy } = K.yaka,
     eg = (K.omuzEgim * Math.PI) / 180,

@@ -19,12 +19,14 @@ const SIFIR: [V3, V3] = [
   [0, 0, 0],
   [0, 0, 0],
 ];
-/** Hız (rad/sn): bırakınca 0,2 sn'de oturur. */ const YAY = 26;
+/** Hız (rad/sn): bırakınca 0,2 sn'de oturur. */
+const YAY = 26;
 export class YasCanli {
   yas = ADAM_YAS;
   private hedef = ADAM_YAS;
   private hiz = 0;
-  /** Göz küresi merkezlerinin kayması, m. */ gozKay: [V3, V3] = SIFIR;
+  /** Göz küresi merkezlerinin kayması, m. */
+  gozKay: [V3, V3] = SIFIR;
   readonly nazik = new Nazik();
   private constructor(
     private readonly h: YasHazir,
@@ -73,13 +75,15 @@ export class YasCanli {
     return true;
   }
   private kopruKare = 0;
-  /** Gölgenin köprü payı eskidi mi: yürürken altı karede bir, durunca son bir kez. */ kopru(): boolean {
+  /** Gölgenin köprü payı eskidi mi: yürürken altı karede bir, durunca son bir kez. */
+  kopru(): boolean {
     return this.kopruKare > 0 && --this.kopruKare === 0;
   }
   /** İlk sürükleyiş takılmasın (göz 25, kıl 26, ağız 12 ms, bir kerelik): açılıştan sonra her yaş kare aralarında bir kez kurulur ve aynı adımda 58'e dönülür, ekrana bir şey çıkmaz. Kullanıcı daha önce sürüklerse durur. */
   async isit(
     kil: (yas: number) => void,
-    /** adımların arası, ms (0: perde arkasında, ağzı beklemeden) */ ara = 30,
+    /** adımların arası, ms (0: perde arkasında, ağzı beklemeden) */
+    ara = 30,
   ): Promise<void> {
     const bekle = (ms: number): Promise<void> =>
         new Promise((r) => {
@@ -106,7 +110,8 @@ export class YasCanli {
       kil(ADAM_YAS);
     }
   }
-  /** `parca`: 1 göz, 2 giysi, 4 ağız. */ private uygula(yaz = true, parca = 7): void {
+  /** `parca`: 1 göz, 2 giysi, 4 ağız. */
+  private uygula(yaz = true, parca = 7): void {
     this.kopruKare ||= 6;
     const { kart, h, yas } = this;
     kart.yasla(yas);
@@ -129,7 +134,8 @@ export class YasCanli {
     if (yaz) this.yaz(yas);
   }
   private ek: { giysi: GiysiEk; agiz: AgizEk | null } | null = null;
-  /** Tişört ve (sonradan gelen) ağız içi de yaşı izler. */ tak(
+  /** Tişört ve (sonradan gelen) ağız içi de yaşı izler. */
+  tak(
     giysi: GiysiEk,
     agiz: AgizEk | null,
   ): void {
@@ -150,10 +156,12 @@ export class YasCanli {
       this.yas,
     );
   }
-  /** Köşenin (çizim ağı) o yaşta 58'den farkı, m. */ kay(v: number): V3 {
+  /** Köşenin (çizim ağı) o yaşta 58'den farkı, m. */
+  kay(v: number): V3 {
     return [this.kayE(v, 0), this.kayE(v, 1), this.kayE(v, 2)];
   }
-  /** Tek eksen: ağız bunu sürüklerken karede binlerce kez sorar, dizi kurulmaz. */ private kayE(
+  /** Tek eksen: ağız bunu sürüklerken karede binlerce kez sorar, dizi kurulmaz. */
+  private kayE(
     v: number,
     e: number,
   ): number {
@@ -164,16 +172,19 @@ export class YasCanli {
     for (let j = 0; j < 3; j++) t += w[SIRA[j]] * f[3 * (n * j + v) + e];
     return t;
   }
-  /** Fiziğin derisi (58) → o yaşın derisi. */ deri(
+  /** Fiziğin derisi (58) → o yaşın derisi. */
+  deri(
     e: GPUCommandEncoder,
     gir?: GPUBuffer,
   ): GPUBuffer | undefined {
     return this.kart.is(e, gir);
   }
-  /** 8, 24, 90'nın 58'den farkı, kartta: fizik kabartıyı yaşın kendi derisinden okur. */ get fark(): GPUBuffer {
+  /** 8, 24, 90'nın 58'den farkı, kartta: fizik kabartıyı yaşın kendi derisinden okur. */
+  get fark(): GPUBuffer {
     return this.kart.fark;
   }
-  /** 58'deki nokta → o yaşta (baş uzayı). */ yasa(p: V3): V3 {
+  /** 58'deki nokta → o yaşta (baş uzayı). */
+  yasa(p: V3): V3 {
     return this.yas === ADAM_YAS ? p : this.esle.yasa(p);
   }
   /** Dünya ışını → 58'in ağacında aynı yeri bulan ışın; uzaklık payı aynı kalır. `M`, `T`: başın duruşu. */

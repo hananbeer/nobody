@@ -40,7 +40,8 @@ export function ozetle(x: unknown): string {
   gez(x);
   return (a >>> 0).toString(36) + (b >>> 0).toString(36);
 }
-/** Depo takılırsa (başka sekme tutuyor, disk meşgul) beklenmez. */ const enCok = <T>(
+/** Depo takılırsa (başka sekme tutuyor, disk meşgul) beklenmez. */
+const enCok = <T>(
   p: Promise<T>,
   ms: number,
   yoksa: T,
@@ -87,7 +88,8 @@ const oku = async <T>(k: string): Promise<T | undefined> => {
     return undefined;
   }
 };
-/** Yazıldı mı; yer yoksa, depo kapalıysa sessizce hayır. */ const koy = async (
+/** Yazıldı mı; yer yoksa, depo kapalıysa sessizce hayır. */
+const koy = async (
   k: string,
   v: unknown,
 ): Promise<boolean> => {
@@ -120,7 +122,8 @@ export async function onbellekli<T>(
   const v = hesap();
   if ((await enCok(ac(), 0, undefined as IDBDatabase | null | undefined)) === null)
     return { v, okundu: false };
-  /* depo kapalı: kopya alma */ if (!sonra) {
+  /* depo kapalı: kopya alma */
+  if (!sonra) {
     void koy(k, v);
     return { v, okundu: false };
   }

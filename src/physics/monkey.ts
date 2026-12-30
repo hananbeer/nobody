@@ -25,7 +25,8 @@ export function maymunKos(
   tohum: number,
   yas0: number,
   adim: number,
-  /** arada NaN / sonsuz girdi: emniyet sınanır */ zehir = false,
+  /** arada NaN / sonsuz girdi: emniyet sınanır */
+  zehir = false,
 ): MaymunSonuc {
   let z = 48271 * (tohum + 1) + 11;
   const r = (): number => (z = (z * 48271) % 2147483647) / 2147483647,
@@ -164,10 +165,12 @@ interface Sahnem {
 export interface MaymunKart {
   kare: number;
   adim: number;
-  /** bekçinin bakışı */ bakis: number;
+  /** bekçinin bakışı */
+  bakis: number;
   bozuk: number;
   deri: number;
-  /** en uzak düğüm, mm */ enUzak: number;
+  /** en uzak düğüm, mm */
+  enUzak: number;
   konan: number;
   toparlanan: number;
   denetim: number;
@@ -176,8 +179,10 @@ export interface MaymunKart {
   kopuk: number;
   yer: string;
   olay: Record<string, number>;
-  /** ilk bozulmadan önceki olaylar */ iz: string[];
-  /** zehirden sonra kaç kare bozuk kaldı */ onarim: number[];
+  /** ilk bozulmadan önceki olaylar */
+  iz: string[];
+  /** zehirden sonra kaç kare bozuk kaldı */
+  onarim: number[];
   sn: number;
 }
 export async function maymunKolu(

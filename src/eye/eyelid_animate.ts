@@ -19,28 +19,43 @@ export interface Kayma {
   readonly d: Float32Array;
 }
 export interface KapakHal {
-  /** Üst kapağın inişi, mm: 0 dinlenme, 9,3 kapalı, eksi yukarı. */ ust: number;
-  /** Alt kapağın yükselişi, mm. */ alt: number;
-  /** Alt kapağın buruna kayması, mm. */ altYan?: number;
-  /** Yanağın alt kapağı tek yay olarak kaldırma payı, 0–1 (8: 1). */ altYay?: number;
-  /** Aynısı yalnız gülerken, 0–1 (58: 1; 24 ve 90'da yok). */ altGul?: number;
-  /** Kırpmanın kapanma payı ve göz kısma, 0–1: çevre deriyi oynatır. */ kirp?: number;
+  /** Üst kapağın inişi, mm: 0 dinlenme, 9,3 kapalı, eksi yukarı. */
+  ust: number;
+  /** Alt kapağın yükselişi, mm. */
+  alt: number;
+  /** Alt kapağın buruna kayması, mm. */
+  altYan?: number;
+  /** Yanağın alt kapağı tek yay olarak kaldırma payı, 0–1 (8: 1). */
+  altYay?: number;
+  /** Aynısı yalnız gülerken, 0–1 (58: 1; 24 ve 90'da yok). */
+  altGul?: number;
+  /** Kırpmanın kapanma payı ve göz kısma, 0–1: çevre deriyi oynatır. */
+  kirp?: number;
   kisma?: number;
-  /** Kaşın yükselişi, mm (eksi iner). */ kas?: number;
-  /** İç köşe sivri kapanır (1, varsayılan); 0: şablonun yuvarlak köşesi (kıl ekimi: üçgen alanları değişmesin). */ kose?: number;
-  /** YAŞIN KENARI (58'de 0): iç köşede kapakların buluşma payı (0–1, `PINAR_BOY` sütunlarında söner: pınar dar, sıkı); ön dudağın arka kenardan aşağı sarkması, mm (raf önden görünmez). */ pinar?: number;
+  /** Kaşın yükselişi, mm (eksi iner). */
+  kas?: number;
+  /** İç köşe sivri kapanır (1, varsayılan); 0: şablonun yuvarlak köşesi (kıl ekimi: üçgen alanları değişmesin). */
+  kose?: number;
+  /** YAŞIN KENARI (58'de 0): iç köşede kapakların buluşma payı (0–1, `PINAR_BOY` sütunlarında söner: pınar dar, sıkı); ön dudağın arka kenardan aşağı sarkması, mm (raf önden görünmez). */
+  pinar?: number;
   dudak?: number;
-  /** Dış köşede kapağın ıslak duvarının inceliği, 0–1. */ disKose?: number;
-  /** Alt kapağın ön dudağı arka kenardan bu kadar aşağıda, mm: ıslak kenar görünür (90'da dışa dönük). */ altDudak?: number;
-  /** Göz → yuva. */ don: [V3, V3, V3];
+  /** Dış köşede kapağın ıslak duvarının inceliği, 0–1. */
+  disKose?: number;
+  /** Alt kapağın ön dudağı arka kenardan bu kadar aşağıda, mm: ıslak kenar görünür (90'da dışa dönük). */
+  altDudak?: number;
+  /** Göz → yuva. */
+  don: [V3, V3, V3];
 }
 export const KAPALI = 9.3;
-/** Kırpma çevre deriyi (alt kapak, kaz ayağı, kaş altı) kısmanın bu payı kadar oynatır. */ export const KIRP_CEVRE = 0.85;
-/** Tam kırpmada küre bu kadar geri çekilir (mm): kapak kapanırken iki göz kası birlikte kasılır (Evinger 1984; pay göz kararı). Kapak derisi de küreyle gider. */ export const GERI = 0.7;
+/** Kırpma çevre deriyi (alt kapak, kaz ayağı, kaş altı) kısmanın bu payı kadar oynatır. */
+export const KIRP_CEVRE = 0.85;
+/** Tam kırpmada küre bu kadar geri çekilir (mm): kapak kapanırken iki göz kası birlikte kasılır (Evinger 1984; pay göz kararı). Kapak derisi de küreyle gider. */
+export const GERI = 0.7;
 export const geriMm = (h: KapakHal): number => GERI * (h.kirp ?? 0);
 export type Yan = 'L' | 'R';
 export const YANLAR = ['L', 'R'] as const;
-/** Kenar sütunu sayısı (şablonun kapak halkası). */ export const SUTUN = 73;
+/** Kenar sütunu sayısı (şablonun kapak halkası). */
+export const SUTUN = 73;
 /**
  * Köşe kaydı, 28 sayı (WGSL `Kapak`): boylam, enlem, kalınlık, tümsek payı | sütun, halka (0 ön – 1 ıslak kenar), katı/yukarı ağırlık, tür (bit 0 göz, 1 üst, 2 deri)
  * | bolluk, yumuşaklık, izleme payı, 1 / tam kapanınca kayma | kapalı kalınlık, kapak payı (fizik varken), ölçek, kalınlık farkının payı | özgün yer x y z, kaş payı | çevre alanı x y z, çizim köşesi (u32) | kapalı kapağın düzeltmesi (zar) x y z, sıkmada azalan payı: yalnız kırpmayla biner, kısmayla değil.
@@ -50,17 +65,23 @@ export const KAYIT = 28;
 export interface Kurgu {
   C: V3;
   yon: number;
-  /** Asıl köşe başına `KAYIT` sayı. */ on: Float32Array;
-  /** Kapak kenarından deri üstünde uzaklık, mm; içeri eksi. */ s: Float32Array;
-  /** Çizim köşeleri ve kayıtları. */ kopya: Uint32Array;
+  /** Asıl köşe başına `KAYIT` sayı. */
+  on: Float32Array;
+  /** Kapak kenarından deri üstünde uzaklık, mm; içeri eksi. */
+  s: Float32Array;
+  /** Çizim köşeleri ve kayıtları. */
+  kopya: Uint32Array;
   kopyaBas: Uint32Array;
-  /** Kenar tablosu: [halka][üst 0 / alt 1][sütun] × (boylam, enlem, kalınlık, oynama ağırlığı). */ tablo: Float32Array;
-  /** Kenarın ~1 mm dışındaki deri köşeleri ve fiziğin çekişinin okunduğu köşeler (üst, alt), çizim numarası. */ dis: [
+  /** Kenar tablosu: [halka][üst 0 / alt 1][sütun] × (boylam, enlem, kalınlık, oynama ağırlığı). */
+  tablo: Float32Array;
+  /** Kenarın ~1 mm dışındaki deri köşeleri ve fiziğin çekişinin okunduğu köşeler (üst, alt), çizim numarası. */
+  dis: [
     Uint32Array,
     Uint32Array,
   ];
   capa: [Uint32Array, Uint32Array];
-  /** Kayda giren köşelerin yuvadaki sırası. */ kal: Uint32Array;
+  /** Kayda giren köşelerin yuvadaki sırası. */
+  kal: Uint32Array;
 }
 const tb = (halka: number, alt: number, j: number): number => 4 * ((2 * halka + alt) * SUTUN + j);
 
@@ -72,7 +93,8 @@ interface Topo {
   kom: Uint32Array;
   ka: Uint32Array;
   kb: Uint32Array;
-  /** Deri üstündeki yer (uzaklık, sütun…): kenar boyları %4'ten az değiştiyse (yaş) yeniden kullanılır. */ deri?: {
+  /** Deri üstündeki yer (uzaklık, sütun…): kenar boyları %4'ten az değiştiyse (yaş) yeniden kullanılır. */
+  deri?: {
     boy: number;
     s: Float32Array;
     ust: Uint8Array;
@@ -254,23 +276,29 @@ export function kurguAl(K: Kafa): Record<Yan, Kurgu> {
   if (!k) KURGU.set(K.konum, (k = { L: kurgu(K, 'L'), R: kurgu(K, 'R') }));
   return k;
 }
-/** Tek gözün kayıtları: iki göz birbirinden bağımsızdır, sayfa ikisini iki işçide aynı anda kurar. */ export const kurguTek =
+/** Tek gözün kayıtları: iki göz birbirinden bağımsızdır, sayfa ikisini iki işçide aynı anda kurar. */
+export const kurguTek =
   (K: Kafa, yan: Yan): Kurgu => kurgu(K, yan);
-/** Tek gözün başka yaştaki kaydı, 58'in hazır kaydıyla (`ana`): ağın göz çevresi ve deri üstündeki yer yine 58'den ölçülür, `kurguEs` ile bit bit aynı. */ export const kurguBiri =
+/** Tek gözün başka yaştaki kaydı, 58'in hazır kaydıyla (`ana`): ağın göz çevresi ve deri üstündeki yer yine 58'den ölçülür, `kurguEs` ile bit bit aynı. */
+export const kurguBiri =
   (K58: Kafa, Ky: Kafa, yan: Yan, ana: Kurgu, yas: number): Kurgu => {
     zemin(K58, yan);
     return kurgu({ ...Ky, ucgen: K58.ucgen }, yan, ana, yas);
   };
-/** Hesap işçisinde kurulmuş kayıtlar (sayfa): bu `konum` için `kurguAl` artık onları verir. */ export const kurguVer =
+/** Hesap işçisinde kurulmuş kayıtlar (sayfa): bu `konum` için `kurguAl` artık onları verir. */
+export const kurguVer =
   (konum: Float32Array, k: Record<Yan, Kurgu>): void => {
     KURGU.set(konum, k);
   };
-/** Kapağın o sütunda ne kadar oynayabildiği, 0–1: köşede 0. */ const agirlik = (
+/** Kapağın o sütunda ne kadar oynayabildiği, 0–1: köşede 0. */
+const agirlik = (
   ac: number,
 ): number => Math.min(Math.sqrt(kis(ac / 0.62)), 4.5 * ac);
-/** Yumuşak max(0, x). */ const arti = (x: number, h: number): number =>
+/** Yumuşak max(0, x). */
+const arti = (x: number, h: number): number =>
   x <= -h ? 0 : x >= h ? x : (x + h) ** 2 / (4 * h);
-/** Ağın ıslak kenarı küreye 0,04 mm'ye iner; ön kenar bu kadar dışa gelir ki kapak ~1,8 mm kalsın. */ const KENAR = 0;
+/** Ağın ıslak kenarı küreye 0,04 mm'ye iner; ön kenar bu kadar dışa gelir ki kapak ~1,8 mm kalsın. */
+const KENAR = 0;
 /** KENAR EŞİ (58 dışı): üst kenarın j. sütunu kapanınca alt kenarın AYNI BOYLAMDAKİ noktasına iner; dönen sayı o noktanın sütun farkı, köşelerde 0. Eş numaralı sütunlar 24 ve 8'de 2–3 mm ayrı boylamdaydı: kapanırken kapak yana kayıyor, çizgisi kırılıyordu. Tabloda (halka 1, üst) satırının 4. sayısı = hareketlilik + bu fark. */
 function esSutun(u: ArrayLike<number>, a: ArrayLike<number>): Float64Array {
   let d = Float64Array.from({ length: SUTUN }, (_, j) => {
@@ -286,10 +314,13 @@ function esSutun(u: ArrayLike<number>, a: ArrayLike<number>): Float64Array {
     d = d.map((v, j) => (j && j < SUTUN - 1 ? (d[j - 1] + 2 * v + d[j + 1]) / 4 : 0));
   return d;
 }
-/** Kenar düzlemenin genişliği, rad (küre üstünde ~2,6 mm). */ const DUZLE = 0.21;
-/** Kapanınca kıvrımın kenardan yüksekliği, mm; uzamayı kaşa dek yayan eşlemenin payı. */ const KIVRIM = 5.4,
+/** Kenar düzlemenin genişliği, rad (küre üstünde ~2,6 mm). */
+const DUZLE = 0.21;
+/** Kapanınca kıvrımın kenardan yüksekliği, mm; uzamayı kaşa dek yayan eşlemenin payı. */
+const KIVRIM = 5.4,
   KARIS = 0.6;
-/** Öteki yaşlarda kıvrım kapalı gözde kenardan 8 mm yukarıda kalır: 5,4'te ortası dil gibi sarkıyordu. */ const KIVRIM_YAS = 8;
+/** Öteki yaşlarda kıvrım kapalı gözde kenardan 8 mm yukarıda kalır: 5,4'te ortası dil gibi sarkıyordu. */
+const KIVRIM_YAS = 8;
 /** Kapanınca derinin uzaması kenardan uzaklığa göre (tars az, kıvrım ve üstü çok, kaş az); `uzama(q)`: q mm'deki derinin kapağa göre iniş payı, 1 → 0. */
 const UZAMA = (() => {
   const A = new Float64Array(101);
@@ -515,9 +546,11 @@ export function kivrimla(K: Kafa, b: KapakBicim): void {
     }
   }
 }
-/** Alt rafın izleyiciden görünen eni, mm: genç yaşlar; 90 (sarkık, kızıl kenar). */ const ALT_RAF = 0.75,
+/** Alt rafın izleyiciden görünen eni, mm: genç yaşlar; 90 (sarkık, kızıl kenar). */
+const ALT_RAF = 0.75,
   ALT_RAF90 = 0.95; /* üstüne dinlenmedeki dudak payı biner (kisilik.ts altDudak: 0,25 / 0,3 / 1 mm): sonuç ~1,1 ve ~1,9 */
-/** 58'in göz merkezleri, mm (`kafaKur(ADAM)`): genç biçim bundan 0,3 mm'den çok ayrılandır. */ const GOZ58 =
+/** 58'in göz merkezleri, mm (`kafaKur(ADAM)`): genç biçim bundan 0,3 mm'den çok ayrılandır. */
+const GOZ58 =
   { L: [32.4, 16.5, 74.47], R: [-31.39, 15.22, 74.7] };
 /** KAPALI KAPAK GERGİN ZAR (8, 24): üst kapağın derisi kapanınca kenardan kaş altına dek tek düzgün yüz olur. Serbest köşelerde ince plaka gücü (‖LX‖², eşlenik eğim) en aza iner; kapak kenarı menteşe, üstteki deri teğetiyle sabit; küreye `engel` mm'den çok yaklaşan köşe geri itilir. Eskisi (yerel eğri + 6 adım) kenardan 1,2–4 mm'yi bırakıyordu: 8'in sağında dik sırt, köşelerde kıvrık kulakçık. */
 function gerginZar(
@@ -612,7 +645,8 @@ function gerginZar(
         const j = sk[q];
         t += g[q] = 1 / (0.12 + Math.hypot(X[i] - X[j], X[i + 1] - X[j + 1], X[i + 2] - X[j + 2]));
       }
-      /* 1 / boy: ağın sıkıştığı yerde yüz kırılmaz; satır ortalama boya bölünür (eğrilik) */ const m =
+      /* 1 / boy: ağın sıkıştığı yerde yüz kırılmaz; satır ortalama boya bölünür (eğrilik) */
+      const m =
           (sb[a + 1] - sb[a]) / t,
         k = 1 / (t * Math.max(0.15, m));
       let u = 0;
@@ -673,18 +707,24 @@ const KATY: Record<Yan, readonly (readonly number[])[]> = {
     [2.4, 3.6, 5.6, 7.3, 8.3, 8.6, 8.6, 8.1, 6.9, 5.0, 3.0],
   ],
 };
-/** Kapalı dış köşenin yumuşak yüzü: tam ve sıfır olduğu uzaklık, komşu alanının yarıçapı, çizginin oluğu, mm. */ const KOSE_R =
+/** Kapalı dış köşenin yumuşak yüzü: tam ve sıfır olduğu uzaklık, komşu alanının yarıçapı, çizginin oluğu, mm. */
+const KOSE_R =
     [4, 8.5],
   KOSE_YUM = 2.6,
   KOSE_OLUK = 0.35;
-/** kapağın dolgunluğu, mm */ const KUBBE = 0.3,
-  /** katın derinliği: 58, 24, 8 */ KAT_GUC = (yas: number): number =>
+/** kapağın dolgunluğu, mm */
+const KUBBE = 0.3,
+  /** katın derinliği: 58, 24, 8 */
+  KAT_GUC = (yas: number): number =>
     yas < 16 ? 0.55 : yas < 40 ? 0.8 : 1;
-/** Kapanışın sonunda üst kenarın yolu (KAPALI'nın katı): 58, öteki yaşlar. Üst kapak alt kenarın 0,6–0,8 mm üstüne biner ve öne gelir (KAPAK_ONDE). `kapak_hedef.ts` hal58, kapanis bununla durur. */ export const KAPALI_SON =
+/** Kapanışın sonunda üst kenarın yolu (KAPALI'nın katı): 58, öteki yaşlar. Üst kapak alt kenarın 0,6–0,8 mm üstüne biner ve öne gelir (KAPAK_ONDE). `kapak_hedef.ts` hal58, kapanis bununla durur. */
+export const KAPALI_SON =
   [1.06, 1.09] as const;
-/** Tam kapalı gözde alt kapağın yükselişi ve buruna kayması, mm (halBul'un sonu): kapalı biçim (`kapali58`) bununla çözülür; mimikle kapanan göz de burada durur (`kapak_hedef.ts` altSon). */ export const KAPALI_ALT =
+/** Tam kapalı gözde alt kapağın yükselişi ve buruna kayması, mm (halBul'un sonu): kapalı biçim (`kapali58`) bununla çözülür; mimikle kapanan göz de burada durur (`kapak_hedef.ts` altSon). */
+export const KAPALI_ALT =
   [1.5, 2.4] as const;
-/** Sayfanın tam kapalı duruşu: kapalı biçim bununla çözülür. 1,00'da çözülünce sayfada üst kapak dış köşede derinin önünde levha gibi kesik duruyor, siyah çentik kalıyordu. */ export const sonHal =
+/** Sayfanın tam kapalı duruşu: kapalı biçim bununla çözülür. 1,00'da çözülünce sayfada üst kapak dış köşede derinin önünde levha gibi kesik duruyor, siyah çentik kalıyordu. */
+export const sonHal =
   (yan: Yan, yas: number): KapakHal => ({
     ...halBul(0, [0, 0], 0, yan),
     ust: KAPALI * KAPALI_SON[yas === 58 ? 0 : 1],
@@ -1087,9 +1127,11 @@ function kapali58(
           ));
   }); /* dış köşenin çevresinde iki yanda da: üstte sürüklenen deri köşede basamak bırakıyordu (8) */
 }
-/** Göz başına kenar tablosunun ilk dört satırının boyu; beşinci satır kapanma yayıdır (enlem). */ const YAYT =
+/** Göz başına kenar tablosunun ilk dört satırının boyu; beşinci satır kapanma yayıdır (enlem). */
+const YAYT =
     4 * 4 * SUTUN,
-  /** Kapanma çizgisi (hedef kapalı göz kareleri, dört yaş): ortadaki derinliği ÷ göz eni; dış köşenin iç köşeden aşağıda durduğu pay, mm (ağda açık gözde 1,8–2,7 mm yukarıda). */ YAY_DERIN = 0.038,
+  /** Kapanma çizgisi (hedef kapalı göz kareleri, dört yaş): ortadaki derinliği ÷ göz eni; dış köşenin iç köşeden aşağıda durduğu pay, mm (ağda açık gözde 1,8–2,7 mm yukarıda). */
+  YAY_DERIN = 0.038,
   YAY_DIS = 1.2;
 /** KAPANMA YAYI: kapaklar alt kenarın dinlenmedeki biçimine kapanınca çizgi S gibi dalgalanıyordu (iç yarı aşağıda, dış yarı 2 mm yukarıda). Çizgi önden bakışta iki köşeden geçen, neredeyse düz tek paraboldür (alt kenarın dinlenmedeki derin yayına inince çanak gibi duruyordu: göz eninin 0,11–0,23'ü): kapanınca alt kapak da ortada yükselir, dış köşe iner. `T`nin beşinci satırına, kapalı alt kenarın boylamında enlem olarak yazılır. dy: yaşın dış köşesi (KAPAK_YAS.disKose). */
 function kapanmaYayi(T: Float32Array, dy: number): void {
@@ -1250,7 +1292,8 @@ function kurgu(K: Kafa, yan: Yan, ana?: Kurgu, yas = 58, acik = false): Kurgu {
           if (!Number.isNaN(U)) u[i] = ara(u[i], U, kis(ic / 0.4));
           pay = Math.max(pay, 0.03 * kis(ic / 1.5));
         }
-        /* 8'in iç köşesinde kapağın içi 2 mm yandaki sütunun kenarıyla gidiyordu, et şeridi akın önünden geçiyordu: sütunu kendi boylamındaki kenar */ const q =
+        /* 8'in iç köşesinde kapağın içi 2 mm yandaki sütunun kenarıyla gidiyordu, et şeridi akın önünden geçiyordu: sütunu kendi boylamındaki kenar */
+        const q =
             kis(u[i], 0, SUTUN - 1.001),
           j = Math.floor(q),
           b = ara(be[h[j]], be[h[j + 1]], q - j);
@@ -1295,7 +1338,8 @@ function kurgu(K: Kafa, yan: Yan, ana?: Kurgu, yas = 58, acik = false): Kurgu {
           const q = kis(u[i], 0, SUTUN - 1.001),
             j = Math.floor(q),
             kal = ara(r[uo[j]] - taban(uo[j]), r[uo[j + 1]] - taban(uo[j + 1]), q - j);
-          /* ön kenarın kalınlığı: deri ondan içeri çökmez, kenar dudak gibi önde kalmaz */ r[i] =
+          /* ön kenarın kalınlığı: deri ondan içeri çökmez, kenar dudak gibi önde kalmaz */
+          r[i] =
             Math.max(R, taban(i) + Math.max(1.75, kal) * Math.min(1, 2 * w[i]));
         }
     }
@@ -1474,7 +1518,8 @@ function kurgu(K: Kafa, yan: Yan, ana?: Kurgu, yas = 58, acik = false): Kurgu {
       : null,
     kay_ = (A: number[]): number[] => (es ? A.map((_, j) => tj(A, j + es[j])) : A),
     bL = kay_(bA),
-    /* alt kenarın dinlenmedeki yeri: derinin eşlemesi buna göre kalır (açık göz değişmez); yaya yalnız kapalı yerin yumuşatması uyar (tamY) */ bE =
+    /* alt kenarın dinlenmedeki yeri: derinin eşlemesi buna göre kalır (açık göz değişmez); yaya yalnız kapalı yerin yumuşatması uyar (tamY) */
+    bE =
       kay_(ao.map((v, j) => be[v] + 0.08 * wj[j]));
   if (es) for (let j = 0; j < SUTUN; j++) tablo[tb(1, 0, j) + 3] += es[j];
   // Dinlenmedeki deri yüzeyinin kalınlığı, sütun ve enleme göre (çentiksiz, ~5° yumuşak): kapak inince deri bu yüzeyin üstünde kayar.
@@ -1753,7 +1798,8 @@ function kurgu(K: Kafa, yan: Yan, ana?: Kurgu, yas = 58, acik = false): Kurgu {
             ) -
             0.2 * Math.exp(-(((q - c) / 0.5) ** 2)),
           kay = t[i] + tz - yuzey(U, be[i]);
-        /* uzakta deri kendi kabartısıyla kayar */ tK = ara(
+        /* uzakta deri kendi kabartısıyla kayar */
+        tK = ara(
           t[i],
           ara(duz, kay, yum(c + 6, c + 15, q)),
           yum(0.4 * c, c, q) * yum(0.1, 0.45, ac),
@@ -1850,14 +1896,16 @@ function kurgu(K: Kafa, yan: Yan, ana?: Kurgu, yas = 58, acik = false): Kurgu {
 }
 
 /** Halin kenar sütunlarına etkisi: [halka][üst / alt][sütun] × (boylam, enlem, kalınlık farkı, açıklık). WGSL `kolon` ile aynı. */
-/** İÇ KÖŞE SİVRİ: açık gözde de son ~3 mm'de (sütun 1 → 7,5; sütun ~0,42 mm) iki kapak kenarı buluşur; buluşma çizgisi açıklığın alt üçte birinde. Şablonun köşesi yuvarlak bitiyordu. kapak.wgsl `kolon` ile aynı. */ const KOSE_BOY =
+/** İÇ KÖŞE SİVRİ: açık gözde de son ~3 mm'de (sütun 1 → 7,5; sütun ~0,42 mm) iki kapak kenarı buluşur; buluşma çizgisi açıklığın alt üçte birinde. Şablonun köşesi yuvarlak bitiyordu. kapak.wgsl `kolon` ile aynı. */
+const KOSE_BOY =
     [1, 7.5] as const,
   KOSE_ALT = 0.3,
   PINAR_BOY = [4, 20] as const,
   PINAR_ALT = 0.62,
   DIS_BOY = 14;
 const SIFIR2 = [0, 0] as const;
-/** Kapanınca alt kenarın üstüne binen üst kenar bu kadar öne gelir, mm: 0,3 mm arkada kalınca alt kapağın rafı kirpik köklerini örtüyor, çizginin altında gri şerit duruyordu (8). kapak.wgsl `kolon` ile aynı. */ const KAPAK_ONDE = 0.55;
+/** Kapanınca alt kenarın üstüne binen üst kenar bu kadar öne gelir, mm: 0,3 mm arkada kalınca alt kapağın rafı kirpik köklerini örtüyor, çizginin altında gri şerit duruyordu (8). kapak.wgsl `kolon` ile aynı. */
+const KAPAK_ONDE = 0.55;
 export function kolon(
   k: Kurgu,
   h: KapakHal,
@@ -1998,7 +2046,8 @@ export function kolon(
         (r ? 0 : ((h.dudak ?? 0) / 12.6) * w * (1 - fk));
       D[o + 2] = yum(0.55, 1, fk) * (At - T[o + 2]) + KAPAK_ONDE * yum(1, 1.05, fk);
     }
-  /* dış köşede kapağın ıslak duvarı ön kenarın arkasına saklanır (58 dışı): açısı aynı olunca duvar göz merkezinden dışa uzanıyor, önden 1,5 mm'lik et şeridi görünüyordu. Arka kenar önden bakınca ön kenarın biraz dışında, küreye değer. */ const dk =
+  /* dış köşede kapağın ıslak duvarı ön kenarın arkasına saklanır (58 dışı): açısı aynı olunca duvar göz merkezinden dışa uzanıyor, önden 1,5 mm'lik et şeridi görünüyordu. Arka kenar önden bakınca ön kenarın biraz dışında, küreye değer. */
+  const dk =
     h.disKose ?? 0;
   if (dk > 0)
     for (let j = SUTUN - 1 - DIS_BOY; j < SUTUN; j++) {
@@ -2021,7 +2070,8 @@ export function kolon(
     }
   return D;
 }
-/** Kayıt sırasıyla kaymalar, metre. `F`: fizik bağlıysa kayıtların fizikteki kayması (m), `cek`: kenar sütunlarının çekişi (kart `cek`); kapak.wgsl `kayma` ile aynı karışım. */ export function tekKayma(
+/** Kayıt sırasıyla kaymalar, metre. `F`: fizik bağlıysa kayıtların fizikteki kayması (m), `cek`: kenar sütunlarının çekişi (kart `cek`); kapak.wgsl `kayma` ile aynı karışım. */
+export function tekKayma(
   k: Kurgu,
   h: KapakHal,
   yalniz?: Uint32Array,
@@ -2104,7 +2154,8 @@ export function kolon(
   }
   return Y;
 }
-/** Alt kapakta raf örtüsünün deride indiği yer, mm: kirpik sırasının mor-pembe şeridini de taşır. */ const ALT_DIS = 4;
+/** Alt kapakta raf örtüsünün deride indiği yer, mm: kirpik sırasının mor-pembe şeridini de taşır. */
+const ALT_DIS = 4;
 const ZINCIR = (K: Kafa, yan: Yan): Uint32Array[] => {
   const d = kurguAl(K)[yan].dis;
   return [
@@ -2154,7 +2205,8 @@ export function acikKayma(K: Kafa, hal: Record<Yan, KapakHal>): Kayma {
   });
 }
 export interface KapakBakis {
-  /** Işık ekseni, başa göre, derece: x adamın soluna, y yukarı. */ L: [number, number];
+  /** Işık ekseni, başa göre, derece: x adamın soluna, y yukarı. */
+  L: [number, number];
   R: [number, number];
 }
 /** Açıklık (1 dinlenme, 0 kapalı) ve bakıştan köşe kayması. Kapanırken alt kapak 1 mm yükselir, 1,5 mm buruna kayar. */
@@ -2166,9 +2218,11 @@ export function kapakOynat(
 ): Kayma {
   return kapakKayma(K, { L: halBul(acikL, bakis.L), R: halBul(acikR, bakis.R) });
 }
-/** Ağın dinlenme yerine göre olağan duruş, mm: ağın kapakları hedef portrelere `PORTRE_BAKIS`ta oturur (altı karede kenar eğrileri); bu iki sayı yalnız küreye oturtmanın kaydırdığını geri alır. */ export const NOTR =
+/** Ağın dinlenme yerine göre olağan duruş, mm: ağın kapakları hedef portrelere `PORTRE_BAKIS`ta oturur (altı karede kenar eğrileri); bu iki sayı yalnız küreye oturtmanın kaydırdığını geri alır. */
+export const NOTR =
   { ust: 0, alt: -0.3 } as const;
-/** Dinlenmede kapakların hedefe göre eksiği, mm (iki yakın plandan, iris üstündeki ve altındaki pay): [üst iniş, alt yükseliş]. */ const PAYI: Record<
+/** Dinlenmede kapakların hedefe göre eksiği, mm (iki yakın plandan, iris üstündeki ve altındaki pay): [üst iniş, alt yükseliş]. */
+const PAYI: Record<
   Yan,
   readonly [number, number]
 > = { L: [0.42, -0.4], R: [-0.5, -0.3] };
@@ -2177,7 +2231,8 @@ export const dinlenmePay = (yan: Yan | undefined, acik: number): { ust: number; 
   const p = yan ? PAYI[yan] : [0, 0];
   return { ust: (NOTR.ust + p[0]) * acik, alt: (NOTR.alt + p[1]) * acik };
 };
-/** Kısma: üst kapak 2,4 mm iner, alt kapak 2,4 mm yükselir, 1 mm buruna kayar. */ const kisEkle = (
+/** Kısma: üst kapak 2,4 mm iner, alt kapak 2,4 mm yükselir, 1 mm buruna kayar. */
+const kisEkle = (
   h: KapakHal,
   q: number,
   a: number,

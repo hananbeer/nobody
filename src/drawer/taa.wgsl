@@ -41,7 +41,8 @@
       let h = textureLoad(ham, r, 0);
       let c = yco(h.rgb);
       let var_ = select(1.0, 0.0, h.a < -0.01);
-      /* yakın planda dama düzeni: boş piksel */ dolu += var_;
+      /* yakın planda dama düzeni: boş piksel */
+      dolu += var_;
       m += var_ * c;
       m2 += var_ * c * c;
       let d = textureLoad(derinlikH, r, 0);

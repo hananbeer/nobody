@@ -51,7 +51,8 @@ fn ruzgar(tur: u32, tek: bool, uc: u32, toh: u32, ort: f32, ust: f32, kok: vec3f
   if (esk) { let h = 0.5 * th; let c = dot(KK, y); return Ruzgar(cos(h) * T0 + sin(h) * y, KK + c * ((cos(h) - 1.0) * y - sin(h) * T0), th); } /* kıvrımı yarıda ters dönen kaş teli kökünden döner */
   let h = select(0.35, 0.0, kirpik) * th; let ch = cos(h); let sh = sin(h); /* kısa tel dibinden de yatar */ return Ruzgar(ch * T0 + sh * y, (KK + b * ((ch - 1.0) * y - sh * T0)) * (1.0 - th / a) + (ch * y - sh * T0) * ((th - h) / max(L, 1e-3)), th);
 }`;
-/** Örtü payı: en alttaki ve en üstteki tel (sık saçta). `RZ_KAL`: fön gidince saçta kalan biçimin payı (kalıntı ~8 sn'de söner). */ const ORTU =
+/** Örtü payı: en alttaki ve en üstteki tel (sık saçta). `RZ_KAL`: fön gidince saçta kalan biçimin payı (kalıntı ~8 sn'de söner). */
+const ORTU =
   'const RZ_ALT = 0.65; const RZ_UST = 1.0; const RZ_KAL = 0.25;\n';
 const BUL = 'let k = max(length(KK), 1e-3); let U = KK / k;';
 

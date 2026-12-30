@@ -7,29 +7,36 @@ import { type DikKafa, yakaDuz } from './sew.ts';
 import { type Kalip, kalipKur, type Kumas, R, TISORT, uzak, YK } from './pattern.ts';
 import { type Aski, oturt } from './fit.ts';
 import { gorunenDeri } from './surface.ts';
-/** Beden haritasının merkezi sabittir (MB); çocuk bu kadar aşağı ve geri taşınıp dikilir. */ export const TASI =
+/** Beden haritasının merkezi sabittir (MB); çocuk bu kadar aşağı ve geri taşınıp dikilir. */
+export const TASI =
   [0, -59, -0.75] as const;
 /** Beden ölçüleri, mm (8 yaş). */
 export const OLCU = {
-  /** omuz başı */ bx: 129.4,
+  /** omuz başı */
+  bx: 129.4,
   by: -169.9,
   bz: -16.3,
   br: 39.1,
-  /** kol, dirseğe doğru */ kx: 130.5,
+  /** kol, dirseğe doğru */
+  kx: 130.5,
   kz: -15.5,
-  /** köprücük ve sırt kası: boyun dibi, omuz ucu */ cy: -133.8,
+  /** köprücük ve sırt kası: boyun dibi, omuz ucu */
+  cy: -133.8,
   cz: -51.1,
   dy: -155.0,
   dz: -34.1,
   dr: 45.5,
-  /** gövde: ön, arka derinliği, tepesi */ gz: -19.3,
+  /** gövde: ön, arka derinliği, tepesi */
+  gz: -19.3,
   gd: 79.3,
   gy: -288.7,
-  /** göğüs, kürek: z ve yükseklik */ oz: 21.1,
+  /** göğüs, kürek: z ve yükseklik */
+  oz: 21.1,
   oy: -231.8,
   sz: -67.0,
   sy: -225.3,
-  /** gövdenin başa göre sağa kayması, dönüşü (derece) */ kay: 5,
+  /** gövdenin başa göre sağa kayması, dönüşü (derece) */
+  kay: 5,
   don: 2,
 };
 export type Olcu = typeof OLCU;
@@ -91,7 +98,8 @@ export function cocukDik(
   const konum = K8.konum.map((v, i) => v + TASI[i % 3] / 1000),
     F = bedenUcgen({ ...K8, ucgen: gorunenDeri(K58, P58) }),
     tam = bedenKur(konum, bedenUcgen({ ...K8 })),
-    /* görünmeyen omuz derisi kumaştan taşmasın: ışığı keser, kolda kara yama olur */ beden =
+    /* görünmeyen omuz derisi kumaştan taşmasın: ışığı keser, kolda kara yama olur */
+    beden =
       bedenKur(konum, F, undefined, cocukBeden(o), (h) => {
         const w = tam.devam,
           S = 4 * NP;
@@ -104,7 +112,8 @@ export function cocukDik(
                   3) /* kürekte ve köprücükte +5, omuz ucunda −3 mm (önde de −3 iken köprücük 6 mm taşıp göğse kara çizgi düşürüyordu) */ *
                   Math.min(1, Math.max(0, (Math.floor(i / S) / NT - 0.38) * 18)),
             );
-        /* derinin alt ucunda basamak değil, yatık eğim */ for (let i = S; i < h.length; i += 4)
+        /* derinin alt ucunda basamak değil, yatık eğim */
+        for (let i = S; i < h.length; i += 4)
           if (!(w[i + 1] > 0)) h[i] = Math.max(h[i], h[i - S] - 1.5);
       }),
     L = kalipKur(K, uzakC),

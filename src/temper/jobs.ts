@@ -48,11 +48,16 @@ export interface Beste {
   iz: Iz[];
   etki: Etki[];
   sure: number;
-  /** Eşlik eklenmeden önceki süre: sıradaki iş buna göre kurulur. */ asil?: number;
-  /** Esneme: çenenin yaş sınırı açılır (`YAS_HUY.ceneEsne`). */ esner?: boolean;
-  /** Kapağı bilerek kapatır (göz kırpma, esneme): boş duruşun kapak sınırı hemen kalkar. */ kapatir?: boolean;
-  /** Tepki (dokunma, su, karşılık): baş çevik süzülür. */ tepki?: boolean;
-  /** baş ya da çene kullanır: iki ağır iş üst üste binmez */ agir: boolean;
+  /** Eşlik eklenmeden önceki süre: sıradaki iş buna göre kurulur. */
+  asil?: number;
+  /** Esneme: çenenin yaş sınırı açılır (`YAS_HUY.ceneEsne`). */
+  esner?: boolean;
+  /** Kapağı bilerek kapatır (göz kırpma, esneme): boş duruşun kapak sınırı hemen kalkar. */
+  kapatir?: boolean;
+  /** Tepki (dokunma, su, karşılık): baş çevik süzülür. */
+  tepki?: boolean;
+  /** baş ya da çene kullanır: iki ağır iş üst üste binmez */
+  agir: boolean;
 }
 type Yan = 0 | 1 | 2; // 2: iki yan
 /** [kas, genlik (`OLCU` payı), gecikme sn, açılış çarpanı, sönüş çarpanı, zayıf yanın payı]; göz çevresi ağızdan 60–120 ms önce gelir, geç gider. Paylar hedef resimlere oturtuldu (`OLCU`). */
@@ -180,7 +185,8 @@ const YUZ_EK: Partial<
     {
       cene?: number;
       kapak?: [number, number];
-      /** dilin ağız tabanına çekilmesi, 0…−1: açık ağızda dil dişlerin üstünde durmasın */ dil?: number;
+      /** dilin ağız tabanına çekilmesi, 0…−1: açık ağızda dil dişlerin üstünde durmasın */
+      dil?: number;
     }
   >
 > = {
@@ -196,7 +202,8 @@ const YUZ_EK: Partial<
 };
 export class Yaz {
   readonly b: Beste;
-  /** Çocuğun ifade tablosu (`yas.ts` COCUK_YUZ). */ readonly cocuk: boolean;
+  /** Çocuğun ifade tablosu (`yas.ts` COCUK_YUZ). */
+  readonly cocuk: boolean;
   private readonly r: () => number;
   private readonly m: Mizac;
   readonly g: number;
@@ -237,7 +244,8 @@ export class Yaz {
     this.b.iz.push({ k, a: q });
     this.b.sure = Math.max(this.b.sure, q[q.length - 2]);
   }
-  /** Refleks (su, hapşırık, şaplak): kaslar 0,1 sn'de açılabilir. Ötekiler 0,28 sn'den çabuk açılmaz, açılışından yavaş söner. */ cevik = false;
+  /** Refleks (su, hapşırık, şaplak): kaslar 0,1 sn'de açılabilir. Ötekiler 0,28 sn'den çabuk açılmaz, açılışından yavaş söner. */
+  cevik = false;
   /** Kas tepesi: başla, aç, tut, sön. İki yanda: öteki yan 20–40 ms geç, %8–18 zayıf. */
   k(
     ad: KasAd,
@@ -305,7 +313,8 @@ export class Yaz {
                 q * this.u(0.86, 0.95),
               ]
             : [];
-      /* tutulan kas gevşer, yeniden asılır: düz tepe donmuş durur */ this.z(
+      /* tutulan kas gevşer, yeniden asılır: düz tepe donmuş durur */
+      this.z(
         kasKanal(ad, y),
         t0,
         0,
@@ -364,7 +373,8 @@ export class Yaz {
       a0 = this.cevik ? ac : Math.max(0.28, ac),
       s0 = this.cevik ? son : Math.max(son, 1.25 * a0, 0.4);
     if (ad === 'saskin') this.nefes(t, 1.35, 0.3, 0.4, 1.3);
-    /* soluğunu tutar */ if (dil)
+    /* soluğunu tutar */
+    if (dil)
       this.z(
         C.dil,
         t,
@@ -441,7 +451,8 @@ export class Yaz {
     yan: Yan = 2,
   ): this {
     const ara = (v: number, p: number): number[] => (tut > 0.6 ? [t + ac + 0.55 * tut, v * p] : []);
-    /* kapak da tepede gevşer */ for (const y of yan === 2 ? [0, 1] : [yan]) {
+    /* kapak da tepede gevşer */
+    for (const y of yan === 2 ? [0, 1] : [yan]) {
       const d = this.u(0, 0.02);
       if (ust)
         this.z(
@@ -616,7 +627,8 @@ export class Yaz {
       const m = t + 0.35 * sure + 0.04 * y,
         d = this.u(0.3, 0.42),
         g2 = (this.cocuk ? 0.25 : 0.4) * e;
-      /* üst kapak az iner: göz bebeği ve parıltısı açıkta kalır, kısılmayı alt kapak ve yanak yapar */ this.z(
+      /* üst kapak az iner: göz bebeği ve parıltısı açıkta kalır, kısılmayı alt kapak ve yanak yapar */
+      this.z(
         C.ust + y,
         t + 0.15,
         0,
@@ -735,7 +747,8 @@ export class Yaz {
       .k('elmacik_buyuk', o, 0.2, t + 0.07, 0.2, 0.12, 0.42)
       .bas({ yat: s * 2.2, sap: -s * 1.2, egi: -0.8 }, t, 0.24, 0.12, 0.5);
   }
-  /** Yaşın ve işin hızından bağımsız ritim çarpanı: diyafram her yaşta ~5 Hz ile vurur. */ private get rit(): number {
+  /** Yaşın ve işin hızından bağımsız ritim çarpanı: diyafram her yaşta ~5 Hz ile vurur. */
+  private get rit(): number {
     return (this.m.hiz ?? 1) / this.h;
   }
   /** Gülme sarsıntısı: 4,5–5,5 Hz, sönerek (t). Göğse yazılır; baş, çene ve omuz ondan sarsılır (`huy.ts` adim). */
@@ -752,8 +765,10 @@ export class Yaz {
   }
 }
 export interface Baglam {
-  /** işin yanı: dokunulan yan ya da rastgele */ yan: 0 | 1;
-  /** can sıkıntısı 0–1 */ can: number;
+  /** işin yanı: dokunulan yan ya da rastgele */
+  yan: 0 | 1;
+  /** can sıkıntısı 0–1 */
+  can: number;
 }
 type Kur = (y: Yaz, b: Baglam) => void;
 const yon = (s: number): number => (s ? -1 : 1); // yan → +x (soluna) işareti
@@ -1136,7 +1151,8 @@ export const TOPARLA = {
     const s = yon(yan),
       A = y.u(2, 3.2),
       t = y.u(0.15, 0.35);
-    /* çenesini yoklar: bir kez, ağır, dudaklar neredeyse kapalı (12 mm açılıp 4 mm kayınca köşede kara boşluk kalıyor, dil ortaya çıkıyordu) */ y.z(
+    /* çenesini yoklar: bir kez, ağır, dudaklar neredeyse kapalı (12 mm açılıp 4 mm kayınca köşede kara boşluk kalıyor, dil ortaya çıkıyordu) */
+    y.z(
       C.cene,
       0,
       0,
@@ -1157,7 +1173,8 @@ export const TOPARLA = {
     if (y.sans(0.6)) y.yuz('bas', 0.7, 1.2 + t, 0.25, 0.2, 0.5);
   },
   basSilk: (y, { yan }) => {
-    /* bir kez, ağır: 3 Hz'lik sallama "baş titriyor" görünüyordu */ const s = yon(yan),
+    /* bir kez, ağır: 3 Hz'lik sallama "baş titriyor" görünüyordu */
+    const s = yon(yan),
       A = y.u(3, 4.5),
       T = y.u(0.32, 0.4);
     y.z(C.sap, 0, 0, T, s * A, 2.2 * T, -s * A * 0.8, 3.6 * T, 0)

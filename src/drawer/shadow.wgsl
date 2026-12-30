@@ -48,7 +48,8 @@ fn kulakKizil(s0: f32) -> vec3f {
 fn kulakIci(s: f32) -> vec3f {
   return vec3f(0.055, 0.013, 0.009) * exp(-0.10 * s) * smoothstep(2.0, 5.0, s);
 }
-/* kulağın çukurunda duvarlar birbirini aydınlatır: aynı sızma, daha az kızıl */ fn derinKizil(s: f32) -> vec3f {
+/* kulağın çukurunda duvarlar birbirini aydınlatır: aynı sızma, daha az kızıl */
+fn derinKizil(s: f32) -> vec3f {
   return vec3f(0.072, 0.0149, 0.0086) * exp(-0.045 * s) * smoothstep(4.0, 10.0, s);
 }
 /** Dudak yarığı: iki dudak 1–2 mm arayla karşı karşıya, ışık birinden girip ötekinin yüzünden çıkar; dudakta melanin yok, kan bol. Hedef portrelerde çizgi siyah değil koyu kızıl (L* 4–12, a* 11–24). Işık doğrultusundaki yol yanaktan geçip uzasa da çizginin aydınlık yüze uzaklığı birkaç mm'dir: yol 8 mm'de doyar, 15 mm'den derini (ağzın içi) söner. */

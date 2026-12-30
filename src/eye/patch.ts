@@ -18,13 +18,20 @@ import {
 export const BASAMAK = 25,
   BAS_MM = 0.5;
 export interface Yama {
-  /** köşe UV'leri, işçide hazırlanmışsa (`cizici/yamauv.ts`) */ uv?: Float32Array<ArrayBuffer>;
-  /** Köşe başına 4 u32: kaba üçgen; b1 | b2 (unorm16); sütun | dinlenmede kenardan mm (float16); eğrilik payı (unorm16) | kapak (0–3; 4, 5: iki kapak arası, göz) << 16. */ kose: Uint32Array<ArrayBuffer>;
-  /** Yerel köşe numaraları. */ ucgen: Uint32Array<ArrayBuffer>;
-  /** Yamanın örttüğü kaba üçgenler, bit bit. */ sil: Uint32Array<ArrayBuffer>;
-  /** Kapaktaki kaba köşeler: numara; sütun | mm (float16); kapak. */ kaba: Uint32Array<ArrayBuffer>;
-  /** Yay tablosunun düğümleri: kaba üçgen; b1 | b2. */ dugum: Uint32Array<ArrayBuffer>;
-  /** Yama üçgeni → kaba üçgeni (dokunma ve imleç kaba üçgeni bekler). */ kabasi: Uint32Array<ArrayBuffer>;
+  /** köşe UV'leri, işçide hazırlanmışsa (`cizici/yamauv.ts`) */
+  uv?: Float32Array<ArrayBuffer>;
+  /** Köşe başına 4 u32: kaba üçgen; b1 | b2 (unorm16); sütun | dinlenmede kenardan mm (float16); eğrilik payı (unorm16) | kapak (0–3; 4, 5: iki kapak arası, göz) << 16. */
+  kose: Uint32Array<ArrayBuffer>;
+  /** Yerel köşe numaraları. */
+  ucgen: Uint32Array<ArrayBuffer>;
+  /** Yamanın örttüğü kaba üçgenler, bit bit. */
+  sil: Uint32Array<ArrayBuffer>;
+  /** Kapaktaki kaba köşeler: numara; sütun | mm (float16); kapak. */
+  kaba: Uint32Array<ArrayBuffer>;
+  /** Yay tablosunun düğümleri: kaba üçgen; b1 | b2. */
+  dugum: Uint32Array<ArrayBuffer>;
+  /** Yama üçgeni → kaba üçgeni (dokunma ve imleç kaba üçgeni bekler). */
+  kabasi: Uint32Array<ArrayBuffer>;
 }
 const F16 = new Float16Array(1),
   U16 = new Uint16Array(F16.buffer),
@@ -34,7 +41,8 @@ const F16 = new Float16Array(1),
   },
   kis = (v: number, a = 0, b = 1): number => Math.min(b, Math.max(a, v)),
   un16 = (v: number): number => Math.round(65535 * kis(v));
-/** İstenen en uzun kenar, mm: kapakta ve kenarda ince, kaşa ve yanağa doğru seyrelir. */ const boyIste =
+/** İstenen en uzun kenar, mm: kapakta ve kenarda ince, kaşa ve yanağa doğru seyrelir. */
+const boyIste =
   (s: number, ust: boolean): number =>
     0.18 + 0.4 * kis((s - (ust ? 5 : 2.5)) / 4) + 0.3 * kis((-s - 1.8) / 1);
 
@@ -214,7 +222,8 @@ export function yamaKur(K: Kafa): Yama {
         const l = c[3] < 0 ? 0 : c[4] < 0 ? 1 : 2,
           a = (l + 1) % 3,
           b = (l + 2) % 3;
-        /* l → a kenarı bölünmez */ yaz(t, 3 + a, b, 3 + b);
+        /* l → a kenarı bölünmez */
+        yaz(t, 3 + a, b, 3 + b);
         if (boy2(P, c[l], c[3 + a]) < boy2(P, c[a], c[3 + b])) {
           yaz(t, l, a, 3 + a);
           yaz(t, l, 3 + a, 3 + b);
@@ -307,7 +316,8 @@ export function yamaKur(K: Kafa): Yama {
                 break;
               }
             if (son < 0) {
-              /* sütun boş: en yakın dolu sütun */ let e = -1;
+              /* sütun boş: en yakın dolu sütun */
+              let e = -1;
               for (let d = 1; d < SUTUN && e < 0; d++)
                 for (const x of [c - d, c + d])
                   if (x >= 0 && x < SUTUN && dolu[x * BASAMAK + r]) {

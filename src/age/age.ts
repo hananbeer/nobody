@@ -6,8 +6,10 @@ export const ANAHTAR = [8, 24, 58, 90] as const,
   EN_AZ = 8,
   EN_COK = 90,
   ADAM_YAS = 58;
-/** Farkı olan yaşların ağırlıktaki sırası: 8, 24, 90. */ export const SIRA = [0, 1, 3] as const;
-/** [w08, w24, w58, w90]; toplam 1. */ export type Agirlik = [number, number, number, number];
+/** Farkı olan yaşların ağırlıktaki sırası: 8, 24, 90. */
+export const SIRA = [0, 1, 3] as const;
+/** [w08, w24, w58, w90]; toplam 1. */
+export type Agirlik = [number, number, number, number];
 /** 0 → 1, uçlarda eğimi 0 (C1), ortada düz: anahtar yaşta takılmaz, yalnız hafifçe tutar. `a`: uçtaki yumuşak pay. */
 const RAMPA = 0.16;
 const rampa = (u: number, a = RAMPA): number => {
@@ -16,7 +18,8 @@ const rampa = (u: number, a = RAMPA): number => {
     y = (t < a ? (t * t) / (2 * a) : t - a / 2) / (1 - a);
   return u < 0.5 ? y : 1 - y;
 };
-/** Aralığın eğrisi yana yatar (uçlar ve uçlardaki 0 eğim yerinde kalır): büyüme 10–19 arasına yayılsın (11 ile 14 aynı duruyordu); 70 yaş 64 okunuyordu. 8–24, 24–58, 58–90 */ const YATIR =
+/** Aralığın eğrisi yana yatar (uçlar ve uçlardaki 0 eğim yerinde kalır): büyüme 10–19 arasına yayılsın (11 ile 14 aynı duruyordu); 70 yaş 64 okunuyordu. 8–24, 24–58, 58–90 */
+const YATIR =
   [0.12, 0, 0.28] as const;
 export function agirlik(yas: number): Agirlik {
   const y = Math.max(EN_AZ, Math.min(EN_COK, yas)),
@@ -52,20 +55,28 @@ export const icYas = (y: number): number => {
     r = 1 - t;
   return r * r * (p * (1 + 2 * t) + h * t * m) + t * t * (q * (3 - 2 * t) - h * r * n);
 };
-/** Anahtar yaştaki değerlerin karışımı. */ export const karis = (
+/** Anahtar yaştaki değerlerin karışımı. */
+export const karis = (
   w: Agirlik,
   d: readonly [number, number, number, number],
 ): number => w[0] * d[0] + w[1] * d[1] + w[2] * d[2] + w[3] * d[3];
 /** Düz sayılar, 58 = 1 (kapak: 58 = 0). */
 export const SAYI = {
-  /** kıvrımların (oluk, torba, çizgi) derinliği */ kirisik: [0, 0.1, 1, 1.6],
-  /** yumuşak dokunun aşağı akışı */ sarkma: [0, 0.08, 1, 2.2],
-  /** başın gerçek boyu; fiziğin yer değiştirmesi de bununla ölçeklenir */ boy: [0.9, 1, 1, 1],
-  /** göz bebekleri arası, mm */ goz_ara: [57.9, 63.8, 63.8, 63.8],
-  /** elin tutma gücü (çocukta nazik) */ tutus: [0.4, 1, 1, 0.9],
-  /** çekilip bırakılan etin sönümü: çocukta gergin deri çabuk döner, 90'da gevşek deri ağır (`fizik/denetim.ts` yasla) */ donus:
+  /** kıvrımların (oluk, torba, çizgi) derinliği */
+  kirisik: [0, 0.1, 1, 1.6],
+  /** yumuşak dokunun aşağı akışı */
+  sarkma: [0, 0.08, 1, 2.2],
+  /** başın gerçek boyu; fiziğin yer değiştirmesi de bununla ölçeklenir */
+  boy: [0.9, 1, 1, 1],
+  /** göz bebekleri arası, mm */
+  goz_ara: [57.9, 63.8, 63.8, 63.8],
+  /** elin tutma gücü (çocukta nazik) */
+  tutus: [0.4, 1, 1, 0.9],
+  /** çekilip bırakılan etin sönümü: çocukta gergin deri çabuk döner, 90'da gevşek deri ağır (`fizik/denetim.ts` yasla) */
+  donus:
     [0.6, 0.85, 1, 6],
-  /** üst kapağın düşüklüğü, mm (58 yorgun bakar; çocuk gözünü açık tutar; 24'ün kapağı biçimde, portredeki yerinde) */ kapak:
+  /** üst kapağın düşüklüğü, mm (58 yorgun bakar; çocuk gözünü açık tutar; 24'ün kapağı biçimde, portredeki yerinde) */
+  kapak:
     [-1.6, 0, 0, 1],
 } as const satisfies Record<string, readonly [number, number, number, number]>;
 /** Yakanın altı (gövde ve tişört) her yaşta aynı bedendir, yalnız ölçeği ve yeri değişir: x, y, z ölçeği · kayma, m. */

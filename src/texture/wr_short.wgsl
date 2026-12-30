@@ -6,7 +6,8 @@ fn gur(p1: vec2f, t: u32) -> vec3f {
   let f = p - floor(p);
   let u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
   let du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
-  /* dört köşe tek metinle: 200 yerde satır içine açılıyor, açık yazılınca derlemenin yarısını tutuyordu. Değer aynı: her tur bir köşe, sıra kayar */ var A = vec3f(0.0);
+  /* dört köşe tek metinle: 200 yerde satır içine açılıyor, açık yazılınca derlemenin yarısını tutuyordu. Değer aynı: her tur bir köşe, sıra kayar */
+  var A = vec3f(0.0);
   var B = A;
   var C = A;
   var D = A;
@@ -21,6 +22,7 @@ fn gur(p1: vec2f, t: u32) -> vec3f {
   }
   let k = A - B - C + D;
   let v = A + u.x * (B - A) + u.y * (C - A) + u.x * u.y * k;
-  /* xy: köşe yönlerinin, z: değerlerin karışımı */ let g = v.xy + du * vec2f(B.z - A.z + u.y * k.z, C.z - A.z + u.x * k.z);
+  /* xy: köşe yönlerinin, z: değerlerin karışımı */
+  let g = v.xy + du * vec2f(B.z - A.z + u.y * k.z, C.z - A.z + u.x * k.z);
   return vec3f(v.z, dn.x * g.x + dn.y * g.y, dn.x * g.y - dn.y * g.x);
 }

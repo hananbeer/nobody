@@ -33,13 +33,15 @@ import {
 } from './grain.ts';
 
 export type FonYer = 'bos' | 'deri' | 'sac' | 'kumas';
-/** guc 0–1; uzak: ağızdan yüze, m; yan −1…1 */ export interface FonHal {
+/** guc 0–1; uzak: ağızdan yüze, m; yan −1…1 */
+export interface FonHal {
   guc: number;
   uzak: number;
   yer: FonYer;
   yan: number;
 }
-/** titre, soluk 0–1 */ export interface IsiSes {
+/** titre, soluk 0–1 */
+export interface IsiSes {
   C: number;
   titre: number;
   soluk: number;
@@ -64,9 +66,11 @@ const kis = (x: number, a = 0, b = 1): number => Math.max(a, Math.min(b, x)),
     return t * t * (3 - 2 * t);
   };
 
-/** Yumuşak tavan: 0,28'e dek dokunmaz, sonra eğilir; ±4'te ±`TAVAN`. */ const TAVAN = 0.46,
+/** Yumuşak tavan: 0,28'e dek dokunmaz, sonra eğilir; ±4'te ±`TAVAN`. */
+const TAVAN = 0.46,
   DIZ = 0.28;
-/** Süzgecin, gürlüğün gidişi (sn); basamak yok. */ const git = (
+/** Süzgecin, gürlüğün gidişi (sn); basamak yok. */
+const git = (
   p: AudioParam,
   v: number,
   t: number,
@@ -82,8 +86,10 @@ export class Calici {
   private readonly kuru: GainNode;
   private oda!: AudioNode;
   private B!: Record<'gurultu' | 'gez' | 'dalga' | 'motor', AudioBuffer>;
-  /** bütün döngüler hazır */ hazir = false;
-  /** `tik` istenince bir kez çağrılır (saat kursun). */ private readonly uyandir: () => void;
+  /** bütün döngüler hazır */
+  hazir = false;
+  /** `tik` istenince bir kez çağrılır (saat kursun). */
+  private readonly uyandir: () => void;
   constructor(c: BaseAudioContext, tohum: number, uyandir: () => void) {
     this.c = c;
     this.r = rasgele(tohum);
@@ -143,7 +149,8 @@ export class Calici {
     yield* this.odaKur();
     yield;
     B.dalga = c.createBuffer(1, 48000, 12000);
-    /* yavaş eğri: düşük hız yeter */ dalga(B.dalga.getChannelData(0), 40, r);
+    /* yavaş eğri: düşük hız yeter */
+    dalga(B.dalga.getChannelData(0), 40, r);
     yield;
     B.motor = tek(TUR / DONUS);
     yield* motor(B.motor.getChannelData(0), r);
@@ -158,7 +165,8 @@ export class Calici {
     yield;
     yagmur(sr, r, 0.05, 200, 300, 40, 1, 'deri');
     yield;
-    /* ısınma: ilk şlap derlenmemiş koda denk gelmesin */ this.hazir = true;
+    /* ısınma: ilk şlap derlenmemiş koda denk gelmesin */
+    this.hazir = true;
     this.fon(this.fonHal);
     this.isi(this.isiHal);
   }
@@ -189,7 +197,8 @@ export class Calici {
     this.gezdir(0.03, lp.frequency, 60);
     this.gezdir(0.05, g.gain, 0.002);
   }
-  /** Ağır eğriyi bir ayara bağlar: `hiz` 0,05 iken saniyede ~1,6 dönemeç. */ private gezdir(
+  /** Ağır eğriyi bir ayara bağlar: `hiz` 0,05 iken saniyede ~1,6 dönemeç. */
+  private gezdir(
     hiz: number,
     p: AudioParam,
     pay: number,
@@ -200,7 +209,8 @@ export class Calici {
   }
 
   // ————— kısa sesler
-  /** `oda`: uzaktan gelenin odaya düşen fazlası. */ private cal(
+  /** `oda`: uzaktan gelenin odaya düşen fazlası. */
+  private cal(
     K: Kume | null,
     t: number,
     g = 1,
@@ -223,14 +233,16 @@ export class Calici {
   dugme(g = 0.42): void {
     this.cal(dugme(this.c.sampleRate, this.r), this.simdi, g);
   }
-  /** Parmak tuttu / bıraktı; `sn`: ne kadar tutuldu. */ tut(el: boolean, sn: number): void {
+  /** Parmak tuttu / bıraktı; `sn`: ne kadar tutuldu. */
+  tut(el: boolean, sn: number): void {
     const { r } = this,
       sr = this.c.sampleRate;
     if (el) this.cal(dokunus(sr, r), this.simdi);
     else if (sn > 0.12)
       this.cal(et(sr, r, kis(0.4 + 0.5 * sn) * (1 - 0.5 * this.cocuk)), this.simdi + 0.03);
   }
-  /** `takirt`: huyun titreme vuruşu (~10/sn, öbek öbek). Diş sesi tanınmıyordu, kazıma gibi duyuluyordu: öbeğin başında omuzdaki tişört bir kez hışırdar. */ private titT =
+  /** `takirt`: huyun titreme vuruşu (~10/sn, öbek öbek). Diş sesi tanınmıyordu, kazıma gibi duyuluyordu: öbeğin başında omuzdaki tişört bir kez hışırdar. */
+  private titT =
     -9;
   olay(ad: string, guc: number): void {
     const { r } = this,
@@ -246,16 +258,20 @@ export class Calici {
 
   // ————— su
   private suT = -9;
-  /** yerde biriken su, 0–1 */ private gol = 0;
-  /** çarpan suyun dağılması: gücü, anı, zemini */ private sacT = 0;
+  /** yerde biriken su, 0–1 */
+  private gol = 0;
+  /** çarpan suyun dağılması: gücü, anı, zemini */
+  private sacT = 0;
   private sac = 0;
   private zemin: Zemin = 'deri';
   private debi = 0;
   private debiS = 0;
-  /** dökülen kesilince süren sızıntı, ~2 sn */ private siz = 0;
+  /** dökülen kesilince süren sızıntı, ~2 sn */
+  private siz = 0;
   private akin = 1;
   private yagT = 0;
-  /** Ağır kümeler saatin sonraki vuruşuna: tek ileti ana iş parçacığını uzun tutmasın. */ private readonly sira: (() => void)[] =
+  /** Ağır kümeler saatin sonraki vuruşuna: tek ileti ana iş parçacığını uzun tutmasın. */
+  private readonly sira: (() => void)[] =
     [];
   /** Atış: su `varis` sn sonra yüzde. Hışırtı hemen başlar, şlap tam o anda, damlalar arkasından. */
   savur(guc: number, varis: number, zemin: Zemin, yan: number): void {
@@ -293,7 +309,8 @@ export class Calici {
     this.sacT = this.yagT = t + v + 0.03;
     this.uyandir();
   }
-  /** Yüze dökülen suyun debisi, 0–1. */ su(debi: number): void {
+  /** Yüze dökülen suyun debisi, 0–1. */
+  su(debi: number): void {
     if (this.c.currentTime - this.suT < 0.7 && debi > 0) {
       debi *= 0.25;
     }
@@ -341,7 +358,8 @@ export class Calici {
         y = this.debiS,
         s = this.siz,
         z = (this.akin += 0.4 * (0.2 + 1.7 * r() - this.akin));
-      /* akış kabarır, seyrelir */ if (E < 0.012) this.sac = 0;
+      /* akış kabarır, seyrelir */
+      if (E < 0.012) this.sac = 0;
       const K = yagmur(
         sr,
         r,
@@ -382,14 +400,16 @@ export class Calici {
     } else if (f) f.bitti = 0;
     return !!(this.sac || this.debi || this.debiS || this.siz || this.fon_ || kis_);
   }
-  /** karın anı, sıklığı */ private karT = 0;
+  /** karın anı, sıklığı */
+  private karT = 0;
   private karS = 2;
 
   // ————— fön
   private fon_: Fon | null = null;
   private fonHal: FonHal = { guc: 0, uzak: 0.22, yer: 'bos', yan: 0 };
   private donuyor = false;
-  /** hız → gürlük eğrisi (0–1) */ private egri(us: number): WaveShaperNode {
+  /** hız → gürlük eğrisi (0–1) */
+  private egri(us: number): WaveShaperNode {
     const e = new Float32Array(513);
     for (let i = 257; i < 513; i++) e[i] = ((i - 256) / 256) ** us;
     return new WaveShaperNode(this.c, { curve: e });
@@ -489,7 +509,8 @@ export class Calici {
       } as const
     )[h.yer];
     gec(f.yuk.gain, 0.94 + dolu * (0.01 + 0.02 * yakin), 0.22);
-    /* önü kapanınca motor boşalır, devri çıkar */ gec(f.al.frequency, al, 0.15);
+    /* önü kapanınca motor boşalır, devri çıkar */
+    gec(f.al.frequency, al, 0.15);
     gec(f.pan.pan, 0.35 * h.yan, 0.1);
     gec(f.havaU.gain, 0.105 * (0.75 + 0.25 * yakin), 0.15);
     gec(f.motU.gain, 0.0115, 0.15);

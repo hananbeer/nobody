@@ -3,7 +3,8 @@ import { baytlar } from '../cage/row.ts';
 import { kodOku } from '../cage/code.ts';
 export const BAGLAM = 16,
   KG = 32;
-/** kanaldaki 1 bayt kaç mm (128 = 0). */ export const KAB_MM = 0.003;
+/** kanaldaki 1 bayt kaç mm (128 = 0). */
+export const KAB_MM = 0.003;
 export interface KabTablo {
   readonly n: number;
   readonly adim: number;
@@ -48,7 +49,8 @@ function* sirali(
   }
   return Q;
 }
-/** Yazan araç için bir kerede. */ export const sira = (
+/** Yazan araç için bir kerede. */
+export const sira = (
   n: number,
   sayi: (c: number, t: number, i: number) => number,
 ): Int32Array => {
@@ -63,7 +65,8 @@ export function* kabAc(k: KabTablo): Generator<undefined, Float32Array, undefine
   const oku = kodOku(baytlar(k.kod), BAGLAM),
     Q = yield* sirali(k.n, (c) => oku(c));
   const o = new Float32Array(Q.length);
-  /* `from(dizi, işlev)` 40 ms sürüyordu */ for (let i = 0; i < o.length; i++) {
+  /* `from(dizi, işlev)` 40 ms sürüyordu */
+  for (let i = 0; i < o.length; i++) {
     o[i] = Q[i] * k.adim;
     if ((i & 65535) === 65535) yield;
   }

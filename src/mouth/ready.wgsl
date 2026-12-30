@@ -5,9 +5,12 @@ struct Kose {
 @bag var<storage, read> kose: array<Kose>;
 @bag var<uniform> durus: mat4x4f;
 @bag var<storage, read_write> agV: AgizVeri;
-/** çizim sayıları: [ağız, dil, sırt silme, zar, ağız ön + yarım + büyütme, dil aynı, seyrek ağız, derinliği indiren üçgen] × 5 */ @bag var<storage, read_write> agSay: array<u32>;
-/** [üst sayı, alt sayı, 3 çene köşesi, sayı(ağız), sayı(dil), sayı(sırt), sayı(zar), sayı(seyrek ağız), üst…, alt…] */ @bag var<storage, read> agNo: array<u32>;
-/** çene köşelerinin dinlenme yeri (m) */ @bag var<uniform> agDin: array<vec4f, 6>; // son üçü: 58'in ağız içi → o yaş (3 × 4, satır satır, m)
+/** çizim sayıları: [ağız, dil, sırt silme, zar, ağız ön + yarım + büyütme, dil aynı, seyrek ağız, derinliği indiren üçgen] × 5 */
+@bag var<storage, read_write> agSay: array<u32>;
+/** [üst sayı, alt sayı, 3 çene köşesi, sayı(ağız), sayı(dil), sayı(sırt), sayı(zar), sayı(seyrek ağız), üst…, alt…] */
+@bag var<storage, read> agNo: array<u32>;
+/** çene köşelerinin dinlenme yeri (m) */
+@bag var<uniform> agDin: array<vec4f, 6>; // son üçü: 58'in ağız içi → o yaş (3 × 4, satır satır, m)
 @bag var<uniform> agS: AgizSabit;
 var<workgroup> kY: array<vec4f, 32>;
 var<workgroup> kV: array<vec3f, 32>;
@@ -133,10 +136,13 @@ fn taban3(a: vec3f, b: vec3f, c: vec3f) -> mat3x3f {
   agV.Y = vec4f(Y, ky.x);
   agV.Z = vec4f(Z, en);
   agV.gir = vec4f(gir, length(cross(normalize(U[1].xyz), normalize(L[1].xyz))));
-  /* w: çenenin açılma açısı, rad */ agV.cev = vec4f((PI * oda(Z) + vec3f(0.215, 0.150, 0.124) * gir) * mix(vec3f(1.08, 0.95, 0.92), vec3f(1.0), smoothstep(0.003, 0.014, en)), ky.y);
-  /* dar aralıkta oda ışığının çoğu kızıl dudağa çarpıp girer */ let acik = en > agS.c.x;
+  /* w: çenenin açılma açısı, rad */
+  agV.cev = vec4f((PI * oda(Z) + vec3f(0.215, 0.150, 0.124) * gir) * mix(vec3f(1.08, 0.95, 0.92), vec3f(1.0), smoothstep(0.003, 0.014, en)), ky.y);
+  /* dar aralıkta oda ışığının çoğu kızıl dudağa çarpıp girer */
+  let acik = en > agS.c.x;
   let genis = yariBoy();
-  /* ön geçiş değer */ for (var i = 0u; i < 8u; i++) {
+  /* ön geçiş değer */
+  for (var i = 0u; i < 8u; i++) {
     var n = agNo[5u + i % 4u];
     if (i == 6u) {
       n = agNo[9];
@@ -145,7 +151,8 @@ fn taban3(a: vec3f, b: vec3f, c: vec3f) -> mat3x3f {
       n = 3u;
     }
     let ciz = select(i >= 1u && i != 4u && i != 5u && i != 7u, i != 0u && i != 1u && i != 6u, genis);
-    /* genişken renk yarım boyda (yari.wgsl): 4 ve 5 üç geçişte de aynı sayı */ agSay[5u * i] = select(0u, n, acik && ciz);
+    /* genişken renk yarım boyda (yari.wgsl): 4 ve 5 üç geçişte de aynı sayı */
+    agSay[5u * i] = select(0u, n, acik && ciz);
     agSay[5u * i + 1u] = 1u;
     agSay[5u * i + 2u] = 0u;
     agSay[5u * i + 3u] = 0u;

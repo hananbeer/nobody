@@ -40,53 +40,73 @@ export interface DokunOlay {
   tur: 'tut' | 'bas' | 'saplak' | 'oksa' | 'birak';
   no?: number;
   bolge?: Bolge;
-  /** adamın kendi yanı */ yan?: 'L' | 'R';
-  /** Çekme ya da itme, mm (dünya eksenleri). */ cek?: V3;
-  /** 0–1 */ kuvvet?: number;
+  /** adamın kendi yanı */
+  yan?: 'L' | 'R';
+  /** Çekme ya da itme, mm (dünya eksenleri). */
+  cek?: V3;
+  /** 0–1 */
+  kuvvet?: number;
 }
 export interface HuyGirdi {
-  /** İşaretçinin dünya noktası (m); yoksa null. */ isaret: V3 | null;
+  /** İşaretçinin dünya noktası (m); yoksa null. */
+  isaret: V3 | null;
   kamera: V3;
-  /** Ekrandaki büyütmenin karşılığı olan uzaklık, m; yoksa kameranınki. */ gorunen?: number;
+  /** Ekrandaki büyütmenin karşılığı olan uzaklık, m; yoksa kameranınki. */
+  gorunen?: number;
   olay?: DokunOlay[];
-  /** Bu adımda çarpan su. */ su?: { miktar: number; yan?: 'L' | 'R' } | null;
-  /** Yüzün ıslaklığı 0–1. */ islak?: number;
-  /** Fön: esme yönü (dünya), şiddet 0–1. */ fon?: { yon: V3; siddet: number } | null;
-  /** Tüyün değdiği yer. */ tuy?: { bolge: Bolge; yan?: 'L' | 'R' } | null;
-  /** Gözün gördüğü akı (`Bakis` ile aynı birim; stüdyo 4·10⁴, el feneri ~10⁶). */ F?: number;
-  /** Ziyaretçinin aletleri ve odanın sıcaklığı. İkisi de yokken `alet.ts` hiç kurulmaz, eski sayılar birebir; gelince `su`, `fon`, `F` yerine bunlar okunur. */ arac?: AracGirdi;
+  /** Bu adımda çarpan su. */
+  su?: { miktar: number; yan?: 'L' | 'R' } | null;
+  /** Yüzün ıslaklığı 0–1. */
+  islak?: number;
+  /** Fön: esme yönü (dünya), şiddet 0–1. */
+  fon?: { yon: V3; siddet: number } | null;
+  /** Tüyün değdiği yer. */
+  tuy?: { bolge: Bolge; yan?: 'L' | 'R' } | null;
+  /** Gözün gördüğü akı (`Bakis` ile aynı birim; stüdyo 4·10⁴, el feneri ~10⁶). */
+  F?: number;
+  /** Ziyaretçinin aletleri ve odanın sıcaklığı. İkisi de yokken `alet.ts` hiç kurulmaz, eski sayılar birebir; gelince `su`, `fon`, `F` yerine bunlar okunur. */
+  arac?: AracGirdi;
   isi?: IsiHal;
 }
 export interface HuyCikti {
   t: number;
   durum: Durum;
-  /** sıkıntı 0–100 */ S: number;
-  /** Süren işlerin adı (deneme, ses). */ is: string[];
-  /** 2 × `KAS` sırası + yan (0 sol, 1 sağ): `fizik` kas numarası. 0–1, izlenen noktanın yol payı (1: `kas.ts` hedefi). */ kas: Float32Array;
-  /** Çene açma derece, yana mm (+ soluna); ağız içi basınç 0–1 (1: 6000 Pa, `yanaksisir`). */ cene: number;
+  /** sıkıntı 0–100 */
+  S: number;
+  /** Süren işlerin adı (deneme, ses). */
+  is: string[];
+  /** 2 × `KAS` sırası + yan (0 sol, 1 sağ): `fizik` kas numarası. 0–1, izlenen noktanın yol payı (1: `kas.ts` hedefi). */
+  kas: Float32Array;
+  /** Çene açma derece, yana mm (+ soluna); ağız içi basınç 0–1 (1: 6000 Pa, `yanaksisir`). */
+  cene: number;
   ceneYan: number;
   basinc: number;
-  /** Mimiğin kapak payı [sol üst, sol alt, sağ üst, sağ alt], 0 açık 1 kapalı; kırpma `Bakis`ten. */ kapak: [
+  /** Mimiğin kapak payı [sol üst, sol alt, sağ üst, sağ alt], 0 açık 1 kapalı; kırpma `Bakis`ten. */
+  kapak: [
     number,
     number,
     number,
     number,
   ];
-  /** Derece ve mm; `boyun`: dönmenin boyundan karşılanan payı. */ bas: {
+  /** Derece ve mm; `boyun`: dönmenin boyundan karşılanan payı. */
+  bas: {
     sapma: number;
     egim: number;
     yatma: number;
     yer: V3;
     boyun: number;
   };
-  /** Gövde başın ardından gelir (~0,4 sn geç, payı az): yana ve öne mm, sol omza yatma ve sola dönme derece. Göğse ve omza uygulanır; baş `bas`ta tam. */ govde: {
+  /** Gövde başın ardından gelir (~0,4 sn geç, payı az): yana ve öne mm, sol omza yatma ve sola dönme derece. Göğse ve omza uygulanır; baş `bas`ta tam. */
+  govde: {
     x: number;
-    /** Solukla kalkması (omuz, yaka, tişört tek parça). */ y: number;
+    /** Solukla kalkması (omuz, yaka, tişört tek parça). */
+    y: number;
     z: number;
     yatma: number;
     sapma: number;
   };
-  /** v: akciğer doluluğu (olağan solukta 0–1, iç çekişte 2,5); akis 1/sn; omuz [sol, sağ] ve göğüs mm; kanat 0–1; ağızdan mı. */ nefes: {
+  /** v: akciğer doluluğu (olağan solukta 0–1, iç çekişte 2,5); akis 1/sn; omuz [sol, sağ] ve göğüs mm; kanat 0–1; ağızdan mı. */
+  nefes: {
     v: number;
     akis: number;
     omuz: [number, number];
@@ -94,24 +114,31 @@ export interface HuyCikti {
     kanat: number;
     agizdan: boolean;
   };
-  /** Boyunda damar atımı 0–1 (genliği ~0,2 mm); vuru/dk. */ nabiz: number;
+  /** Boyunda damar atımı 0–1 (genliği ~0,2 mm); vuru/dk. */
+  nabiz: number;
   hiz: number;
-  /** Âdemelması yolu 0–1 (18 mm). */ yutkunma: number;
-  /** Dilin ağız tabanına çekilmesi, −1…0 (dışarı hiç çıkmaz: > 0 yok); yana (hep 0); dudak ıslaklığı, gözyaşı 0–1. */ dil: [
+  /** Âdemelması yolu 0–1 (18 mm). */
+  yutkunma: number;
+  /** Dilin ağız tabanına çekilmesi, −1…0 (dışarı hiç çıkmaz: > 0 yok); yana (hep 0); dudak ıslaklığı, gözyaşı 0–1. */
+  dil: [
     number,
     number,
   ];
   islakDudak: number;
   gozyasi: number;
-  /** `Bakis`e: bakılacak nokta (null: kendi hâline bırak), sıkıntı 0–1, iki gözün yumulması, bu adımdaki olay. */ goz: {
+  /** `Bakis`e: bakılacak nokta (null: kendi hâline bırak), sıkıntı 0–1, iki gözün yumulması, bu adımdaki olay. */
+  goz: {
     hedef: V3 | null;
-    /** Hedef gerçek işaretçi (baş da katılır); değilse kendi kaçamak bakışı. */ isaret: boolean;
+    /** Hedef gerçek işaretçi (baş da katılır); değilse kendi kaçamak bakışı. */
+    isaret: boolean;
     sikinti: number;
     yum: number;
     olay: 'irkil' | 'kirp' | null;
   };
-  /** Yüz kızarması, 0–0,6. */ U: number;
-  /** Soğukta boynun gerilmesi 0–1 (yalnız `isi` ile). */ boyunGer: number;
+  /** Yüz kızarması, 0–0,6. */
+  U: number;
+  /** Soğukta boynun gerilmesi 0–1 (yalnız `isi` ile). */
+  boyunGer: number;
   ses: { ad: SesAd; guc: number }[];
 }
 interface Dokunus {
@@ -123,7 +150,8 @@ interface Dokunus {
   t0: number;
   son: number;
   ara: number;
-  /** Başını kurtarma denemesi: başladığı an, gücü. */ kur: number;
+  /** Başını kurtarma denemesi: başladığı an, gücü. */
+  kur: number;
   kurG: number;
   ek: number;
 }
@@ -131,13 +159,17 @@ interface Suren {
   b: Beste;
   t0: number;
   i: number;
-  /** kesildiği an */ kes: number;
+  /** kesildiği an */
+  kes: number;
   kesT: number;
-  /** mimikten mimiğe: kas grupları ayrı ayrı bırakır (`BIRAK`); dokunuşta hepsi birden */ kademe?: boolean;
-  /** oynama hızı: başladığı yaşınki */ hiz?: number;
+  /** mimikten mimiğe: kas grupları ayrı ayrı bırakır (`BIRAK`); dokunuşta hepsi birden */
+  kademe?: boolean;
+  /** oynama hızı: başladığı yaşınki */
+  hiz?: number;
 }
 
-/** 24 yaş tutulunca ara ara. */ const GENC_ARA = [
+/** 24 yaş tutulunca ara ara. */
+const GENC_ARA = [
   'kikir',
   'mmf',
   'kikir',
@@ -165,9 +197,11 @@ const KANAT = kasKanal('kanat_acan', 0),
   H = 1 / 120,
   DER = 180 / Math.PI,
   YON = (y: number): number => (y ? -1 : 1);
-/** Boş duruş sayılan işler: kapak bunlarda dinlenme yerinden çok az iner. */ const BOS_AD =
+/** Boş duruş sayılan işler: kapak bunlarda dinlenme yerinden çok az iner. */
+const BOS_AD =
   new Set<string>([...IS_AD.filter((a) => a !== 'uyukla'), '', 'mikro', 'tani', 'dur']);
-/** Tuhaf işler: hepsi birlikte dakikada en çok bir. */ const TUHAF = new Set<IsAd>([
+/** Tuhaf işler: hepsi birlikte dakikada en çok bir. */
+const TUHAF = new Set<IsAd>([
   'yanakIsir',
   'agizYogur',
   'uyukla',
@@ -180,8 +214,10 @@ const KANAT = kasKanal('kanat_acan', 0),
   'burunKiristir',
   'boyunGer',
 ]);
-/** Gülerek biten işler. */ const GULUS = new Set(['hatirlaGul']);
-/** Yüze bakanın durakları, derece (`bakis.ts` üçgeni). */ const UCGEN = [
+/** Gülerek biten işler. */
+const GULUS = new Set(['hatirlaGul']);
+/** Yüze bakanın durakları, derece (`bakis.ts` üçgeni). */
+const UCGEN = [
   [-1, 0.45],
   [1, 0.45],
   [0, -1.1],
@@ -204,19 +240,24 @@ const ENAZ: Partial<Record<IsAd, number>> = {
 /** Boyunun dönme merkezi (m): kuvvetin kaldıraç kolu buradan. */
 const PIVOT: V3 = [0, -0.11, -0.02];
 
-/** Gülme vuruşuyla oynayan kaslar: göz çevresi, üst dudak, yanak. */ const SARSAN = (
+/** Gülme vuruşuyla oynayan kaslar: göz çevresi, üst dudak, yanak. */
+const SARSAN = (
   ['goz_dis', 'dudak_kaldiran', 'elmacik_buyuk'] as const
 ).flatMap((k) => [kasKanal(k, 0), kasKanal(k, 1)]);
 
 export class Huy {
-  /** Yaşa göre karışmış mizaç. */ m: Mizac;
+  /** Yaşa göre karışmış mizaç. */
+  m: Mizac;
   private readonly temel: Mizac;
-  /** Yaşın sayıları (`yas.ts`); 58'de hepsi etkisiz. */ Y: HuyYas;
+  /** Yaşın sayıları (`yas.ts`); 58'de hepsi etkisiz. */
+  Y: HuyYas;
   readonly kasN = 2 * KAS.length;
-  /** Her sınamada kullanılabilsin: seçilen işlerin tutanağı. */ readonly tutanak: {
+  /** Her sınamada kullanılabilsin: seçilen işlerin tutanağı. */
+  readonly tutanak: {
     t: number;
     ad: string;
-    /** küçük işin türü */ tur?: string;
+    /** küçük işin türü */
+    tur?: string;
   }[] = [];
   private readonly r: () => number;
   private t = 0;
@@ -230,11 +271,14 @@ export class Huy {
   private readonly T = new Float64Array(KANAL_N);
   private readonly gez: { k: number; g: Gez }[];
   private readonly mod: Gez;
-  /** Yakın planda baş kıpırtısının payı. */ private yk = 1;
+  /** Yakın planda baş kıpırtısının payı. */
+  private yk = 1;
   private readonly nefMod: Gez;
   private readonly durus: Durus;
-  /** Tutulurken kas gücünün oynaması: donuk tepe pozu yok. */ private readonly tutMod: Gez[];
-  /** Tutulan ifade donmaz: her kasın gücü 0,3–1 Hz'de düzensiz dalgalanır ([kas] iki yan ortak, [KN + kas] çene, kapaklar). */ private readonly dalga: Gez[];
+  /** Tutulurken kas gücünün oynaması: donuk tepe pozu yok. */
+  private readonly tutMod: Gez[];
+  /** Tutulan ifade donmaz: her kasın gücü 0,3–1 Hz'de düzensiz dalgalanır ([kas] iki yan ortak, [KN + kas] çene, kapaklar). */
+  private readonly dalga: Gez[];
   private suren: Suren[] = [];
   private kuyruk: { t: number; yap: () => void }[] = [];
   private dokunus = new Map<number, Dokunus>();
@@ -248,11 +292,13 @@ export class Huy {
   private can = 0;
   private bik = new Map<string, number>();
   private bosT = 1.5;
-  /** Bundan önce yalnız küçük iş (`mikro`). */ private buyukT = 6;
+  /** Bundan önce yalnız küçük iş (`mikro`). */
+  private buyukT = 6;
   private sonMikro: string[] = [];
   private tuhafT = -40;
   private kirpNe = 2;
-  /** Tarif oynarken duruş kırpması yok: kapağı tarif oynatır. */ private kirpSus = -9;
+  /** Tarif oynarken duruş kırpması yok: kapağı tarif oynatır. */
+  private kirpSus = -9;
   private dalT = 4;
   private sonYon = 0;
   private sonIs = new Map<string, number>();
@@ -269,11 +315,14 @@ export class Huy {
   private tb = new Float64Array(6);
   private tv = new Float64Array(6);
   private bak: { yon: Bakis_; son: number; dal?: boolean } | null = null;
-  /** Dalıp gitmenin sırası: başka bir şey bakışı alınca artar, kalan durakları susar. */ private dalNo = 0;
+  /** Dalıp gitmenin sırası: başka bir şey bakışı alınca artar, kalan durakları susar. */
+  private dalNo = 0;
   private dokBak = 0;
-  /** Bestenin istediği bakışın bitişi: el bakışı onu ezmez. */ private bakBeste = 0;
+  /** Bestenin istediği bakışın bitişi: el bakışı onu ezmez. */
+  private bakBeste = 0;
   private birakT = -9;
-  /** Başın süzgeç hızı: boşta 5 (ağır, yumuşak; 1 Hz üstü geçmez), tepkide 20. */ private basW = 5;
+  /** Başın süzgeç hızı: boşta 5 (ağır, yumuşak; 1 Hz üstü geçmez), tepkide 20. */
+  private basW = 5;
   private birakYan: 0 | 1 = 0;
   private kirpT = -9;
   private uTepe: { t: number; A: number }[] = [];
@@ -429,10 +478,12 @@ export class Huy {
     c.bas.yatma = x(C.yat);
     c.bas.yer = [x(C.x), x(C.y), x(C.z)];
     const gl = x(C.gogus) * this.Y.sars;
-    /* gülme sarsıntısı: baş süzgecinden (6,5 rad/sn) geçerse kaybolur, doğrudan eklenir; çene yalnız ağız açıkken seker */ {
+    /* gülme sarsıntısı: baş süzgecinden (6,5 rad/sn) geçerse kaybolur, doğrudan eklenir; çene yalnız ağız açıkken seker */
+    {
       const cg = this.Y.ceneGul * this.Y.sarsEs,
         cg0 = this.Y.ceneGul;
-      /* az açılan genç ağızda eşik de iner: vuruş kaybolmasın */ c.cene = Math.max(
+      /* az açılan genç ağızda eşik de iner: vuruş kaybolmasın */
+      c.cene = Math.max(
         0,
         c.cene + 0.85 * (0.4 + 0.6 * cg0) * gl * yum(1.5 * cg, 5 * cg, c.cene),
       );
@@ -444,7 +495,8 @@ export class Huy {
     for (const i of [1, 3])
       if (c.kapak[i] > 0.05) c.kapak[i] = Math.max(0, c.kapak[i] + 0.035 * gl); // dudak ve yanak da vuruşla oynar
     this.kahP += ((this.kahkahada ? 1 : 0) - this.kahP) * (1 - Math.exp(-dt / 0.18));
-    /* 58'in eki yalnız kahkahada, yumuşak girer */ if (this.Y.elmaEk) {
+    /* 58'in eki yalnız kahkahada, yumuşak girer */
+    if (this.Y.elmaEk) {
       const e = 1 + this.Y.elmaEk * (this.Y.elmaEk < 0 ? 1 : this.kahP) * yum(2.5, 6, x(C.cene));
       for (const y of [0, 1]) c.kas[ELMA + y] *= e;
     }
@@ -482,7 +534,8 @@ export class Huy {
     c.nabiz = vuru(this.kalp);
     c.yutkunma = x(C.girtlak) * this.Y.girtlak;
     c.dil = [Math.min(0, x(C.dil)), 0];
-    /* DİL DIŞARI ÇIKMAZ (dudak yalama göze batıyordu): hiçbir iş, tarif ya da yayın taşması onu ileri itemez; yalnız ağzın tabanına çekilir */ c.islakDudak =
+    /* DİL DIŞARI ÇIKMAZ (dudak yalama göze batıyordu): hiçbir iş, tarif ya da yayın taşması onu ileri itemez; yalnız ağzın tabanına çekilir */
+    c.islakDudak =
       this.islakDudak;
     c.gozyasi = this.yas;
     c.U = this.kizarma();
@@ -518,7 +571,8 @@ export class Huy {
     }) as unknown as Record<string, (...a: unknown[]) => void> & Yaz;
     for (const [k, ...a] of l) y[k](...a);
     y.b.tepki = cevik;
-    /* irkilen baş çevik */ y.b.etki.sort((a, b) => a.t - b.t);
+    /* irkilen baş çevik */
+    y.b.etki.sort((a, b) => a.t - b.t);
     this.suren.push({ b: y.b, t0: this.t, i: 0, kes: -1, kesT: 0.28 });
     this.bosT = Math.max(this.bosT, this.t + sus);
     if (sus) {
@@ -561,7 +615,8 @@ export class Huy {
     for (const y of [0, 1]) {
       T[C.ust + y] += tv.ust * karsi + 0.03 * this.can * (1 - this.uyari);
       T[kasKanal('inen', y as 0 | 1)] += 0.08 * this.can * (1 - this.uyari);
-      /* bezginlik kaşta, kapakta değil */ T[C.alt + y] += tv.alt * karsi;
+      /* bezginlik kaşta, kapakta değil */
+      T[C.alt + y] += tv.alt * karsi;
     }
     T[C.egi] += tv.egi - 1.5 * this.can - Y.basDus;
     T[C.z] += tv.z + Y.basOn;
@@ -591,7 +646,8 @@ export class Huy {
         this.yk) *
         H) /
       0.8);
-    /* yakın planda 1° bile ekranda büyük: baş durgunlaşır */ for (const { k, g: q } of this.gez)
+    /* yakın planda 1° bile ekranda büyük: baş durgunlaşır */
+    for (const { k, g: q } of this.gez)
       hedef[k] += q.adim(H * Y.gez) * (k >= C.sap && k <= C.z ? yk * Y.hareket : 1);
     this.mod.adim(H);
     const D = this.durus.adim(H * Y.gez);
@@ -645,7 +701,8 @@ export class Huy {
     for (let q = 0; q < 6; q++) {
       const w = 9.5,
         z = t - this.birakT < 0.9 ? 0.6 : 0.8;
-      /* bırakılınca baş öbür yana biraz kaçar, geri gelir */ this.tv[q] +=
+      /* bırakılınca baş öbür yana biraz kaçar, geri gelir */
+      this.tv[q] +=
         H * (w * w * (F[q] - this.tb[q]) - 2 * z * w * this.tv[q]);
       this.tb[q] += H * this.tv[q];
       hedef[C.sap + q] += this.tb[q];
@@ -694,10 +751,12 @@ export class Huy {
     } // ω 3,7/sn
   }
   // ————— yardımcılar
-  /** Şu an eli yüzünde olan var mı. */ get tutuluyor(): boolean {
+  /** Şu an eli yüzünde olan var mı. */
+  get tutuluyor(): boolean {
     return this.dokunus.size > 0;
   }
-  /** Boşta mı (kapağı kısılıp uykulu durmaz, `canli.ts` dinc): dokunulmuyor, tepki vermiyor, uyuklamıyor, araç yok. */ get bosta(): boolean {
+  /** Boşta mı (kapağı kısılıp uykulu durmaz, `canli.ts` dinc): dokunulmuyor, tepki vermiyor, uyuklamıyor, araç yok. */
+  get bosta(): boolean {
     return (
       !this.dokunus.size &&
       this.t > this.karsilikSon &&
@@ -706,7 +765,8 @@ export class Huy {
       this.suren.every((s) => BOS_AD.has(s.b.ad))
     );
   }
-  /** Kapağını bilerek kapatan iş oynuyor. */ get kapatir(): boolean {
+  /** Kapağını bilerek kapatan iş oynuyor. */
+  get kapatir(): boolean {
     return this.suren.some((s) => s.b.kapatir && s.kes < 0);
   }
   /** İLK İZLENİM (sayfa açılınca, yaş kaydırıcısı durunca): 3,3 sn doğrudan bakana bakar, boş iş başlamaz; 1,25 sn'de tanır: kaş ~1 mm, baş 1–2°. Tek kırpması `Bakis.karsila`da. Dokunulunca bırakır. */
@@ -719,7 +779,8 @@ export class Huy {
       this.kes(0.25);
       this.kuyruk.length = 0;
     }
-    /* kaydırıcı bırakılınca süren gülüş, soluk kesilmez */ this.karT = son;
+    /* kaydırıcı bırakılınca süren gülüş, soluk kesilmez */
+    this.karT = son;
     this.bak = { yon: 'kamera', son };
     this.bakBeste = son;
     this.can = 0;
@@ -739,16 +800,19 @@ export class Huy {
       this.suren.push({ b: y.b, t0: this.t, i: 0, kes: -1, kesT: 0.28 });
     });
   }
-  /** Kahkahanın tepesi: `canli.ts` bu sürede başlayan kırpmayı göstermez. */ private kirpYok = -9;
+  /** Kahkahanın tepesi: `canli.ts` bu sürede başlayan kırpmayı göstermez. */
+  private kirpYok = -9;
   get kirpmasin(): boolean {
     return this.t < this.kirpYok;
   }
   private kahP = 0;
-  /** Kahkahalı beste sürüyor (`kirpma` etkisini yalnız Yaz.kahkaha yazar). */ get kahkahada(): boolean {
+  /** Kahkahalı beste sürüyor (`kirpma` etkisini yalnız Yaz.kahkaha yazar). */
+  get kahkahada(): boolean {
     return this.suren.some((s) => s.b.etki.some((e) => 'kirpma' in e));
   }
   private karT = -9;
-  /** Dalgınlığı biter: gülen, tepki veren adam boşluğa bakmaz, bakana döner. */ private uyan(): void {
+  /** Dalgınlığı biter: gülen, tepki veren adam boşluğa bakmaz, bakana döner. */
+  private uyan(): void {
     this.dalNo++;
     if (
       this.bak &&
@@ -757,10 +821,12 @@ export class Huy {
     )
       this.bak = this.farede ? null : { yon: 'kamera', son: this.t + this.u(1.2, 2) };
   }
-  /** İmleç oynuyor: boş işler bakışı ondan koparmaz (selam bakışı 2 sn bakanda tutuyordu, imleç izlenmiyor görünüyordu). */ private get farede(): boolean {
+  /** İmleç oynuyor: boş işler bakışı ondan koparmaz (selam bakışı 2 sn bakanda tutuyordu, imleç izlenmiyor görünüyordu). */
+  private get farede(): boolean {
     return this.isaretYer !== null && !this.dokunus.size && this.t - this.isaretSon < 0.7;
   }
-  /** Yaş kaydırıcısı sürükleniyor: bakan yüzde kalır; süren iş kesilmez, boş işin yana bakışı yok sayılır. */ yasOyna(): void {
+  /** Yaş kaydırıcısı sürükleniyor: bakan yüzde kalır; süren iş kesilmez, boş işin yana bakışı yok sayılır. */
+  yasOyna(): void {
     if (this.t < 0.1 || this.dokunus.size) return;
     const son = this.t + 0.6;
     if (this.t > this.yasSon) this.dalNo++;
@@ -825,7 +891,8 @@ export class Huy {
       y.bak(t, [yan * y.u(3, 9), -y.u(1, 7)], Math.min(1.8, s * y.u(0.5, 0.9)));
     if (!y.b.etki.some((e) => 'kirp' in e) && y.sans(0.6)) y.kirp(y.u(0.1, 0.6) * s);
   }
-  /** Esniyor mu, 0–1 yumuşak. */ private esner = 0;
+  /** Esniyor mu, 0–1 yumuşak. */
+  private esner = 0;
   private kes(sure = 0.28, kademe = false): void {
     this.kirpYok = -9;
     for (const s of this.suren)
@@ -883,7 +950,8 @@ export class Huy {
       q[2] +=
         (1 - yum(0.16, 0.28, L0)) *
         (Math.max(q[2], 2.2 * Math.abs(q[0]), 1.5 * Math.abs(q[1]), 0.02) - q[2]);
-      /* kulağındaki el göz düzleminin arkasında: göz ucuyla (≤ 24°) bakar */ const L =
+      /* kulağındaki el göz düzleminin arkasında: göz ucuyla (≤ 24°) bakar */
+      const L =
           Math.hypot(...q) || 1,
         enAz = 0.12 + 0.2 * yum(0.02, 0.06, Math.abs(q[0]));
       return L0 >= 0.28 && L >= enAz
@@ -1090,7 +1158,8 @@ export class Huy {
       this.dalT = this.t + this.u(2, 5);
       return;
     }
-    /* gülerken, tepki verirken dalmaz: kahkahanın ortasında bakışı yana kaçıyordu */ this.dalT =
+    /* gülerken, tepki verirken dalmaz: kahkahanın ortasında bakışı yana kaçıyordu */
+    this.dalT =
       this.t + this.u(30, 55) * (1 - 0.4 * this.can);
     if (this.dokunus.size || this.t < this.karsilikSon || this.t - this.isaretSon < 5) return;
     if (this.bak && this.bak.son > this.t) {
@@ -1254,7 +1323,8 @@ export class Huy {
         this.nef = { faz: 1, t: 0, T: 0.7, a: this.nv, b: this.nv, ver: 1.6, tut: 0.7 };
     }
     if (grup !== 'goz') {
-      /* ilk 150 ms: göz açılır, kaş kalkar; kırpma ondan sonra */ const y = new Yaz('', r, m, 1),
+      /* ilk 150 ms: göz açılır, kaş kalkar; kırpma ondan sonra */
+      const y = new Yaz('', r, m, 1),
         e = (this.Y.cocuk > 0.5 ? 0.8 : 1) * (0.7 + 0.3 * alis);
       Object.assign(y, { cevik: true, g: 1, h: this.Y.hiz });
       y.kapak((this.Y.cocuk > 0.5 ? -0.24 : -0.2) * e, 0, 0.035, 0.15, 0.1, 0.38)
@@ -1262,7 +1332,8 @@ export class Huy {
         .k('alin_dis', 2, 0.6 * e, 0.06, 0.17, 0.1, 0.48);
       if (grup === 'dudak' || grup === 'burun')
         y.bas({ egi: 3.2 * e, z: -4 * e }, 0.14, 0.32, 0.5, 0.8);
-      /* ağzından, burnundan tutulan başını hafif geri atar */ this.suren.push({
+      /* ağzından, burnundan tutulan başını hafif geri atar */
+      this.suren.push({
         b: y.b,
         t0: t,
         i: 0,
@@ -1391,7 +1462,8 @@ export class Huy {
   }
   private suVur(su: NonNullable<HuyGirdi['su']>): void {
     if (this.Y.cocuk > 0.5) {
-      /* çocuk: gözünü yumar, güler */ if (this.t - (this.sonIs.get('gozSik') ?? -9) > 1.6) {
+      /* çocuk: gözünü yumar, güler */
+      if (this.t - (this.sonIs.get('gozSik') ?? -9) > 1.6) {
         this.kes(0.2);
         this.yap('gozSik');
         this.sonra(0.7, () => this.bosken(() => this.yap('kikir')));
@@ -1410,7 +1482,8 @@ export class Huy {
     this.sonra(2.15, () =>
       this.bosken(() => this.yap(this.S > 60 ? 'silkin' : 'basSilk', undefined, 1.2)),
     );
-    /* karsilikSon'dan sonra; yoksa bosken yutar */ for (const [q, ad] of [
+    /* karsilikSon'dan sonra; yoksa bosken yutar */
+    for (const [q, ad] of [
       [3.3, 'gozSik'],
       [5.2, this.r() < 0.5 ? 'burunCek' : 'burunKiristir'],
       [7, 'dudakBuz'],
@@ -1499,7 +1572,8 @@ export class Huy {
           this.oynak({ elmacik_buyuk: 0.58, goz_dis: 0.4, dudak_kaldiran: 0.2 }, w, 1);
           T[C.cene] += 2 * w;
         }
-        /* 24 güler */ if (ge > 0.02) {
+        /* 24 güler */
+        if (ge > 0.02) {
           const w = ge * yum(0.25, 1.9, yas) * karsi;
           T[C.z] -= 9 * w;
           T[C.egi] += 2.2 * w;
@@ -1596,13 +1670,16 @@ export class Huy {
     );
     this.fon = a.fonGoz;
   }
-  /** Alet sürerken çocuk payı (`canli.ts`: çocukta kaş hiç inmez). */ get aletCocuk(): number {
+  /** Alet sürerken çocuk payı (`canli.ts`: çocukta kaş hiç inmez). */
+  get aletCocuk(): number {
     return this.alet?.cocukluk ?? 0;
   }
-  /** İrkilirken başın bakışa eşliği azalır. */ get aletEs(): number {
+  /** İrkilirken başın bakışa eşliği azalır. */
+  get aletEs(): number {
     return this.alet?.esPay ?? 1;
   }
-  /** Sıcakta ağır kapağın payı, mm. */ get aletKapak(): number {
+  /** Sıcakta ağır kapağın payı, mm. */
+  get aletKapak(): number {
     return this.alet?.kapakPay ?? 0;
   }
   private kapi(): HuyKapi {

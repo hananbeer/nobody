@@ -5,11 +5,15 @@
  */
 import { katsayi, ornekle } from './age_student.ts';
 import { SAPMA_TABLO } from './age_spread_map.ts';
-/** UV'de [x0, y0, en, boy] */ export const SAPMA_KUTU = [0.1, 0.2, 0.8, 0.7] as const;
-/** kartın gözü; en çok eğim (tan 12°) */ export const SAPMA_N = 96,
+/** UV'de [x0, y0, en, boy] */
+export const SAPMA_KUTU = [0.1, 0.2, 0.8, 0.7] as const;
+/** kartın gözü; en çok eğim (tan 12°) */
+export const SAPMA_N = 96,
   SAPMA_EN = 0.2126;
-/** karonun köşesi, yaş karosunun (q) köşesine göre */ export const SAPMA_YER = [64, 128] as const;
-/** Ölçü: bütün yüzde sabit sapma (u, v); türev karesi için. */ export const SAPMA_DENE: {
+/** karonun köşesi, yaş karosunun (q) köşesine göre */
+export const SAPMA_YER = [64, 128] as const;
+/** Ölçü: bütün yüzde sabit sapma (u, v); türev karesi için. */
+export const SAPMA_DENE: {
   v: readonly [number, number] | null;
 } = { v: null };
 let ac: Float32Array[] | null = null;

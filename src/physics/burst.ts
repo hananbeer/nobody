@@ -56,7 +56,8 @@ export class Patlama {
   private readonly halka: GPUBuffer[];
   private readonly u: GPUBuffer[];
   private readonly en: GPUBuffer;
-  /** ekran bloğu: [en, boy, ilk satır] */ readonly blok: [number, number, number];
+  /** ekran bloğu: [en, boy, ilk satır] */
+  readonly blok: [number, number, number];
   private readonly dokular: {
     p: GPUComputePipeline;
     al(): GPUTexture;
@@ -176,7 +177,8 @@ export class Patlama {
     });
     return o;
   }
-  /** Son karede görülen tek karelik sıçrama ya da basamak (bir önceki karenin). */ async anlik(
+  /** Son karede görülen tek karelik sıçrama ya da basamak (bir önceki karenin). */
+  async anlik(
     ad: string,
   ): Promise<number> {
     const i = this.parca.findIndex((q) => q.ad === ad),
@@ -212,7 +214,8 @@ export interface Sahnem {
     denetim: Denetim;
     U: GPUBuffer;
     k: { ag: { n: number; X: ArrayLike<number>; kok: ArrayLike<number> } };
-    /** fiziğin çizim derisi, 58 uzayında */ konum: GPUBuffer;
+    /** fiziğin çizim derisi, 58 uzayında */
+    konum: GPUBuffer;
   } | null;
 }
 /** Tutuş: nokta, sağa ve yukarı mm, çekme ve tutma süresi (sn), sallama (mm), bırakınca bekleme (sn). `bak`: imleç şu yoldan geçer (−1…1), baş izler. `cevir`: kamera sürüklenir. */
@@ -229,7 +232,8 @@ export type Oyun =
   | { bak: [number, number][]; sure: number }
   | { cevir: [number, number]; sure: number }
   | {
-      /** [başlama sn, ad, tarif, çevik]: kimse dokunmaz, yüz mimik oynatır */ mimik: [
+      /** [başlama sn, ad, tarif, çevik]: kimse dokunmaz, yüz mimik oynatır */
+      mimik: [
         number,
         string,
         unknown[],
@@ -238,7 +242,8 @@ export type Oyun =
       sure: number;
     };
 const kalan: number[] = [],
-  /** denetimin kaydı (`denetim.ts` KARE), kare kare */ kareler = new Map<number, number[]>();
+  /** denetimin kaydı (`denetim.ts` KARE), kare kare */
+  kareler = new Map<number, number[]>();
 const yum = (a: number, b: number, t: number): number => {
   const u = Math.min(1, Math.max(0, (t - a) / (b - a)));
   return u * u * (3 - 2 * u);
@@ -246,14 +251,18 @@ const yum = (a: number, b: number, t: number): number => {
 let acik: {
   y: Patlama;
   asil: Sahnem['kare'];
-  /** başın duruşu kare kare: açı (°), yer (mm) */ bas: number[][];
-  /** şu karelerin tamponları (inceleme) */ dok: Map<number, Record<string, GPUBuffer>>;
+  /** başın duruşu kare kare: açı (°), yer (mm) */
+  bas: number[][];
+  /** şu karelerin tamponları (inceleme) */
+  dok: Map<number, Record<string, GPUBuffer>>;
 } | null = null;
 let dokum: {
   esik: number;
   parca: string;
-  /** en çok bu kadar sıçrama */ en: number;
-  /** ne olursa olsun şu kareler */ an: number[];
+  /** en çok bu kadar sıçrama */
+  en: number;
+  /** ne olursa olsun şu kareler */
+  an: number[];
   ad: string[];
 } | null = null;
 const sayi = (s: Sahnem) => ({
@@ -473,7 +482,8 @@ export async function patlamaKolu(
           b = B[i + 1];
         if (!a || !b) return 0;
         const o = [0, 1, 2, 3, 4, 5].map((c) => (c < 3 ? 1.745 : 1));
-        /* 100 mm kolda 1° = 1,745 mm */ return Math.max(
+        /* 100 mm kolda 1° = 1,745 mm */
+        return Math.max(
           0,
           Math.hypot(...o.map((k, c) => k * (m[c] - (a[c] + b[c]) / 2))) -
             Math.hypot(...o.map((k, c) => (k * (a[c] - b[c])) / 2)),
@@ -521,7 +531,8 @@ export async function patlamaKolu(
                 .sort((a, b) => b.E - a.E)
                 .slice(0, Number(v ?? 12))
                 .map((q) => ({ ...q, yer: yer(ad, q.k) })),
-              /** en büyük basamaklar */ yol: l
+              /** en büyük basamaklar */
+              yol: l
                 .map((q, kare) => ({ kare, mm: q.bs, k: q.kb }))
                 .sort((a, b) => b.mm - a.mm)
                 .slice(0, 40)
@@ -537,7 +548,8 @@ export async function patlamaKolu(
     return null;
   }
   if (is === 'dokvar') return kalan.filter((k) => acik!.dok.has(k) && acik!.dok.has(k - 1));
-  /** Saklanan karenin bir tamponu, ham baytlar. */ if (is === 'dokoku') {
+  /** Saklanan karenin bir tamponu, ham baytlar. */
+  if (is === 'dokoku') {
     const [kare, ad] = v as [number, string];
     if (ad === 'kare')
       return Float32Array.from(

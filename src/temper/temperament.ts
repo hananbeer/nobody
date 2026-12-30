@@ -40,30 +40,47 @@ export type KarsilikAd = (typeof KARSILIK_AD)[number];
 
 export interface Mizac {
   ad: string;
-  /** Çocuğun ifade tablosuyla oynar (`yas.ts`). */ cocuk?: boolean;
-  /** Yaşın hareket hızı (`YAS_HUY.hiz`): yaşla değişmeyen ritim (gülme vuruşu) bununla geri çarpılır. */ hiz?: number;
-  /** Gülüşte çenenin payı (`yas.ts` ceneGul). */ ceneGul?: number;
-  /** Gülüşte gözün ağızdan sonra başlaması, sn (`yas.ts` gulGoz). */ gulGoz?: number;
-  /** 0–1: olgun yüzün gülüşü (`yas.ts` olgun; yoksa 1). */ olgun?: number;
-  /** 0–1: yalnız 24’ün gülüşü (`yas.ts` genc; yoksa 0). */ genc?: number;
-  /** Gülümsemede göz halkasının ek payı (`yas.ts`; yoksa 0). */ gulGozDis?: number;
-  /** Kahkahadan kalan gülümsemenin gücü, gecikmesi (`yas.ts`; yoksa 1 ve 0). */ kahSon?: number;
+  /** Çocuğun ifade tablosuyla oynar (`yas.ts`). */
+  cocuk?: boolean;
+  /** Yaşın hareket hızı (`YAS_HUY.hiz`): yaşla değişmeyen ritim (gülme vuruşu) bununla geri çarpılır. */
+  hiz?: number;
+  /** Gülüşte çenenin payı (`yas.ts` ceneGul). */
+  ceneGul?: number;
+  /** Gülüşte gözün ağızdan sonra başlaması, sn (`yas.ts` gulGoz). */
+  gulGoz?: number;
+  /** 0–1: olgun yüzün gülüşü (`yas.ts` olgun; yoksa 1). */
+  olgun?: number;
+  /** 0–1: yalnız 24’ün gülüşü (`yas.ts` genc; yoksa 0). */
+  genc?: number;
+  /** Gülümsemede göz halkasının ek payı (`yas.ts`; yoksa 0). */
+  gulGozDis?: number;
+  /** Kahkahadan kalan gülümsemenin gücü, gecikmesi (`yas.ts`; yoksa 1 ve 0). */
+  kahSon?: number;
   kahGec?: number;
-  /** Yüzün son vuruşla bırakması, sn (yoksa 0). */ kahBirak?: number;
-  /** Bilerek kapanan kapağın ek yolu (`yas.ts`; yoksa 0). */ siki?: number;
-  /** Dinlenme yüzü: sürekli küçük kasılmalar. */ durus: Partial<Record<KasAd, number>>;
-  /** Sıkıntı artışının çarpanı; dokunulmayınca saniyede azalma (tarif: 1,5). */ sabir: number;
+  /** Yüzün son vuruşla bırakması, sn (yoksa 0). */
+  kahBirak?: number;
+  /** Bilerek kapanan kapağın ek yolu (`yas.ts`; yoksa 0). */
+  siki?: number;
+  /** Dinlenme yüzü: sürekli küçük kasılmalar. */
+  durus: Partial<Record<KasAd, number>>;
+  /** Sıkıntı artışının çarpanı; dokunulmayınca saniyede azalma (tarif: 1,5). */
+  sabir: number;
   sogu: number;
-  /** 0–1: gülmeye yatkınlık, merak, mimiğin genliği (1 olağan), duruş oynaması (1 olağan). */ guler: number;
+  /** 0–1: gülmeye yatkınlık, merak, mimiğin genliği (1 olağan), duruş oynaması (1 olağan). */
+  guler: number;
   merak: number;
   mimik: number;
   hareket: number;
-  /** İki boş iş arası: ortanca sn, log-normal σ. */ aralik: [number, number];
-  /** Al, ver, ara (sn): 14/dk; nabız (vuru/dk). */ nefes: [number, number, number];
+  /** İki boş iş arası: ortanca sn, log-normal σ. */
+  aralik: [number, number];
+  /** Al, ver, ara (sn): 14/dk; nabız (vuru/dk). */
+  nefes: [number, number, number];
   nabiz: number;
-  /** Baskın yan (tek kaş, çarpık gülüş): 0 sol, 1 sağ; öteki yanın payı. */ yan: 0 | 1;
+  /** Baskın yan (tek kaş, çarpık gülüş): 0 sol, 1 sağ; öteki yanın payı. */
+  yan: 0 | 1;
   oteki: number;
-  /** Utanınca / kızınca kızarma çarpanı. */ kizar: number;
+  /** Utanınca / kızınca kızarma çarpanı. */
+  kizar: number;
   isler: Record<IsAd, number>;
   karsilik: Record<KarsilikAd, number>;
 }
@@ -259,7 +276,8 @@ export const GENC: Mizac = {
 /** Doksan: ağır, dalgın, sabırlı; sık yutkunur, dudağını yoklar, içini çeker, uyuklar. */
 export const YASLI: Mizac = {
   ad: 'yasli',
-  /* 20 sn'lik filmde hiç mimik yapmıyor, asık okunuyordu (26.12): kaş ve köşe gevşek, ağızda bir gülümseme payı */ durus:
+  /* 20 sn'lik filmde hiç mimik yapmıyor, asık okunuyordu (26.12): kaş ve köşe gevşek, ağızda bir gülümseme payı */
+  durus:
     {
       inen: 0.03,
       kas_catan: 0,
@@ -321,34 +339,45 @@ export const YASLI: Mizac = {
  */
 export type Dort = readonly [number, number, number, number];
 export const YAS_HUY = {
-  /** Mimiğin oynama hızı; iki iş arasındaki bekleyiş. */ hiz: [1.3, 1.12, 1, 0.68],
+  /** Mimiğin oynama hızı; iki iş arasındaki bekleyiş. */
+  hiz: [1.3, 1.12, 1, 0.68],
   ara: [0.3, 0.85, 1, 0.75],
-  /** Başın boştaki oynaması: genliği, hızı; süzgeci (rad/sn). */ hareket: [2.1, 1.15, 1, 0.8],
+  /** Başın boştaki oynaması: genliği, hızı; süzgeci (rad/sn). */
+  hareket: [2.1, 1.15, 1, 0.8],
   gez: [1.9, 1.15, 1, 0.75],
   basW: [6, 5.5, 5, 3.6],
-  /** 90'ın başındaki ağır salınım (0,2–0,3 Hz; titreme değil). */ salin: [0, 0, 0, 1],
-  /** Başın duruşu: öne kayma (mm), öne düşme (derece). */ basOn: [0, 0, 0, 7],
+  /** 90'ın başındaki ağır salınım (0,2–0,3 Hz; titreme değil). */
+  salin: [0, 0, 0, 1],
+  /** Başın duruşu: öne kayma (mm), öne düşme (derece). */
+  basOn: [0, 0, 0, 7],
   basDus: [0, 0, 0, 2.4],
-  /** Gözün bir noktada duruşu; bir yere ilgisinin süresi; sıçramanın gecikmesi (çarpan). */ gozDur:
+  /** Gözün bir noktada duruşu; bir yere ilgisinin süresi; sıçramanın gecikmesi (çarpan). */
+  gozDur:
     [0.62, 0.92, 1, 1.5],
   gozIlgi: [0.5, 0.75, 1, 1],
   gozGec: [0.75, 0.9, 1, 1.35],
-  /** Bir şeyi izlerken arada başka yere kısa bakışın sıklığı (çarpan). */ kacamak: [
+  /** Bir şeyi izlerken arada başka yere kısa bakışın sıklığı (çarpan). */
+  kacamak: [
     1.6, 1.1, 1, 0.55,
   ],
-  /** Kırpmalar arası (çarpan), kırpmanın ağırlığı (süre çarpanı), sonunda kapağın kalkışına ek (sn). */ kirpAra:
+  /** Kırpmalar arası (çarpan), kırpmanın ağırlığı (süre çarpanı), sonunda kapağın kalkışına ek (sn). */
+  kirpAra:
     [1, 0.98, 1, 2.16],
   kirpAgir: [
     1, 1, 1, 1.15,
   ] /* 1,3 iken 90'ın kapanması 174 ms ölçüldü; istenen 100–150 ms, ağırlık kalkışta (kapakSon) */,
   kapakSon: [0, 0, 0, 0.18],
-  /** Soluğun omuzda, göğüste, başta görünen payı. */ nefesGor: [1, 1, 1, 1.8],
-  /** Bırakılınca çekilen yanını sakınması (τ, sn); keyfin sönmesi (τ, sn). */ toparla: [
+  /** Soluğun omuzda, göğüste, başta görünen payı. */
+  nefesGor: [1, 1, 1, 1.8],
+  /** Bırakılınca çekilen yanını sakınması (τ, sn); keyfin sönmesi (τ, sn). */
+  toparla: [
     1.5, 2.8, 3.5, 6.5,
   ],
   keyifSon: [4, 10, 14, 14],
-  /** Yutkununca gırtlağın kalkması (çocukta âdemelması yok). */ girtlak: [0.15, 1, 1, 1],
-  /** İlk izlenimde tanıyan kaşın kasılması: her yaşta ~1 mm (aynı tohumla iki film, optik akış). */ taniKas:
+  /** Yutkununca gırtlağın kalkması (çocukta âdemelması yok). */
+  girtlak: [0.15, 1, 1, 1],
+  /** İlk izlenimde tanıyan kaşın kasılması: her yaşta ~1 mm (aynı tohumla iki film, optik akış). */
+  taniKas:
     [0.5, 0.24, 0.72, 0.4],
 } as const satisfies Record<string, Dort>;
 export const mizacBul = (erkek: number): Mizac => (erkek >= 0.5 ? HUYSUZ : MERAKLI);

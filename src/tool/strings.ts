@@ -5,23 +5,30 @@ import type { AletAd } from './type.ts';
 export interface AletSoz {
   aletler: string;
   ad: Record<AletAd, string>;
-  /** hatları derlenen, seçili düğme */ hazirlaniyor: string;
-  /** kartın kaldırmadığı alet: açıklaması ve tek satırlık sözü */ calismaz: string;
+  /** hatları derlenen, seçili düğme */
+  hazirlaniyor: string;
+  /** kartın kaldırmadığı alet: açıklaması ve tek satırlık sözü */
+  calismaz: string;
   calismazSoz: string;
-  /** seçili düğmenin açıklaması */ birak: string;
-  /** parmakta ve 16 altında kısalan ipuçları ayrı */ ipucu: Record<
+  /** seçili düğmenin açıklaması */
+  birak: string;
+  /** parmakta ve 16 altında kısalan ipuçları ayrı */
+  ipucu: Record<
     AletAd | 'fenerParmak' | 'suParmak' | 'suCocukParmak' | 'fonParmak' | 'suCocuk',
     string
   >;
   sicaklik: string;
-  /** çizginin uçları, görünen tek söz: kar ve güneş simgesinin yanında; derece hiçbir yerde görünmez */ uc: {
+  /** çizginin uçları, görünen tek söz: kar ve güneş simgesinin yanında; derece hiçbir yerde görünmez */
+  uc: {
     soguk: string;
     sicak: string;
   };
-  /** düğme: sıcaklığı aç */ sicaklikAc: string;
+  /** düğme: sıcaklığı aç */
+  sicaklikAc: string;
   derece: string;
   eksi: string;
-  /** duygusu; eşikler `hissi` */ his: Record<
+  /** duygusu; eşikler `hissi` */
+  his: Record<
     'dondurucu' | 'soguk' | 'serin' | 'oda' | 'ilik' | 'sicak' | 'bunaltici',
     string
   >;
@@ -41,10 +48,12 @@ export const hissi = (C: number): keyof AletSoz['his'] =>
             : C < 38
               ? 'sicak'
               : 'bunaltici';
-/** Ucundaki hâl: kar, termometre, güneş. */ export const ucu = (
+/** Ucundaki hâl: kar, termometre, güneş. */
+export const ucu = (
   C: number,
 ): 'soguk' | 'orta' | 'sicak' => (C < 10 ? 'soguk' : C < 31 ? 'orta' : 'sicak');
-/** Yalnız ekran okuyucuya: "ılık, 31 derece". */ export const dereceSozu = (
+/** Yalnız ekran okuyucuya: "ılık, 31 derece". */
+export const dereceSozu = (
   s: AletSoz,
   C: number,
 ): string =>

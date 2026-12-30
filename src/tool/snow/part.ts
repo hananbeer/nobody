@@ -14,20 +14,28 @@ import { A as KS, TISORT } from '../../garment/pattern.ts';
 import { satirlar } from '../../garment/surface.ts';
 import type { AletKare, AracGirdi, Ortam, Parca } from '../type.ts';
 
-/** Havada en çok tane; omuzda ve saçta duranların yerine eklenen. */ const UCAN = 12000,
+/** Havada en çok tane; omuzda ve saçta duranların yerine eklenen. */
+const UCAN = 12000,
   KONAN = 1312;
-/* toplam 64'ün katı kalmalı (dağıtım) */ /** Bundan sonraki taneler havayı doldurur: omuzda, saçta daha kısa durur, damla ve ıslak nokta bırakmaz (tane 3,4 katına çıkınca tişört sırılsıklam, omuz bembeyaz olmasın). */ const IZLI = 4500;
-/** Tane sayısı; kutu ve ortası, m (kamera 1,5 m'de durur); biçim karesi, piksel; hareket izi, sn. */ export const NT =
+/* toplam 64'ün katı kalmalı (dağıtım) */
+/** Bundan sonraki taneler havayı doldurur: omuzda, saçta daha kısa durur, damla ve ıslak nokta bırakmaz (tane 3,4 katına çıkınca tişört sırılsıklam, omuz bembeyaz olmasın). */
+const IZLI = 4500;
+/** Tane sayısı; kutu ve ortası, m (kamera 1,5 m'de durur); biçim karesi, piksel; hareket izi, sn. */
+export const NT =
     UCAN + KONAN,
   KUTU: V3 = [2.4, 1.4, 2.4],
   ORTA: V3 = [0, -0.02, 0.05],
   BOY = 128,
   IZ = 1 / 240,
   KAYIT = 80;
-/** Isı bitince kalan taneler bu sürede söner, sn. */ const SONME = 1.2;
-/** Hava bundan sıcaksa (°C) kar erir; havadaki tane en çok 2,3 sn'de. */ const SICAK = 2.5,
-  /** saçta eriyenin damlası en çok bu kadar durur, sn */ DAMLA = 4;
-/** Konmuş tanenin en kısa ve en uzun erime süresi, sn: 21 °C'de 6–10, 32 °C ve üstünde 0,8–2,6 (hava ~2 sn'de ısınır: kaydırıcıdan 2–4,5). */ export const erime =
+/** Isı bitince kalan taneler bu sürede söner, sn. */
+const SONME = 1.2;
+/** Hava bundan sıcaksa (°C) kar erir; havadaki tane en çok 2,3 sn'de. */
+const SICAK = 2.5,
+  /** saçta eriyenin damlası en çok bu kadar durur, sn */
+  DAMLA = 4;
+/** Konmuş tanenin en kısa ve en uzun erime süresi, sn: 21 °C'de 6–10, 32 °C ve üstünde 0,8–2,6 (hava ~2 sn'de ısınır: kaydırıcıdan 2–4,5). */
+export const erime =
   (C: number): [number, number] => {
     const u = Math.max(0, Math.min(1, (C - 21) / 11));
     return [6 * (0.8 / 6) ** u, 10 * 0.26 ** u];
@@ -40,14 +48,16 @@ const bolum = (ad: string): string => {
   if (i < 0) throw new Error(`kar: bölüm yok: ${ad}`);
   return `${KAR.slice(KAR.indexOf('\n', i), j < 0 ? undefined : j)}\n`;
 };
-/** Kar payı 0–1 → uyanık tane. Az karda da seçilsin diye hafif içbükey. */ export const kacTane = (
+/** Kar payı 0–1 → uyanık tane. Az karda da seçilsin diye hafif içbükey. */
+export const kacTane = (
   kar: number,
   cocuk: number,
   atis: boolean,
 ): number => Math.round(UCAN * Math.min(kar, 1 - 0.72 * cocuk) ** 0.85 * (atis ? 0.5 : 1));
 
 export interface Kar extends Parca {
-  /** sınama */ ic(): { tane: GPUBuffer | null; gecis: number; hedef: number };
+  /** sınama */
+  ic(): { tane: GPUBuffer | null; gecis: number; hedef: number };
 }
 export default async function kur(o: Ortam): Promise<Kar> {
   const { g, metin, kafa } = o,
@@ -93,13 +103,16 @@ export default async function kur(o: Ortam): Promise<Kar> {
     ciziyor = false,
     gecis = 0,
     hedef = 0,
-    /** kar yağalı sn: konanlar havayı seyreltmesin diye uyanık tane yavaşça artar */ yagali = 0,
+    /** kar yağalı sn: konanlar havayı seyreltmesin diye uyanık tane yavaşça artar */
+    yagali = 0,
     adimli = false,
     sacli = false,
     sicak = 0,
-    /** en uzun ömürlü tanenin erime saati, 0–1; sonra damlalar için sn */ erim = 0,
+    /** en uzun ömürlü tanenin erime saati, 0–1; sonra damlalar için sn */
+    erim = 0,
     damlada = 0;
-  /** Burnun önünden süzülen iri yıldız: işlemcide yürür, huy izler. */ let yil: {
+  /** Burnun önünden süzülen iri yıldız: işlemcide yürür, huy izler. */
+  let yil: {
       yer: V3;
       hiz: V3;
       faz: number;
@@ -113,7 +126,8 @@ export default async function kur(o: Ortam): Promise<Kar> {
     mipmapFilter: 'linear',
   });
 
-  /** Kıldan önce: yürüyüş, deriye ve kumaşa konma (üçgen numaraları burada geçerli). Hiçbir şey çizmez. */ const yuru: Ek =
+  /** Kıldan önce: yürüyüş, deriye ve kumaşa konma (üçgen numaraları burada geçerli). Hiçbir şey çizmez. */
+  const yuru: Ek =
     {
       sirasi: 'opak',
       ad: 'kar yuru',
@@ -126,7 +140,8 @@ export default async function kur(o: Ortam): Promise<Kar> {
         gecis++;
       },
     };
-  /** Alan derinliğinden sonra: saça konma, çizim. */ const ek: Ek = {
+  /** Alan derinliğinden sonra: saça konma, çizim. */
+  const ek: Ek = {
     sirasi: 'ust',
     ad: 'kar',
     oynuyor: () => ciziyor,

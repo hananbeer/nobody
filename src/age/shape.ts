@@ -17,14 +17,17 @@ import * as T08 from './table08.ts';
 import * as T24 from './table24.ts';
 import * as T90 from './table90.ts';
 
-/** `ADIM`: dört düzeyin yuvarlama adımı, mm; `GOZ`: göz küresi merkezinin 58'e göre kayması (sol, sağ), mm. */ export interface YasTablo {
+/** `ADIM`: dört düzeyin yuvarlama adımı, mm; `GOZ`: göz küresi merkezinin 58'e göre kayması (sol, sağ), mm. */
+export interface YasTablo {
   FARK: string;
   ADIM: readonly number[];
   GOZ: readonly (readonly number[])[];
 }
-/** 8, 24, 90. */ export const TABLO: readonly YasTablo[] = [T08, T24, T90];
+/** 8, 24, 90. */
+export const TABLO: readonly YasTablo[] = [T08, T24, T90];
 export const YAS_BAGLAM = 64;
-/** 2. düzeyde yatay kayma göze az görünür: adımı bu kat kaba. */ export const YATAY = 2.5;
+/** 2. düzeyde yatay kayma göze az görünür: adımı bu kat kaba. */
+export const YATAY = 2.5;
 export const gozKay = (w: Agirlik): [V3, V3] =>
   [0, 1].map((g) =>
     [0, 1, 2].map((a) => SIRA.reduce((t: number, s, j) => t + w[s] * TABLO[j].GOZ[g][a], 0)),
@@ -81,16 +84,21 @@ export const yakaAlti = (y: number, z: number): number => {
   const t = Math.max(0, Math.min(1, (z - YZ[i]) / (YZ[i + 1] - YZ[i])));
   return YY[i] + t * (YY[i + 1] - YY[i]) - y;
 };
-/** 8 yaş: ince düzeyin kabartısı yakanın kaç mm üstünde sönmeye başlar, kaç mm'de biter (58'in uzayı). Çizgide birden kesilince boyun çukurunun altında 70°'lik basamak kalıyordu; çocuğun geniş yakası orayı gösteriyor. */ const SON8 =
+/** 8 yaş: ince düzeyin kabartısı yakanın kaç mm üstünde sönmeye başlar, kaç mm'de biter (58'in uzayı). Çizgide birden kesilince boyun çukurunun altında 70°'lik basamak kalıyordu; çocuğun geniş yakası orayı gösteriyor. */
+const SON8 =
   [10, 9] as const;
 /** Bütün yaşların ortak dayanağı. */
 export interface YasAg {
   k: Kafes;
   d: Bolum[];
-  /** şablonun yumuşak tabanı, 1. düzey */ U: Float32Array;
-  /** şablonun altta kalan ince ayrıntısı, en ince düzey */ ayr: Float32Array;
-  /** 0 yüz ve boyun, 1 yakanın altı (58'in bedeni) */ g: Float32Array;
-  /** 8 yaşta ince kabartının payı: yakaya doğru söner */ g8: Float32Array;
+  /** şablonun yumuşak tabanı, 1. düzey */
+  U: Float32Array;
+  /** şablonun altta kalan ince ayrıntısı, en ince düzey */
+  ayr: Float32Array;
+  /** 0 yüz ve boyun, 1 yakanın altı (58'in bedeni) */
+  g: Float32Array;
+  /** 8 yaşta ince kabartının payı: yakaya doğru söner */
+  g8: Float32Array;
   Y58: ArrayLike<number>;
 }
 export function yasAg(k: Kafes, d: Bolum[], S: ArrayLike<number>, Y58: ArrayLike<number>): YasAg {

@@ -7,14 +7,16 @@
  */
 import type { AletMetin, KilYama } from '../type.ts';
 
-/** Yamaların ortak değişkeni: telin ıslaklığı, 0 kuru. */ export const ISLAKW =
+/** Yamaların ortak değişkeni: telin ıslaklığı, 0 kuru. */
+export const ISLAKW =
   'var<private> islakW: f32 = 0.0;\n';
 /** Tutam boyu, mm: 24, 8, 58 ve sonrası, kaş, kirpik; uca varan toplanma; tellerin birleştiği yol, m; saçın ortak yöne dönmesi, tutamdan tutama sapma, kalkıklık, kanca; koyulaşma, 24'ün derinlik payının ondan düştüğü; pürüzün azalması; tutam sırtındaki çizgi; çocuğun payı. */
 export const ISLAK = {
   sac: 5.5,
   sac8: 3.6,
   sac58: 3,
-  /* TERLİ KIR SAÇ (58, 90): deriye yapışmaz, teli okunur; uçları küçük tutamlarda birleşir, dibi koyu, parıltı telin kendi boyunca. [yatma ve ortak yön payı, dibin koyuluğu, tutam çizgisi, pürüz payı] */ terYat: 0.28,
+  /* TERLİ KIR SAÇ (58, 90): deriye yapışmaz, teli okunur; uçları küçük tutamlarda birleşir, dibi koyu, parıltı telin kendi boyunca. [yatma ve ortak yön payı, dibin koyuluğu, tutam çizgisi, pürüz payı] */
+  terYat: 0.28,
   terDip: 0.34,
   terPar: 0.12,
   terPuruz: 0.3,

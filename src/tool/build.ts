@@ -52,7 +52,8 @@ const YAMALAR = import.meta.glob<{
     query: '?raw',
     import: 'default',
   });
-/** Parçalar arası ortak metin; dosyası yoksa alanı boş, o özellik kapalı. */ export const METIN: AletMetin =
+/** Parçalar arası ortak metin; dosyası yoksa alanı boş, o özellik kapalı. */
+export const METIN: AletMetin =
   { fener: WGSL['./flashlight/flashlight.wgsl'], hava: WGSL['./air/air.wgsl'] };
 const dene = <T>(ne: string, is: () => T): T | null => {
   try {
@@ -65,19 +66,24 @@ const dene = <T>(ne: string, is: () => T): T | null => {
 export const kilYamalari = (): KilYama[] =>
   Object.entries(YAMALAR).flatMap(([yol, m]) => (m.KIL && dene(yol, () => m.KIL!(METIN))) ?? []);
 
-/** Kare sırası. Fener öne alındı: ışığının kaydını ötekiler aynı karede okur; tüy sonda. */ const SIRA: ParcaAd[] =
+/** Kare sırası. Fener öne alındı: ışığının kaydını ötekiler aynı karede okur; tüy sonda. */
+const SIRA: ParcaAd[] =
   ['isi', 'fener', 'hava', 'ter', 'kar', 'su', 'bugu', 'tuy'];
-/** Hazırlanma sırası: önce kaydırıcının işi, sonra tepsi; beklerken istenen alet öne geçer. */ const KUR_SIRA: ParcaAd[] =
+/** Hazırlanma sırası: önce kaydırıcının işi, sonra tepsi; beklerken istenen alet öne geçer. */
+const KUR_SIRA: ParcaAd[] =
   ['isi', 'fener', 'su', 'hava', 'bugu', 'ter', 'kar', 'tuy'];
-/** Hafif kipte olmayanlar: su ve ter 1024'lük ışık haritası ister, orada harita 512'dir (büyütmek dokunmayana da dört kat ışık işi yükler). Kalanlar haritayı oranla okur. */ const HAFIF_YOK: ParcaAd[] =
+/** Hafif kipte olmayanlar: su ve ter 1024'lük ışık haritası ister, orada harita 512'dir (büyütmek dokunmayana da dört kat ışık işi yükler). Kalanlar haritayı oranla okur. */
+const HAFIF_YOK: ParcaAd[] =
   ['su', 'ter'];
-/** Aletin asıl parçası. */ const ANA: Record<AletAd, ParcaAd> = {
+/** Aletin asıl parçası. */
+const ANA: Record<AletAd, ParcaAd> = {
   fener: 'fener',
   su: 'su',
   fon: 'hava',
   tuy: 'tuy',
 };
-/** Sayılmış yer (2560×1440), MB: [olağan, kısma 1, 2, 3]; ter ve karda ortak listeler (`ORTAK`) dahil. Kısma: 1 su dokuları %62 boy, 2 ve sonrası %60. Yetmeyeni çizim açar (`dar`). */ const YER: Record<
+/** Sayılmış yer (2560×1440), MB: [olağan, kısma 1, 2, 3]; ter ve karda ortak listeler (`ORTAK`) dahil. Kısma: 1 su dokuları %62 boy, 2 ve sonrası %60. Yetmeyeni çizim açar (`dar`). */
+const YER: Record<
     ParcaAd,
     readonly number[]
   > = {
@@ -90,12 +96,15 @@ export const kilYamalari = (): KilYama[] =>
     bugu: [5],
     tuy: [2],
   },
-  /** su yalnız teri yürütürken */ DERI_MB = 25,
-  /** sınır 1250; −15 °C'de art arda değiştirince 1240 ile 1252'ye çıkıyordu */ EN_COK_MB = 1230;
+  /** su yalnız teri yürütürken */
+  DERI_MB = 25,
+  /** sınır 1250; −15 °C'de art arda değiştirince 1240 ile 1252'ye çıkıyordu */
+  EN_COK_MB = 1230;
 const kis = (x: number, a = 0, b = 1): number => Math.max(a, Math.min(b, x)),
   kar = (a: number, b: number, t: number): number => a + (b - a) * t,
   yum = (t: number): number => t * t * (3 - 2 * t);
-/** Yazanı birden çok olan listeler: yazanlardan biri açıkken burada durur, parça kendisi ayırmaz (`q.k.kumasEk`e yazar). [boy, bayt; yazanlar] */ const ORTAK: Partial<
+/** Yazanı birden çok olan listeler: yazanlardan biri açıkken burada durur, parça kendisi ayırmaz (`q.k.kumasEk`e yazar). [boy, bayt; yazanlar] */
+const ORTAK: Partial<
   Record<PaylasAd, [number, ParcaAd[]]>
 > = {
   kumasEk: [16 * 4096, ['su', 'ter', 'kar']],
@@ -156,7 +165,8 @@ export function giysiSecenek(kukla: Kaynaklar): Partial<Secenek> {
   return { ...(y ? { yel: { ...y, kaynak: { ...kukla, ...y.kaynak } } } : {}), ...{ alet: METIN } };
 }
 
-/** Pikselin baytı, biçimin adından. */ const bayt = (f: string): number =>
+/** Pikselin baytı, biçimin adından. */
+const bayt = (f: string): number =>
   ((/^(rgb|bgr)a/.test(f) ? 4 : /^rg/.test(f) ? 2 : 1) * Number(/\d+/.exec(f)?.[0] ?? 32)) / 8;
 /** Kartta ayrılan yer: tarayıcı söylemez, ayırma ve silme sayılır (açılışın başından, yalnız alet kipinde). Çöp toplayıcının bıraktığı kaynak sayılı kalır: üstten kestirim. */
 export function bellekSay(d: GPUDevice): () => number {
@@ -268,10 +278,14 @@ interface Yuva {
   pay: Set<PaylasAd>;
   o: Ortam & { kis: number };
   soz: Promise<void>;
-  /** kaçıncı açılış: büyük olan sonra açıldı */ no: number;
-  /** çizerken patladı: sonraki karenin başında kapanır */ hata?: unknown;
-  /** yerini verip baştan açılacak */ yeniden?: boolean;
-  /** çiziciye verilen ekler */ ekler: { ek: Ek; sira: 'opak' | 'ust' | 'son' }[];
+  /** kaçıncı açılış: büyük olan sonra açıldı */
+  no: number;
+  /** çizerken patladı: sonraki karenin başında kapanır */
+  hata?: unknown;
+  /** yerini verip baştan açılacak */
+  yeniden?: boolean;
+  /** çiziciye verilen ekler */
+  ekler: { ek: Ek; sira: 'opak' | 'ust' | 'son' }[];
 }
 type GolgeEk = (p: GPURenderPassEncoder, i: number, karo: unknown) => void;
 /** Parçaların isteğe bağlı kancaları: gelince çağrılır. */
@@ -292,15 +306,23 @@ export interface AletOrtam {
   aralik: Ortam['aralik'];
   kukla: Record<string, Bag>;
   mb: () => number;
-  /** çizimin aletlere açtığı yer, MB (`dar`ın uygulananı) */ acilan(): number;
-  /** çizicinin ek listesi: 'opak' ve 'ust' ekler buraya girip çıkar */ gecis: Ek[];
+  /** çizimin aletlere açtığı yer, MB (`dar`ın uygulananı) */
+  acilan(): number;
+  /** çizicinin ek listesi: 'opak' ve 'ust' ekler buraya girip çıkar */
+  gecis: Ek[];
   haber(m: AletGelen): void;
-  /** beklerken istenen alet hazır: ele al */ ele(ad: AletAd): void;
-  /** hafif kip: `HAFIF_YOK` parçaları kurulmaz */ hafif?: boolean;
-  /** tuvalin boyu, CSS pikseli */ boyPx(): number;
-  /** `?kayit=1` */ kayit?: boolean;
-  /** Yüz daha karanlıkta ve makine güçlü: küçük hatlar on ikişer istenir. Dörder istenince her adımda gidiş dönüş bekleniyor, açılışın sonunda derleme havuzu boş duruyordu (~3,4 sn). Işık yanınca olağan sayıya döner. */ karanlik?(): boolean;
-  /** Yüzün tam hatları yerinde: su onu bekler, hafif deride su filmi yok (ıslanan yer matlaşırdı). */ tamYuz?: Promise<unknown>;
+  /** beklerken istenen alet hazır: ele al */
+  ele(ad: AletAd): void;
+  /** hafif kip: `HAFIF_YOK` parçaları kurulmaz */
+  hafif?: boolean;
+  /** tuvalin boyu, CSS pikseli */
+  boyPx(): number;
+  /** `?kayit=1` */
+  kayit?: boolean;
+  /** Yüz daha karanlıkta ve makine güçlü: küçük hatlar on ikişer istenir. Dörder istenince her adımda gidiş dönüş bekleniyor, açılışın sonunda derleme havuzu boş duruyordu (~3,4 sn). Işık yanınca olağan sayıya döner. */
+  karanlik?(): boolean;
+  /** Yüzün tam hatları yerinde: su onu bekler, hafif deride su filmi yok (ıslanan yer matlaşırdı). */
+  tamYuz?: Promise<unknown>;
 }
 export type KareGirdi = Omit<AletKare, 'e' | 'kol' | 'isi' | 'cocuk' | 'los' | 'k' | 'giysi'>;
 
@@ -309,14 +331,21 @@ export class Aletler {
   private readonly isi: Isi | null = Object.values(ISI)[0]?.isiKur() ?? null;
   private readonly yuvalar: Yuva[] = [];
   private f: Fizik | null = null;
-  /** Elde olan (kol kapanıp çıkana dek `hal` sürer). */ secili: AletAd | null = null;
-  /** Kaydırıcı, °C. */ hedefC = 21;
-  /** Bu karenin aleti. */ hal: AletHal | null = null;
+  /** Elde olan (kol kapanıp çıkana dek `hal` sürer). */
+  secili: AletAd | null = null;
+  /** Kaydırıcı, °C. */
+  hedefC = 21;
+  /** Bu karenin aleti. */
+  hal: AletHal | null = null;
   isiHal: IsiHal = { ...SIFIR };
-  /** Parçaların önceki karede söyledikleri. */ arac: AracGirdi | null = null;
-  /** Bellek kısması. */ kis = 0;
-  /** Kısma da yetmiyor: çizimin kendisinden açılacak yer, MB; aletler kapanınca 0. */ dar = 0;
-  /** 0 tam stüdyo, 1 loş. */ get los(): number {
+  /** Parçaların önceki karede söyledikleri. */
+  arac: AracGirdi | null = null;
+  /** Bellek kısması. */
+  kis = 0;
+  /** Kısma da yetmiyor: çizimin kendisinden açılacak yer, MB; aletler kapanınca 0. */
+  dar = 0;
+  /** 0 tam stüdyo, 1 loş. */
+  get los(): number {
     return yum(this.losX);
   }
   private losX = 0;
@@ -348,7 +377,8 @@ export class Aletler {
     return L.length > 0;
   }
   private sayac = 0;
-  /** Konsola kapanış başına tek uyarı: aynı anda kapananlar (bellek, ortak deri hattı) bir satırda. */ private kapanan: string[] =
+  /** Konsola kapanış başına tek uyarı: aynı anda kapananlar (bellek, ortak deri hattı) bir satırda. */
+  private kapanan: string[] =
     [];
   private uyar(ad: string, h: unknown): void {
     if (this.kapanan.push(ad) === 1)
@@ -357,20 +387,25 @@ export class Aletler {
       }, 0);
   }
 
-  /** Hatları daha derlenen parçalar. */ private readonly bekleyen = new Set<ParcaAd>(
+  /** Hatları daha derlenen parçalar. */
+  private readonly bekleyen = new Set<ParcaAd>(
     SIRA.filter((ad) => PARCALAR[`./${ad}/parca.ts`]),
   );
-  /** Beklerken basılan alet. */ private istek: AletAd | null = null;
-  /** Kurulanlar ve kurulacaklar. */ private get umut(): AletAd[] {
+  /** Beklerken basılan alet. */
+  private istek: AletAd | null = null;
+  /** Kurulanlar ve kurulacaklar. */
+  private get umut(): AletAd[] {
     return this.kol
       ? (Object.keys(ANA) as AletAd[]).filter((a) => this.bekleyen.has(ANA[a]) || this.yuva(ANA[a]))
       : [];
   }
-  /** Ziyaretçi bir alete ya da sıcaklığa dokundu: derleme beklemez. */ dokun!: () => void;
+  /** Ziyaretçi bir alete ya da sıcaklığa dokundu: derleme beklemez. */
+  dokun!: () => void;
   readonly dokunuldu = new Promise<void>((r) => {
     this.dokun = r;
   });
-  /** Hatlar derleniyor, elde alet yok: karelerin süresi çözünürlüğü belirlemez. */ get derler(): boolean {
+  /** Hatlar derleniyor, elde alet yok: karelerin süresi çözünürlüğü belirlemez. */
+  get derler(): boolean {
     return this.derliyor && !this.secili;
   }
   private derliyor = false;
@@ -474,7 +509,8 @@ export class Aletler {
       }
     this.yonet();
   }
-  /** Parçaların kurulumu bitti. */ hazir = false;
+  /** Parçaların kurulumu bitti. */
+  hazir = false;
   isiSec(C: number): void {
     this.hedefC = kis(C, -15, 45);
     if (C !== 21) this.dokun();
@@ -483,7 +519,8 @@ export class Aletler {
   private yuva(ad: ParcaAd): Yuva | undefined {
     return this.yuvalar.find((y) => y.ad === ad && y.hal !== 'bozuk');
   }
-  /** Seçilebilen aletler. */ get var_(): AletAd[] {
+  /** Seçilebilen aletler. */
+  get var_(): AletAd[] {
     return this.kol ? (Object.keys(ANA) as AletAd[]).filter((a) => this.yuva(ANA[a])) : [];
   }
   /** Hatları derlenmemiş alet sıraya yazılır, eldeki yerine konur. */
@@ -562,7 +599,8 @@ export class Aletler {
         return h.bugu > 0;
       case 'su':
         return s === 'su' || (h.ter > 0 && !!this.yuva('ter')) || (h.kar > 0 && !!this.yuva('kar'));
-      /* ter ve karın damlasını su yürütür */ default:
+      /* ter ve karın damlasını su yürütür */
+      default:
         return !!s && ANA[s] === ad;
     }
   }
@@ -646,7 +684,8 @@ export class Aletler {
     this.kis = y.o.kis = k;
     this.dar = Math.max(0, Math.ceil(taban + this.o.acilan() + iste(y.ad, k) - EN_COK_MB));
   }
-  /** Süren açma ve kapamalar (araç kolu bekler). */ async bekle(): Promise<void> {
+  /** Süren açma ve kapamalar (araç kolu bekler). */
+  async bekle(): Promise<void> {
     for (let i = 0; i < 6; i++) {
       const L = this.yuvalar.filter((y) => y.hal === 'aciliyor' || y.hal === 'birakiliyor');
       if (!L.length) return;
@@ -739,11 +778,13 @@ export class Aletler {
       this.o.haber({ t: 'aletCalisiyor', acik: c });
     }
   }
-  /** Gözün gördüğü akı; tek kaynağı burası. */ private get F(): number {
+  /** Gözün gördüğü akı; tek kaynağı burası. */
+  private get F(): number {
     const x = this.arac?.isik?.lux;
     return 6e4 * kar(1, 0.12, this.los) + (x ? (3283 * (x[0] + x[1])) / 2 : 0);
   }
-  /** İlk alet ya da sıcaklık geldi: ondan önce huy aletsiz sayfanınkidir, sayısı sayısına (girdi verilince göz bebeği ve çocuğun kasları azıcık kayıyordu). */ private duyar = false;
+  /** İlk alet ya da sıcaklık geldi: ondan önce huy aletsiz sayfanınkidir, sayısı sayısına (girdi verilince göz bebeği ve çocuğun kasları azıcık kayıyordu). */
+  private duyar = false;
   /** Huya (adım 2): önceki karenin duyusu, sıcaklık, akı. Atış ve çarpma bir kez verilir (çizilmeyen adım tekrarlamasın). */
   huya(): { arac?: AracGirdi | null; isi?: IsiHal; F?: number } {
     if (!(this.duyar ||= !!this.secili || this.hedefC !== 21 || isiVar(this.isiHal))) return {};
@@ -783,19 +824,23 @@ export class Aletler {
   get fon(): number {
     return kar(1, 0.25, this.los) * (1 + 0.15 * kis((21 - this.isiHal.C) / 36));
   }
-  /** Eldeki aletin ve açık parçaların en ağır anı, ms: kademe buna göre önceden iner. */ get tepe(): number {
+  /** Eldeki aletin ve açık parçaların en ağır anı, ms: kademe buna göre önceden iner. */
+  get tepe(): number {
     return this.yuvalar.reduce(
       (t, y) => t + (y.hal !== 'bozuk' && (y.p.etkin || this.gerek(y.ad)) ? y.p.tepeMs : 0),
       0,
     );
   }
-  /** Alet çalışıyor, su uçuyor. */ get atista(): boolean {
+  /** Alet çalışıyor, su uçuyor. */
+  get atista(): boolean {
     return this.calisiyor || (this.arac?.akis ?? 0) > 0.02;
   }
-  /** Fön çalışırken kumaş durulma saymasın. */ get esiyor(): boolean {
+  /** Fön çalışırken kumaş durulma saymasın. */
+  get esiyor(): boolean {
     return !!this.yuva('hava')?.p.etkin;
   }
-  /** Sesler (`aletSes`): fön, düğme, atılan ve dökülen su, kopan damla, sıcaklık (src/ses/haber.ts). */ private readonly sesHaber =
+  /** Sesler (`aletSes`): fön, düğme, atılan ve dökülen su, kopan damla, sıcaklık (src/ses/haber.ts). */
+  private readonly sesHaber =
     new SesHaber((m) => this.o.haber(m));
   private sesler(dt: number, g: AletGoren): void {
     this.sesHaber.adim(
@@ -809,7 +854,8 @@ export class Aletler {
       g.sag,
     );
   }
-  /** Gözün ıslaklığı, 0–1, dört basamak (kirpikler her değişimde yeniden kurulur: sn'de en çok iki). Göze gelen su 6 sn'de çekilir; soğukta yaşarır. */ gozIslak = 0;
+  /** Gözün ıslaklığı, 0–1, dört basamak (kirpikler her değişimde yeniden kurulur: sn'de en çok iki). Göze gelen su 6 sn'de çekilir; soğukta yaşarır. */
+  gozIslak = 0;
   private suGoz = 0;
   private islakT = 9;
   private islat(dt: number): void {
@@ -823,7 +869,8 @@ export class Aletler {
       this.islakT = 0;
     }
   }
-  /** Fener bu karede kıpırdadı ya da yanıyor, sönüyor: çizici geçmişi kısa tutar. */ private oynar = false;
+  /** Fener bu karede kıpırdadı ya da yanıyor, sönüyor: çizici geçmişi kısa tutar. */
+  private oynar = false;
   private onceFener: number[] = [];
   /** Adım 5: parçalar, tek kodlayıcıda. */
   ciz(q: KareGirdi): void {
@@ -852,7 +899,8 @@ export class Aletler {
     g.d.queue.submit([e.finish()]);
     this.kancala();
   }
-  /** Açık ve etkin parçalar. */ private get canli(): Yuva[] {
+  /** Açık ve etkin parçalar. */
+  private get canli(): Yuva[] {
     return this.yuvalar.filter((y) => y.hal === 'acik' && y.p.etkin);
   }
   private kancala(): void {
@@ -863,7 +911,8 @@ export class Aletler {
     z.alet = { fener: v('fener'), ter: v('ter'), oynar: this.oynar };
     z.golgeEk = G.length ? (...q) => G.forEach((f) => f(...q)) : null;
   }
-  /** `kopru.ts`: köşeler yazıldı, `isikla` başlamadı. */ readonly golge = (
+  /** `kopru.ts`: köşeler yazıldı, `isikla` başlamadı. */
+  readonly golge = (
     e: GPUCommandEncoder,
     k: Kaynaklar,
   ): void => {
@@ -874,7 +923,8 @@ export class Aletler {
         s();
       }
   };
-  /** Alan derinliğinden sonra, kameradan önce çizenler. */ readonly son = (): Ek[] =>
+  /** Alan derinliğinden sonra, kameradan önce çizenler. */
+  readonly son = (): Ek[] =>
     this.yuvalar
       .flatMap((y) => y.ekler)
       .filter((q) => q.sira === 'son')
@@ -897,7 +947,8 @@ export class Aletler {
       });
     this.arac = var_ ? (o as AracGirdi) : null;
   }
-  /** Araç kolu. */ parca(ad: ParcaAd): Parca | undefined {
+  /** Araç kolu. */
+  parca(ad: ParcaAd): Parca | undefined {
     return this.yuva(ad)?.p;
   }
   get durum(): unknown {

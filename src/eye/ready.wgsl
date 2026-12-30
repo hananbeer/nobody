@@ -8,7 +8,8 @@ struct GzEk {
 @bag var<storage, read_write> gzOnce: array<mat4x4f, 1>;
 @bag var<uniform> durus: mat4x4f;
 @bag var cikan: texture_2d<f32>;
-/** geri: kürenin geri çekilmesi, mm (d0.w; önceki kare e0.w). */ fn yuvaM(D: mat4x4f, geri: f32) -> mat4x4f {
+/** geri: kürenin geri çekilmesi, mm (d0.w; önceki kare e0.w). */
+fn yuvaM(D: mat4x4f, geri: f32) -> mat4x4f {
   return mat4x4f(D[0] * 1e-3, D[1] * 1e-3, D[2] * 1e-3, D * vec4f(gzEk.merkez.xyz - vec3f(0.0, 0.0, 1e-3 * geri), 1.0));
 }
 /** Derinin yaydığı ışıma, geniş süzülmüş (5 × 5, 3 mm). `cikan` = π·L. */

@@ -13,12 +13,18 @@ const IW = 512,
   MW = 160,
   MH = 64,
   EN_COK = 64;
-/** pamuk süpremin tuttuğu su, mm */ const SIGA = 0.35;
-/** oda havasında kuruma, mm/sn (gerçeğin ~10 katı: doygun leke ~15 dk) */ const KURU = 4e-4;
-/** son sudan sonra yayılmanın izlendiği süre, sn */ const YAYIL = 45;
-/** fönün tam rüzgârında kuruma çarpanı */ const FON = 60;
-/** üstte duran damlaların emilme süresi, sn */ const TAZE = 9;
-/** çocuğun tişörtündeki en çok su, mm³; yaş küçülünce fazlasının kuruma hızı, 1/sn: leke ~20 sn'de yavaşça açılır, bir anda silinmez */ const COCUK = 500,
+/** pamuk süpremin tuttuğu su, mm */
+const SIGA = 0.35;
+/** oda havasında kuruma, mm/sn (gerçeğin ~10 katı: doygun leke ~15 dk) */
+const KURU = 4e-4;
+/** son sudan sonra yayılmanın izlendiği süre, sn */
+const YAYIL = 45;
+/** fönün tam rüzgârında kuruma çarpanı */
+const FON = 60;
+/** üstte duran damlaların emilme süresi, sn */
+const TAZE = 9;
+/** çocuğun tişörtündeki en çok su, mm³; yaş küçülünce fazlasının kuruma hızı, 1/sn: leke ~20 sn'de yavaşça açılır, bir anda silinmez */
+const COCUK = 500,
   SOLMA = 1 / 8;
 export type Bolge = 'yaka' | 'gogus' | 'ense';
 /** Tek damla: `p` baş uzayında m, ya da `yer` [sütun 0–A, yaka kenarından mm]. `r`: değdiği anki yarıçap, mm (verilmezse hacimden). */
@@ -43,27 +49,36 @@ export interface Islak {
   kay: Kaynaklar;
   islat(g: IslakGirdi): void;
   kurut(k: KurutGirdi): void;
-  /** Bir kare; çizilecek bir şey değiştiyse true. */ adim(
+  /** Bir kare; çizilecek bir şey değiştiyse true. */
+  adim(
     e: GPUCommandEncoder,
     dt: number,
-    /** hava alanı esiyor: rüzgâr gören yer 30 kata dek hızlı kurur */ eser?: boolean,
-    /** gövdenin duruşu (kart yolu) */ durus?: Kaynaklar[string],
+    /** hava alanı esiyor: rüzgâr gören yer 30 kata dek hızlı kurur */
+    eser?: boolean,
+    /** gövdenin duruşu (kart yolu) */
+    durus?: Kaynaklar[string],
   ): boolean;
-  /** Lekede sürüyor mu (yayılma) */ readonly oynuyor: boolean;
+  /** Lekede sürüyor mu (yayılma) */
+  readonly oynuyor: boolean;
   readonly kuru: boolean;
   olcek(
     o: readonly number[],
     k: readonly number[],
-    /** 8 yaşın biçimi: payı, köşe kayması (cocuk.ts D), etek uzaması */ cocuk?: {
+    /** 8 yaşın biçimi: payı, köşe kayması (cocuk.ts D), etek uzaması */
+    cocuk?: {
       w: number;
       D: Float32Array;
       uz: number;
     },
   ): void;
-  /** toplam su, mm³ (sınama) */ hacim(): Promise<number>;
-  /** Kartın damla listesi (`kumasEk`); null: bırak. */ kart(b: GPUBuffer | null): void;
-  /** Karttan su bekleniyor */ readonly kartli: boolean;
-  /** Çocuk payı > 0: 1 ml'den fazlası ~20 sn'de yavaşça kurur, yeni su almaz; yaka kapalı. */ cocuk(
+  /** toplam su, mm³ (sınama) */
+  hacim(): Promise<number>;
+  /** Kartın damla listesi (`kumasEk`); null: bırak. */
+  kart(b: GPUBuffer | null): void;
+  /** Karttan su bekleniyor */
+  readonly kartli: boolean;
+  /** Çocuk payı > 0: 1 ml'den fazlası ~20 sn'de yavaşça kurur, yeni su almaz; yaka kapalı. */
+  cocuk(
     pay: number,
   ): void;
 }
@@ -83,7 +98,8 @@ export const islakKod = {
       ['let su = saturate(v.u.w);', LEKE + '  '],
       ['mix(1.0, 0.45, su)', 'mix(1.0, 0.6, su)'],
       ['* mix(1.0, 0.25, su)', '* mix(1.0, 0.64, su)'],
-      /* iki parıltı lobu yerine tek, pürüzü ve gücü ıslağa kayan */ [
+      /* iki parıltı lobu yerine tek, pürüzü ve gücü ıslağa kayan */
+      [
         'var lob = nl * kadife(nh, 0.5) / (4.0 * (nl + nv - nl * nv)) + 0.5 * yansi(0.045, dot(V, h)) * ggx(nl, nv, nh, al) / 0.075;',
         'let lob = (1.0 - 0.35 * su) * nl * kadife(nh, 0.5) / (4.0 * (nl + nv - nl * nv)) + 6.67 * yansi(mix(0.045, 0.03, su), dot(V, h)) * ggx(nl, nv, nh, mix(al, 0.4, su));',
       ],
@@ -111,7 +127,8 @@ export async function islakKur(
   P: Float32Array,
   b: Kaynaklar,
   sbt: Record<string, number | string>,
-  /** kumaşta hava alanı var: `b.ruzK` */ yelli = false,
+  /** kumaşta hava alanı var: `b.ruzK` */
+  yelli = false,
 ): Promise<Islak> {
   const DM = K.yaka.bant + UC,
     U = GPUTextureUsage,
@@ -300,7 +317,8 @@ export async function islakKur(
             o.b.unmap();
             o.bos = true;
             if (l0 === solNo) toplam = sayildi ? t / 1000 : n ? -1 : 0;
-            /* su sürekli gelirken de: çocuk sınırı buna bakar */ if (n) {
+            /* su sürekli gelirken de: çocuk sınırı buna bakar */
+            if (n) {
               son = 0;
               surum++;
               enCok = Math.max(enCok, SIGA);
@@ -478,7 +496,8 @@ export async function islakKur(
         kartAdim(e, durus);
         return false;
       }
-      /* 16 bitlik doku küçük payı yuvarlar: solma da birikince yazılır */ solma =
+      /* 16 bitlik doku küçük payı yuvarlar: solma da birikince yazılır */
+      solma =
         cocukta && toplam > 0.85 * COCUK ? solma + SOLMA * dt : 0;
       let kalan = 1;
       if (solma > 0.02) {

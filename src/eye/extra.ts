@@ -43,39 +43,48 @@ import HAZIR from './ready.wgsl?raw';
 import GOZW from './eye.wgsl?raw';
 
 export interface GozDurumu {
-  /** Bakılan nokta, baş uzayında (m), ya da görme yönü (derece, başa göre: x adamın soluna, y yukarı). */ hedef?: V3;
+  /** Bakılan nokta, baş uzayında (m), ya da görme yönü (derece, başa göre: x adamın soluna, y yukarı). */
+  hedef?: V3;
   yon?: [number, number];
   acikL?: number;
   acikR?: number;
-  /** Göz kısma, 0–1. */ kisma?: number;
-  /** Göz bebeği yarıçapı, mm. */ rp?: number;
+  /** Göz kısma, 0–1. */
+  kisma?: number;
+  /** Göz bebeği yarıçapı, mm. */
+  rp?: number;
   islak?: number;
 }
 export interface GozEk extends Ek {
   goz: Goz;
   dinlenme: Float32Array;
   konum: Float32Array;
-  /** Kapakları oynamış bütün deri köşeleri (f32×3, m) ve göz çevresinin gerinim haritası, kartta. */ konumT: GPUBuffer;
+  /** Kapakları oynamış bütün deri köşeleri (f32×3, m) ve göz çevresinin gerinim haritası, kartta. */
+  konumT: GPUBuffer;
   gerinimH: GPUTexture;
-  /** Hâli bırakır; kapak `kapakla`da (ya da çizimde) oynar. Dönen kayma işlemci içindir ve yalnız okunursa hesaplanır (~15 ms): `z.kapak(...)` kullanan eski yol. */ duruma(
+  /** Hâli bırakır; kapak `kapakla`da (ya da çizimde) oynar. Dönen kayma işlemci içindir ve yalnız okunursa hesaplanır (~15 ms): `z.kapak(...)` kullanan eski yol. */
+  duruma(
     d: GozDurumu,
   ): Kayma;
   bakistan(c: BakisCikti, islak?: number): Kayma;
   kapakla(e: GPUCommandEncoder, girdi?: GPUBuffer, gerinimH?: GPUTexture): GPUBuffer;
   yasla(dinlenme: Float32Array, yas?: number): void;
-  /** Canlı yaş (`src/yas`): kapak kayıtları, küre yeri, ak ve damar; karede çağrılabilir. Kirpik gölgesinin eğrileri 58'inki kalır. */ yasKat(
+  /** Canlı yaş (`src/yas`): kapak kayıtları, küre yeri, ak ve damar; karede çağrılabilir. Kirpik gölgesinin eğrileri 58'inki kalır. */
+  yasKat(
     yas: number,
     ...v: Parameters<KapakKart['yasKat']>
   ): void;
-  /** Göz küresi merkezlerinin yaşla kayması [L, R], m; son `yasKat`. */ kay?: readonly (readonly number[])[];
-  /** Göz kaydı (GzVeri) dolduktan hemen sonra, çizimden önce, göz başına: ek ışık (el feneri). Yokken hiçbir şey değişmez. */ sonra?(
+  /** Göz küresi merkezlerinin yaşla kayması [L, R], m; son `yasKat`. */
+  kay?: readonly (readonly number[])[];
+  /** Göz kaydı (GzVeri) dolduktan hemen sonra, çizimden önce, göz başına: ek ışık (el feneri). Yokken hiçbir şey değişmez. */
+  sonra?(
     e: GPUCommandEncoder,
     kaynak: Kaynaklar,
     veri: GPUBuffer,
     yan: Yan,
   ): void;
 }
-/** Son kurulan göz eki: alet parçaları (`src/alet/fener`) kancayı buradan takar. */ export let sonGoz: GozEk | null =
+/** Son kurulan göz eki: alet parçaları (`src/alet/fener`) kancayı buradan takar. */
+export let sonGoz: GozEk | null =
   null;
 /** Çizicinin varsayılan kamerası (studyo.ts `kamera()`), varsayılan baş duruşuyla (5° aşağı, 7° sağına) baş uzayında. */
 export function kameraBasta(kam: V3 = [-0.004, 0.004, 1.53], poz: [number, number] = [5, -7]): V3 {
@@ -89,13 +98,16 @@ export function kameraBasta(kam: V3 = [-0.004, 0.004, 1.53], poz: [number, numbe
   return [0, 1, 2].map((j) => M[0][j] * kam[0] + M[1][j] * kam[1] + M[2][j] * kam[2]) as V3;
 }
 
-/** Gözün hatları ve dokuları başı beklemez: sayfa açılışın en başında çağırır. */ export const gozOnden =
+/** Gözün hatları ve dokuları başı beklemez: sayfa açılışın en başında çağırır. */
+export const gozOnden =
   (
     g: Gpu,
     kisi: Kisi,
     harita?: Harita | Promise<Harita>,
-    /** ilk görüntü çabuk derlenen hatlarla */ ilk = false,
-    /** çizim hatları beklenmez (`Goz.hatlar`) */ hatSonra = false,
+    /** ilk görüntü çabuk derlenen hatlarla */
+    ilk = false,
+    /** çizim hatları beklenmez (`Goz.hatlar`) */
+    hatSonra = false,
   ): Promise<Goz> => Goz.kur(g, kisi, { ters: true, harita, ilk, hatSonra });
 export async function gozEki(
   g: Gpu,
@@ -104,10 +116,12 @@ export async function gozEki(
   TEMEL: string,
   ilk: GozDurumu = {},
   harita?: Harita | Promise<Harita>,
-  /** kapak kayıtları işçiden (kapak_oynat.ts `kurguAl`); verilmezse burada kurulur (3,8 sn) */ kurgu?: Parameters<
+  /** kapak kayıtları işçiden (kapak_oynat.ts `kurguAl`); verilmezse burada kurulur (3,8 sn) */
+  kurgu?: Parameters<
     typeof KapakKart.kur
   >[3],
-  /** baş hesaplanırken kurulmaya başlamış göz (`gozOnden`) */ onden?: Promise<Goz>,
+  /** baş hesaplanırken kurulmaya başlamış göz (`gozOnden`) */
+  onden?: Promise<Goz>,
 ): Promise<GozEk> {
   const kapakB = gozKisi(kisi).kapak;
   if (kapakB) kivrimla(kafa, kapakB); // kişinin kapak kıvrımı, dinlenme ağına
@@ -210,7 +224,8 @@ export async function gozEki(
       const w = agirlik(yasi);
       hal = { L: yasHal(hal.L, w, yasPay), R: yasHal(hal.R, w, yasPay) };
     } else hal = { L: hal58(hal.L), R: hal58(hal.R) };
-    /* yaşın dinlenme açıklığı */ durum = 'yeni';
+    /* yaşın dinlenme açıklığı */
+    durum = 'yeni';
     kart.hal(
       hal,
       0.3 +

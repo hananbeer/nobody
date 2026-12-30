@@ -1,10 +1,14 @@
 // BOYUN: portreden ölçülmüş renk payı (yaş başına B-eğri ızgarası, ln çarpan; parlaklık 6 bit, kızıl 5, mavi 5) ve ince çizgiler (atom: x 11 bit, y 10, yön 4, sınıf 2, güç 5; 8 mm'lik hücrelere dizili). Harita 0,2 mm / teksel: ince çizgi piksel başına çizilir, yakında da keskindir. Üretilmiş, elle değiştirilmez: sayılar boyun.ts'te, sabit dizileri de o ekler.
 const BYK = vec4f(60.0, 56.0, 280.0, 116.0);
-/* kutu, UV mm */ const BYH = 8.0;
+/* kutu, UV mm */
+const BYH = 8.0;
 const BYS = array<vec2f, 4>(vec2f(0.26, 1.0), vec2f(0.26, 2.4), vec2f(0.45, 1.8), vec2f(0.45, 3.6));
-/* σ, yarı boy */ const BYSG = array<vec2f, 4>(vec2f(0.26, 1.6), vec2f(0.30, 3.2), vec2f(0.60, 3.0), vec2f(1.10, 4.0));
-/* 24 ve 8: çene altının 1–4 mm'lik kıvrımı da */ const BYO = vec3f(0.80, 1.05, 1.15);
-/* koyu çizgide kanalların payı: dip kızıl kalır */ fn byNokta(d: u32) -> vec3f {
+/* σ, yarı boy */
+const BYSG = array<vec2f, 4>(vec2f(0.26, 1.6), vec2f(0.30, 3.2), vec2f(0.60, 3.0), vec2f(1.10, 4.0));
+/* 24 ve 8: çene altının 1–4 mm'lik kıvrımı da */
+const BYO = vec3f(0.80, 1.05, 1.15);
+/* koyu çizgide kanalların payı: dip kızıl kalır */
+fn byNokta(d: u32) -> vec3f {
   let y = -0.8 + 1.6 / 63.0 * f32(d & 63u);
   return vec3f(y - 0.31 + 0.02 * f32((d >> 6u) & 31u), y, y - 0.31 + 0.02 * f32((d >> 11u) & 31u));
 }
@@ -100,12 +104,17 @@ fn byBas(yas: i32, h: u32) -> u32 {
   }
   return (q >> (16u * (h & 1u))) & 0xffffu;
 }
-/** 90'IN KIVRIM DUVARINDA BOYA IŞIK YAKMAZ: tablo, duvar derin gölgedeyken ölçülmüştü ve orayı 2,7 kat açıyordu; kıvrım yuvarlanınca koyu kızıl derinin üstünde iki kızgın tel oldu. Önde açan payın tavanı (ln): renk, ince çizgi. */ const BYT = vec2f(0.05, 0.0);
-/** 90, ölçü 26.12 (karşı kare): önde koyultan payın tabanı (tablodaki −0,43 gırtlakta kara oval bırakıyordu); ensenin sağında açan payın tavanı (tablo +0,8'e dayanıyordu: kenar cam gibi yanıyordu). */ const BYT9 = vec2f(-0.10, 0.35);
-/** 90: önde eksik kalan ışık (ln): gırtlak, sağ perde, sağ yan, gırtlağın altındaki kara oval. Yer ve yarı en UV mm'sinde. */ const BYL = array<vec4f, 4>(vec4f(199.0, 103.0, 9.0, 15.0), vec4f(227.0, 117.0, 6.0, 20.0), vec4f(248.0, 108.0, 12.0, 24.0), vec4f(212.0, 97.0, 7.0, 9.0));
+/** 90'IN KIVRIM DUVARINDA BOYA IŞIK YAKMAZ: tablo, duvar derin gölgedeyken ölçülmüştü ve orayı 2,7 kat açıyordu; kıvrım yuvarlanınca koyu kızıl derinin üstünde iki kızgın tel oldu. Önde açan payın tavanı (ln): renk, ince çizgi. */
+const BYT = vec2f(0.05, 0.0);
+/** 90, ölçü 26.12 (karşı kare): önde koyultan payın tabanı (tablodaki −0,43 gırtlakta kara oval bırakıyordu); ensenin sağında açan payın tavanı (tablo +0,8'e dayanıyordu: kenar cam gibi yanıyordu). */
+const BYT9 = vec2f(-0.10, 0.35);
+/** 90: önde eksik kalan ışık (ln): gırtlak, sağ perde, sağ yan, gırtlağın altındaki kara oval. Yer ve yarı en UV mm'sinde. */
+const BYL = array<vec4f, 4>(vec4f(199.0, 103.0, 9.0, 15.0), vec4f(227.0, 117.0, 6.0, 20.0), vec4f(248.0, 108.0, 12.0, 24.0), vec4f(212.0, 97.0, 7.0, 9.0));
 const BYLG = vec4f(0.68, 0.75, 0.62, 0.35);
-/** 90: boynun sağı yüzden turuncu duruyordu (ton açısı yüzden +12°, hedefte 0…+6°): ln R, G, B. */ const BYH9 = vec3f(0.025, -0.01, 0.055);
-/** 90: sağ kiriş ile omuz kasının arası biçimde yumuşadı (yas/duzle.ts OMUZ90); tablodaki izi yarıya iner. */ fn by90Omuz(p: vec2f) -> f32 {
+/** 90: boynun sağı yüzden turuncu duruyordu (ton açısı yüzden +12°, hedefte 0…+6°): ln R, G, B. */
+const BYH9 = vec3f(0.025, -0.01, 0.055);
+/** 90: sağ kiriş ile omuz kasının arası biçimde yumuşadı (yas/duzle.ts OMUZ90); tablodaki izi yarıya iner. */
+fn by90Omuz(p: vec2f) -> f32 {
   let e = (p - vec2f(285.0, 106.0)) / vec2f(15.0, 16.0);
   return (1.0 - 0.55 * exp(-0.5 * dot(e, e))) * (1.0 - 0.6 * smoothstep(284.0, 293.0, p.x) * smoothstep(330.0, 316.0, p.x) * smoothstep(84.0, 95.0, p.y) * smoothstep(152.0, 143.0, p.y)) /* dış yanda alaca tele dönüyordu (doku/yuz90.wgsl yzOmuz) */;
 }
@@ -119,7 +128,8 @@ fn by90(p: vec2f, r0: vec3f, on: f32) -> vec3f {
   }
   return o + BYH9 * smoothstep(212.0, 235.0, p.x) * smoothstep(170.0, 156.0, p.y);
 }
-/** 90: kulak memesinin altındaki ince zar kenarı kendi başına parlamaz (1: orası). */ fn by90Zar(uv: vec2f) -> f32 {
+/** 90: kulak memesinin altındaki ince zar kenarı kendi başına parlamaz (1: orası). */
+fn by90Zar(uv: vec2f) -> f32 {
   let p = uv * 400.0;
   return dA.agr.w * smoothstep(306.0, 314.0, p.x) * smoothstep(340.0, 332.0, p.x) * smoothstep(156.0, 166.0, p.y) * smoothstep(214.0, 206.0, p.y);
 }
@@ -127,7 +137,8 @@ fn by90(p: vec2f, r0: vec3f, on: f32) -> vec3f {
 fn boyunKat(uv: vec2f, fp: f32) -> vec3f {
   let p = uv * 400.0;
   let ust = p.y > 172.0 || p.x < 60.0 || p.x > 340.0;
-  /* yalnız 24'ün ızgarası enseye çıkar */ if ((ust && dA.agr.y < 0.01) || p.y < select(56.0, 34.0, dA.agr.x > 0.01)) {
+  /* yalnız 24'ün ızgarası enseye çıkar */
+  if ((ust && dA.agr.y < 0.01) || p.y < select(56.0, 34.0, dA.agr.x > 0.01)) {
     return vec3f(1.0);
   }
   var l = vec3f(0.0);
@@ -158,7 +169,8 @@ fn boyunKat(uv: vec2f, fp: f32) -> vec3f {
   }
   return exp(clamp(l + c * BYO, vec3f(-1.4), vec3f(1.0)));
 }
-/** Boynun iki silüetine yakın deri: duvardan ve ince tüyden dönen dolgu (hedefte kenarlar 4–15 L* daha açıktı; açık kenarda payı küçük, koyuda büyük). Yalnız iki yana bakan (yan) ve önü açık (acik) deri: çenenin altında ve oluğun içinde turuncu parlıyordu. */ const BYE = vec4f(0.0, 0.0, 0.10, 0.087);
+/** Boynun iki silüetine yakın deri: duvardan ve ince tüyden dönen dolgu (hedefte kenarlar 4–15 L* daha açıktı; açık kenarda payı küçük, koyuda büyük). Yalnız iki yana bakan (yan) ve önü açık (acik) deri: çenenin altında ve oluğun içinde turuncu parlıyordu. */
+const BYE = vec4f(0.0, 0.0, 0.10, 0.087);
 fn boyunKenar(uv: vec2f, nv: f32, yan: f32, acik: f32) -> vec3f {
   return vec3f(0.85, 1.0, 1.12) * dot(dA.agr, BYE * vec4f(1.0, 1.0, 1.0, 1.0 - 0.85 * smoothstep(62.0, 40.0, abs(400.0 * uv.x - 203.0))) /* önde kıvrımın sırtında ince parlak çizgi olmasın */) * smoothstep(0.62, 0.15, nv) * smoothstep(0.55, 0.9, abs(yan)) * smoothstep(0.45, 0.8, acik) * smoothstep(0.43, 0.38, uv.y) * (1.0 - by90Zar(uv));
 }

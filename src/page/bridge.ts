@@ -34,13 +34,18 @@ interface Ic {
   isikla(e: GPUCommandEncoder, uv?: boolean, ince?: boolean): void;
   bitir(e: GPUCommandEncoder, gir: Bag): void;
   sahneDuz: GPUBuffer;
-  /** göz küresinin dizin sayısı */ ng: number;
-  /** gölge ve ışın için iki göz küresi (sol, sağ), m */ kureCpu: Float32Array;
+  /** göz küresinin dizin sayısı */
+  ng: number;
+  /** gölge ve ışın için iki göz küresi (sol, sağ), m */
+  kureCpu: Float32Array;
 }
-/** Baş ağının köşesi: borular derlenirken ister, ağ daha gelmemiştir. */ const KOSE = 165855;
-/** Kumaş vekilinin köşesi. */ export const KUMAS_KOSE = vekilKur(satirlar(TISORT)).no.length;
+/** Baş ağının köşesi: borular derlenirken ister, ağ daha gelmemiştir. */
+const KOSE = 165855;
+/** Kumaş vekilinin köşesi. */
+export const KUMAS_KOSE = vekilKur(satirlar(TISORT)).no.length;
 
-/** Bu çizicinin iki ağır metni, kurulmadan önce hesap işçisine verilecek hâlde. */ export const cizenMetin =
+/** Bu çizicinin iki ağır metni, kurulmadan önce hesap işçisine verilecek hâlde. */
+export const cizenMetin =
   (m: AletMetin): ReturnType<typeof onMetinIs> => onMetinIs(m, deriKod(1));
 
 export class Cizen {
@@ -97,7 +102,8 @@ export class Cizen {
       this.boru = this.derle();
     }
     this.z.a.ekler!.kumas = { ilk: kafa.konum.length / 3 - KUMAS_KOSE, ucgen: new Uint32Array(0) };
-    /* üçgenleri yalnız portrenin ince gölgesi ister */ await this.ic.kaynaklar(kisi);
+    /* üçgenleri yalnız portrenin ince gölgesi ister */
+    await this.ic.kaynaklar(kisi);
     this.ic.bas = [
       [1, 0, 0],
       [0, 1, 0],
@@ -105,7 +111,8 @@ export class Cizen {
     ];
     return { konum: this.z.ag().konum, ucgen: this.z.vekilAg() };
   }
-  /** Hatların hepsi derlendi mi (düşerse yüz açılamaz). */ get borular(): Promise<void> {
+  /** Hatların hepsi derlendi mi (düşerse yüz açılamaz). */
+  get borular(): Promise<void> {
     return this.boru;
   }
   /** Son parçalar takılır, ilk duruş yazılır; bundan sonra `z.kare` çağrılabilir. */
@@ -130,7 +137,8 @@ export class Cizen {
     z.k.agacU = g.tampon(agac.ucgen);
     this.poz(M);
   }
-  /** Kalan yarısı: hatlar gelince ilk ten haritası. */ async bitir(): Promise<void> {
+  /** Kalan yarısı: hatlar gelince ilk ten haritası. */
+  async bitir(): Promise<void> {
     await this.boru;
     this.tenYenile();
   }
@@ -185,7 +193,8 @@ export class Cizen {
       bitir.call(ic, e, gir);
     };
   }
-  /** Çizicinin dizin tamponunda göz (deriden sonra gelir). */ get gozDizin(): number {
+  /** Çizicinin dizin tamponunda göz (deriden sonra gelir). */
+  get gozDizin(): number {
     return this.ic.ng;
   }
   private kure: readonly (readonly number[])[] | null = null;
@@ -193,7 +202,8 @@ export class Cizen {
   poz(
     M: M3,
     T: readonly number[] = [0, 0, 0],
-    /** göz küresi merkezlerinin yaşla kayması, m */ gozKay?: readonly (readonly number[])[],
+    /** göz küresi merkezlerinin yaşla kayması, m */
+    gozKay?: readonly (readonly number[])[],
   ): void {
     if (gozKay && gozKay !== this.kure) {
       this.kure = gozKay;
@@ -264,7 +274,8 @@ export async function kilTak(
   kisi: Kisi,
   temel: string,
   h: KilHazir,
-  /** aletlerin kıl yaması */ yama?: KilSarma,
+  /** aletlerin kıl yaması */
+  yama?: KilSarma,
 ): Promise<KilEk> {
   const kur = (y?: KilSarma): Promise<KilEk> => {
     const asil = Kil.kur;

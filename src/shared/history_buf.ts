@@ -4,15 +4,23 @@
  * Saf: kartı bilmez. `Gpu` cihazın iki derleme işlevini buradan geçirir; kural verilmedikçe hiçbir şey bekletilmez (araçlar, ışıktan sonrası, hatları çizen iplikte derleyen tarayıcılar).
  */
 export interface HatKural {
-  /** metni bundan uzun olan ağır sayılır, harf */ agir: number;
-  /** ağır hat sürer ya da beklenirken aynı anda en çok bu kadar hafif hat */ yan: number;
-  /** aynı anda en çok bu kadar ağır hat (uzun olan önce) */ enAgir: number;
-  /** istenecek ağır hat sayısı: onlar başlayana dek hafifler sınırlı gider */ beklenen: number;
-  /** adı buna uyan ağır hat, metni kısa da olsa ötekilerden önce (yer azken) */ once?: RegExp;
-  /** sıra metnin boyuyla değil kalan yolla (`PUAN`); ayrı şeritlerde yalnız ağırlarınki */ puanla?: boolean;
-  /** kısa hatların kendi yeri: öteki sınırlara sayılmaz, aynı anda en çok bu kadar */ kisa?: number;
+  /** metni bundan uzun olan ağır sayılır, harf */
+  agir: number;
+  /** ağır hat sürer ya da beklenirken aynı anda en çok bu kadar hafif hat */
+  yan: number;
+  /** aynı anda en çok bu kadar ağır hat (uzun olan önce) */
+  enAgir: number;
+  /** istenecek ağır hat sayısı: onlar başlayana dek hafifler sınırlı gider */
+  beklenen: number;
+  /** adı buna uyan ağır hat, metni kısa da olsa ötekilerden önce (yer azken) */
+  once?: RegExp;
+  /** sıra metnin boyuyla değil kalan yolla (`PUAN`); ayrı şeritlerde yalnız ağırlarınki */
+  puanla?: boolean;
+  /** kısa hatların kendi yeri: öteki sınırlara sayılmaz, aynı anda en çok bu kadar */
+  kisa?: number;
 }
-/** Tek kuyruk: ağır / hafif ayrımı yok, kalan yolu en uzun olan önce, aynı anda en çok `en` uzun ve `kisa` kısa hat. */ export const tekKuyruk =
+/** Tek kuyruk: ağır / hafif ayrımı yok, kalan yolu en uzun olan önce, aynı anda en çok `en` uzun ve `kisa` kısa hat. */
+export const tekKuyruk =
   (en: number, kisa = 4): HatKural => ({
     agir: Infinity,
     yan: en,
@@ -270,13 +278,16 @@ const ELLE: Record<string, string> = {
   'fizik bekçi': 'kan',
   'fizik harita': 'kan',
 };
-/** Parçalanamamış bütün hat (kart ya da sürücü parçaları almadı): yarım dakikayı bulan tek derleme, en önde. Aynı adı taşıyan küçük hatlardan metninin boyuyla ayrılır. */ const butun =
+/** Parçalanamamış bütün hat (kart ya da sürücü parçaları almadı): yarım dakikayı bulan tek derleme, en önde. Aynı adı taşıyan küçük hatlardan metninin boyuyla ayrılır. */
+const butun =
   (etiket: string, boy: number): boolean =>
     etiket === 'uvtek' || (etiket === 'deri' && boy > 80_000);
-/** Kısa hat: `UZUN`da yok; tablo tanımıyorsa metni de çok uzun değil (yeni bir ağır hat kısaların yolunu tıkamasın). Metnin boyu tek başına ölçü değil: kılın 90 bin harflik metninden çıkan altı hat 0,1'er sn sürer. */ export const kisaMi =
+/** Kısa hat: `UZUN`da yok; tablo tanımıyorsa metni de çok uzun değil (yeni bir ağır hat kısaların yolunu tıkamasın). Metnin boyu tek başına ölçü değil: kılın 90 bin harflik metninden çıkan altı hat 0,1'er sn sürer. */
+export const kisaMi =
   (etiket: string, boy: number, ad = ''): boolean =>
     ad in ELLE || (!UZUN.has(etiket) && !butun(etiket, boy) && (etiket in PUAN || boy <= 80_000));
-/** Etiketi olmayan ya da tabloda bulunmayan hat metninin boyundan kestirilir. */ export const hatPuani =
+/** Etiketi olmayan ya da tabloda bulunmayan hat metninin boyundan kestirilir. */
+export const hatPuani =
   (etiket: string, boy: number, ad = ''): number =>
     butun(etiket, boy) ? 99 : (PUAN[ELLE[ad] ?? etiket] ?? 0.8 + boy / 1e6);
 interface Bekleyen {
@@ -290,7 +301,8 @@ export class HatSira {
   private kural: HatKural | null = null;
   private bekleyen: Bekleyen[] = [];
   private readonly kosan = new Set<Bekleyen>();
-  /** biten ağır hat */ private biten = 0;
+  /** biten ağır hat */
+  private biten = 0;
   /** Kuralı koyar; `null`: bekleyenlerin hepsi başlar, sonra gelen beklemez. */
   koy(k: HatKural | null): void {
     this.kural = k;
@@ -299,8 +311,10 @@ export class HatSira {
   iste<T>(
     boy: number,
     f: () => Promise<T>,
-    /** gölgelendiricinin adı */ ad = '',
-    /** hattın kendi etiketi: aynı metinden çıkan hatların süresi çok ayrı (gözün dördü, kılın on ikisi) */ etiket = ad,
+    /** gölgelendiricinin adı */
+    ad = '',
+    /** hattın kendi etiketi: aynı metinden çıkan hatların süresi çok ayrı (gözün dördü, kılın on ikisi) */
+    etiket = ad,
   ): Promise<T> {
     if (!this.kural) return f();
     return new Promise<T>((tamam, olmaz) => {
@@ -354,7 +368,8 @@ export class HatSira {
           if (k.kisa && q.kisa) kisa++;
           else if (q.boy > k.agir) agir++;
           else hafif++; /* o anki kurala göre sayılır: kural yarıda değişebilir */
-        /** şeridin en yüksek puanlısı; eşitlikte önce gelen */ const sec = (
+        /** şeridin en yüksek puanlısı; eşitlikte önce gelen */
+        const sec = (
           a: boolean,
           puan: (b: Bekleyen) => number,
         ): number => {
@@ -387,7 +402,8 @@ export class HatSira {
     }
   }
 }
-/** Sahne işçisinin tek sırası. */ export const HATSIRA = new HatSira();
+/** Sahne işçisinin tek sırası. */
+export const HATSIRA = new HatSira();
 /**
  * OKUMA KAPISI (açılış): kart süreci gölgelendirici metinlerini tek ipliğinde okur; okurken hiçbir kare gösterilemez. Altmış metin birden verilince ekran ~1,4 sn donuyordu. Kapı metinleri paket paket verir, her paketin ardından kartın okuduğu ve bir karenin çizildiği beklenir (`bekle`).
  * Önce yüzü bekleten uzun derlemelerin metinleri (`ONCE`), sonra kısalar geliş sırasıyla, en son öteki uzunlar. Kural konmadıkça açıktır (araçlar, metni ve hattı aynı iplikte derleyen tarayıcılar, ışıktan sonrası).
@@ -398,7 +414,8 @@ interface Metin {
   ver(): void;
 }
 export class OkumaKapisi {
-  /** bir pakette en çok, harf; daha uzunu tek başına */ static readonly PAKET = 40_000;
+  /** bir pakette en çok, harf; daha uzunu tek başına */
+  static readonly PAKET = 40_000;
   private static readonly ONCE = [
     'uvtek',
     'uvB',
@@ -414,18 +431,22 @@ export class OkumaKapisi {
   private bekle: (() => Promise<unknown>) | null = null;
   private metinler: Metin[] = [];
   private yurur = false;
-  /** verilen paket, metin (ölçüm) */ paket = 0;
+  /** verilen paket, metin (ölçüm) */
+  paket = 0;
   metin = 0;
-  /** Kapıyı kurar. `bekle`: verilen paket okundu, araya bir kare girdi. */ kur(
+  /** Kapıyı kurar. `bekle`: verilen paket okundu, araya bir kare girdi. */
+  kur(
     bekle: () => Promise<unknown>,
   ): void {
     this.bekle = bekle;
   }
-  /** Kalıcı açılır: bekleyen herkes geçer. */ ac(): void {
+  /** Kalıcı açılır: bekleyen herkes geçer. */
+  ac(): void {
     this.bekle = null;
     for (const q of this.metinler.splice(0)) q.ver();
   }
-  /** Metin karta verilmeden hemen önce beklenir. */ okut(boy: number, ad: string): Promise<void> {
+  /** Metin karta verilmeden hemen önce beklenir. */
+  okut(boy: number, ad: string): Promise<void> {
     if (!this.bekle) return Promise.resolve();
     const i =
       ad === 'goz' && boy <= OkumaKapisi.PAKET
@@ -441,7 +462,8 @@ export class OkumaKapisi {
   }
   private async yuru(): Promise<void> {
     await Promise.resolve();
-    /* aynı anda istenenler birlikte sıralansın */ while (this.bekle && this.metinler.length) {
+    /* aynı anda istenenler birlikte sıralansın */
+    while (this.bekle && this.metinler.length) {
       const M = this.metinler.sort((a, b) => a.sira - b.sira) /* kararlı: eşitlerde geliş sırası */,
         P = [M.shift()!];
       for (let top = P[0].boy, i = 0; P[0].sira === 10 && i < M.length;)
@@ -461,4 +483,5 @@ export class OkumaKapisi {
     this.yurur = false;
   }
 }
-/** Sahne işçisinin tek kapısı. */ export const OKUMA = new OkumaKapisi();
+/** Sahne işçisinin tek kapısı. */
+export const OKUMA = new OkumaKapisi();

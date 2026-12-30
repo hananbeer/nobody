@@ -22,7 +22,8 @@ export interface DeriIs {
   kafa: Bas;
   kisi: Kisi;
   dilim: [number, number];
-  /** yarı boy haritalar */ hafif?: true;
+  /** yarı boy haritalar */
+  hafif?: true;
 }
 export function deriIsi({ kafa, kisi, dilim, hafif }: DeriIs): DeriDilim {
   const yuz = yuzKur(kafa as Kafa, kisi);
@@ -49,9 +50,12 @@ export function deriIscide(
   kisi: Kisi,
   dilimler: Promise<DeriDilim[]>,
   kok?: Promise<Kokler>,
-  /** yeni ince katman */ ince?: Secim['ince'],
-  /** hafif kip: yarı boy, küçük karolarla pişer, yaş katmanı istenince */ hafif = false,
-  /** zayıf kart: ağır hesaplar bantlı */ bant = hafif,
+  /** yeni ince katman */
+  ince?: Secim['ince'],
+  /** hafif kip: yarı boy, küçük karolarla pişer, yaş katmanı istenince */
+  hafif = false,
+  /** zayıf kart: ağır hesaplar bantlı */
+  bant = hafif,
 ): Promise<DeriVeri> {
   const kur = deriBasla(g, kisi, BAS_MM, {
     kok,

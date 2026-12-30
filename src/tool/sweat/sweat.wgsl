@@ -8,8 +8,10 @@ struct TerU {
 @bag var<uniform> U: TerU;
 const TACI = 1.136;
 const DEVIR = 0.06;
-/** öncü boncuğun hacim birimi, mm³ (en çok 3,3) */ const IRI = 5e-5;
-/** iç birim: 1e-7 mm³ */ const IB = 1e7;
+/** öncü boncuğun hacim birimi, mm³ (en çok 3,3) */
+const IRI = 5e-5;
+/** iç birim: 1e-7 mm³ */
+const IB = 1e7;
 fn krs(a: u32, b: u32) -> u32 {
   var h = (a * 0x9e3779b1u) ^ (b * 0x85ebca77u + 0x3c6ef372u);
   h ^= h >> 15u;
@@ -25,7 +27,8 @@ fn rst(h: u32) -> f32 {
 fn yari(V: f32) -> f32 {
   return pow(max(V, 0.0) / TACI, 0.333333);
 }
-/** Gözün içindeki boncuk: teksel cinsinden yeri. */ fn iriYer(g: vec2i, k: u32) -> vec2f {
+/** Gözün içindeki boncuk: teksel cinsinden yeri. */
+fn iriYer(g: vec2i, k: u32) -> vec2f {
   return 4.0 * (vec2f(g) + (vec2f(f32(k & 63u), f32((k >> 6u) & 63u)) + 0.5) / 64.0);
 }
 fn teksel(a: u32) -> vec2i {
@@ -38,7 +41,8 @@ fn ici(a: u32) -> vec2f {
 // Ham bez listesi: 8×8 tekselik kutular sırayla, kutuda tarama sırasıyla (kutu başı dizisi komşu aramaya yarar). SAY: yalnız say. Yer gözenek düğümünden gelir: önce küçük ağızlar, sonra ağzı görünmeyen düğüm, iri gözenek en çok %15.
 @bag var payT: texture_2d<f32>;
 @bag var<storage, read> dDug: array<u32>;
-/** mm, kenardaki hücre, hücre mm, tohum */ @bag var<uniform> dA: vec4f;
+/** mm, kenardaki hücre, hücre mm, tohum */
+@bag var<uniform> dA: vec4f;
 @bag var<storage, read_write> blok: array<u32>;
 @bag var<storage, read_write> ham: array<u32>;
 fn bez(t: vec2u) -> u32 {
@@ -260,7 +264,8 @@ struct Liste {
   if (q == 0.0 && V < 3e-5) {
     f = V;
   }
-  /* boncuk olmayan nem: birikip filme geçer */ var goster = true;
+  /* boncuk olmayan nem: birikip filme geçer */
+  var goster = true;
   let gz = vec2f(textureDimensions(gerinimH));
   //SAY defter(0u, nem + q, z ^ 1u);
   if (damlaNo[min(o, arrayLength(&damlaNo) - 1u)] != 0u) {
@@ -283,7 +288,8 @@ struct Liste {
   if (V > f && goster) {
     let T = mix(20.0, 40.0, rst(krs(i, 3u)));
     var g = 1.5 * pow(V, 0.33333) * 0.1533 / T * U.dt * U.kuru * (1.0 + 2.2 * yel(K.xyz)) * (1.0 - 0.92 * U.ter);
-    /* serinleyince öncü üstel söner (−12 °C'de yarıçapı 6. sn'de ~%68, 12'de ~%46, 24'te ~%21): 2 piksellik damla %45'te göze yok oluyordu */ if (oncu) {
+    /* serinleyince öncü üstel söner (−12 °C'de yarıçapı 6. sn'de ~%68, 12'de ~%46, 24'te ~%21): 2 piksellik damla %45'te göze yok oluyordu */
+    if (oncu) {
       g = mix(V * U.dt * U.kuru * (1.0 + 0.6 * yel(K.xyz)) / (12.5 + 5.0 * rst(krs(i, 19u))), g, saturate(4.0 * U.ter));
     } else if (V > 0.06) {
       g = max(g, V * U.dt / 6.0 * U.kuru * (1.0 - 0.99 * saturate(4.0 * U.ter)));
@@ -296,10 +302,13 @@ struct Liste {
     //SAY defter(2u, max(g, 0.0), z ^ 3u);
   }
   let uv = (vec2f(t) + ici(L.x)) / 1024.0;
-  /* öncünün boyu kendi sınırında durur (çap 0,4–1,6 mm, saç çizgisinin altında 2,5'e dek; liste.ts `oncuTavan`), fazlası filme karışır. Suya devretmez: kılın tuttuğu damla uzak şakakta ak inci gibi asılı kalıyordu; akan ter akan.ts'te */ let sinir = select(DEVIR, exp(-5.0 + 5.4 * pow(saturate((f32(kod) / 64.0 - 9.5) / 4.8), 1.3)), oncu && U.cocuk <= 0.0);
-  /* öncü olmayan bezin boncuğu ince kalır (çap 0,4–1 mm, yassı), fazlası deriyi ıslatır; suya yalnız öncü devreder */ if (!oncu && !yaka && U.cocuk <= 0.0) {
+  /* öncünün boyu kendi sınırında durur (çap 0,4–1,6 mm, saç çizgisinin altında 2,5'e dek; liste.ts `oncuTavan`), fazlası filme karışır. Suya devretmez: kılın tuttuğu damla uzak şakakta ak inci gibi asılı kalıyordu; akan ter akan.ts'te */
+  let sinir = select(DEVIR, exp(-5.0 + 5.4 * pow(saturate((f32(kod) / 64.0 - 9.5) / 4.8), 1.3)), oncu && U.cocuk <= 0.0);
+  /* öncü olmayan bezin boncuğu ince kalır (çap 0,4–1 mm, yassı), fazlası deriyi ıslatır; suya yalnız öncü devreder */
+  if (!oncu && !yaka && U.cocuk <= 0.0) {
     let en = mix(0.0006, 0.014, pow(rst(krs(i, 13u)), 5.0));
-    /* çoğu göze görünmez nem: hepsi aynı boyken yanak yakında tozlu duruyordu */ if (V - f > en) {
+    /* çoğu göze görünmez nem: hepsi aynı boyken yanak yakında tozlu duruyordu */
+    if (V - f > en) {
       f = V - en;
     }
   }

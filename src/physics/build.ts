@@ -64,8 +64,10 @@ export interface Kurulum {
   ag: YuzAg;
   alt: Alt;
   veri: YuzVeri;
-  /** sık ağın köşe kayıtları */ cikis: Float32Array<ArrayBuffer>;
-  /** itilen etin yumuşatma tablosu (~0,2 sn: işçide, canlı yüzü durdurmasın) */ yum?: YumTablo;
+  /** sık ağın köşe kayıtları */
+  cikis: Float32Array<ArrayBuffer>;
+  /** itilen etin yumuşatma tablosu (~0,2 sn: işçide, canlı yüzü durdurmasın) */
+  yum?: YumTablo;
 }
 /** İşlemci hazırlığı (~5 sn; işçi iş parçacığında da çalışır). */
 export function fizikHazirla(kafa: Kafa): Kurulum {
@@ -118,16 +120,19 @@ export function cikisTablo(kafa: Kafa, alt: Alt): Float32Array<ArrayBuffer> {
   }
   return QF;
 }
-/** EMNİYET: bekçinin bakma aralığı, bozuk yüzün yerine süzülme süresi (sn), alt adımda yaklaşma süresi (sn). Kayıt ve köşe başına denetim zaten aynı alt adımda onarır; bu, ne olursa olsun yüzün 0,5 sn'de kendine gelmesi için. */ export const EMNIYET =
+/** EMNİYET: bekçinin bakma aralığı, bozuk yüzün yerine süzülme süresi (sn), alt adımda yaklaşma süresi (sn). Kayıt ve köşe başına denetim zaten aynı alt adımda onarır; bu, ne olursa olsun yüzün 0,5 sn'de kendine gelmesi için. */
+export const EMNIYET =
   { ara: 0.2, sure: 0.2, yakin: 0.035 } as const;
 const TOPARLA = 4 * 94;
-/** Seyrek satır: köşe no (14 bit) ve pay (18 bit). Düz döngü: `Uint32Array.from(…, işlev)` aynı 1,7 milyon sayıyı 0,2 sn'de yazıp canlı yüzü donduruyordu, bu 6 ms. */ const paketle =
+/** Seyrek satır: köşe no (14 bit) ve pay (18 bit). Düz döngü: `Uint32Array.from(…, işlev)` aynı 1,7 milyon sayıyı 0,2 sn'de yazıp canlı yüzü donduruyordu, bu 6 ms. */
+const paketle =
   (kol: ArrayLike<number>, deg: ArrayLike<number>): Uint32Array<ArrayBuffer> => {
     const o = new Uint32Array(kol.length);
     for (let i = 0; i < o.length; i++) o[i] = (kol[i] | (Math.round(deg[i] * 262143) << 14)) >>> 0;
     return o;
   };
-/** Canlı yüz donmasın: arada kare çizilsin. */ const nefes = (): Promise<void> =>
+/** Canlı yüz donmasın: arada kare çizilsin. */
+const nefes = (): Promise<void> =>
   new Promise((r) => setTimeout(r, 0));
 /** Parmakların sıkışı, kPa (t): 4,5 kPa'da deri yarı boşalır. Parmak görünmüyor: 13 kPa'da çekilen yerin ucu sarı-zeytin leke gibi duruyordu, hedef resimde parmağın çevresi solmuyor. */
 const KISTIR = 5;
@@ -145,12 +150,14 @@ export interface FizikHat {
   p: Record<string, Promise<GPUComputePipeline>>;
   ciz: Promise<GPURenderPipeline>;
   cm: Promise<GPUShaderModule>;
-  /** hepsi derleyicinin sırasında */ istendi: Promise<void>;
+  /** hepsi derleyicinin sırasında */
+  istendi: Promise<void>;
 }
 export function fizikHatlar(
   g: Gpu,
   kafa: Pick<Kafa, 'goz'>,
-  /** hatları kare gönderdiği iş parçacığında derleyen tarayıcı: biri bitmeden öbürü istenmez */ sira: <
+  /** hatları kare gönderdiği iş parçacığında derleyen tarayıcı: biri bitmeden öbürü istenmez */
+  sira: <
     T,
   >(
     f: () => Promise<T>,
@@ -236,7 +243,8 @@ export function fizikHatlar(
     { ASIRI: KULAK_ASIRI, ZAR_BAS: ZAR.bas, ZAR_B: ZAR.b, ZAR_COK: ZAR.cok },
     du,
   );
-  /* bu ikisi kendi düzeninde: `alanKur` onların düzenini okur */ boru('coz', 'hizlan', 'hizlan');
+  /* bu ikisi kendi düzeninde: `alanKur` onların düzenini okur */
+  boru('coz', 'hizlan', 'hizlan');
   boru('coz', 'alanYaz', 'alanYaz', { ALAN_N });
   boru('cm', 'kabaU', 'kabaU');
   boru('cm', 'kabaY', 'kabaY', YUM);
@@ -265,7 +273,8 @@ export class Fizik {
   gerinimH!: GPUTexture;
   kanH!: GPUTexture;
   private kanB!: GPUTexture;
-  /** 0–0,6: utanma / öfke kızarması */ kizar = 0;
+  /** 0–0,6: utanma / öfke kızarması */
+  kizar = 0;
   U!: GPUBuffer;
   private Ut!: GPUBuffer;
   private tutU!: GPUBuffer;
@@ -284,7 +293,8 @@ export class Fizik {
   private yerlesim!: GPUBindGroupLayout;
   private renkT!: GPUBuffer;
   private oku_: GPUBuffer[] = [];
-  /** Denge alanları bitti (açılış bunu beklemez; o ana dek mimik yavaş ve zayıf). */ hazir: Promise<void> =
+  /** Denge alanları bitti (açılış bunu beklemez; o ana dek mimik yavaş ve zayıf). */
+  hazir: Promise<void> =
     Promise.resolve();
   private tutSon: (Float32Array | null)[] = [null, null];
   readonly g: Gpu;
@@ -293,8 +303,10 @@ export class Fizik {
   readonly kisi: Kisi;
   readonly h = AYAR.h;
   tur = AYAR.tur;
-  /** Dokunulmayan yüzde (0,8 sn'dir) alt adım başına tarama. Mimiği denge alanı taşır, çözücüye yalnız fark kalır; dudak ve kapak (temas, sürtünme) yine `tur` kez taranır. */ turSakin = 2;
-  /** son karede kullanılan */ sonTur = AYAR.tur;
+  /** Dokunulmayan yüzde (0,8 sn'dir) alt adım başına tarama. Mimiği denge alanı taşır, çözücüye yalnız fark kalır; dudak ve kapak (temas, sürtünme) yine `tur` kez taranır. */
+  turSakin = 2;
+  /** son karede kullanılan */
+  sonTur = AYAR.tur;
   private alan: Float32Array | 'kart' | null;
   private constructor(
     g: Gpu,
@@ -319,8 +331,10 @@ export class Fizik {
     hazir?: Kurulum,
     alan: Float32Array | 'kart' | null = 'kart',
     ara = 4,
-    /** önceden istenmiş hatlar (sayfa) */ hat = fizikHatlar(g, kafa),
-    /** büyük tamponların arası (canlı yüzde bir kare) */ kare = nefes,
+    /** önceden istenmiş hatlar (sayfa) */
+    hat = fizikHatlar(g, kafa),
+    /** büyük tamponların arası (canlı yüzde bir kare) */
+    kare = nefes,
   ): Promise<Fizik> {
     const f = new Fizik(g, kafa, hazir ?? fizikHazirla(kafa), kisi, alan);
     await f.tamponlar(hat, kare);
@@ -603,7 +617,8 @@ export class Fizik {
         cik = cik === a ? b : a;
       }
       await ekle('yasAc', { 1: X, 4: gir, 5: kR });
-      /* 58'in köşe tablosu yalnız yaş değişirken ikinci kez durur (13 MB): son değişimden 1,5 sn sonra bırakılır, gerekince işlemciden yeniden yazılır */ let q58: GPUBuffer | null =
+      /* 58'in köşe tablosu yalnız yaş değişirken ikinci kez durur (13 MB): son değişimden 1,5 sn sonra bırakılır, gerekince işlemciden yeniden yazılır */
+      let q58: GPUBuffer | null =
           null,
         sil: ReturnType<typeof setTimeout> | undefined;
       const kose58 = (): GPUBuffer => {
@@ -825,7 +840,8 @@ export class Fizik {
         p.end();
         const q0 = performance.now();
         g.d.queue.submit([e.finish()]);
-        /* `bitti` değil: başka parçanın eski hatası alanları yarıda bırakmasın */ if (ara)
+        /* `bitti` değil: başka parçanın eski hatası alanları yarıda bırakmasın */
+        if (ara)
           ARKA.js();
         const bitti = ara ? ARKA.gonder('alan', g.d) : g.d.queue.onSubmittedWorkDone();
         if (!ara || !ARKA.akar) await bitti;
@@ -885,7 +901,8 @@ export class Fizik {
   }
   /** EMNİYET: son bakışta bozuk düğüm ve çizim köşesi (sonlu değil ya da 80 mm'den uzak), en uzak düğüm (mm), baştan beri kartta yerine konan köşe ve bütün yüzün kaç kez toparlandığı. */
   readonly saglik = { bozuk: 0, deri: 0, enUzak: 0, konan: 0, toparlanan: 0, bakis: 0 };
-  /** bakma aralığı, sn (sınama: 0) */ bekciAra: number = EMNIYET.ara;
+  /** bakma aralığı, sn (sınama: 0) */
+  bekciAra: number = EMNIYET.ara;
   private bekciSn = 0;
   private bekciHal: 'bos' | 'yazildi' | 'okunuyor' = 'bos';
   private bekciT: { R: GPUBuffer; oku: GPUBuffer; et: GPUBindGroup; deri: GPUBindGroup } | null =
@@ -1046,7 +1063,8 @@ export class Fizik {
     }
     p.end();
   }
-  /** Ölçüm için geçiş kaydı (timestampWrites). */ saat: Partial<GPUComputePassDescriptor> = {};
+  /** Ölçüm için geçiş kaydı (timestampWrites). */
+  saat: Partial<GPUComputePassDescriptor> = {};
   private tutYaz(): void {
     let d = false;
     this.denetim.tut.forEach((t, j) => {
@@ -1183,7 +1201,8 @@ export class Fizik {
     c.end();
     this.kanAdim(e, dt);
   }
-  /** Isının kan payları (`IsiHal`); null ya da hepsi 0: eski kan hattı, bit bit. Yalnız `isiTak`tan sonra işler. */ isi: IsiKan | null =
+  /** Isının kan payları (`IsiHal`); null ya da hepsi 0: eski kan hattı, bit bit. Yalnız `isiTak`tan sonra işler. */
+  isi: IsiKan | null =
     null;
   private isiB: {
     H: GPUTexture;

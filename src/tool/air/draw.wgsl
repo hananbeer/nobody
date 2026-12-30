@@ -185,7 +185,8 @@ fn fonCizgi(d: f32, en: f32, px: f32) -> f32 {
       let g = (pcg(&t) - 0.5) * smoothstep(0.00030, 0.00010, px);
       al *= 1.0 + 0.25 * g;
       m *= 1.0 + 0.15 * g;
-      /* gövdenin iki halka ek yeri (boğaz, arka kapak): 0,7 mm yiv, iki dudağı pahlı */ let hz = select(v.L.z + 0.148, v.L.z + 0.063, v.L.z > -0.1);
+      /* gövdenin iki halka ek yeri (boğaz, arka kapak): 0,7 mm yiv, iki dudağı pahlı */
+      let hz = select(v.L.z + 0.148, v.L.z + 0.063, v.L.z > -0.1);
       let yz = fonCizgi(abs(hz), 0.00035, px) * step(-0.045, v.L.y);
       ao *= 1.0 - 0.8 * yz;
       F0 *= 1.0 - 0.8 * yz;
@@ -201,7 +202,8 @@ fn fonCizgi(d: f32, en: f32, px: f32) -> f32 {
   let R = reflect(-V, N);
   let q = 1.0 - nv;
   let F = F0 + max(vec3f(0.75 * (1.0 - m) * (1.0 - m)) - F0, vec3f(0.0)) * q * q * q * q * q;
-  /* pürüzlü yüzey sıyıran bakışta ayna olmaz: çevresinde ak çizgi kalıyordu */ let c = al * E * ao + F * fonParla(v.P, R, m) * mix(ao, 1.0, 0.3) + isi;
+  /* pürüzlü yüzey sıyıran bakışta ayna olmaz: çevresinde ak çizgi kalıyordu */
+  let c = al * E * ao + F * fonParla(v.P, R, m) * mix(ao, 1.0, 0.3) + isi;
   let z = S.ileri;
   let u = max(dot(v.P - S.goz, z), 0.05);
   var har = (v.s.xy / v.s.w - v.o.xy / v.o.w) * vec2f(0.5, -0.5) - S.titreOnce / S.ekran;

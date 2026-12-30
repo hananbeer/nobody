@@ -16,7 +16,8 @@ fn uzan(s: f32, r0: f32, R0: f32, fon: bool) -> f32 {
   }
   return mix(abs(s), R0, saturate(s - r0));
 }
-/** Örnek pikselin önünde ayrı bir kat mı (daire farkı, piksel). */ fn onunde(s: f32, r0: f32, fon: bool) -> f32 {
+/** Örnek pikselin önünde ayrı bir kat mı (daire farkı, piksel). */
+fn onunde(s: f32, r0: f32, fon: bool) -> f32 {
   if (s == 0.0) {
     return 0.0;
   }
@@ -25,7 +26,8 @@ fn uzan(s: f32, r0: f32, R0: f32, fon: bool) -> f32 {
   }
   return smoothstep(0.75, 2.0, r0 - s);
 }
-/** Dairesi diskle yayılacak kadar geniş mi (değilse 3×3 süzgeç). */ fn genis(s: f32) -> f32 {
+/** Dairesi diskle yayılacak kadar geniş mi (değilse 3×3 süzgeç). */
+fn genis(s: f32) -> f32 {
   return smoothstep(1.2, 1.6, abs(s));
 }
 @compute @workgroup_size(8, 8) fn cs(@builtin(global_invocation_id) id: vec3u) {
@@ -42,7 +44,8 @@ fn uzan(s: f32, r0: f32, R0: f32, fon: bool) -> f32 {
   if (ONDE) {
     T = min(T, 4.5);
   }
-  /* daha büyüğünü ön katman yayar */ let R0 = abs(r0);
+  /* daha büyüğünü ön katman yayar */
+  let R0 = abs(r0);
   let R = max(R0, T);
   var kat = genis(R);
   if (kat > 0.0 && (fon || R0 < 1.2)) {
@@ -139,9 +142,11 @@ fn uzan(s: f32, r0: f32, R0: f32, fon: bool) -> f32 {
   } else if (kat > 0.0) {
     // az yayılan yerde az örnek ve sabit desen: tam çözünürlükte zaten kaplar, benek kalmaz
     let n = clamp(i32(2.2 * R * R) + 8, 12, select(28, 36, K.b > 0.0));
-    /* fona yakın karoda kenarın geçişi pürüzsüz olsun */ let don = rasgele * smoothstep(6.0, 11.0, R);
+    /* fona yakın karoda kenarın geçişi pürüzsüz olsun */
+    let don = rasgele * smoothstep(6.0, 11.0, R);
     let dar = select(sqrt(max(R * R - 0.67, 0.0)), R, ONDE || R > 5.0);
-    /* çift doğrusal okumanın kendi yayılımı (1/6 piksel²) düşülür */ let k0 = 1.0 - onde(r0);
+    /* çift doğrusal okumanın kendi yayılımı (1/6 piksel²) düşülür */
+    let k0 = 1.0 - onde(r0);
     var t = (k0 + 1e-4) * m;
     var w = k0 + 1e-4;
     var yakin = vec4f(0.0);
@@ -152,7 +157,8 @@ fn uzan(s: f32, r0: f32, R0: f32, fon: bool) -> f32 {
       let q = clamp(vec2i(round(yer)), vec2i(0), b - 1);
       let s = textureLoad(ham, q, 0).a;
       let c = textureSampleLevel(ham, ornC, select(yer + 0.5, vec2f(q) + vec2f(f32(i & 1), f32((i >> 1) & 1)), R > 5.0) / vec2f(b), 0.0).rgb;
-      /* tam yerinden okunur (yuvarlanınca kenar basamaklanıyordu); örnek arası > 1 pikselse 2×2 ortalama, ince tel çoğalmasın */ let f = onunde(s, r0, fon);
+      /* tam yerinden okunur (yuvarlanınca kenar basamaklanıyordu); örnek arası > 1 pikselse 2×2 ortalama, ince tel çoğalmasın */
+      let f = onunde(s, r0, fon);
       let g = 1.0 - onde(s);
       let k = (1.0 - f) * g * saturate(uzan(s, r0, R0, fon) - r + 1.0) * saturate(2.0 * (R0 - r) + 1.0);
       t += k * vec4f(c, 0.0);

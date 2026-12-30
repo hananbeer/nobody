@@ -13,7 +13,8 @@
   var en = 0.0;
   var fon = 0.0;
   for (var i = 0; i < 16; i++) {
-    /* 4 pikselde bir 2×2 */ let s = textureGather(3, ham, ornC, (p + 4.0 * vec2f(f32(i & 3), f32(i >> 2)) + 1.0 + 2.0 * f32((i >> 2) & 1) * vec2f(1.0, 0.0)) / b);
+    /* 4 pikselde bir 2×2 */
+    let s = textureGather(3, ham, ornC, (p + 4.0 * vec2f(f32(i & 3), f32(i >> 2)) + 1.0 + 2.0 * f32((i >> 2) & 1) * vec2f(1.0, 0.0)) / b);
     let a = min(s.xy, s.zw);
     let c = max(s.xy, s.zw);
     let d = min(a.x, a.y);

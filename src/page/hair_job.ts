@@ -40,7 +40,8 @@ export async function kilTopla(
 ): Promise<KilHazir & { genc: () => Promise<Teller> }> {
   const [a, b] = await Promise.all([is('sac'), is('oteki')]);
   let yarim: [Teller, Teller] | null = [a.teller, b.teller];
-  /* birleşince gereksiz (19 MB): gençler istenince bırakılır */ return {
+  /* birleşince gereksiz (19 MB): gençler istenince bırakılır */
+  return {
     teller: birlestir(a.teller, b.teller),
     ayva: b.ayva!,
     tau: a.harita,

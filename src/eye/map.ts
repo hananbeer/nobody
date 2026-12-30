@@ -16,7 +16,8 @@ export type HaritaIs = {
   ad: 'L' | 'R' | 'kostik';
   tohum: number;
   iris?: Iris;
-  /** yalnız biri: iki işçiye bölünür */ parca?: 'iris' | 'damar';
+  /** yalnız biri: iki işçiye bölünür */
+  parca?: 'iris' | 'damar';
 };
 /** İki göz ayrı tohum: aynı adam, başka iris. Leke yalnız sağ gözde yoğun. */
 export function haritaIsi(s: HaritaIs): GozHarita | Float32Array<ArrayBuffer> {

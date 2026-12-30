@@ -42,7 +42,8 @@ struct CizT {
       degen = hz < 0.6;
     }
   }
-  /* ağzın içindeki, saça ya da kumaşa oturmuş tane çizilmez: uzaktan ak kırıntı oluyordu */ let ih = 1.0 / C.h;
+  /* ağzın içindeki, saça ya da kumaşa oturmuş tane çizilmez: uzaktan ak kırıntı oluyordu */
+  let ih = 1.0 / C.h;
   var m = P;
   var ws = 1.0;
   var n = 0u;
@@ -106,7 +107,8 @@ struct CizT {
   o.vz = v.z;
   if ((n < 9u || (n < 20u && !deride && length(v) * min(C.dok.y, 1.1e-3) > 1.1e-3)) && o.tur < 1.5) {
     let kim = f32((ekA[i].w * 2246822519u) >> 20u) / 4096.0;
-    /* deriden kayan tane tabakanın parçasıdır: iz olmaz. İzde ondalık: komşu sayısı + tohum (iz) */ o.tur = select(1.4 + 0.002 * (f32(min(n, 19u)) + 0.98 * kim), select(1.5 + 0.04 * kim, 1.0, C.dok.x > 0.0 && n > 3u), deride);
+    /* deriden kayan tane tabakanın parçasıdır: iz olmaz. İzde ondalık: komşu sayısı + tohum (iz) */
+    o.tur = select(1.4 + 0.002 * (f32(min(n, 19u)) + 0.98 * kim), select(1.5 + 0.04 * kim, 1.0, C.dok.x > 0.0 && n > 3u), deride);
   }
   // tek damla, küçük öbek (hızlıysa 19 komşuya dek: ip ve öbek de kendi izleriyle çizilir): süzgeç dar kalır, küre yassılmaz
   if (degen && n < 9u) {
@@ -115,7 +117,8 @@ struct CizT {
   if (n < 5u) {
     let u = f32((ekA[i].w * 2654435761u) >> 16u) / 65536.0;
     let r = kr * mix(1.05, mix(0.4, 1.15, u * u), saturate((3.0 - f32(n)) / 2.0) * step(K.w, 2.0));
-    /* çeneden kopan damla (ağır tane) hacmiyle çizilir */ o.c = mix(P, m, 0.4 * f32(n) / 5.0) - geri;
+    /* çeneden kopan damla (ağır tane) hacmiyle çizilir */
+    o.c = mix(P, m, 0.4 * f32(n) / 5.0) - geri;
     o.a = vec3f(r, 0.0, 0.0);
     o.b = vec3f(0.0, r, 0.0);
     o.n = vec3f(0.0, 0.0, r);
@@ -158,8 +161,10 @@ struct Kay {
 }
 @bag var<storage, read> kay: array<Kay>;
 @bag var derinlikH: texture_depth_2d;
-/** `kay`da başlangıç, uydu sırası */ @bag var<uniform> J: vec4u;
-/** su dokusu, sahne dokusu boyu */ @bag var<uniform> E: vec4f;
+/** `kay`da başlangıç, uydu sırası */
+@bag var<uniform> J: vec4u;
+/** su dokusu, sahne dokusu boyu */
+@bag var<uniform> E: vec4f;
 /** Çarpma tülü: hızlı kopuk tanenin yanında iki ince damlacık (0,2–0,5 mm; görüntü payı, hacme girmez). J.y > 0: uydu. */
 fn tane(i: u32) -> Kay {
   var K = kay[J.x + i];
@@ -201,7 +206,8 @@ struct Cik {
 struct Cik1 {
   @location(0) z: vec4f, @builtin(frag_depth) d: f32
 }
-/** Asılı damlanın yarıçapı (deri ucu −1, sarkan uç 1); p: boynun incelmesi 0–1. */ fn armut(z: f32, p: f32) -> f32 {
+/** Asılı damlanın yarıçapı (deri ucu −1, sarkan uç 1); p: boynun incelmesi 0–1. */
+fn armut(z: f32, p: f32) -> f32 {
   let u = smoothstep(0.35, -0.95, z);
   return 1.0 - (0.26 + 0.46 * p) * u * u;
 }
@@ -238,7 +244,8 @@ fn isabet(K: Kay, vp: vec3f, d: vec3f, arka: bool) -> vec4f {
       t = (-b + select(-sqrt(q), sqrt(q), arka)) / a;
     }
   }
-  /* asılı damla: deriye yakın ucu incelir */ return vec4f(O + D * t, t);
+  /* asılı damla: deriye yakın ucu incelir */
+  return vec4f(O + D * t, t);
 }
 fn kesis(v: Ara, arka: bool) -> f32 {
   let d = normalize(v.p - S.goz);
@@ -291,7 +298,8 @@ fn sahneV(v: Ara) -> f32 {
   let K = tane(v.i);
   let sn = select(select(0.0, 1.0, K.tur > 1.2 && K.tur < 1.7), 2.0, K.tur > 2.5);
   if (sn > 1.5) {
-    /* damla: hız yerine çözümsel yüz (sekizyüzlü) ve piksele yayılmış parıltı. Komşu pikselden türetilen yüz 2–6 piksellik damlada rastgeleydi, ışık kutusunu yakalayan piksel bütün damlayı ağartıyordu */ let d = normalize(v.p - S.goz);
+    /* damla: hız yerine çözümsel yüz (sekizyüzlü) ve piksele yayılmış parıltı. Komşu pikselden türetilen yüz 2–6 piksellik damlada rastgeleydi, ışık kutusunu yakalayan piksel bütün damlayı ağartıyordu */
+    let d = normalize(v.p - S.goz);
     let uv = v.y.xy / E.xy;
     let N0 = damlaN(K, isabet(K, v.p, d, false).xyz);
     let N = ufalt(K, N0, derininki(uv, E.xy, N0), length(K.b) / (2.0 * u * S.tan / E.w));
@@ -544,7 +552,8 @@ fn dunyaP(uv: vec2f) -> vec3f {
 /** Damlanın koyu kenarı: ışın orada alttaki teni değil karanlık odayı görür; altta belirgin, üstte ince. */
 fn kenari(N: vec3f, Nd: vec3f, ten: vec3f) -> f32 {
   let r = smoothstep(0.80, 0.42, dot(N, Nd)) * mix(0.5, 1.0, smoothstep(0.05, 0.17, dot(ten, vec3f(0.2126, 0.7152, 0.0722))));
-  /* gölgede yarı koyu */ return 1.0 - r * mix(0.22, 0.48, smoothstep(-0.3, 0.6, dot(N - Nd, vec3f(0.0, -1.0, 0.0))));
+  /* gölgede yarı koyu */
+  return 1.0 - r * mix(0.22, 0.48, smoothstep(-0.3, 0.6, dot(N - Nd, vec3f(0.0, -1.0, 0.0))));
 }
 //# golgele
 // SUYUN RENGİ: ön yüzde yansıma + kırılma; arka yüzden çıkış (damla ters gösterir) ya da deri (damla büyütür). Çıktı: su katmanı (öncarpılmış renk, örtü) ve ekran hızı.
@@ -613,7 +622,8 @@ fn suRengi(p: vec2i, b: vec2i) -> Su {
   let P = yerP(p, bf, z);
   let V = normalize(P - S.goz);
   let cz = H.w > 0.5;
-  /* damla: yüzü ve parıltısı çizerken hesaplandı */ let ucar = select(0.0, smoothstep(1.0, 2.4, length((H.xyz - 0.5) * 18.0)), H.w < 0.2);
+  /* damla: yüzü ve parıltısı çizerken hesaplandı */
+  let ucar = select(0.0, smoothstep(1.0, 2.4, length((H.xyz - 0.5) * 18.0)), H.w < 0.2);
   var koyu = 0.0;
   var sacta = 1.0;
   var N: vec3f;
@@ -628,7 +638,8 @@ fn suRengi(p: vec2i, b: vec2i) -> Su {
     N = normali(zO, p, b, z);
   }
   if (H.w < 0.2) {
-    /* derinin üstünden akan tabaka ince filmdir: yüzü deriyi izler, kalın jel gibi kabarmaz */ let u0 = (vec2f(p) + 0.5) / bf;
+    /* derinin üstünden akan tabaka ince filmdir: yüzü deriyi izler, kalın jel gibi kabarmaz */
+    let u0 = (vec2f(p) + 0.5) / bf;
     let dT = sahneZ(u0) - z;
     if (dT > 0.0 && dT < 0.006) {
       N = normalize(mix(N, derininki(u0, bf, N), mix(0.72, 0.4, G.w) * smoothstep(0.006, 0.0025, dT)));
@@ -666,8 +677,10 @@ fn suRengi(p: vec2i, b: vec2i) -> Su {
   let zs = sahneZ(uv);
   var za = max(textureLoad(zA, p, 0).r, z + 1e-4);
   let deride = cz || za > zs - 1.6e-3;
-  /* derideki damlanın yan kenarı da deriyi gösterir: oradan çıkan ışın karanlık odaya gidip siyah benek oluyordu */ let f1 = max(dot(d1, S.ileri), 0.1);
-  /* arkadaki rengi yerinde çarpan pay: deriyi parlatan su da burada; farka yazılırsa bulanıklık ten rengini tişörte sürükler */ var gecT = 0.98 * (1.0 - F);
+  /* derideki damlanın yan kenarı da deriyi gösterir: oradan çıkan ışın karanlık odaya gidip siyah benek oluyordu */
+  let f1 = max(dot(d1, S.ileri), 0.1);
+  /* arkadaki rengi yerinde çarpan pay: deriyi parlatan su da burada; farka yazılırsa bulanıklık ten rengini tişörte sürükler */
+  var gecT = 0.98 * (1.0 - F);
   if (deride) {
     // altında deri: büyütür; eğik yüz ışığı toplar ya da saçar (damlanın parlak yakası, gölgeli kenarı)
     let T = clamp(zs - z, 0.0, 0.03);
@@ -684,7 +697,8 @@ fn suRengi(p: vec2i, b: vec2i) -> Su {
     let Nd = derininki(uv, bf, N);
     let isi = damlaIsik(dot(N - Nd, -Lg), T);
     let kos = max(isi.x * kenari(N, Nd, t), 0.63);
-    /* taban: halka tenden 12 L*'dan koyu olmaz */ c += (1.0 - F) * t * kos * 0.97;
+    /* taban: halka tenden 12 L*'dan koyu olmaz */
+    c += (1.0 - F) * t * kos * 0.97;
     c += (1.0 - F) * isi.y * 0.04 * max(t.r, max(t.g, t.b)) * vec3f(1.0);
     gecT = (1.0 - F) * kos * 0.97;
   } else {
@@ -720,7 +734,9 @@ fn suRengi(p: vec2i, b: vec2i) -> Su {
     } else {
       let kal = za - z;
       let perde = H.w < 0.2;
-      /* kopuk damla mercektir, kütlenin ince yeri düz geçirir */ /* kalınlık ön ve arka yüzün arası: art arda iki tabaka 5 cm'lik kütle gibi okunur, mercek sayılırsa yakanın altına boynu taşır; kütlede sapma hep yerel, en çok 6 mm */ let ince = select(0.0, 1.0, perde);
+      /* kopuk damla mercektir, kütlenin ince yeri düz geçirir */
+      /* kalınlık ön ve arka yüzün arası: art arda iki tabaka 5 cm'lik kütle gibi okunur, mercek sayılırsa yakanın altına boynu taşır; kütlede sapma hep yerel, en çok 6 mm */
+      let ince = select(0.0, 1.0, perde);
       var ar = vec3f(0.0);
       if (ince < 1.0) {
         ar = ardi(Q, d2, zs);
@@ -1002,10 +1018,12 @@ fn parilti(K: Kay, vp: vec3f, tx: f32, ten: f32) -> vec3f {
   let sinir = mix(1.1 * ten + 0.012, S.isik[0].L.g * mix(0.22, 0.8, smoothstep(5.0, 16.0, px)), acik);
   return c / (1.0 + max(c.r, max(c.g, c.b)) / sinir);
 }
-/** Küçük damla (piksel yarıçapı ≤ 2) yalnız parıltı ve hafif büyütmedir: yüzü alttaki deriye yatar, koyu halkası kaybolur (≥ 6: tam). Halka bir pikselken damlanın kendisinden büyüktü, gölgede kara benek okunuyordu. */ fn ufalt(K: Kay, N: vec3f, Nd: vec3f, px: f32) -> vec3f {
+/** Küçük damla (piksel yarıçapı ≤ 2) yalnız parıltı ve hafif büyütmedir: yüzü alttaki deriye yatar, koyu halkası kaybolur (≥ 6: tam). Halka bir pikselken damlanın kendisinden büyüktü, gölgede kara benek okunuyordu. */
+fn ufalt(K: Kay, N: vec3f, Nd: vec3f, px: f32) -> vec3f {
   return normalize(mix(Nd, N, mix(0.1, 1.0, smoothstep(2.0, 6.0, px))));
 }
-/** Alttaki derinin parlaklığı. */ fn altTen(uv: vec2f) -> f32 {
+/** Alttaki derinin parlaklığı. */
+fn altTen(uv: vec2f) -> f32 {
   return dot(textureSampleLevel(arkaR, ornC, uv, 0.0).rgb, vec3f(0.2126, 0.7152, 0.0722));
 }
 //# izmi
@@ -1021,7 +1039,8 @@ fn izMi(K: Kay) -> bool {
   if (length(vec3f(K.vx, K.vy, K.vz)) * G.x < 2.6e-3) {
     return false;
   }
-  /* boyu kadar yol almayan öbek neredeyse donuktur: saydam yüzey kalır, izleri üst üste binip ak topak olurdu */ let q = K.c - S.goz;
+  /* boyu kadar yol almayan öbek neredeyse donuktur: saydam yüzey kalır, izleri üst üste binip ak topak olurdu */
+  let q = K.c - S.goz;
   let z = dot(q, S.ileri);
   let n = vec2f(dot(q, S.sag) / S.oran, dot(q, S.ust)) / (max(z, 0.01) * S.tan) * vec2f(0.5, -0.5) + 0.5;
   if (any(n < vec2f(0.0)) || any(n > vec2f(1.0))) {
@@ -1038,7 +1057,8 @@ fn izMi(K: Kay) -> bool {
 struct IzA {
   @builtin(position) y: vec4f, @location(0) q: vec2f, /** yol, yarıçap (piksel), ufaklık payı */ @location(1) @interpolate(flat) o: vec4f, /** parıltının yeri (boyuna, enine), yarı eni, piksel */ @location(2) @interpolate(flat) a: vec3f, @location(3) @interpolate(flat) b: vec3f, @location(4) @interpolate(flat) ca: vec3f, @location(5) @interpolate(flat) cb: vec3f
 }
-/** Parıltının tepe değeri (iz boyunca yayıldıktan sonra) iri damlada tavanlanır: yavaş damla ak top değil, içinde küçük parıltı olan saydam küredir. */ fn tavan(c: vec3f, sp: f32, l: f32, R: f32) -> vec3f {
+/** Parıltının tepe değeri (iz boyunca yayıldıktan sonra) iri damlada tavanlanır: yavaş damla ak top değil, içinde küçük parıltı olan saydam küredir. */
+fn tavan(c: vec3f, sp: f32, l: f32, R: f32) -> vec3f {
   let k = poz(1.25 * sp / l) - poz(-1.25 * sp / l);
   let y = max(c.r, max(c.g, c.b)) * k;
   return c * min(1.0, mix(6.0, 1.3, smoothstep(1.2, 3.5, R)) / max(y, 1e-4));
@@ -1075,7 +1095,8 @@ fn poz(t: f32) -> f32 {
   // Damla titreşir: parıltısı kürenin verdiği yerin çevresinde gezinir, kimi an çakar.
   var cak = mix(0.5, 1.0, z.x) + 2.2 * pow(z.y, 6.0);
   var acik = 0.0;
-  /* açık zeminin (ten) önündeki damla saydamdır: parıltısı abartılmaz, kenarı koyulur; koyu odanın önünde ise ışıkla görünür */ {
+  /* açık zeminin (ten) önündeki damla saydamdır: parıltısı abartılmaz, kenarı koyulur; koyu odanın önünde ise ışıkla görünür */
+  {
     let T = vec2f(textureDimensions(arkaR));
     if (T.x > 1.5) {
       acik = smoothstep(0.03, 0.13, dot(textureLoad(arkaR, vec2i(clamp(u.xy, vec2f(0.0), vec2f(0.9999)) * T), 0).rgb, vec3f(0.2126, 0.7152, 0.0722)));
@@ -1154,7 +1175,8 @@ fn cizgi(q: vec2f, a: vec3f, l: f32) -> f32 {
 // `Kay`: duran damla (3–3,95) c: tabanın ortası, a: yamaç aşağı yarı boy, b: yarı en, n: yükseklik, vx: sarkma 0–0,6, vy: kenarın dalgası, vz: tepenin yassılığı (0 kubbe, 1 havuz). Asılı (4–4,95) c: değdiği yer, a, b: en geniş yarıçap, n: boyu, aşağı. Dere (2,7).
 @bag var arkaR: texture_2d<f32>;
 @bag var ornC: sampler;
-/** uçan suyun ön derinliği (deri kipinde boş): önünden su geçen damla örtülür */ @bag var zW: texture_2d<f32>;
+/** uçan suyun ön derinliği (deri kipinde boş): önünden su geçen damla örtülür */
+@bag var zW: texture_2d<f32>;
 fn ton(c: vec3f) -> f32 {
   return dot(c, vec3f(0.2126, 0.7152, 0.0722));
 }
@@ -1220,9 +1242,11 @@ fn pencere(x: vec2f, yari: vec2f, fu: vec2f, yumusak: f32) -> f32 {
   return q.x * q.y;
 }
 fn kutuK(P: vec3f, d: vec3f, aci: f32, acik: f32, tur: f32, asi: f32, ken: f32) -> vec3f {
-  /* asi: 1 asılı damla (yan yüzü kutunun alt yarısını görür); ken: arka lambanın payı */ let s1 = fract(tur * 13.73);
+  /* asi: 1 asılı damla (yan yüzü kutunun alt yarısını görür); ken: arka lambanın payı */
+  let s1 = fract(tur * 13.73);
   let s2 = fract(tur * 29.31);
-  /* damlanın yüzü kusursuz değil: parıltı her birinde başka boyda, başka parlaklıkta */ var c = vec3f(0.0);
+  /* damlanın yüzü kusursuz değil: parıltı her birinde başka boyda, başka parlaklıkta */
+  var c = vec3f(0.0);
   for (var l = 0; l < 3; l++) {
     let I = S.isik[l];
     let nL = normalize(cross(I.v, I.u));
@@ -1288,7 +1312,8 @@ fn sarkit(t: f32, p: f32) -> f32 {
     // ASILI: dönel yüzey, ışın adımla bulunur
     let p = clamp(K.tur - 4.0, 0.0, 1.0) + 0.55 * K.vx;
     let R = B;
-    /* K.vx: damlanın kendi tohumu; boynu, parıltısı ondan */ let dq = dot(D.xy, D.xy);
+    /* K.vx: damlanın kendi tohumu; boynu, parıltısı ondan */
+    let dq = dot(D.xy, D.xy);
     var t = -dot(O.xy, D.xy) / max(dq, 1e-6) - 1.25 * R / sqrt(max(dq, 0.02));
     let adim = 2.5 * R / sqrt(max(dq, 0.02)) / 14.0;
     var g0 = 1e3;
@@ -1312,7 +1337,8 @@ fn sarkit(t: f32, p: f32) -> f32 {
     let qy = O + D * ty;
     let hy = qy.z / H;
     let ort = on * select(saturate(0.5 - (length(qy.xy) / R - sarkit(clamp(hy, 0.0, 1.0), p)) * px), select(0.0, 1.0, vur), hy < 0.0 || hy > 0.93);
-    /* kenarın örtüsü eksene en yakın geçişten: basamak yok */ if (ort <= 0.0) {
+    /* kenarın örtüsü eksene en yakın geçişten: basamak yok */
+    if (ort <= 0.0) {
       discard;
     }
     if (!vur) {
@@ -1333,22 +1359,30 @@ fn sarkit(t: f32, p: f32) -> f32 {
     let N = normalize(X * u.x + Y * u.y - Z * yama);
     let c0 = max(dot(N, -d), 0.02);
     let kal = saturate((zs + 5e-4 - dot(P - S.goz, S.ileri)) / 3e-4) * smoothstep(0.0, 0.10, h);
-    /* üstü deriye karışır: kesik kenar yok */ let F = fresnel(c0, 1.333);
+    /* üstü deriye karışır: kesik kenar yok */
+    let F = fresnel(c0, 1.333);
     let Rf = reflect(d, N);
     let acik = 0.45 + 0.55 * smoothstep(0.02, 0.15, ton(t1));
     let M = topMercek(d, N);
-    /* dipte deri görünür, uçta arkası ters */ let ter = ardi(P + d * 0.002, M.xyz, max(zs, 0.06));
+    /* dipte deri görünür, uçta arkası ters */
+    let ter = ardi(P + d * 0.002, M.xyz, max(zs, 0.06));
     var ar = mix(t1 * 0.9, mix(ter, ton(ter) * t1 / max(ton(t1), 1e-4), 0.65), smoothstep(0.10, 0.42, h));
-    /* içi arkasındaki derinin renginde: gri sis yok */ ar = tence(max(ar, 0.42 * t1), 2.8);
-    /* aşağıda gor × t1 çıkarılır: eksiye düşen kanal damlayı kızıl gösterir */ let Lg = normalize(S.isik[0].m - P);
+    /* içi arkasındaki derinin renginde: gri sis yok */
+    ar = tence(max(ar, 0.42 * t1), 2.8);
+    /* aşağıda gor × t1 çıkarılır: eksiye düşen kanal damlayı kızıl gösterir */
+    let Lg = normalize(S.isik[0].m - P);
     let hil = smoothstep(0.55, 0.97, dot(N, normalize(-Lg - d * dot(-Lg, d)))) * smoothstep(0.02, 0.35, c0);
-    /* ışığın karşı yanında içeride toplanan parlak hilal */ let kars = normalize(-Lg - d * dot(-Lg, d));
+    /* ışığın karşı yanında içeride toplanan parlak hilal */
+    let kars = normalize(-Lg - d * dot(-Lg, d));
     let gec = (1.0 - 0.75 * F) * (0.65 + 0.35 * M.w) * mix(0.62, 1.22, smoothstep(-0.65, 0.75, dot(N, kars))) * mix(0.72, 1.0, smoothstep(0.02, 0.16, h));
-    /* ışığa bakan yanı koyu, karşısı aydınlık; deriye değdiği yer koyu */ var c = F * mix(duvarI(P, Rf), t1, smoothstep(0.06, 0.40, F)) + min(F, 0.16 + 0.2 * K.vx) * kutuK(P, Rf, 2.0 * tx / (R * max(c0, 0.12)), acik, K.vx * 0.83 + 0.11, 1.0, 1.0) + gec * ar + hil * acik * mix(0.025, 0.06, fract(K.vx * 7.7)) * S.isik[0].L;
-    /* birkaç piksellik damlada koyu kenar bütün gövdeyi yiyip içi boş halka bırakıyordu: gövdesi dolu, alt yarısı parlak */ c = mix(c, tence(t1, 2.8) * mix(0.82, 1.35, smoothstep(0.30, 0.85, h)) + S.isik[0].L * acik * 0.045 * smoothstep(0.45, 0.80, h) * (1.0 - 0.6 * F), smoothstep(7.0, 3.0, px));
+    /* ışığa bakan yanı koyu, karşısı aydınlık; deriye değdiği yer koyu */
+    var c = F * mix(duvarI(P, Rf), t1, smoothstep(0.06, 0.40, F)) + min(F, 0.16 + 0.2 * K.vx) * kutuK(P, Rf, 2.0 * tx / (R * max(c0, 0.12)), acik, K.vx * 0.83 + 0.11, 1.0, 1.0) + gec * ar + hil * acik * mix(0.025, 0.06, fract(K.vx * 7.7)) * S.isik[0].L;
+    /* birkaç piksellik damlada koyu kenar bütün gövdeyi yiyip içi boş halka bırakıyordu: gövdesi dolu, alt yarısı parlak */
+    c = mix(c, tence(t1, 2.8) * mix(0.82, 1.35, smoothstep(0.30, 0.85, h)) + S.isik[0].L * acik * 0.045 * smoothstep(0.45, 0.80, h) * (1.0 - 0.6 * F), smoothstep(7.0, 3.0, px));
     let or = ort * kal;
     let gor = 0.38 * gec;
-    /* `arkaR`da kıl yok: sahnenin kendisi bu payla içinden görünür */ return vec4f((min(c, vec3f(6.0)) - gor * t1) * or, 1.0 - or + gor * or);
+    /* `arkaR`da kıl yok: sahnenin kendisi bu payla içinden görünür */
+    return vec4f((min(c, vec3f(6.0)) - gor * t1) * or, 1.0 - or + gor * or);
   }
   let dz = -D.z;
   if (dz < 0.08) {
@@ -1356,7 +1390,8 @@ fn sarkit(t: f32, p: f32) -> f32 {
   }
   let q0 = O.xy + D.xy * (O.z / dz);
   let w = -D.xy / dz;
-  /* tabandan z yukarıda ışın q0 + w z'de */ let yan = smoothstep(0.08, 0.28, dz);
+  /* tabandan z yukarıda ışın q0 + w z'de */
+  let yan = smoothstep(0.08, 0.28, dz);
   let Lg = normalize(S.isik[0].m - K.c);
   let nl = dot(Z, Lg);
   let ten = ton(t1);
@@ -1418,7 +1453,8 @@ fn sarkit(t: f32, p: f32) -> f32 {
   let ufak = smoothstep(0.4e-3, 1.5e-3, B);
   let dolu = max(acik * 0.80, 0.28);
   let golge = mix(1.0, odak(q0 / Pm, max(r0, 1.0001), e, T, ufak), dolu * smoothstep(1.2, 4.0, px) * smoothstep(1.7, 1.25, length(q0 / Pm)) /* çizim karesinin sınırında gölge düz çizgiyle kesiliyordu */);
-  /* dışı: yalnız gölge */ let disi = vec4f(0.0, 0.0, 0.0, mix(1.0, golge, yan * on));
+  /* dışı: yalnız gölge */
+  let disi = vec4f(0.0, 0.0, 0.0, mix(1.0, golge, yan * on));
   if (!bul) {
     return disi;
   }
@@ -1452,8 +1488,10 @@ fn sarkit(t: f32, p: f32) -> f32 {
     t2 = ayniMi(textureSampleLevel(arkaR, ornC, u2, 0.0).rgb, t1);
   }
   t2 = mix(t2, t1, 0.8 * smoothstep(0.35, 0.6, K.vz));
-  /* kat içindeki yassı havuz: altındaki derinin aynısı, soluk yaprak değil */ {
-    /* çıktı sahne × a + ek: t2 koyuyken (kaşın dibi) alt sınır 0,65'te ek eksiye düşüyor, üst üste binen damlada yalnız kızıl kalıyordu (kaşta kızıl boncuk). Küçük damla alttaki deriden çok koyulaşmaz */ let o0 = (ton(t2) + 0.002) / (ten + 0.002);
+  /* kat içindeki yassı havuz: altındaki derinin aynısı, soluk yaprak değil */
+  {
+    /* çıktı sahne × a + ek: t2 koyuyken (kaşın dibi) alt sınır 0,65'te ek eksiye düşüyor, üst üste binen damlada yalnız kızıl kalıyordu (kaşta kızıl boncuk). Küçük damla alttaki deriden çok koyulaşmaz */
+    let o0 = (ton(t2) + 0.002) / (ten + 0.002);
     let az = mix(0.80, 0.32, smoothstep(5.0, 14.0, px));
     if (o0 < az) {
       t2 = mix(t2 * az / max(o0, 0.05), t1 * az, 0.5);
@@ -1464,15 +1502,19 @@ fn sarkit(t: f32, p: f32) -> f32 {
   isi = mix(1.0, isi, smoothstep(1.0, 5.0, px));
   let M = max((1.0 - 0.4 * F) * 0.92 * isi, mix(0.80, 0.42, smoothstep(5.0, 16.0, px)));
   let doy = pow(max(t2, vec3f(1e-4)) / max(ton(t2), 1e-4), vec3f(0.08));
-  /* ıslak temas: biraz koyu, biraz doygun */ let Rf = reflect(d, N);
+  /* ıslak temas: biraz koyu, biraz doygun */
+  let Rf = reflect(d, N);
   let egr = 1.0 / max(0.5 * (A + B) * 1.1, 1e-5);
   let hk = normalize(normalize(S.isik[2].m - P) - d);
   let ha = normalize(vec2f(dot(hk, X), dot(hk, Y)) + 1e-5);
   let ken = smoothstep(0.88, 0.99, dot(ha, normalize(nl2.xy + 1e-5))) * (1.0 - 0.8 * K.vz);
-  /* arka lamba kıyıyı boydan boya ince ak çizgiyle çiziyordu (gölge yanında cam pul): yalnız ona dönük kısa yerde parlar */ let par = F * mix(duvarI(P, Rf), t1 * min(M, 1.0), smoothstep(0.04, 0.22, F)) + min(F, 0.22) * (1.0 - 0.75 * K.vz) * kutuK(P, Rf, 2.0 * tx * egr / max(c0, 0.15), max(acik, 0.12 * smoothstep(0.01, 0.05, ten)), K.tur, 0.0, ken);
+  /* arka lamba kıyıyı boydan boya ince ak çizgiyle çiziyordu (gölge yanında cam pul): yalnız ona dönük kısa yerde parlar */
+  let par = F * mix(duvarI(P, Rf), t1 * min(M, 1.0), smoothstep(0.04, 0.22, F)) + min(F, 0.22) * (1.0 - 0.75 * K.vz) * kutuK(P, Rf, 2.0 * tx * egr / max(c0, 0.15), max(acik, 0.12 * smoothstep(0.01, 0.05, ten)), K.tur, 0.0, ken);
   let ic0 = M * t2 * doy;
-  /* koyu kızıl yerde (burun deliği, dudak arası) duran damla: arkasından parlaksa ten renginde parlar, değilse arkasının rengi kalır */ let ham = tence(ic0, mix(max(3.3, t1.r / max(t1.g, 1e-4)), 2.5, smoothstep(0.95, 1.4, ton(ic0) / max(ton(t1), 1e-4)))) + min(par, vec3f(1.1 * S.isik[0].L.g * 0.5));
-  /* Üst üste binen damla: çıktı ek + a × sahne; a birse her kat biraz daha koyulup kızarıyor (on kat = kan rengi boncuk). a, birikimin varacağı renk hiçbir kanalda tenin 0,6'sının altına inmeyecek kadar; tek damla aynı kalır */ let az3 = (ham - 0.6 * t1) / max(0.4 * t1, vec3f(1e-4));
+  /* koyu kızıl yerde (burun deliği, dudak arası) duran damla: arkasından parlaksa ten renginde parlar, değilse arkasının rengi kalır */
+  let ham = tence(ic0, mix(max(3.3, t1.r / max(t1.g, 1e-4)), 2.5, smoothstep(0.95, 1.4, ton(ic0) / max(ton(t1), 1e-4)))) + min(par, vec3f(1.1 * S.isik[0].L.g * 0.5));
+  /* Üst üste binen damla: çıktı ek + a × sahne; a birse her kat biraz daha koyulup kızarıyor (on kat = kan rengi boncuk). a, birikimin varacağı renk hiçbir kanalda tenin 0,6'sının altına inmeyecek kadar; tek damla aynı kalır */
+  let az3 = (ham - 0.6 * t1) / max(0.4 * t1, vec3f(1e-4));
   let ac = clamp(min(M * oran, min(az3.x, min(az3.y, az3.z))), 0.0, 0.95);
   let ek = ham - ac * t1;
   let or = select(saturate((1.0 - r0) / gen + 0.5), saturate(max((1.0 - r0) / gen + 0.5, c0 * px * 0.8)), r0 > 1.0 - gen) * yan * on;
@@ -1539,7 +1581,8 @@ fn duzlem(o: vec3f, d: vec3f, y: f32, r0: f32, r1: f32, n: f32, v: Vur) -> Vur {
         let u = r / r1;
         e = p.xz / max(r, 1e-5) * select(-0.05 * u - 0.7 * smoothstep(0.74, 1.0, u), 0.16 * u + 0.5 * smoothstep(0.80, 1.0, u), n < 0.0);
       }
-      /* dip düz levha değil: altı hafif çukur, kıyıları yuvarlak; arkasını büker, halka parlar */ h.n = normalize(vec3f(e.x, n, e.y));
+      /* dip düz levha değil: altı hafif çukur, kıyıları yuvarlak; arkasını büker, halka parlar */
+      h.n = normalize(vec3f(e.x, n, e.y));
     }
   }
   return h;
@@ -1702,7 +1745,9 @@ fn isikli(P: vec3f, d: vec3f) -> vec3f {
         let g = isikli(Pw, y);
         c += w * min(F + 0.42 * agiz, 0.8) * mix(1.0, 0.25, smoothstep(0.35, 0.75, ci) * (1.0 - agiz)) * select(1.0, 0.45, icYuz && B.k.z > 0.0) * g;
       }
-      /* göze dönük yüz büyük ışık kutusunu enli ak bant diye yansıtıp fonu kapatıyordu: orada kısılır, kenar çizgileri kalır */ /* ağız kenarı: yuvarlak ve kalın, içinde toplanan ışık onu halka gibi parlatır */ ilk = false;
+      /* göze dönük yüz büyük ışık kutusunu enli ak bant diye yansıtıp fonu kapatıyordu: orada kısılır, kenar çizgileri kalır */
+      /* ağız kenarı: yuvarlak ve kalın, içinde toplanan ışık onu halka gibi parlatır */
+      ilk = false;
       if (dot(r, r) < 0.1) {
         d = R;
         w *= 0.98;

@@ -6,10 +6,12 @@
 import type { Kafa, V3 } from '../contract/head.ts';
 import { gurultu } from './root.ts';
 export const KASSAY = {
-  /** 58 listesindeki tel; `ham` − `asil` kadarı çizilmez, yalnız zar sırasını tutar */ asil: 1957,
+  /** 58 listesindeki tel; `ham` − `asil` kadarı çizilmez, yalnız zar sırasını tutar */
+  asil: 1957,
   ham: 2057,
   genc: 5579,
-  /** eski üreticilerin ortak zardan çektiği sayı */ gencZar: 93415,
+  /** eski üreticilerin ortak zardan çektiği sayı */
+  gencZar: 93415,
   tutamZar: 1249,
 };
 /** Izgara: s −0,1 … 1,1 (NS göze), v −10 … 10 mm (NV göze, alttan üste). */
@@ -20,7 +22,8 @@ export const NS = 12,
   AV = -10,
   HV = 2;
 /** tel/cm² = 10 × basamak (0–9 a–z). Sıra: 8, 24, 58, 90 × sol, sağ × v × s. */
-/*TABLO*/ export const TABLO =
+/*TABLO*/
+export const TABLO =
   '0000000000000103310000001546a62012211558dc424332235bd7445431236cia4333202226852221001100100100000000000000000000000000000000000000000154220000001235840001211237863123322236a51234314555752475334496443569880024211233440000000000000000000000000000000000001214423200001346675442111466434676422475752468863464652469a8234235324795111001112331000000000000000000000000001000000000012421000000123992111000635ef4585200645db3233431356b8222355211685334455200223234444200000012348600000000010000111000000012577311233235bjle74479747ejomgfgd86137aa88gmjd90148857elle9026dc759ef9601587312321000022100000000000000000000000000000000143212574200253102452114ad7310010038lmd62100004anoe510000039mpka410000149a9a8323100010022100000000000000000000111100005764646543109c8659hh9652abbb5bijhe75ef888ekkjc62cd88affec6218866bc77621034337b763100111253221000000001100000000001000000111234320000223434333320333333344420344322344420335322344420335633444421114533564422111343442100000011100000'; /*SON*/
 /** Akış, °: 0 dışa yatay, 90 yukarı. Satır v = −8, −4, 0, 4, 8 mm; sütun s = −0,05 … 1,05 (24 ve 8 yaşın yakın kareleri; dışta derinin dönüşü düşülmüş). Telin boyunca ortalamasıdır. */
 export const AKI = [
@@ -61,10 +64,12 @@ export const kasSik = (y: number, sol: boolean, s: number, v: number): number =>
   const o = (2 * y + (sol ? 0 : 1)) * NS * NV;
   return 10 * kis((s + 0.13) / 0.12, 0, 1) * ara((i) => rakam(TABLO.charCodeAt(o + i)), X, V, NV);
 };
-/** Öbek: 1,5 mm'lik sık ve seyrek yerler, aralarında deri; ortalaması ~1. */ const obek = (
+/** Öbek: 1,5 mm'lik sık ve seyrek yerler, aralarında deri; ortalaması ~1. */
+const obek = (
   p: V3,
 ): number => kis(3 * gurultu(p[0] * 520, p[1] * 520, p[2] * 520, 45) - 0.5, 0.15, 1.9);
-/** 58'in gölgedeki kaşı: öbekler daha ayrık (portrede 1–2 mm bandı hedefin 0,73'üydü). */ const obek58 =
+/** 58'in gölgedeki kaşı: öbekler daha ayrık (portrede 1–2 mm bandı hedefin 0,73'üydü). */
+const obek58 =
   (p: V3): number => kis(4 * gurultu(p[0] * 430, p[1] * 430, p[2] * 430, 45) - 0.85, 0.2, 2.2);
 export const kasAki = (s: number, v: number): number =>
   ara((i) => AKI[i], (s - AS) / HS - 0.5, v / 4 + 2, 5);
@@ -78,7 +83,8 @@ export interface KasKok {
   sol: boolean;
   p: V3;
   N: V3;
-  /** o yerdeki sıklık */ n: number;
+  /** o yerdeki sıklık */
+  n: number;
 }
 type Yer = (p: V3, N: V3) => { e: 'L' | 'R'; s: number; v: number; h: number; uzak: number } | null;
 /** `n` kökü sıklığa göre serper: katmanlı seçim, üç adaydan komşusuna en uzak olanı. Sıra karışıktır (uzaklık düzeyi listenin başını alır). */
@@ -187,12 +193,14 @@ function serp(
   }
   return o;
 }
-/** İç uçta üst sıra kısadır: alna taşan uzun tel yok. */ const kisa = (
+/** İç uçta üst sıra kısadır: alna taşan uzun tel yok. */
+const kisa = (
   s: number,
   v: number,
 ): number => 1 - 0.42 * kis((0.42 - s) / 0.25, 0, 1) * kis((v - 0.5) / 5, 0, 1);
 export interface KasTel extends KasKok {
-  /** teğet yön */ y: V3;
+  /** teğet yön */
+  y: V3;
   teta: number;
   kaldir: number;
   L: number;
@@ -230,7 +238,8 @@ export function kasTel(
   const R = rastK(tohum),
     gs = (): number => R() + R() + R() - 1.5,
     tut = new Map<number, number>();
-  /** ışıktaki kaşın dış yarısı: portreden çözülen tabloda neredeyse boştu, yakın hedefte sık; yeri aynı kişinin 24'ünden */ const dis =
+  /** ışıktaki kaşın dış yarısı: portreden çözülen tabloda neredeyse boştu, yakın hedefte sık; yeri aynı kişinin 24'ünden */
+  const dis =
     (s: number, v: number): number => 0.36 * kis((s - 0.42) / 0.16, 0, 1) * kasSik(1, false, s, v);
   return serp(
     kafa,
@@ -267,7 +276,8 @@ export function kasTel(
               ? 'gri'
               : 'tuy',
       [cb, cd, p0, p1] = TUR58[tur];
-    /* yedide birinin ucu yukarı döner */ const uc = R() < (k.s > 0.25 ? 0.15 : 0.05),
+    /* yedide birinin ucu yukarı döner */
+    const uc = R() < (k.s > 0.25 ? 0.15 : 0.05),
       L =
         boyu(k.s) *
         (uc ? 1.14 : cb) *
@@ -278,7 +288,8 @@ export function kasTel(
     let kv = KAVIS * (uc ? -0.9 : 1.25) * (1 + 0.6 * gs()),
       t = tut.get(ob);
     if (t === undefined) tut.set(ob, (t = (13 + 19 * ku) * gs()));
-    /* komşu teller birlikte sapar; dışta demetler birbirini keser */ const en = 1.15e3 / L;
+    /* komşu teller birlikte sapar; dışta demetler birbirini keser */
+    const en = 1.15e3 / L;
     kv = kis(kv * (1.25 + ku * (0.3 + 0.02 * t)), -en, en); /* en çok 65° döner */
     const a =
         (kasAki(k.s, k.v) -
@@ -333,7 +344,8 @@ const AKSAY = [
       ];
     });
   });
-/** Kaşların gövdesine 38 ak tel daha, sırayla iki yana (90 yaş hedefinde 40–50 sayıldı): 0,1–0,15 mm, 8–15 mm, S kıvrımlı; içte yukarı, dışta aşağı; bütün boya dağılır, komşusunun akışından en çok ±15° sapar (öbek öbek X gibi kesişiyordu). */ const akisAk =
+/** Kaşların gövdesine 38 ak tel daha, sırayla iki yana (90 yaş hedefinde 40–50 sayıldı): 0,1–0,15 mm, 8–15 mm, S kıvrımlı; içte yukarı, dışta aşağı; bütün boya dağılır, komşusunun akışından en çok ±15° sapar (öbek öbek X gibi kesişiyordu). */
+const akisAk =
   (s: number): number => 52 - 92 * s;
 export const ekAk = (R: () => number): number[][] =>
   Array.from({ length: 38 }, (_, n) => {

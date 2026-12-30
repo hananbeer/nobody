@@ -132,7 +132,8 @@ export class KilSarma {
   private soyledi = false;
   private readonly yamalar: KilYama[];
   private readonly al: (ad: string) => Bag;
-  /** `al`: adıyla kaynak (`Cizici.k`: kukla ya da gerçeği). */ constructor(
+  /** `al`: adıyla kaynak (`Cizici.k`: kukla ya da gerçeği). */
+  constructor(
     yamalar: KilYama[],
     al: (ad: string) => Bag,
   ) {
@@ -151,10 +152,12 @@ export class KilSarma {
   kaynak(): Record<number, Bag> {
     return Object.fromEntries(this.ad.map((a, i) => [ILK + i, this.al(a)]));
   }
-  /** Bu bağ yamalı metne gerçekten girdi mi. */ takili(bag: string): boolean {
+  /** Bu bağ yamalı metne gerçekten girdi mi. */
+  takili(bag: string): boolean {
     return this.ad.includes(bag);
   }
-  /** Etkin yama var mı. */ get acik(): boolean {
+  /** Etkin yama var mı. */
+  get acik(): boolean {
     return this.ad.length > 0 || this.yamalar.length > 0;
   }
   kapat(neden: unknown): void {

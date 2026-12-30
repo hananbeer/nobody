@@ -109,13 +109,15 @@ const tek = (): Plugin => ({
       .replace(/\s*<link rel="(stylesheet|modulepreload)"[^>]*>/g, '')
       .replace('</head>', () => `<style>${bicem}</style>\n</head>`)
       .replace('<noscript>', () => `<script type="module">${guvenli}</script>\n<noscript>`);
-    /* 10 saniyelik söz betikten sonra gelir: yavaş bağlantıda sayfa inerken saymaya başlamasın */ if (
+    /* 10 saniyelik söz betikten sonra gelir: yavaş bağlantıda sayfa inerken saymaya başlamasın */
+    if (
       !String(sayfa.source).includes(guvenli)
     )
       throw new Error('tek-dosya: index.html içinde <noscript> yok, betik konamadı');
   },
 });
-/** Aletler (fener, su, fön, sıcaklık) kendiliğinden gelir, `?alet=0` kapatır. `ALET=0` ile derlenirse yalnız `?alet=1` ile gelirler. Yalnız sayfanın betiğine girer: işçilerin metni, dolayısıyla açılış deposunun sürümü iki derlemede aynıdır. */ const ALET =
+/** Aletler (fener, su, fön, sıcaklık) kendiliğinden gelir, `?alet=0` kapatır. `ALET=0` ile derlenirse yalnız `?alet=1` ile gelirler. Yalnız sayfanın betiğine girer: işçilerin metni, dolayısıyla açılış deposunun sürümü iki derlemede aynıdır. */
+const ALET =
   process.env.ALET !== '0';
 export default defineConfig({
   base: './',

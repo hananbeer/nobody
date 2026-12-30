@@ -48,7 +48,8 @@ fn havaOku(P: vec3f) -> vec4f {
   let en = dot(n, e);
   let boyuna = clamp(en, -1.0, 1.0);
   let v = h.xyz * (1.0 + 0.35 * boyuna) + 0.21 * l * (n - e * en);
-  /* durma noktasında hız yok, basınç yine oynar */ let b = 1.0 + 0.35 * mix(n.y, boyuna, dot(d, d));
+  /* durma noktasında hız yok, basınç yine oynar */
+  let b = 1.0 + 0.35 * mix(n.y, boyuna, dot(d, d));
   return vec4f(v * mat3x3f(havaU.ters[0].xyz, havaU.ters[1].xyz, havaU.ters[2].xyz), h.w * b * b);
 }
 /** KALINTI: saçın son yediği yel. 32×32×24 hücre (~13–17 mm), `havaH`nin 65–70. katmanında ikişerden dört döşeme. Fön üflerken 0,6 sn'de dolar, gidince 8 sn'de %25'e, 22 sn'de sıfıra iner. */

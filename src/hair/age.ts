@@ -14,10 +14,12 @@ import { parca, sacOnu } from './direction.ts';
 import { AKIS24, AKIS8, AKIS90 } from './forbidden.ts';
 
 export const YAS58 = 58;
-/** [8, 24, 58, 90] ağırlıkları, toplam 1: eğri tek yerde (`src/yas/yas.ts`), baş ile saç aynı yaşta kalsın. */ export const yasAgirlik =
+/** [8, 24, 58, 90] ağırlıkları, toplam 1: eğri tek yerde (`src/yas/yas.ts`), baş ile saç aynı yaşta kalsın. */
+export const yasAgirlik =
   agirlik;
 /** Gençlikteki saç çizgisi (y24 portresi): alında bu yükseklikten yukarısı saçtır (mm; |x| < 58), şakakta bugünkü çizginin 5 mm önü. */
-/** Gençte şakak köşesi açılmamıştır: 58'in kesimi 60 mm'nin üstünde geri kaçar, genç çizgi kaçmaz. z mm. */ const gencOnu =
+/** Gençte şakak köşesi açılmamıştır: 58'in kesimi 60 mm'nin üstünde geri kaçar, genç çizgi kaçmaz. z mm. */
+const gencOnu =
   (x: number, y: number): number =>
     Math.max(
       sacOnu(x, y),
@@ -31,13 +33,16 @@ const cizgi24 = (X: number): number =>
       [0, 88.5, 16, 90, 30, 89.5, 40, 87.5, 48, 83, 56, 71, 60, 63],
     ); /* 58'inki: orta 110, köşe 103 (|x| 40–48) */
 /** Genç tel: sık /cm², boy mm, çap µm (alt, aralık), deriyle açı °; kaşta 58'in tellerinden kopyalanan pay. */
-/** 58'in ensesindeki saç, tel/cm² (−y mm; `ense`de sayıldı). */ const ense58 = (
+/** 58'in ensesindeki saç, tel/cm² (−y mm; `ense`de sayıldı). */
+const ense58 = (
   d: number,
 ): number => parca(d, [-10, 150, 10, 135, 30, 110, 50, 70, 70, 33, 90, 8, 100, 0]);
-/** 8'in şakağı ve favorisi, adamın sağında (x < 0): saçın deriye bittiği yer, z mm (y boyunca; a00r, aG60). Önden ve 60°'den ölçü y 8–38'de 8–15 mm ayrı (bizim şakak hedeften geniş): önün hattı ağır basar, öndeki 6 mm ince ve seyrek. */ const FAV8 =
+/** 8'in şakağı ve favorisi, adamın sağında (x < 0): saçın deriye bittiği yer, z mm (y boyunca; a00r, aG60). Önden ve 60°'den ölçü y 8–38'de 8–15 mm ayrı (bizim şakak hedeften geniş): önün hattı ağır basar, öndeki 6 mm ince ve seyrek. */
+const FAV8 =
   [4, 33, 8, 37, 13, 42.5, 20, 50, 26, 58, 32, 66, 38, 70.5, 46, 72, 58, 69];
 const fav8z = (y: number): number => parca(y, FAV8);
-/** `FAV8`in 8'e özel kökleri (genç saçın sonunda). */ export const FAVSAY = 1801;
+/** `FAV8`in 8'e özel kökleri (genç saçın sonunda). */
+export const FAVSAY = 1801;
 /** 24'ün saç çizgisi (a00r + aS30'dan 4°'de bir ışınla ölçüldü): önde yükseklik y (x boyunca), şakakta z (y boyunca; sağ x > 0, sol x < 0). Saç ikisinin birleşimi, köşe 6 mm'de yuvarlanır. Hedef köşesi dik açıya yakın, girinti sığ. */
 const ON24 = [
     -60, 98.5, -50, 100.1, -42, 101, -34, 100.8, -26, 97.6, -16, 96, -6, 97.7, 6, 98.9, 17, 98, 29,
@@ -45,7 +50,8 @@ const ON24 = [
   ] /* 26.12: hedefin alın kenarı a00r'den başa ışınlandı, kartta sütun sütun ölçüldü: görünen kenar kök çizgisinin 3–4 mm üstünde (y 98–103, yumuşak yay). Eski tablo iki sivri uçla M çiziyordu */,
   YAN24 = [72, 61, 83, 57, 93, 54, 104, 55],
   SOL24 = [54, 53, 72, 55, 95, 55.5, 104, 56]; /* köşenin biçimini `SAKAK24` verir */
-/** 24'ün çizgisinin içi, mm; çizgide 9 */ const ic24 = (
+/** 24'ün çizgisinin içi, mm; çizgide 9 */
+const ic24 = (
   x: number,
   y: number,
   z: number,
@@ -66,7 +72,8 @@ const SAKAK24 = [
   ],
   tabloW = (t: number[]): string =>
     `array<vec2f, ${t.length / 2}>(${t.reduce<string[]>((o, v, i) => (i & 1 ? [...o, `vec2f(${t[i - 1].toFixed(1)}, ${v.toFixed(1)})`] : o), []).join(', ')})`;
-/** Kenarın içi, mm (`sakakIc`in eşi). */ const sakakIcJ = (
+/** Kenarın içi, mm (`sakakIc`in eşi). */
+const sakakIcJ = (
   x: number,
   y: number,
   z: number,
@@ -81,28 +88,36 @@ const SAKAK24 = [
   return Math.max(a, b) + (h * h) / 20;
 };
 export const GENC = {
-  /** 58'in saçıyla birlikte toplam sıklık */ sik: 285,
+  /** 58'in saçıyla birlikte toplam sıklık */
+  sik: 285,
   boy: [7.6, 3.2],
   cap: [50, 28],
   teta: 40,
-  /** alın kenarının girinti çıkıntısı, mm */ dal: 4.5,
+  /** alın kenarının girinti çıkıntısı, mm */
+  dal: 4.5,
 };
-/** Gencin tek tek seçilen teli, tel/cm² (yaşın boyu, yarıçapı, kıvrımı `YAS_WGSL` TEK TEL). */ export const TEKTEL =
+/** Gencin tek tek seçilen teli, tel/cm² (yaşın boyu, yarıçapı, kıvrımı `YAS_WGSL` TEK TEL). */
+export const TEKTEL =
   { sik: 56 };
-/** 90'ın kıvrık ak teli: tepede tel/cm², boy mm. */ export const YASLITEL = {
+/** 90'ın kıvrık ak teli: tepede tel/cm², boy mm. */
+export const YASLITEL = {
   tepe: 11,
-  /** 6–11 mm'lik, tek tek dikilen telin payı; gerisi kısa: derinin üstünde virgül (`koyu`: koyu olanların payı) ya da ince ak tüy */ uzun: 0.25,
+  /** 6–11 mm'lik, tek tek dikilen telin payı; gerisi kısa: derinin üstünde virgül (`koyu`: koyu olanların payı) ya da ince ak tüy */
+  uzun: 0.25,
   koyu: 0.5,
-  /** yanda dışa taşan tek tük uzun tel, tel/cm² */ yan: 1.5,
+  /** yanda dışa taşan tek tük uzun tel, tel/cm² */
+  yan: 1.5,
   boy: [1.8, 6],
 };
-/** 24'ün kısa sakalı: kendi teli. boy mm, çap µm; `h…` çene hattında: uzun, kalın. Sıklığı `sakalSik`, akışı `sakalYon` (24 yaş yakın portrelerinde 5 mm'lik ızgarada sayıldı). */ export const GENCSAKAL =
+/** 24'ün kısa sakalı: kendi teli. boy mm, çap µm; `h…` çene hattında: uzun, kalın. Sıklığı `sakalSik`, akışı `sakalYon` (24 yaş yakın portrelerinde 5 mm'lik ızgarada sayıldı). */
+export const GENCSAKAL =
   {
     boy: [0.45, 1.15],
     cap: [46, 46],
     hboy: [0.6, 1.5],
     hcap: [54, 46],
-    /** her on dört telden biri uzun, mm */ uzun: [0.07, 1.3],
+    /** her on dört telden biri uzun, mm */
+    uzun: [0.07, 1.3],
   }; /* 25.12: hedefte kısa (ortanca 1–1,2 mm), kalın, simsiyah; ince uzun tel gri çizik gibi duruyordu */
 /** Çene hattının yüksekliği (58'in geometrisinden, normali aşağı dönen kuşak), mm; hattan uzaklığa göre sakalın sık kuşağı. WGSL eşi: ceneHat, ceneKusak. */
 const birim = (x: number): number => Math.min(1, Math.max(0, x));
@@ -232,7 +247,8 @@ const AKISYAN = [
     -45, -42, -30, -36, -19, -16, -11, 14, -6, 54, 0, 76, 5, 72, 12, 55, 20, 32, 30, 35, 45, 50,
   ],
   AKISORTA = [-40, 78, -12, 84, 0, 90, 60, 90];
-/** Çene altında akışın ayrıldığı çizgi ortada değil, mm (hedefte dönüş merkezi kendi soluna kayık). */ const AKISKAY = 12;
+/** Çene altında akışın ayrıldığı çizgi ortada değil, mm (hedefte dönüş merkezi kendi soluna kayık). */
+const AKISKAY = 12;
 /** Önden görünen [yatay, dikey] yön ve yanağın payı; derinlik telin kendi normalinden gelir (`tegetDoldur`). */
 export function sakalYon(x0: number, y: number, z: number): [number, number, number] {
   const d = y - ceneHat(Math.abs(x0)),
@@ -256,8 +272,10 @@ export function kenarYon(
   x0: number,
   y: number,
   z: number,
-  /** 58: ortada teller kenarın 20 mm altına dek aşağı akar, sonra yatar */ gec = 0,
-  /** kenardan yükseklik (24: `kenarYuk`) */ d = y - ceneHat(Math.abs(x0)),
+  /** 58: ortada teller kenarın 20 mm altına dek aşağı akar, sonra yatar */
+  gec = 0,
+  /** kenardan yükseklik (24: `kenarYuk`) */
+  d = y - ceneHat(Math.abs(x0)),
 ): [number, number, number] {
   const o = sakalYon(x0, y, z),
     ust = Math.max(yum(-64, -58, y) * yum(44, 36, Math.abs(x0)), yum(14, 24, d));
@@ -290,12 +308,14 @@ export const kenarYuk = (x: number, y: number, z: number): number => {
     a = yum(30, 40, X);
   return y >= c ? y - c : y >= e ? 0 : (y - e) * (1 - 0.3 * a);
 };
-/** Önden bakışta istenen yön deride kalsın: derinlik bileşeni normalden. */ export const tegetDoldur =
+/** Önden bakışta istenen yön deride kalsın: derinlik bileşeni normalden. */
+export const tegetDoldur =
   (h: number[], N: number[]): number[] => {
     const z = -(h[0] * N[0] + h[1] * N[1]) / Math.max(N[2], 0.12);
     return [h[0], h[1], (1 - h[2]) * kis(z, -3, 3) + 0.18 * h[2]];
   };
-/** 8 ve 24'ün ayva tüyü: tel/cm², boy mm, çap µm. */ export const GENCAYVA = {
+/** 8 ve 24'ün ayva tüyü: tel/cm², boy mm, çap µm. */
+export const GENCAYVA = {
   sik: 130,
   boy: [0.8, 1.1],
   cap: [3.0, 2.3],
@@ -361,22 +381,29 @@ function gencKas(
 }
 const gs2 = (R: () => number): number => R() + R() + R() - 1.5; /* yaklaşık çan eğrisi, ±1,5 */
 
-/** 24'ÜN SAKALI, tek tek seçilen teller, her uzaklıkta (yakin.ts; hedef: 24 yaş portreleri): çene kenarında 8–10 mm'lik sık bant, 2–4 mm'lik kavisli teller; altında 10–15 mm daha, boyunda seyrek; önünde ve ağız çevresinde kısa. Aynı folikülden çoğunlukla tek tel (yüzde 12'sinde 2–3: fazlası V V duruyordu), öbek öbek. */ const YAKIN24 =
+/** 24'ÜN SAKALI, tek tek seçilen teller, her uzaklıkta (yakin.ts; hedef: 24 yaş portreleri): çene kenarında 8–10 mm'lik sık bant, 2–4 mm'lik kavisli teller; altında 10–15 mm daha, boyunda seyrek; önünde ve ağız çevresinde kısa. Aynı folikülden çoğunlukla tek tel (yüzde 12'sinde 2–3: fazlası V V duruyordu), öbek öbek. */
+const YAKIN24 =
   {
-    /** ön ve yanak | çene kenarı | çene altı ve boyun */ boy: [0.6, 1.8],
+    /** ön ve yanak | çene kenarı | çene altı ve boyun */
+    boy: [0.6, 1.8],
     cap: [58, 28],
     hboy: [1.3, 2.7],
     hcap: [66, 32],
     aboy: [1, 2.2],
     acap: [54, 28],
-    /** kavis: yay açısının sapması, rad */ yay: 0.42,
-    /** ucu parlayan koyu tel */ parlak: 0.1,
-    /** biraz açık telin payı: ön, kenar ve alt (yarı saydam kahve iken uzak kenarda ayrı renkte saçaktı) */ kahve:
+    /** kavis: yay açısının sapması, rad */
+    yay: 0.42,
+    /** ucu parlayan koyu tel */
+    parlak: 0.1,
+    /** biraz açık telin payı: ön, kenar ve alt (yarı saydam kahve iken uzak kenarda ayrı renkte saçaktı) */
+    kahve:
       [0.03, 0.3],
-    /** yalnız nokta gibi duran, uzun (2–3 mm) tel ve akıştan sapan tel payı */ dag: [
+    /** yalnız nokta gibi duran, uzun (2–3 mm) tel ve akıştan sapan tel payı */
+    dag: [
       0.16, 0.1, 0.12,
     ],
-    /** tel/cm²: çene kenarı, altı, boyun */ sik: [165, 60, 5],
+    /** tel/cm²: çene kenarı, altı, boyun */
+    sik: [165, 60, 5],
   };
 /** GENÇ KİRPİK: 58'in kirpiğinin yanına, kapak kenarı boyunca 0,15–0,9 mm ötede ek teller (çocukta ve gençte kirpik sıktır); 58'de çizilmez. `cok`: tel başına ek [üst, alt]; `yer`: listenin ortasında duran ilk teller, kalanı sona konur (sonrakilerin numarası kaymasın); `zar`: eski kirpiğin tükettiği zar. */
 export const GENCKIRPIK = { cok: [1.15, 1.1], yer: 105, zar: 1634 };
@@ -427,7 +454,8 @@ function gencKirpik(
     if (kutu.some((q) => x > q[0] && x < q[1] && y > q[2] && y < q[3] && z > q[4] && z < q[5]))
       yer.push(i);
   }
-  /* her kirpik bütün bu üçgenlere bakar: köşe, iki kenar ve çarpımları bir kez, düz dizide (dizi kurarak 1,5 sn sürüyordu; sonuç aynı bit) */ const Y =
+  /* her kirpik bütün bu üçgenlere bakar: köşe, iki kenar ve çarpımları bir kez, düz dizide (dizi kurarak 1,5 sn sürüyordu; sonuç aynı bit) */
+  const Y =
     new Float64Array(13 * yer.length);
   yer.forEach((i, j) => {
     const [q, e, f] = kose(i),
@@ -438,7 +466,8 @@ function gencKirpik(
   });
   for (const k of K)
     for (let n = GENCKIRPIK.cok[k.t === TUR.kirpikUst ? 0 : 1] + R(); n >= 1; n--) {
-      /* komşu kirpiğe doğru: kapak kenarı boyunca */ const kom = K.filter(
+      /* komşu kirpiğe doğru: kapak kenarı boyunca */
+      const kom = K.filter(
         (q) =>
           q.t === k.t &&
           q !== k &&
@@ -619,7 +648,8 @@ export function gencTeller(
     nor = normaller(P, U, kafa.asil),
     S: { k: number[]; m: number }[] = [],
     yerel = hangi === 'oteki' ? null : yerelSik(P, U, T);
-  /** alın çizgisinin içi, mm (eksi: dışı): [8, 24]. Şakakta ikisi de 58'in kesimini izler, 3 mm önünde. */ const cizgi =
+  /** alın çizgisinin içi, mm (eksi: dışı): [8, 24]. Şakakta ikisi de 58'in kesimini izler, 3 mm önünde. */
+  const cizgi =
     (x: number, y: number, z: number, on = 5): [number, number] => {
       const X = Math.abs(x),
         yan = yum(48, 60, X),
@@ -686,7 +716,8 @@ export function gencTeller(
       );
     }
   };
-  /** Kökü aynı üçgende (x, y) mm kaydırır: aynı folikülün ikinci, üçüncü teli. */ const kaydir = (
+  /** Kökü aynı üçgende (x, y) mm kaydırır: aynı folikülün ikinci, üçüncü teli. */
+  const kaydir = (
     i: number,
     b: number,
     x: number,
@@ -702,7 +733,8 @@ export function gencTeller(
     return un(b1 / t, b2 / t);
   };
   const zar = (): number => (Math.floor(R() * 65536) << 16) >>> 0;
-  /** 24'ün çizgi içi: kaş üstünde `ic24`, aşağıda eski şakak */ const yeni24 = (
+  /** 24'ün çizgi içi: kaş üstünde `ic24`, aşağıda eski şakak */
+  const yeni24 = (
     x: number,
     y: number,
     z: number,
@@ -714,7 +746,8 @@ export function gencTeller(
           w * (ic24(x, y, z) + 2.2 * (gurultu(0.33 * x, 0.33 * y, 0.33 * z, 247) - 0.5))
       : c24;
   };
-  /** 8'in çizgi içi, x < 0: kaş hizasından aşağı `FAV8`, 10 mm'de sıklaşır; üstünde alın köşesi 6 mm geride */ const ayna8 =
+  /** 8'in çizgi içi, x < 0: kaş hizasından aşağı `FAV8`, 10 mm'de sıklaşır; üstünde alın köşesi 6 mm geride */
+  const ayna8 =
       (x: number, y: number, z: number, c: number): number => {
         const c8 =
           c === 40
@@ -1344,7 +1377,8 @@ export function gencTeller(
       agz = yum(-64, -58, y) * yum(42, 34, X),
       yn = 1 - 0.45 * yum(34, 62, X),
       dud = yum(20, 12, X) * yum(-57, -61, y) * yum(-76, -70, y),
-      /** bıyık, ağız köşesi, dudak altı: hedefte ince, kısa, sık */ sikl = Math.max(agz, dud),
+      /** bıyık, ağız köşesi, dudak altı: hedefte ince, kısa, sık */
+      sikl = Math.max(agz, dud),
       on = (1 - Math.max(kenar, alt)) * sik * (0.56 + 1.05 * sikl);
     const [s0, us, bi7, ko7] = cikis(x, y, hd),
       cok =
@@ -1368,7 +1402,8 @@ export function gencTeller(
       (b0, N, yon, boyut) => {
         const seyrek = Math.max(kenar, alt, sikl) < 0.5;
         if (seyrek) {
-          /* yanakta kökler birbirine 0,6 mm'den yakın çıkmaz */ const g1 = (b0 & 0xffff) / 65535,
+          /* yanakta kökler birbirine 0,6 mm'den yakın çıkmaz */
+          const g1 = (b0 & 0xffff) / 65535,
             g2 = (b0 >>> 16) / 65535,
             q = [0, 1, 2].map(
               (e) =>
@@ -1442,7 +1477,8 @@ export function gencTeller(
                   ? yari(1.5 + 0.9 * u2, 0.02)
                   : yari(2 + 2.6 * u2, -0.03),
               (TUR.sakal | zar()) >>> 0,
-              /* çıkış yaşı, bıyık, köşe (kil.wgsl telAl) */ (Math.round(
+              /* çıkış yaşı, bıyık, köşe (kil.wgsl telAl) */
+              (Math.round(
                 255 * ((s0 + (22.5 - s0) * CR7() ** us - 8) / 16),
               ) |
                 (Math.round(255 * bi7) << 8) |
@@ -1457,7 +1493,8 @@ export function gencTeller(
       },
     );
   }
-  /* yuva: önce 24'ün kendi telleri; yetmezse 24'te hiç çizilmeyen kökler de (sıra 90'a dek boş) */ const yer =
+  /* yuva: önce 24'ün kendi telleri; yetmezse 24'te hiç çizilmeyen kökler de (sıra 90'a dek boş) */
+  const yer =
       Y.length <= asil.length ? asil : kat,
     cokluk = Math.min(1, (0.9 * yer.length) / Y.length),
     y24 = (cokluk >= 1 ? Y : Y.filter((_, j) => (j * 0.61803399) % 1 < cokluk)).sort(
@@ -1495,7 +1532,8 @@ export const gencSac = (b?: Teller): number => {
   if (b) while (n < b.kok.sayi && (b.tel[n * KELIME + 7] & 255) === TUR.sac) n++;
   return n;
 };
-/** Genç teller de varken katmandaki parça numarası 20 bit (kil.wgsl `kimlikBit`). */ export const PARCA_SON =
+/** Genç teller de varken katmandaki parça numarası 20 bit (kil.wgsl `kimlikBit`). */
+export const PARCA_SON =
   1 << 20;
 /** Parça sınırı dolarsa genç saçtan eşit aralıkla tel eksiltir: biçim değişip tel sayısı artınca sayfa açılmaz hâle gelmesin. Yer varsa liste aynen döner. */
 export function sigdir(b: Teller | undefined, yer: number): Teller | undefined {
@@ -1503,7 +1541,8 @@ export function sigdir(b: Teller | undefined, yer: number): Teller | undefined {
   const s = gencSac(b);
   let sp = 0;
   for (let i = 0; i < s; i++) sp += ((b.tel[i * KELIME + 7] >>> 8) & 255) - 1;
-  /* telin GERÇEK parça sayısı (3 ya da 5); 2 varsayılırken hafif kipte genç saçın hepsi siliniyordu */ const pay =
+  /* telin GERÇEK parça sayısı (3 ya da 5); 2 varsayılırken hafif kipte genç saçın hepsi siliniyordu */
+  const pay =
       (b.parca.length - Math.max(0, yer)) / Math.max(1, sp) + 0.01,
     al: number[] = [];
   for (let i = 0; i < b.kok.sayi; i++) if (i >= s || (i * 0.61803399) % 1 >= pay) al.push(i);
@@ -1763,7 +1802,8 @@ fn dip(uv: vec2f, a: f32) -> f32 { return mix(a, textureSampleLevel(maske8, orn,
 fn gencPay(k: f32, s: f32) -> f32 { return mix(k, mix(0.35 * (1.0 - D.c8), k, s), min(D.gdip, 1.0)); } /* çocukta saçsız yerde 58in dibi hiç kalmaz: şakak köşesinde kopuk gri yama oluyordu */
 @compute @workgroup_size(8, 8) fn kokYas(@builtin(global_invocation_id) g: vec3u) { let c = textureLoad(asil, g.xy, 0); let m = textureSampleLevel(maske, orn, (vec2f(g.xy) + 0.5) / vec2f(textureDimensions(asil)), 0.0); let t = 1.0 - c.rgb; let sg = min(D.sakal24 * textureSampleLevel(maske8, orn, (vec2f(g.xy) + 0.5) / vec2f(textureDimensions(asil)), 0.0).r, 0.6); let kahve = mix(t, dot(t, vec3f(0.33)) * vec3f(1.02, 1.03, 1.03), min(1.0, 1.25 * D.gdip) * m.b * (1.0 - max(m.r, m.g))); /* koyu saçın dibi gri değil kahve gölgelidir */ textureStore(cikis, g.xy, vec4f((1.0 - kahve * (1.0 + m.r * (D.sakal - 1.0) + m.g * (D.kas - 1.0) + (1.0 - max(m.r, m.g)) * max(select(m.b, 1.0, D.sac < 1.0), D.c8 * min(D.gdip, 1.0)) * (gencPay(D.sac, smoothstep(0.15, 0.9, dip((vec2f(g.xy) + 0.5) / vec2f(textureDimensions(asil)), m.a))) - 1.0))) * mix(vec3f(1.0), vec3f(0.16, 0.108, 0.074), smoothstep(0.05, mix(1.15, 0.95, D.c8), dip((vec2f(g.xy) + 0.5) / vec2f(textureDimensions(asil)), m.a)) * D.gdip) * (1.0 - sg * select(vec3f(1.1, 1.0, 0.86), vec3f(0.92, 1.0, 1.06), D.yan90 > 0.0) /* 24: derinin altındaki kıl mavi-gri görünür */) * (1.0 - D.yan90 * textureSampleLevel(maske8, orn, (vec2f(g.xy) + 0.5) / vec2f(textureDimensions(asil)), 0.0).g * vec3f(0.75, 0.82, 0.95)) * mix(vec3f(1.0), vec3f(0.6, 0.65, 0.62), kenarKul((vec2f(g.xy) + 0.5) / vec2f(textureDimensions(asil)), m.a)), c.a)); }
 @compute @workgroup_size(8, 8) fn tauYas(@builtin(global_invocation_id) g: vec3u) { let c = textureLoad(asil, g.xy, 0); let m = textureSampleLevel(maske, orn, (vec2f(g.xy) + 0.5) / vec2f(textureDimensions(asil)), 0.0); textureStore(cikis, g.xy, vec4f(c.r * gencPay(D.tau, smoothstep(0.15, 0.9, dip((vec2f(g.xy) + 0.5) / vec2f(textureDimensions(asil)), m.a))) + 1.5 * smoothstep(0.04, 0.95, dip((vec2f(g.xy) + 0.5) / vec2f(textureDimensions(asil)), m.a)) * min(D.gdip, 1.0) + 0.12 * kenarKul((vec2f(g.xy) + 0.5) / vec2f(textureDimensions(asil)), m.a), mix(mix(c.g, 0.93, D.ak), 0.02, max(D.c8, smoothstep(0.08, 0.45, dip((vec2f(g.xy) + 0.5) / vec2f(textureDimensions(asil)), m.a))) * min(D.gdip, 1.0)) /* 58'in ak saçının geçirdiği ışık şakakta mavi-gri parlıyordu: seyrek yerde de söner */, c.ba)); }`;
-/** 24'ün alın kenarında derinin külü: yayılma (teksel, 3,1 mm). Hedefte deri yalnız son 4 mm'de koyulur, 7 mm ötesi açıktır (ışın ölçüsü, 25.12): geniş kül gri leke oluyordu. */ const KENARYAY = 1.7;
+/** 24'ün alın kenarında derinin külü: yayılma (teksel, 3,1 mm). Hedefte deri yalnız son 4 mm'de koyulur, 7 mm ötesi açıktır (ışın ölçüsü, 25.12): geniş kül gri leke oluyordu. */
+const KENARYAY = 1.7;
 /** Yaşın deri payları: [sakal dibi, kaş dibi, saç gölgesi, saçın aklığı, saçlı derinin grisi]. */
 export const deriPay = (yas: number): number[] => {
   const w = yasAgirlik(yas),
@@ -1792,9 +1832,11 @@ export const deriPay = (yas: number): number[] => {
   ];
 };
 /** Sakal ve kaş telinin düştüğü yer (128² rgba8, 1 texel yayık); a: genç saç köklerinin sıklığı (24'ün çizgisi). İkinci yarısı aynı harita, a'sı 8'in çizgisiyle: tek harita ikisinin ortak yerini alınca çocuğun alın köşesinde saçın altı çıplak kalıyordu. */
-/** 24'ün sakal gölgesi haritası: sıklıkla doyar (tavan, 255'e göre hız); çene hattı 0,69, bıyık 0,54, boyun 0,33. */ const SAKALGOLGE =
+/** 24'ün sakal gölgesi haritası: sıklıkla doyar (tavan, 255'e göre hız); çene hattı 0,69, bıyık 0,54, boyun 0,33. */
+const SAKALGOLGE =
   [0.85, 1.6];
-/** YAS_WGSL `gurultu`nun eşi: harita telin girintisini izlesin. */ const rastJ = (
+/** YAS_WGSL `gurultu`nun eşi: harita telin girintisini izlesin. */
+const rastJ = (
   x: number,
 ): number => {
   let h = (Math.imul(x, 747796405) + 2891336453) >>> 0;
@@ -1820,7 +1862,8 @@ const gurultuJ = (p: number[], b: number, k: number): number => {
   }
   return 2 * t - 1;
 };
-/** 8'in öbür şakağındaki açık kuşak (YAS_WGSL SAK8): altındaki deri saç altı gibi kararmaz. */ const kus8 =
+/** 8'in öbür şakağındaki açık kuşak (YAS_WGSL SAK8): altındaki deri saç altı gibi kararmaz. */
+const kus8 =
   (x: number, y: number, z: number): number =>
     x > -28 || y < 22 || y > 106 || z < 5
       ? 0
@@ -1897,7 +1940,8 @@ function* maskeIsi(
     s = gencSac(G),
     D = new Float32Array(n * n),
     D8 = new Float32Array(n * n),
-    /** açık kuşağın payı (kus8): sıklık haritayı doyurduğu için sonradan çarpılır */ S24 =
+    /** açık kuşağın payı (kus8): sıklık haritayı doyurduğu için sonradan çarpılır */
+    S24 =
       new Float32Array(n * n),
     T24 = new Float32Array(n * n),
     acik24 = (x: number, y: number, z: number): number => {
@@ -1907,7 +1951,8 @@ function* maskeIsi(
     F8 = new Float32Array(n * n),
     W8 = new Float32Array(n * n),
     Ds = new Float32Array(n * n),
-    /** alnın üstünde ve köşesinde saçlı yer: yayılıp derinin kenar külüne döner */ Dk =
+    /** alnın üstünde ve köşesinde saçlı yer: yayılıp derinin kenar külüne döner */
+    Dk =
       new Float32Array(n * n),
     onu_ = (y: number, z: number): number => yum(66, 76, y) * yum(-4, 10, z);
   if (G)
@@ -2013,7 +2058,8 @@ function* maskeIsi(
   for (let i = 0; i < T.kok.sayi; i++)
     if (T.kok.tur[i] === TUR.sac && T.kok.cap[i] > 30) {
       if (!(++adimNo & 31)) yield;
-      /* sırayla sayılır: numaraya bakınca aradaki öbür kıllar nefesi yutuyor, tek parça 85 ms'yi buluyordu */ const v =
+      /* sırayla sayılır: numaraya bakınca aradaki öbür kıllar nefesi yutuyor, tek parça 85 ms'yi buluyordu */
+      const v =
           3 * kafa.ucgen[3 * T.kok.ucgen[i]],
         [px, py, pz] = [0, 1, 2].map((e) => 1000 * kafa.konum[v + e]),
         w58 =
@@ -2068,7 +2114,8 @@ function* maskeIsi(
           }
         }
     }
-  /* 90'da saç kalan yer: YAS_WGSL `tac`ın dışı */ const Dy = new Float32Array(n * n);
+  /* 90'da saç kalan yer: YAS_WGSL `tac`ın dışı */
+  const Dy = new Float32Array(n * n);
   for (let i = 0; i < T.kok.sayi; i++)
     if (T.kok.tur[i] === TUR.sac) {
       if (!(++adimNo & 31)) yield;

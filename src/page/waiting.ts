@@ -32,10 +32,13 @@ export function gorus(b: Bakan): Float32Array {
   return vp;
 }
 export type Gozler = Record<'L' | 'R', V3>;
-/** Gövdenin ve başın bu karedeki yeri (`govdeYer`). */ type Yer = ReturnType<typeof govdeYer>;
-/** Kornea: merkezinin göz küresi merkezinden ileri oluşu ve yarıçapı, m. */ const KORNEA = 0.0055,
+/** Gövdenin ve başın bu karedeki yeri (`govdeYer`). */
+type Yer = ReturnType<typeof govdeYer>;
+/** Kornea: merkezinin göz küresi merkezinden ileri oluşu ve yarıçapı, m. */
+const KORNEA = 0.0055,
   KORNEA_R = 0.0078;
-/** iki gözün ortası, baş uzayı */ const GOZ_ORTA: V3 = [0, 0.017, 0.0746];
+/** iki gözün ortası, baş uzayı */
+const GOZ_ORTA: V3 = [0, 0.017, 0.0746];
 const birim = (v: V3): V3 => {
   const L = uz(v) || 1;
   return [v[0] / L, v[1] / L, v[2] / L];
@@ -47,7 +50,8 @@ export function parilti(
   b: Bakan,
   goz: Gozler,
   guc: number,
-  /** başa eklenen dönüş, derece: göz o kadar geri döner */ ek: readonly [number, number] = [0, 0],
+  /** başa eklenen dönüş, derece: göz o kadar geri döner */
+  ek: readonly [number, number] = [0, 0],
 ): number[][] {
   const L = ekle(ekle(b.goz, b.ust, 0.42), b.sag, -0.3);
   return (['L', 'R'] as const).map((y) => {
@@ -60,7 +64,8 @@ export function parilti(
     return [...ekle(C, n, KORNEA_R), guc * (1 - yum(0.3, 0.62, q.kapali ?? h.goz.kirpma))];
   });
 }
-/** Kimse kıpırdamazken bakışın durakları (ekran −1..1), süresi sn. Üçte biri sana. */ const DURAK =
+/** Kimse kıpırdamazken bakışın durakları (ekran −1..1), süresi sn. Üçte biri sana. */
+const DURAK =
   [
     [0, 0, 3.4],
     [-0.42, 0.1, 2.6],
@@ -72,16 +77,22 @@ export function parilti(
     [-0.2, -0.2, 2.7],
     [-0.55, 0.02, 2.3],
   ] as const;
-/** İmleç bu kadar durursa bakış kendi yoluna gider, sn. */ const DURDU = 5;
-/** Bakılan yer imlecin ardından bu hızla gider (1/sn): ağır. */ const AGIR = 2.6;
-/** Karanlıkta yalnız başın kenarı görünür: dönüşü okunsun diye bakışın bu payı ayrıca başa verilir. */ const EK = 0.4;
-/** Parıltıların belirişi, sn (`basla`dan sonra). */ const BELIR = [0.2, 1.6] as const;
-/** false: lamba hep evinde durur (eski görüntü). */ const GEZER = true;
+/** İmleç bu kadar durursa bakış kendi yoluna gider, sn. */
+const DURDU = 5;
+/** Bakılan yer imlecin ardından bu hızla gider (1/sn): ağır. */
+const AGIR = 2.6;
+/** Karanlıkta yalnız başın kenarı görünür: dönüşü okunsun diye bakışın bu payı ayrıca başa verilir. */
+const EK = 0.4;
+/** Parıltıların belirişi, sn (`basla`dan sonra). */
+const BELIR = [0.2, 1.6] as const;
+/** false: lamba hep evinde durur (eski görüntü). */
+const GEZER = true;
 /** GEZEN IŞIK: tek lamba, hazırlanan adamın ardından yavaşça geçer, tepesinden aşar, bitmiş portrenin kenar lambasının durduğu yerde durur; yeri gerçek ilerlemedir. `b`: tam arkasından sapma, derece (+ izleyicinin sağı). Uzaklığı değişmez; hep tepeden geçer: alçalınca kulakları ve boynu arkadan yakardı. */
 export const LAMBA = {
   bas: -15,
   ev: 60.5,
-  /** açıya göre güç (stüdyonunki 1) */ guc: [
+  /** açıya göre güç (stüdyonunki 1) */
+  guc: [
     [-15, 2.2],
     [0, 2],
     [30, 1.4],
@@ -89,9 +100,12 @@ export const LAMBA = {
   ],
 } as const;
 export class Lamba {
-  /** ilerleme, 0–1 */ pay = 0;
-  /** işler bitti: çabucak eve */ evde = false;
-  /** ön izleme (siluet_bak.ts): açı sabit */ sabit: number | null = null;
+  /** ilerleme, 0–1 */
+  pay = 0;
+  /** işler bitti: çabucak eve */
+  evde = false;
+  /** ön izleme (siluet_bak.ts): açı sabit */
+  sabit: number | null = null;
   readonly b = new Yay(LAMBA.bas);
   /** `ev`: stüdyonun kenar lambası. Dönen: [x, y, z, güç]. */
   kare(dt: number, ev: V3): readonly number[] {
@@ -122,17 +136,21 @@ export class Lamba {
 export class Bekleyis {
   readonly lamba = new Lamba();
   hal: Hal | null = null;
-  /** İki kare arasındaki en uzun süre, ms (adam ne kadar dondu): [belirdikten sonraki 5 sn, gerisi]; bittiği an (işçinin saati). */ readonly enUzun =
+  /** İki kare arasındaki en uzun süre, ms (adam ne kadar dondu): [belirdikten sonraki 5 sn, gerisi]; bittiği an (işçinin saati). */
+  readonly enUzun =
     [0, 0];
   readonly enUzunAn = [0, 0];
   private ilkKare = 0;
-  /** Karenin işlemci işi, ms: toplam, en uzun; kare sayısı. */ is = [0, 0, 0];
+  /** Karenin işlemci işi, ms: toplam, en uzun; kare sayısı. */
+  is = [0, 0, 0];
   private readonly kol = new KameraKolu();
   private once = 0;
   private dur_ = false;
-  /** Gözlerin merkezi (baş ağıyla gelir). */ goz: Gozler | null = null;
+  /** Gözlerin merkezi (baş ağıyla gelir). */
+  goz: Gozler | null = null;
   private t = 0;
-  /** imleç ya da parmak; yoksa null */ private el: readonly [number, number] | null = null;
+  /** imleç ya da parmak; yoksa null */
+  private el: readonly [number, number] | null = null;
   private durgun = DURDU;
   private durak = 0;
   private durakT = 0;
@@ -151,9 +169,11 @@ export class Bekleyis {
     perde: Perde,
     davranis: Davranis,
     M0: M3,
-    /** kenar lambasının yeri */ isik: (k: Kamera) => V3,
+    /** kenar lambasının yeri */
+    isik: (k: Kamera) => V3,
     boy: () => readonly [number, number],
-    /** hareket azaltılmış: durağan siluet */ az = false,
+    /** hareket azaltılmış: durağan siluet */
+    az = false,
   ) {
     this.perde = perde;
     this.davranis = davranis;
@@ -175,14 +195,17 @@ export class Bekleyis {
     this.el = [kis(g.x, -1, 1), kis(g.y, -1, 1)];
     this.durgun = 0;
   }
-  /** Kareler akıyor: nefes, bakış, parıltı başlar. */ basla(): void {
+  /** Kareler akıyor: nefes, bakış, parıltı başlar. */
+  basla(): void {
     this.durur = false;
   }
-  /** Işık geliyor: ziyaretçiye döner; baş fazladan dönüşünü bırakır, `Sahne`nin duruşuna iner. */ topla(): void {
+  /** Işık geliyor: ziyaretçiye döner; baş fazladan dönüşünü bırakır, `Sahne`nin duruşuna iner. */
+  topla(): void {
     this.topluyor = true;
     this.lamba.evde = true;
   }
-  /** Bakılan yer (ekran), yumuşatılmış. */ private bakilan(dt: number): [number, number] {
+  /** Bakılan yer (ekran), yumuşatılmış. */
+  private bakilan(dt: number): [number, number] {
     this.durgun += dt;
     let h: readonly number[] = this.el ?? DURAK[0];
     if (!this.el || this.durgun > DURDU) {
@@ -248,7 +271,8 @@ export class Bekleyis {
     this.is[1] = Math.max(this.is[1], s);
     this.is[2]++;
   }
-  /** İki kare arası en az, sn. */ enAz = 0.004;
+  /** İki kare arası en az, sn. */
+  enAz = 0.004;
   /** Ekran tazelendikçe; kart ya da işlemci meşgulken kare atlanır, yavaş harekette görünmez. */
   dongu = (simdi: number): void => {
     if (this.dur_) return;
@@ -270,7 +294,8 @@ export class Bekleyis {
     this.once = simdi;
     this.kare(Math.min(dt, 0.25));
   };
-  /** durağan siluet yalnız pencere değişince yeniden çizilir */ private cizilen: readonly [
+  /** durağan siluet yalnız pencere değişince yeniden çizilir */
+  private cizilen: readonly [
     number,
     number,
   ] = [0, 0];

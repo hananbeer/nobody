@@ -32,7 +32,8 @@ fn sonlu4(a: vec4f) -> bool {
   let o_ = textureLoad(once, i, 0);
   let e = select(vec4f(0.0), e_, sonlu4(e_));
   let o = select(vec4f(1.0, K.oksijen, 0.0, 0.0), o_, sonlu4(o_));
-  /* EMNİYET: bozuk sayı haritada kalmaz, komşuya yayılmaz */ let p = max(0.0, e.w);
+  /* EMNİYET: bozuk sayı haritada kalmaz, komşuya yayılmaz */
+  let p = max(0.0, e.w);
   let A = sqrt(max(0.05, (1.0 + 2.0 * e.x) * (1.0 + 2.0 * e.y) - 4.0 * e.z * e.z));
   let kap = 0.15 + 0.85 / (1.0 + (p / 4.5) * (p / 4.5));
   let H = select(0.0, 0.5 * (1.0 - exp(-o.w / 3.0)), p < 1.0);

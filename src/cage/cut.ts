@@ -1,6 +1,7 @@
 /** UV dikişinin ağı: ense–tepe orta çizgisi ve ağız torbası kesilir. Yer çözülmüş olarak `tablo.ts`den gelir. */
 import { N, kk, type Cok, type Kafes } from './mesh.ts';
-/** Dikişin tepedeki ucu: `t/0/UC`. */ export const UC = 3;
+/** Dikişin tepedeki ucu: `t/0/UC`. */
+export const UC = 3;
 export const TORBA = new Set([
   'agiz/ic',
   'agiz/b2',

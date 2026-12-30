@@ -85,7 +85,8 @@ fn uz2(d: vec2f, yn: vec2f, a: f32) -> f32 {
   let s = kar(h, u.tohum ^ 0xa1u);
   let s2 = kar(h, u.tohum ^ 0xa2u);
   let ist = m3.x / 100.0 * clamp(1.0 + 1.1 * gur(p / 6.0, u.tohum ^ 0xb1u).x + 0.7 * gur(p / 2.7, u.tohum ^ 0xb2u).x, 0.35, 1.8);
-  /* yer yer sık, yer yer seyrek */ let R = min(1.45, 1.0 / sqrt(PI * max(ist, 0.01)));
+  /* yer yer sık, yer yer seyrek */
+  let R = min(1.45, 1.0 / sqrt(PI * max(ist, 0.01)));
   let yg = yonu(harita(p, 0).xy);
   let W0 = min(11, i32(ceil(1.5 * R / u.c)));
   var iri = s.y < ist * PI * R * R;

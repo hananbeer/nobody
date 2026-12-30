@@ -2,7 +2,8 @@
 export interface Agac {
   dugum: Float32Array<ArrayBuffer>;
   ucgen: Float32Array<ArrayBuffer>;
-  /** düzey → ilk düğüm (derinlik sırasında) */ duzey: number[];
+  /** düzey → ilk düğüm (derinlik sırasında) */
+  duzey: number[];
   sira: Uint32Array;
 }
 export function agacKur(V: Float32Array, F: Uint32Array): Agac {

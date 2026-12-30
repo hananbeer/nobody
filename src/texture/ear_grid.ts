@@ -1,6 +1,7 @@
 /** KULAĞIN VE KULAK ÖNÜNÜN İZİ (8, 24, 58, 90): damar, benek, soluk sırt, ince kırışık, ıslak nokta; hedefin yakın kulağından ölçülmüş yönlü vuruşlar. Üretilmiş tablo, elle değiştirilmez. Okuyan: kulakiz.wgsl. */
 export const KIZ_N = 244;
-/** Vuruşun boyu: ince yanın σ'sı (mm), uzunluk katı. */ const BOY: readonly (readonly [
+/** Vuruşun boyu: ince yanın σ'sı (mm), uzunluk katı. */
+const BOY: readonly (readonly [
     number,
     number,
   ])[] = [

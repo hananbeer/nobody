@@ -18,7 +18,8 @@ export interface KilIs {
   kisi: Kisi;
   yari: Yari;
   ayar: typeof SACAYAR;
-  /** genç teller bu işte üretilmez: sayfa onları yüzden sonra ayrı işte ister (`Kil.gencTak`) */ gencsiz?: boolean;
+  /** genç teller bu işte üretilmez: sayfa onları yüzden sonra ayrı işte ister (`Kil.gencTak`) */
+  gencsiz?: boolean;
 }
 export interface KilYari {
   teller: Teller;
@@ -31,7 +32,8 @@ export interface KilHazir {
   ayva: Uint32Array<ArrayBuffer>;
   tau: Uint8Array<ArrayBuffer>;
   kok: Uint8Array<ArrayBuffer>;
-  /** Ana iş parçacığında geçen ve toplam süre. */ ms: {
+  /** Ana iş parçacığında geçen ve toplam süre. */
+  ms: {
     ana: number;
     toplam: number;
     yari: number[];

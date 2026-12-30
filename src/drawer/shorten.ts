@@ -4,7 +4,8 @@ import { type MetinIs, metinYap } from './text.ts';
 import { deyimler, Metin } from './split.ts';
 import FENERISI from './flashlight_heat.wgsl?raw';
 import UVTEK from './uv_single.wgsl?raw';
-/** Fenerin satırı bundan önce girer (yorum işaret olamaz: yayın yapısı yorumları atar). */ const SON =
+/** Fenerin satırı bundan önce girer (yorum işaret olamaz: yayın yapısı yorumları atar). */
+const SON =
   'return vec4f(E, 1.0);';
 /** `fener`: alet metni; verilirse ışınıma fener de girer (isinimAlet'in tek hatlısı). */
 export const uvTek = (fener?: string): string => {
@@ -136,9 +137,11 @@ export function uvBol(kod: string): string[] {
     ),
   ];
 }
-/** Metinler tek dizgede gider (`metin` işinin yanıtı): önce tek hattınki, ardından parçalar. */ const AYRAC =
+/** Metinler tek dizgede gider (`metin` işinin yanıtı): önce tek hattınki, ardından parçalar. */
+const AYRAC =
   '\n#uvBol#\n';
-/** Hat metni; `v.bol` ise ardında dört parçası. Kesilemezse yalnız tek hat: sayfa eski yoldan açılır. */ export const uvMetni =
+/** Hat metni; `v.bol` ise ardında dört parçası. Kesilemezse yalnız tek hat: sayfa eski yoldan açılır. */
+export const uvMetni =
   (v: MetinIs): string => {
     const k = metinYap(v);
     if (!v.bol) return k;
@@ -149,7 +152,8 @@ export function uvBol(kod: string): string[] {
       return k;
     }
   };
-/** `uvMetni`nin yanıtı: tek hat ve parçaları (yoksa `null`). */ export const uvAyir = (
+/** `uvMetni`nin yanıtı: tek hat ve parçaları (yoksa `null`). */
+export const uvAyir = (
   k: string,
 ): { tek: string; parca: string[] | null } => {
   const [tek, ...P] = k.split(AYRAC);

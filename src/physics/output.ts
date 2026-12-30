@@ -74,7 +74,8 @@ export function kabaF(kafa: Kafa, U: Float64Array): Float64Array {
 export const YUMUSAK = {
   sigma: 0.0055,
   R: 0.0115,
-  /** tutulan yerden bu uzaklıkta (m) tam, bu uzaklıkta sıfır */ yakin: 0.035,
+  /** tutulan yerden bu uzaklıkta (m) tam, bu uzaklıkta sıfır */
+  yakin: 0.035,
   uzak: 0.06,
 };
 export interface YumTablo {
@@ -273,7 +274,8 @@ export const kirisik = (A: number, w: number, cek = 0): number =>
     (KIR * (1 - cek) * Math.min(0.3, Math.max(0, 0.97 - A)) -
       1.6 * Math.min(0.35, Math.max(0, A - 1.03)) -
       CEK_AC * cek);
-/** Çekişin kırışığa etkisi: tutulan yere uzaklıkla (m) söner. */ export const CEK_YER = {
+/** Çekişin kırışığa etkisi: tutulan yere uzaklıkla (m) söner. */
+export const CEK_YER = {
   yakin: 0.03,
   uzak: 0.055,
 };
@@ -321,7 +323,8 @@ export function kirisikPay(kafa: Kafa, alt: Alt): Float32Array {
   KW.set(alt, K);
   return K;
 }
-/** Parmak ucunun yarıçapı, m (kıyısı 10 mm yumuşak): kabartı yalnız onun altında düzleşir. */ export const PARMAK = 0.004;
+/** Parmak ucunun yarıçapı, m (kıyısı 10 mm yumuşak): kabartı yalnız onun altında düzleşir. */
+export const PARMAK = 0.004;
 /** Parmak arasında gerilen deride kabartı (çizgi, çukur) bu payla düzleşir. */
 export const DUZ = { pay: 0.6 };
 /** Satır başına çekiş payı (kartta `cikis.wgsl` cekPay); çekiş yoksa null. */
@@ -345,8 +348,10 @@ function cekPay(kafa: Kafa, alt: Alt, kare?: ArrayLike<number>): Float32Array | 
 export interface YasYuzey {
   kafa: Kafa;
   boy: number;
-  /** 58'in ağırlığı: 1'de her şey asıl hâli */ w58: number;
-  /** tutuş başına yaşın katlarının açılma payı (`Denetim.gerPay`) */ ger?: number[];
+  /** 58'in ağırlığı: 1'de her şey asıl hâli */
+  w58: number;
+  /** tutuş başına yaşın katlarının açılma payı (`Denetim.gerPay`) */
+  ger?: number[];
 }
 /** Yaşın kendi katının (kese, oluk: kaba ağdan büyük kıvrım) gerilince açılma yönü, kaba köşe başına, m: yumuşatılmış yüzey − yüzey. Dudak, kapak, burun ve kulak açılmaz. */
 const AC_YOK = new Set<Bolge>([
@@ -379,7 +384,8 @@ export function acAgirlik(kafa: Kafa): Float32Array {
   }
   return Float32Array.from(w);
 }
-/** Açılma tekrarı (her biri σ 3,9 mm; 6'sı 9,5 mm'lik katı düzler) ve ince kabartının sönme payı. */ export const AC =
+/** Açılma tekrarı (her biri σ 3,9 mm; 6'sı 9,5 mm'lik katı düzler) ve ince kabartının sönme payı. */
+export const AC =
   { tekrar: 6, ince: 0.7 };
 /** Kaba köşe başına açılma yolu, m (`yas`ın dinlenmesinde; kartta `yasAc`). */
 export function acKur(kafa: Kafa, Y: Kafa): Float32Array {
@@ -405,7 +411,8 @@ export function acKur(kafa: Kafa, Y: Kafa): Float32Array {
   }
   return X.map((v, i) => v - X0[i]);
 }
-/** Yaşın kabartısı derinse kırışık çarpanı onu en çok bu kadar (m) büyütür. */ export const KIR_COK = 0.0008;
+/** Yaşın kabartısı derinse kırışık çarpanı onu en çok bu kadar (m) büyütür. */
+export const KIR_COK = 0.0008;
 export const kirYas = (kir: number, kab: number, w58: number): number =>
   kir + (1 - w58) * (Math.min(kir, KIR_COK / (0.3 * KIR * Math.max(kab, 1e-6))) - kir);
 /** tut: düğüm başına tutma [u*, k] (`Basvuru.tutH`). */
@@ -546,7 +553,8 @@ export const YAY = {
   egik: 0.38,
   guc: 5,
 } as const;
-/** 0–1, tam sayıyla: kart ve işlemci aynı yayı çizer. */ const yayRas = (
+/** 0–1, tam sayıyla: kart ve işlemci aynı yayı çizer. */
+const yayRas = (
   a: number,
   b: number,
 ): number => {
@@ -571,7 +579,8 @@ export function fonSirt(X: readonly number[], f: ArrayLike<number>): number {
     yan = c[0] * t[0] + c[1] * t[1] + c[2] * t[2],
     duz = t[0] * f[8] + t[1] * f[9] + t[2] * f[10],
     boy = duz + 0.7 * Math.max(d, 0) * y(0, 0.012, duz);
-  /* yanak öne dönerken yol yüzey boyunca ölçülür */ let h = 0;
+  /* yanak öne dönerken yol yüzey boyunca ölçülür */
+  let h = 0;
   for (let j = 0; j < 4; j++) {
     const q = (f[11] / (2 * Math.PI)) * YAY.hiz + 0.25 * j,
       n = Math.floor(q),

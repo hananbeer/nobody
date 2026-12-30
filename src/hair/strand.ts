@@ -85,7 +85,8 @@ fn tutamKod(p0: vec3f, h: vec3f, n: vec3f, Lt: f32, D: f32, pay: f32) -> u32 {
 export const ONSAC = {
   var: [-12, 25, -4, 55, 4, 95, 12, 140, 22, 170, 40, 240],
   hedef: [-14, 5, -4, 26, 4, 52, 12, 82, 24, 120, 40, 190, 60, 260],
-  /** boy mm: tepe, ön */ boy: [4.8, 3.7],
+  /** boy mm: tepe, ön */
+  boy: [4.8, 3.7],
   yama: 0.35,
 } as const;
 export function onKod(don: number, boy: number, on: number, pay: number): number {

@@ -36,7 +36,8 @@ const bol = (s: string, a: number, b: number): [number, number][] => {
   return o;
 };
 
-/** Değişken: yerel, parametre ya da özel; `dis`: tampon, iş kümesi, doku: yazılması hep görünür. */ interface Varlik {
+/** Değişken: yerel, parametre ya da özel; `dis`: tampon, iş kümesi, doku: yazılması hep görünür. */
+interface Varlik {
   ad: string;
   tip: string;
   canli: boolean;
@@ -51,7 +52,8 @@ interface Alan {
 interface Yapi {
   ad: string;
   alan: Alan[];
-  /** paylaşılan bellekte ya da giriş çıkışta: biçimi değişmez */ sabit: boolean;
+  /** paylaşılan bellekte ya da giriş çıkışta: biçimi değişmez */
+  sabit: boolean;
   bas: number;
   son: number;
 }
@@ -60,8 +62,10 @@ interface Islev {
   par: { v: Varlik; metin: string }[];
   don: string;
   donCanli: boolean;
-  /** özel değişkene, tampona, dokuya yazar */ dis: boolean;
-  /** canlı bir göstericiye yazar */ gos: boolean;
+  /** özel değişkene, tampona, dokuya yazar */
+  dis: boolean;
+  /** canlı bir göstericiye yazar */
+  gos: boolean;
   giris: boolean;
   bas: number;
   son: number;
@@ -87,7 +91,8 @@ interface Deyim {
   v?: Varlik;
   alan?: Alan[];
   ic: Dugum[];
-  /** bloklu deyim: başlık metni ve düğümleri, gövde */ dal?: {
+  /** bloklu deyim: başlık metni ve düğümleri, gövde */
+  dal?: {
     bas: string;
     ic: Dugum[];
     govde: Deyim[];
@@ -113,7 +118,8 @@ export function olu(kod0: string, giris: readonly string[]): string {
       R.lastIndex = i;
       return R.exec(kod)?.[0] ?? '';
     };
-  /* ── modül düzeyi ── */ const disi: string[] = [],
+  /* ── modül düzeyi ── */
+  const disi: string[] = [],
     ozelYer: [Varlik, number, number][] = [];
   {
     let i = 0;
@@ -197,7 +203,8 @@ export function olu(kod0: string, giris: readonly string[]): string {
       i = e + 1;
     }
   }
-  /* paylaşılan bellekteki, girişe girip çıkan ya da modül sabitinde kurulan kayıtlar olduğu gibi kalır (içindekiler de) */ const icYapi =
+  /* paylaşılan bellekteki, girişe girip çıkan ya da modül sabitinde kurulan kayıtlar olduğu gibi kalır (içindekiler de) */
+  const icYapi =
       (t: string): Yapi[] => [...t.matchAll(/\w+/g)].flatMap((m) => Y.get(m[0]) ?? []),
     dondur = (y: Yapi, zorla = false): void => {
       if (y.sabit && !zorla) return;
@@ -226,7 +233,8 @@ export function olu(kod0: string, giris: readonly string[]): string {
       const [x, y] = bol(m[1], 0, m[1].length)[0];
       return m[1].slice(x, y).trim();
     };
-  /* ── ifadeler ── */ type Kapsam = Map<string, Varlik>[];
+  /* ── ifadeler ── */
+  type Kapsam = Map<string, Varlik>[];
   const bul = (K: Kapsam, ad: string): Varlik | undefined => {
     for (let i = K.length - 1; i >= 0; i--) {
       const v = K[i].get(ad);
@@ -289,7 +297,8 @@ export function olu(kod0: string, giris: readonly string[]): string {
         continue;
       }
       if (c === '.') {
-        /* parantezin ardı: kayıt olamaz, vektör bileşeni */ zincir('', []);
+        /* parantezin ardı: kayıt olamaz, vektör bileşeni */
+        zincir('', []);
         continue;
       }
       if (c === '(') {
@@ -389,7 +398,8 @@ export function olu(kod0: string, giris: readonly string[]): string {
         say++;
         continue;
       }
-      /* yerleşik işlev, modül sabiti, sayı türü */ if (s[j] !== '(') {
+      /* yerleşik işlev, modül sabiti, sayı türü */
+      if (s[j] !== '(') {
         const t = zincirSerbest(s, i, K, L);
         i = t;
       }
@@ -416,7 +426,8 @@ export function olu(kod0: string, giris: readonly string[]): string {
       return i;
     }
   };
-  /* ── deyimler ── */ const ekle = (K: Kapsam, ad: string, tip: string): Varlik => {
+  /* ── deyimler ── */
+  const ekle = (K: Kapsam, ad: string, tip: string): Varlik => {
     const v: Varlik = { ad, tip, canli: false, tur: 'yerel' };
     K[K.length - 1].set(ad, v);
     return v;
@@ -553,7 +564,8 @@ export function olu(kod0: string, giris: readonly string[]): string {
     }
     if (YAZAN.test(kod.slice(f.bas, f.son)) && !f.giris) f.dis ||= false;
   }
-  /* ── canlılık ── */ let degisti = true;
+  /* ── canlılık ── */
+  let degisti = true;
   const yak = (x: { canli: boolean }): void => {
     if (!x.canli) {
       x.canli = true;
@@ -563,7 +575,8 @@ export function olu(kod0: string, giris: readonly string[]): string {
   const alanlar = (L: Alan[]): void => {
     for (const q of L) yak(q);
   };
-  /** Düğümün içinde görünür işi olan çağrı var mı. */ const isli = (L: Dugum[]): boolean =>
+  /** Düğümün içinde görünür işi olan çağrı var mı. */
+  const isli = (L: Dugum[]): boolean =>
     L.some((d) =>
       d.tur === 'cagri'
         ? F.get(d.f)!.dis ||
@@ -576,7 +589,8 @@ export function olu(kod0: string, giris: readonly string[]): string {
           ? d.arg.some((x) => isli(x.ic))
           : false,
     );
-  /** Göstericiyle verilen değişken ile parametre birlikte canlıdır; her deyimde, canlı olmasa da. */ const bagla =
+  /** Göstericiyle verilen değişken ile parametre birlikte canlıdır; her deyimde, canlı olmasa da. */
+  const bagla =
     (L: Dugum[]): void => {
       for (const d of L)
         if (d.tur === 'cagri') {
@@ -632,7 +646,8 @@ export function olu(kod0: string, giris: readonly string[]): string {
         });
     }
   };
-  /** Çağrılanın göstericiyle yazdığı şey bu işlevin dışına çıkıyor mu. */ const yazdi = (
+  /** Çağrılanın göstericiyle yazdığı şey bu işlevin dışına çıkıyor mu. */
+  const yazdi = (
     q: Dugum | undefined,
     fn: Islev,
   ): void => {
@@ -697,7 +712,8 @@ export function olu(kod0: string, giris: readonly string[]): string {
     degisti = false;
     for (const f of F.values()) gez(f.govde, f, null, null);
   }
-  /* ── yazım ── */ for (const y of Y.values())
+  /* ── yazım ── */
+  for (const y of Y.values())
     if (!y.alan.some((q) => q.canli)) y.alan[0].canli = true;
   const yazI = (s: string, a: number, b: number, L: Dugum[]): string => {
     let o = '',
@@ -805,7 +821,8 @@ export function sade(
         )
       )
         break;
-      /* yeni bilinen bir koşula girmiyorsa budanacak kol da yok */ bil = Y;
+      /* yeni bilinen bir koşula girmiyorsa budanacak kol da yok */
+      bil = Y;
       const y = olu(buda(k, bil), giris);
       if (y.length >= k.length) break;
       k = y;

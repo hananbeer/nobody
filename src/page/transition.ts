@@ -30,9 +30,11 @@ fn geri(q: vec3f) -> vec3f { let p = q - vec3f(u.r0.w, u.r1.w, u.r2.w); return p
 @compute @workgroup_size(64) fn kumas(@builtin(global_invocation_id) id: vec3u) { let i = u.kum.x + id.x; if (i >= u.kum.y) { return; } let v = 3u * i; let b = geri(vec3f(govde[v], govde[v + 1u], govde[v + 2u])); bas[v] = b.x; bas[v + 1u] = b.y; bas[v + 2u] = b.z; }`;
 
 export class Govde {
-  /** Çizicinin ve tişörtün konum tamponları (deri + kumaş vekili). */ readonly bas: GPUBuffer;
+  /** Çizicinin ve tişörtün konum tamponları (deri + kumaş vekili). */
+  readonly bas: GPUBuffer;
   readonly govde: GPUBuffer;
-  /** Tişörtün duruşu: gövde başın ardından gelir (`huy/govde.ts`). */ durus: GPUBuffer | null =
+  /** Tişörtün duruşu: gövde başın ardından gelir (`huy/govde.ts`). */
+  durus: GPUBuffer | null =
     null;
   private readonly u: GPUBuffer;
   private readonly v = new Float32Array(20);
@@ -95,8 +97,10 @@ export class Govde {
       V as Float32Array<ArrayBuffer>,
     );
   }
-  /** 8 yaşın payı (`cocukPay`), 0–1; 58'de 0: geçiş eskisiyle aynı. */ cocukluk = 0;
-  /** 8'in kendi biçiminde bir noktanın bağlılığı (el). */ bagli8: GovdePay | null = null;
+  /** 8 yaşın payı (`cocukPay`), 0–1; 58'de 0: geçiş eskisiyle aynı. */
+  cocukluk = 0;
+  /** 8'in kendi biçiminde bir noktanın bağlılığı (el). */
+  bagli8: GovdePay | null = null;
   /** `fark`: 8'in 58'den farkı (m, köşe başına xyz; yaş verisiyle gelir). Boyun köşeleri bir kez, ~10 ms: kare aralarına bölünür. */
   async cocukTak(
     konum: ArrayLike<number>,
@@ -162,7 +166,8 @@ export class Govde {
   }
 }
 
-/** Yuvalar: 0 işaretçinin altı, 1 ve 2 iki el. */ export const YUVA = 3;
+/** Yuvalar: 0 işaretçinin altı, 1 ve 2 iki el. */
+export const YUVA = 3;
 const SECIM = /* wgsl */ `
 struct Iste { /** xyz: ışının başı; w: 0 boş, 1 ışınla bul, 2 bilinen üçgeni izle */ o: vec4f, /** w: üçgen */ d: vec4f, pay: vec4f, piksel: vec4f }
 /** vr: 1 bulundu, 0 deri yok. */ struct Yer { yer: vec3f, vr: f32, n: vec3f, ucgen: f32, pay: vec3f, _a: f32, /** fiziğin uzayında (baş, dinlenme duruşu) */ ham: vec3f, _b: f32 }

@@ -11,7 +11,8 @@ fn kisik() -> f32 {
   let a = 0.5 * (gy.egri[23].x - gy.egri[23].z + gy.egri[24].x - gy.egri[24].z);
   return 1.0 - smoothstep(3.0, 7.0, a);
 }
-/** boyu, ışıması */ const FENER_PENCERE = vec2f(0.60, 0.55);
+/** boyu, ışıması */
+const FENER_PENCERE = vec2f(0.60, 0.55);
 @compute @workgroup_size(96) fn cs(@builtin(local_invocation_index) j: u32) {
   if (fenerU.acik <= 0.0) {
     if (j == 0u) {
@@ -30,7 +31,8 @@ fn kisik() -> f32 {
   let eu = clamp((xy.x + 16.0) / 32.0, 0.0, 1.0) * 46.999;
   let ei = u32(eu);
   let ust = mix(gy.egri[ei].x, gy.egri[ei + 1u].x, eu - f32(ei));
-  /* üst kapağın altına doğru koyulur */ let l = normalize(fenerU.yer - P);
+  /* üst kapağın altına doğru koyulur */
+  let l = normalize(fenerU.yer - P);
   gy.dis[j].w = 0.5 * (fenerGolge(P + 0.009 * l, l, j).x + fenerGolge(P + 0.009 * l, l, j + 977u).x) * (1.0 - 0.55 * kis_ * (1.0 - smoothstep(0.0, 2.6, ust - xy.y)));
   if (j > 0u) {
     return;
@@ -48,6 +50,7 @@ fn kisik() -> f32 {
   let n = v / sqrt(d2);
   let u = normalize(cross(select(vec3f(0.0, 1.0, 0.0), vec3f(1.0, 0.0, 0.0), abs(n.y) > 0.95), n));
   let h = FENER_CAM / 4.648;
-  /* yarım kenar, m */ gy.isik[3] = GzIsik(vec4f(R * v * 1000.0, 1.0), vec4f(R * u * h * 1000.0, 0.6), vec4f(R * cross(n, u) * h * 1000.0, 0.0), vec4f(fenerE(m + 0.012 * n) * fenerGz.pay * (1.0 - 0.6 * kis_) * 3.14159265 * d2 / (4.0 * h * h), 6.0));
+  /* yarım kenar, m */
+  gy.isik[3] = GzIsik(vec4f(R * v * 1000.0, 1.0), vec4f(R * u * h * 1000.0, 0.6), vec4f(R * cross(n, u) * h * 1000.0, 0.0), vec4f(fenerE(m + 0.012 * n) * fenerGz.pay * (1.0 - 0.6 * kis_) * 3.14159265 * d2 / (4.0 * h * h), 6.0));
   gy.c.x = 4.0;
 }

@@ -1,7 +1,8 @@
 // ISLAK LEKE: kumaşın kendi yüzeyinde su (mm = mm³/mm²). Doku: x = yaka çevresi (sütun / A), y = yaka kenarından uzaklık (0 … DM mm). Tene ve benzetime dokunmaz.
 // Bir adım: damla yazılır, kılcal yayılır (doygunken hızlı, kuruya yakın yavaş: kenar belirgin kalır), fazlası aşağı süzülür, kurur. Yüzler iki hücreden aynı hesaplanır: su kaybolmaz.
 struct Isl {
-  /** adım sn; kuruma mm; damla sayısı; yaş ölçeği */ a: vec4f, /** fönün yeri: x, y (0–1), yarıçap mm, ek kuruma mm */ f: vec4f, /** kalan pay (çocukta solma; 1), rüzgârda tam kuruma mm, taze suyun kalan payı, yeni ıslanmanın payı (1 → 0) */ c: vec4f
+  /** adım sn; kuruma mm; damla sayısı; yaş ölçeği */
+  a: vec4f, /** fönün yeri: x, y (0–1), yarıçap mm, ek kuruma mm */ f: vec4f, /** kalan pay (çocukta solma; 1), rüzgârda tam kuruma mm, taze suyun kalan payı, yeni ıslanmanın payı (1 → 0) */ c: vec4f
 }
 @bag var<uniform> isA: Isl;
 @bag var<uniform> gy: array<vec4f, 9>;
@@ -12,8 +13,10 @@ struct Isl {
 @bag var ornG: sampler;
 @bag var zarT: texture_2d<f32>;
 const KAL = 0.28;
-/* lifin bırakmadığı su: küçük damla 5–12 mm'lik izde durur, koyu kalır */ const HIZ = 14.0;
-/* fazla suyun kumaşta süzülmesi, mm/sn */ @vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+/* lifin bırakmadığı su: küçük damla 5–12 mm'lik izde durur, koyu kalır */
+const HIZ = 14.0;
+/* fazla suyun kumaşta süzülmesi, mm/sn */
+@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
   return vec4f(vec2f(f32(i32(i & 1u) * 4 - 1), f32(i32(i >> 1u) * 4 - 1)), 0.0, 1.0);
 }
 fn sig(y: f32) -> f32 {
@@ -32,7 +35,8 @@ fn ilet(s: f32, q: vec2f, k: f32) -> f32 {
   let g2 = textureSampleLevel(zarT, ornG, (q * vec2f(0.21, 0.12) + 2.0 * k + 37.0) / 256.0, 0.0).x;
   let ya = q.y * DM / f32(IH) < gy[5].y;
   let o = 0.45 * g + 0.55 * g2;
-  /* 3 ve 10 mm'lik düzensizlik: leke elips değil yama olur */ return min(mix(3.0, 26.0, isA.c.w) * pow(max(s - select(KAL, 0.12, ya) * (0.7 + 0.6 * g2), 0.0), 0.7) * (0.1 + 3.0 * o * o) * select(1.0, 6.0, ya) /* yaka bandı suyu çevresine çeker */, 0.15 / isA.a.x * isA.a.w * isA.a.w);
+  /* 3 ve 10 mm'lik düzensizlik: leke elips değil yama olur */
+  return min(mix(3.0, 26.0, isA.c.w) * pow(max(s - select(KAL, 0.12, ya) * (0.7 + 0.6 * g2), 0.0), 0.7) * (0.1 + 3.0 * o * o) * select(1.0, 6.0, ya) /* yaka bandı suyu çevresine çeker */, 0.15 / isA.a.x * isA.a.w * isA.a.w);
 }
 fn suz(w: f32, s: f32) -> f32 {
   return HIZ * w * smoothstep(0.75, 2.2, s);
@@ -50,7 +54,8 @@ fn suz(w: f32, s: f32) -> f32 {
   let tz0 = textureLoad(isG, p, 0).y;
   let te = 0.5 * SIGA;
   var tz = min(tz0, te) * isA.c.z + max(tz0 - te, 0.0) * pow(isA.c.z, 20.0);
-  /* yüzeydeki tabaka 0,45 sn'de emilir (parıltısı bir saniyede gider); kalanı duran damlaları besler, yavaş söner */ let n = i32(isA.a.z);
+  /* yüzeydeki tabaka 0,45 sn'de emilir (parıltısı bir saniyede gider); kalanı duran damlaları besler, yavaş söner */
+  let n = i32(isA.a.z);
   if (w + l + r + u + d > 0.0 && isA.a.x > 0.0) {
     let m = met(y.x, y.y);
     let dx = m.x * oy;
@@ -133,7 +138,8 @@ if (iz > 0.0) {
     t9 += 0.16 * min(textureSampleLevel(isT, ornI, c0 + 1.2 * cos(a) * iu + 1.2 * sin(a) * iv, 0.0).x / (0.3 * kap), 1.0);
   }
   su = smoothstep(0.18, 0.86, t9 + 4.0 * t9 * (1.0 - t9) * (0.8 * gur(t0 / vec2f(3.4, 2.4), 99u).x + 0.9 * ince * gur(t0 / vec2f(0.9, 0.6), 94u).x));
-  /* emilimin halesi: kenarın dışına 3–4 mm soluk nem */ var ha = 0.0;
+  /* emilimin halesi: kenarın dışına 3–4 mm soluk nem */
+  var ha = 0.0;
   for (var k = 0; k < 6; k++) {
     let a = 1.0472 * f32(k) + 0.3;
     let u = select(4.2, 2.6, (k & 1) == 0);
@@ -174,7 +180,9 @@ if (iz > 0.0) {
 if (film > 0.0) {
   r *= 1.0 - 0.3 * film;
   let kr = smoothstep(-0.3, 0.3, 0.7 * gur(t0 / vec2f(3.1, 4.3), 109u).x + 0.6 * gur(vec2f(0.8 * t0.x + 0.6 * t0.y, 0.8 * t0.y - 0.6 * t0.x) / 0.9, 110u).x + 0.9 * (film - 0.6));
-  /* yansıma kıyıda 1–3 mm'lik kırıklarla biter */ /* su ilmekleri doldurur: yüzü kumaştan düz, kıyısında ipliğe iner ve kırılır */ let nf = normalize(mix(n0, N, select(0.85 * film, 0.35, yaka)));
+  /* yansıma kıyıda 1–3 mm'lik kırıklarla biter */
+  /* su ilmekleri doldurur: yüzü kumaştan düz, kıyısında ipliğe iner ve kırılır */
+  let nf = normalize(mix(n0, N, select(0.85 * film, 0.35, yaka)));
   let nv2 = max(dot(nf, V), 0.04);
   for (var l = 0u; l < 3u; l++) {
     let I = S.isik[l];
@@ -205,7 +213,8 @@ if (bo > 0.0) {
       let h = normalize(L + V);
       rb += 0.42 * yansi(0.02, dot(V, h)) * ggx(nl, nvb, saturate(dot(nb, h)), 0.1) * E;
     }
-    /* mercek: ışık damlanın karşı kıyısında toplanır */ let ka = saturate(-dot(normalize(vec2f(dot(L, X), dot(L, Y)) + vec2f(1e-5, 0.0)), bu));
+    /* mercek: ışık damlanın karşı kıyısında toplanır */
+    let ka = saturate(-dot(normalize(vec2f(dot(L, X), dot(L, Y)) + vec2f(1e-5, 0.0)), bu));
     rb += A0 / PI * E * 1.2 * ka * ka;
   }
   r = mix(r, rb, bo);

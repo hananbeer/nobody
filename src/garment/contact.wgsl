@@ -75,7 +75,8 @@ fn yokla(q: vec3f) -> vec4f {
   if (sapti) {
     q = q0;
   }
-  /* çenenin altında haritanın süreksiz yerine düşen köşe 2–3 cm fırlıyor, boyunda yarı saydam üçgenler çakıyordu: yerinde kalır, karartmaz */ let P = M * (q * gyY[0].xyz + gyY[1].xyz) + durus[3].xyz;
+  /* çenenin altında haritanın süreksiz yerine düşen köşe 2–3 cm fırlıyor, boyunda yarı saydam üçgenler çakıyordu: yerinde kalır, karartmaz */
+  let P = M * (q * gyY[0].xyz + gyY[1].xyz) + durus[3].xyz;
   let W = S.vp * vec4f(P, 1.0);
   let D = S.vp * vec4f(P + 1.5e-3 * normalize(S.goz - P), 1.0);
   return Ara(vec4f(W.xy, D.z / D.w * W.w, W.w), vec2f(select(x, 14.0, sapti), max(0.6, 1e3 * ara)), mix(1.0, PAY8, gyY[2].x));
@@ -84,5 +85,6 @@ fn yokla(q: vec3f) -> vec4f {
   let x = v.xh.x;
   let h = v.xh.y;
   let f = 0.5 * (1.0 - x / sqrt(x * x + h * h)) * smoothstep(9.0, 1.0, x) * mix(0.45, 1.0, smoothstep(9.0, 2.2, h));
-  /* yaka açık duruyorsa gölgenin çoğunu atlas verir */ return vec4f(exp(-GUC * v.pay * f * vec3f(0.85, 1.1, 1.2)), 1.0);
+  /* yaka açık duruyorsa gölgenin çoğunu atlas verir */
+  return vec4f(exp(-GUC * v.pay * f * vec3f(0.85, 1.1, 1.2)), 1.0);
 }

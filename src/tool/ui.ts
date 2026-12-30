@@ -54,7 +54,8 @@ const yap = <K extends keyof HTMLElementTagNameMap>(
   ana.append(e);
   return e;
 };
-/** Topuz: mavimsi ak → sayfanın akı → sıcak ak. */ const renk = (C: number): string => {
+/** Topuz: mavimsi ak → sayfanın akı → sıcak ak. */
+const renk = (C: number): string => {
   const a = [236, 231, 222],
     u = C < ODA ? [196, 219, 255] : [255, 205, 150],
     t = C < ODA ? (ODA - C) / (ODA - EN_AZ) : (C - ODA) / (EN_COK - ODA);
@@ -65,7 +66,8 @@ const yap = <K extends keyof HTMLElementTagNameMap>(
 class Sicaklik {
   readonly e: HTMLElement;
   private readonly topuz: HTMLElement;
-  /** soğuk ve sıcak uç: simge ve sözcük */ private readonly uclar: HTMLElement[];
+  /** soğuk ve sıcak uç: simge ve sözcük */
+  private readonly uclar: HTMLElement[];
   private readonly oda: HTMLButtonElement;
   readonly kutu: HTMLElement;
   private C = ODA;
@@ -144,14 +146,16 @@ class Sicaklik {
     });
     e.addEventListener('pointermove', (o) => {
       if (o.pointerId !== this.tutan) return;
-      /* düğme başka pencerede bırakılmış */ if (o.pointerType === 'mouse' && !o.buttons) {
+      /* düğme başka pencerede bırakılmış */
+      if (o.pointerType === 'mouse' && !o.buttons) {
         birak(o);
         return;
       }
       this.oyna();
       this.surukle(
         this.yer(o),
-        /* basınca başlayan yay sürsün */ Math.abs(this.C - this.gor) < 1.5,
+        /* basınca başlayan yay sürsün */
+        Math.abs(this.C - this.gor) < 1.5,
       );
     });
     const birak = (o: PointerEvent): void => {
@@ -262,7 +266,8 @@ class Sicaklik {
       ? `translateX(${p.toFixed(2)}px)`
       : `translateY(${(-p).toFixed(2)}px)`;
     this.topuz.style.setProperty('--renk', renk(this.gor));
-    /* yaklaşılan uç yanar: kar mavimsi, güneş sıcak ak */ [
+    /* yaklaşılan uç yanar: kar mavimsi, güneş sıcak ak */
+    [
       (ODA - this.gor) / (ODA - EN_AZ),
       (this.gor - ODA) / (EN_COK - ODA),
     ].forEach((v, i) => {
@@ -274,7 +279,8 @@ class Sicaklik {
     this.e.setAttribute('aria-valuenow', String(C));
     this.e.setAttribute('aria-valuetext', dereceSozu(this.s, C));
     this.oda.disabled = C === ODA;
-    /* topuz üstüne gelince nokta çekilir */ this.oda.classList.toggle(
+    /* topuz üstüne gelince nokta çekilir */
+    this.oda.classList.toggle(
       'yakin',
       Math.abs(this.gor - ODA) * (this.boy / BOY) < 22,
     );
@@ -289,9 +295,11 @@ export function aletArayuzu(o: ArayuzOrtam): AletArayuzu {
     parmak = matchMedia('(pointer: coarse)'),
     dugme = new Map<AletAd, HTMLButtonElement>(),
     hazir = new Set<AletAd>(),
-    /** hatları daha derlenmeyenler: düğme olağan durur, basılırsa bekler */ kurulan =
+    /** hatları daha derlenmeyenler: düğme olağan durur, basılırsa bekler */
+    kurulan =
       new Set<AletAd>(),
-    /** kartın kaldırmadıkları: soluk durur, basılırsa nedenini söyler */ olmayan =
+    /** kartın kaldırmadıkları: soluk durur, basılırsa nedenini söyler */
+    olmayan =
       new Set<AletAd>(),
     kes = new AbortController(),
     dinle = { signal: kes.signal };
@@ -368,7 +376,8 @@ export function aletArayuzu(o: ArayuzOrtam): AletArayuzu {
     [...tepsi.querySelectorAll<HTMLButtonElement>('button')].filter(
       (b) => b !== isiAc || dar.matches,
     );
-  /** Tab tepsiye bir kez girer: tek düğme sırada durur. */ const sirala = (
+  /** Tab tepsiye bir kez girer: tek düğme sırada durur. */
+  const sirala = (
     b?: HTMLButtonElement,
   ): void => {
     const h = dugmeler(),
@@ -383,7 +392,8 @@ export function aletArayuzu(o: ArayuzOrtam): AletArayuzu {
     sirala();
   };
   dar.addEventListener('change', duzen, dinle);
-  /** Aletin tek sözü, sayfanınkiyle aynı yerde: yenisi eskisi (kendininki ya da sayfanınki) silinince gelir, ikisi hiç üst üste binmez. Öğe hep durur: ekran okuyucu değişen metni okur. */ const soz =
+  /** Aletin tek sözü, sayfanınkiyle aynı yerde: yenisi eskisi (kendininki ya da sayfanınki) silinince gelir, ikisi hiç üst üste binmez. Öğe hep durur: ekran okuyucu değişen metni okur. */
+  const soz =
       yap('p', kok, { class: 'alet-ipucu', role: 'status' }),
     SIL = 130;
   const sozKapat = (): void => {
@@ -417,13 +427,15 @@ export function aletArayuzu(o: ArayuzOrtam): AletArayuzu {
     if (bekle) siradaki = setTimeout(ac, bekle);
     else ac();
   };
-  /** Aletin ne yaptığı, bir kez; okunmuşsa bekleme sözü varsa o da kalkar. */ const ipucuAc = (
+  /** Aletin ne yaptığı, bir kez; okunmuşsa bekleme sözü varsa o da kalkar. */
+  const ipucuAc = (
     ad: AletAd,
   ): void => {
     const e = ad === 'su' && cocukPay(yas) > 0 ? 'suCocuk' : ad,
       q = parmak.matches && e !== 'tuy' ? (`${e}Parmak` as const) : e,
       k = `nobody-alet-${e}${e === 'su' ? 2 : ''}`; /* 2: söz değişti, eskisini okuyan da görür */
-    /* çocuğun ve erişkinin sözü ayrı: ikisi de bir kez */ try {
+    /* çocuğun ve erişkinin sözü ayrı: ikisi de bir kez */
+    try {
       if (localStorage.getItem(k)) {
         sozKapat();
         return;
@@ -434,7 +446,8 @@ export function aletArayuzu(o: ArayuzOrtam): AletArayuzu {
     }
     soyle(s.ipucu[q], 4000);
   };
-  /** Hatları derlenirken seçilen alet (yavaş makinede yarım dakika sürebilir): 0,4 sn'yi geçerse yazıyla söylenir (kısasında yazı parlayıp sönmesin; düğmenin noktası hemen nefes alır), hazır olunca yerine kendi ipucu gelir. */ const bekleAc =
+  /** Hatları derlenirken seçilen alet (yavaş makinede yarım dakika sürebilir): 0,4 sn'yi geçerse yazıyla söylenir (kısasında yazı parlayıp sönmesin; düğmenin noktası hemen nefes alır), hazır olunca yerine kendi ipucu gelir. */
+  const bekleAc =
       (ad: AletAd): void => {
         sozKapat();
         bekleT = setTimeout(() => soyle(`${s.ad[ad]} ${s.hazirlaniyor}…`, 0), 400);
@@ -595,7 +608,8 @@ export function aletArayuzu(o: ArayuzOrtam): AletArayuzu {
     },
     dinle,
   );
-  /** İlk gelişinde aletler adını söyler (geniş ekranda, bir kez, 3 sn); bir düğmeye basılınca hemen susar. */ let tanisti = false;
+  /** İlk gelişinde aletler adını söyler (geniş ekranda, bir kez, 3 sn); bir düğmeye basılınca hemen susar. */
+  let tanisti = false;
   try {
     tanisti = !!localStorage.getItem('nobody-tepsi');
     localStorage.setItem('nobody-tepsi', '1');
@@ -628,7 +642,8 @@ export function aletArayuzu(o: ArayuzOrtam): AletArayuzu {
         hazir.add(m.ad);
         isaretle(false);
       } else if (m.t === 'aletOlmadi') {
-        /* elde ya da beklenen alet değilse sessizce solar: dokunmayana söz yok */ const elinde =
+        /* elde ya da beklenen alet değilse sessizce solar: dokunmayana söz yok */
+        const elinde =
           elde === m.ad;
         olmayan.add(m.ad);
         kurulan.delete(m.ad);

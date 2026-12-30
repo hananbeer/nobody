@@ -19,45 +19,76 @@ export interface Nokta {
   h: number;
 }
 export interface Ten {
-  /** çil: yoğunluk 0–1 ve koyuluk (melanin × 1 + koyu) */ cil: number;
+  /** çil: yoğunluk 0–1 ve koyuluk (melanin × 1 + koyu) */
+  cil: number;
   cilKoyu: number;
-  /** bölge bölge kan çarpanı (pembelik) */ kan?: Partial<Record<Ad, number>>;
-  /** bölge bölge melanin çarpanı */ mel?: Partial<Record<Ad, number>>;
-  /** alacanın genliği (kızarıklık, damar ağı) */ alaca: number;
-  /** dudakta kuru pul 0–1 */ kuru: number;
-  /** dudağın kan ve melanin çarpanı, oksijeni (yaşla morarır, solar) */ dudak: [
+  /** bölge bölge kan çarpanı (pembelik) */
+  kan?: Partial<Record<Ad, number>>;
+  /** bölge bölge melanin çarpanı */
+  mel?: Partial<Record<Ad, number>>;
+  /** alacanın genliği (kızarıklık, damar ağı) */
+  alaca: number;
+  /** dudakta kuru pul 0–1 */
+  kuru: number;
+  /** dudağın kan ve melanin çarpanı, oksijeni (yaşla morarır, solar) */
+  dudak: [
     number,
     number,
     number,
   ];
-  /** gözenek derinliği çarpanı (portrede eş aralı koyu nokta gibi durmasın) */ gozenek: number;
-  /** ince çizgi ağının arasındaki 0,5–1 mm'lik tümseklerin boyu, mm (yağlı, yaşlı derinin portrede tek tek parlayan yüzü) */ kubbe: number;
-  /** tümseğin arasındaki olukta pigmentin koyulaşması, tepesinde yağın birikmesi (ln, tümsek boyu başına) */ kubRenk: number;
+  /** gözenek derinliği çarpanı (portrede eş aralı koyu nokta gibi durmasın) */
+  gozenek: number;
+  /** ince çizgi ağının arasındaki 0,5–1 mm'lik tümseklerin boyu, mm (yağlı, yaşlı derinin portrede tek tek parlayan yüzü) */
+  kubbe: number;
+  /** tümseğin arasındaki olukta pigmentin koyulaşması, tepesinde yağın birikmesi (ln, tümsek boyu başına) */
+  kubRenk: number;
   kubYag: number;
-  /** kızıl alacanın kahverengiyle birlikte gitmesi, 0–1,4 (0: ayrı ayrı, pembe / sarı ayrışır) */ ortak: number;
-  /** hücre kuralında geniş dalganın kısılma payı (yoksa 0,3) */ hucreSuz?: number;
-  /** 1: sakalın altında eski doku, 0: yeni */ hucreSakal?: number;
-  /** 3 mm'den ince pigment ve kan oynamasının payı (fotoğrafta renk yavaş, ayrıntı kabartıdan) */ benek: number;
-  /** > 0: küçük tümsekler çizgiye çapraz ve daha uzun (ağ görünüşü) */ capraz: number;
-  /** yağın 1–3 mm'lik lekesi (ln) */ yagInce: number;
-  /** 2–4 mm'lik yumuşak kızıl-kahve leke (ln) */ leke2: number;
-  /** üst göz kapağı: melanin ×, kan ×, yağ */ kapak: [number, number, number];
-  /** parıltı ve ince kabartı çarpanları (parlak.ts) */ parlak?: Partial<Record<Ad, Parlak>>;
-  /** bölge yağı çarpanı */ yag?: Partial<Record<Ad, number>>;
-  /** 48 × 48 × 2 renk çarpanı (renkharita.ts) */ renk?: string;
-  /** ikinci düzeltme: öğrenciye de uygulanır (renkharita2.ts) */ renk2?: string;
-  /** kanın oksijenine çarpan (oksijenharita.ts) */ oksijen?: string;
-  /** ince doku hücre kuralından (src/hucre): kabartının katı; 0 ya da yok: eskisi */ hucre?: number;
-  /** ince kırışık ağı (cizgisozluk.ts) ve derinlik çarpanı */ sozluk?: string;
+  /** kızıl alacanın kahverengiyle birlikte gitmesi, 0–1,4 (0: ayrı ayrı, pembe / sarı ayrışır) */
+  ortak: number;
+  /** hücre kuralında geniş dalganın kısılma payı (yoksa 0,3) */
+  hucreSuz?: number;
+  /** 1: sakalın altında eski doku, 0: yeni */
+  hucreSakal?: number;
+  /** 3 mm'den ince pigment ve kan oynamasının payı (fotoğrafta renk yavaş, ayrıntı kabartıdan) */
+  benek: number;
+  /** > 0: küçük tümsekler çizgiye çapraz ve daha uzun (ağ görünüşü) */
+  capraz: number;
+  /** yağın 1–3 mm'lik lekesi (ln) */
+  yagInce: number;
+  /** 2–4 mm'lik yumuşak kızıl-kahve leke (ln) */
+  leke2: number;
+  /** üst göz kapağı: melanin ×, kan ×, yağ */
+  kapak: [number, number, number];
+  /** parıltı ve ince kabartı çarpanları (parlak.ts) */
+  parlak?: Partial<Record<Ad, Parlak>>;
+  /** bölge yağı çarpanı */
+  yag?: Partial<Record<Ad, number>>;
+  /** 48 × 48 × 2 renk çarpanı (renkharita.ts) */
+  renk?: string;
+  /** ikinci düzeltme: öğrenciye de uygulanır (renkharita2.ts) */
+  renk2?: string;
+  /** kanın oksijenine çarpan (oksijenharita.ts) */
+  oksijen?: string;
+  /** ince doku hücre kuralından (src/hucre): kabartının katı; 0 ya da yok: eskisi */
+  hucre?: number;
+  /** ince kırışık ağı (cizgisozluk.ts) ve derinlik çarpanı */
+  sozluk?: string;
   sozlukGuc?: number;
-  /** ölçülmüş cilt, sayılardan (ogrencikur.ts): 1 açık */ ogrenci?: number;
-  /** ince dokunun ölçülmüş yönü (48 × 48 × 2) */ yonler?: string;
-  /** kulağın kendi renk haritası (kulakharita.ts): 1 açık */ kulak?: number;
-  /** ben, sivilce, iz */ nokta: Nokta[];
-  /** yaşlılık lekesi, sivilce izi sayısı çarpanı */ leke: number;
+  /** ölçülmüş cilt, sayılardan (ogrencikur.ts): 1 açık */
+  ogrenci?: number;
+  /** ince dokunun ölçülmüş yönü (48 × 48 × 2) */
+  yonler?: string;
+  /** kulağın kendi renk haritası (kulakharita.ts): 1 açık */
+  kulak?: number;
+  /** ben, sivilce, iz */
+  nokta: Nokta[];
+  /** yaşlılık lekesi, sivilce izi sayısı çarpanı */
+  leke: number;
   iz: number;
-  /** sol kaşta eski yara */ yara: boolean;
-  /** şakakta kabaran atardamar, mm */ sakakDamari: number;
+  /** sol kaşta eski yara */
+  yara: boolean;
+  /** şakakta kabaran atardamar, mm */
+  sakakDamari: number;
 }
 const BEN = (x: number, y: number, r: number, mel: number, h: number): Nokta => ({
   x,

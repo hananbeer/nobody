@@ -3,7 +3,8 @@ struct Liste {
   n: atomic<u32>, d: array<vec4f>
 }
 struct Kart {
-  /** yaş ölçeği ortalaması; 1: yaka kapalı (çocuk); giriş payı */ a: vec4f
+  /** yaş ölçeği ortalaması; 1: yaka kapalı (çocuk); giriş payı */
+  a: vec4f
 }
 @bag var<uniform> isK: Kart;
 @bag var<uniform> gy: array<vec4f, 9>;
@@ -105,7 +106,8 @@ fn pay(m: u32, o: vec3f, q: vec3f) -> f32 {
   // çocukta yakaya su gelmez
   var cs = f32(c) + sag - sol;
   if (!yerinde && isK.a.y < 0.5 && cs < 92.0 && y < 130.0) {
-    /* su değdiği yerde kalmaz, akıp toplanır: omuzlarda ve göğsün ortasında üç yama, bir payı yakaya */ let h = fract(sin(vec3f(dot(v.xyz, vec3f(1271.3, 3117.7, 747.1)) + 1.7 * f32(i)) + vec3f(0.0, 1.3, 2.9)) * 43758.55);
+    /* su değdiği yerde kalmaz, akıp toplanır: omuzlarda ve göğsün ortasında üç yama, bir payı yakaya */
+    let h = fract(sin(vec3f(dot(v.xyz, vec3f(1271.3, 3117.7, 747.1)) + 1.7 * f32(i)) + vec3f(0.0, 1.3, 2.9)) * 43758.55);
     if (h.x < 0.34) {
       y = 0.95 * gy[5].y * h.y;
       cs = mix(cs, 48.0 + 104.0 * (h.z - 0.5), 0.8);
@@ -128,7 +130,8 @@ fn pay(m: u32, o: vec3f, q: vec3f) -> f32 {
   let x = fract(cs / f32(A) + 1.0);
   let m = textureSampleLevel(isM, ornI, vec2f(x, y / DM), 0.0).x * isK.a.x;
   let r = max(select(max(1.6, 0.775 * pow(v.w, 0.33333)), 0.94 * sqrt(v.w), yerinde), 0.9 * max(m, DM / f32(IH) * isK.a.x));
-  /* hücreden dar leke hacmini tutmaz */ isE[i] = vec4f(x, y, r, isK.a.z * v.w / (3.14159265 * r * r));
+  /* hücreden dar leke hacmini tutmaz */
+  isE[i] = vec4f(x, y, r, isK.a.z * v.w / (3.14159265 * r * r));
 }
 //=== serp
 @bag var<storage, read> isE: array<vec4f>;
@@ -145,7 +148,8 @@ struct Ser {
   let m = textureSampleLevel(isM, ornI, vec2f(q.x, q.y / DM), 0.0).x * isK[0].x;
   let no = (i / 2u) % 3u;
   let pay = select(0.0, 0.09, q.w * q.z * q.z > 1.2);
-  /* 4 mm³'ten küçük damla sıçramaz */ if (no == 0u) {
+  /* 4 mm³'ten küçük damla sıçramaz */
+  if (no == 0u) {
     q.w *= 1.0 - 2.0 * pay;
   } else {
     let h = fract(sin(vec2f(dot(q.xyz, vec3f(913.7, 71.3, 37.1)) + 3.1 * f32(no)) + vec2f(0.0, 1.9)) * 43758.55);

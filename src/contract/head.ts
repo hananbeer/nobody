@@ -50,16 +50,20 @@ export interface Kafa {
   /** UV karesinde 1 birim = 0,400 m (yüzde ±%15). */
   bolge: Uint8Array;
   maske: Record<Maske, Float32Array>;
-  /** Deriden kemiğe uzaklık, m (kıkırdakta kıkırdağa). */ kalinlik: Float32Array;
-  /** Köşenin alt çeneye bağlılığı: 0 kafatasıyla, 1 alt çeneyle döner; yanakta geçişli. */ cene: Float32Array;
+  /** Deriden kemiğe uzaklık, m (kıkırdakta kıkırdağa). */
+  kalinlik: Float32Array;
+  /** Köşenin alt çeneye bağlılığı: 0 kafatasıyla, 1 alt çeneyle döner; yanakta geçişli. */
+  cene: Float32Array;
   /** Aynı şablonun kaba düzeyleri: ışın vekili (~40 bin üçgen) ve fizik derisi (~10 bin köşe). `kose`: çizim ağındaki numaraları. */
   vekil: { kose: Uint32Array; ucgen: Uint32Array };
   fizik: { kose: Uint32Array; ucgen: Uint32Array };
-  /** Adlı nokta → köşe. iki yanda `_L` / `_R` (adamın solu / sağı). */ nokta: Record<
+  /** Adlı nokta → köşe. iki yanda `_L` / `_R` (adamın solu / sağı). */
+  nokta: Record<
     string,
     number
   >;
-  /** Sıralı köşe dizileri: kapak_ust_on_L, kapak_ust_arka_L, kapak_alt_on_L, kapak_alt_arka_L (…_R), dudak_ust_sinir, dudak_alt_sinir, dudak_ust_ic, dudak_alt_ic, kas_L, kas_R, sac_siniri. */ egri: Record<
+  /** Sıralı köşe dizileri: kapak_ust_on_L, kapak_ust_arka_L, kapak_alt_on_L, kapak_alt_arka_L (…_R), dudak_ust_sinir, dudak_alt_sinir, dudak_ust_ic, dudak_alt_ic, kas_L, kas_R, sac_siniri. */
+  egri: Record<
     string,
     Uint32Array
   >;

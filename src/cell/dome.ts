@@ -204,5 +204,6 @@ export function kubbeTablo(
     });
     f.set(c, KBS * (KBG * KBG - 1));
   }
-  /* burun halkalarının ortası: ucun ışık alan yanı */ return o;
+  /* burun halkalarının ortası: ucun ışık alan yanı */
+  return o;
 }

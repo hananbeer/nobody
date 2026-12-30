@@ -52,10 +52,14 @@ type Secenek = { duzey?: number; x0?: Float64Array; uv0?: Float64Array; k?: Kafe
 export interface Temel {
   sabit: Omit<KafaEk, 'konum'>;
   kur: (yas: number, ham?: boolean) => Float64Array;
-  /** 8, 24, 90'nın 58'den farkı, mm */ fark: () => Float32Array[];
-  /** aynısı, tablo kayması olmadan (oturtma için) */ yalin: () => Float32Array;
-  /** yaş tablolarının dayanağı */ yasAg: () => YasAg;
-  /** göz merkezleri, mm */ goz: (yas: number) => V3[];
+  /** 8, 24, 90'nın 58'den farkı, mm */
+  fark: () => Float32Array[];
+  /** aynısı, tablo kayması olmadan (oturtma için) */
+  yalin: () => Float32Array;
+  /** yaş tablolarının dayanağı */
+  yasAg: () => YasAg;
+  /** göz merkezleri, mm */
+  goz: (yas: number) => V3[];
   kapak: (Y: Float64Array) => Float64Array;
   asil: Uint32Array;
   q: Uint32Array;
@@ -582,7 +586,8 @@ function burunKay(b: Bolum): Float64Array {
 }
 /** BURUN DELİĞİNİN ÖN KENARI: ağız halkası yetişkinde yatay duruyordu, 15° alttan bakınca açıklığın üçte ikisi burun ucunun altında kalıyordu ("delikleri kapalı"). Ön kenar ve onun üstündeki kanal duvarı birlikte yukarı kalkar; direk, kanadın dışı ve burun ucu yerinde kalır. Şablona (`S`) dokunmaz: UV, bölge, üçgen aynı. 58'in yerinde hesaplanır, öbür yaşlar payıyla alır (8'inki tablosunda). */
 const DELIK_AC = { mm: 1.5, x: 8.6, z: 113, ex: 3.9, ez: 5.2 },
-  /** 8, 24, 90 */ DELIK_YAS = [0, 0.85, 0.7];
+  /** 8, 24, 90 */
+  DELIK_YAS = [0, 0.85, 0.7];
 function delikKay(Y: Float64Array, P: Uint16Array, adlar: string[]): Float64Array {
   const o = new Float64Array(Y.length),
     yer = adlar.map((a) => /^(delik|burun|g$)/.test(a));

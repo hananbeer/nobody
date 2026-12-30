@@ -45,7 +45,8 @@ fn cek(g: u32, a: u32, j: u32) -> vec2f {
   return vec2f(dot(u, vec3f(c.x, 0.0, -s.x)) / max(c.y, 0.4), dot(u, vec3f(-s.y * s.x, c.y, -s.y * c.x))) / 13.2;
 }
 /** Alt kenarın j. sütununun kayması (dudak payı dışında). */
-/** Alt kenarın köşeden köşeye çizilen kirişin altındaki derinliği (enlem), kiriş boyunca yeri 0–1. */ fn kiris(g: u32, j: u32) -> vec2f {
+/** Alt kenarın köşeden köşeye çizilen kirişin altındaki derinliği (enlem), kiriş boyunca yeri 0–1. */
+fn kiris(g: u32, j: u32) -> vec2f {
   let a = kenarT[kt(g, 0u, 1u, 0u)].xy;
   let b = kenarT[kt(g, 0u, 1u, KS - 1u)].xy;
   let t = kenarT[kt(g, 0u, 1u, j)].xy;
@@ -58,7 +59,8 @@ fn altK(g: u32, j: u32) -> vec2f {
   if (H.c.w > 0.5) {
     ca = 0.40 * cek(g, 1u, j);
     let q = 0.25 * (cek(g, 1u, 20u) + cek(g, 1u, 28u) + cek(g, 1u, 36u) + cek(g, 1u, 44u));
-    /* yanak kapağı tek yay olarak kaldırır (ortada en çok, köşelere söner); sütun sütun çekiş gülerken alt kenarı dışta basamak gibi kırıyor, 58'in kahkahasında irise S çizerek tırmanıyordu. 8'de hep; 58'de yalnız yanak 0,6 → 1,6 mm itince ve göz açıkken: dinlenen, kırpan, sıkılı göz aynı. c.w: 1 + 8'in payı; 58'in payı 2'nin üstünde gelir (ikisi bir arada olmaz) */ let x8 = H.c.w - 1.0;
+    /* yanak kapağı tek yay olarak kaldırır (ortada en çok, köşelere söner); sütun sütun çekiş gülerken alt kenarı dışta basamak gibi kırıyor, 58'in kahkahasında irise S çizerek tırmanıyordu. 8'de hep; 58'de yalnız yanak 0,6 → 1,6 mm itince ve göz açıkken: dinlenen, kırpan, sıkılı göz aynı. c.w: 1 + 8'in payı; 58'in payı 2'nin üstünde gelir (ikisi bir arada olmaz) */
+    let x8 = H.c.w - 1.0;
     let yp = max(select(x8, 0.0, x8 > 1.0), max(x8 - 1.0, 0.0) * yum(0.6, 1.6, 13.2 * q.y) * (1.0 - yum(0.35, 0.80, H.m.w / 0.7)) * (1.0 - yum(0.45, 0.75, H.h.x)));
     if (yp > 0.001) {
       let kj = kiris(g, j);
@@ -75,7 +77,8 @@ fn altK(g: u32, j: u32) -> vec2f {
   return vec2f(-H.h.z * yum(1.0 + 3.0 * H.y.z, 11.0 + 19.0 * H.y.z, f32(j)), H.h.y * (1.0 - yum(0.15, 0.6, H.h.x) * (1.0 - yum(2.0, 9.0, f32(j))))) * w + ca * w + vec2f(0.0, (k1 * KOSE.z + k2 * PIN.z) * max(0.0, kenarT[kt(g, 0u, 0u, j)].y - kenarT[kt(g, 0u, 1u, j)].y));
 }
 // yana kayma köşede söner: kenar geri katlanmaz; iç köşede kapaklar açık gözde de buluşur
-/** Kapanma yayı (kapak_oynat.ts kapanmaYayi; tablonun sonunda göz başına bir satır): iki kenar kapandıkça birlikte iner. */ fn yay(g: u32, j: u32) -> f32 {
+/** Kapanma yayı (kapak_oynat.ts kapanmaYayi; tablonun sonunda göz başına bir satır): iki kenar kapandıkça birlikte iner. */
+fn yay(g: u32, j: u32) -> f32 {
   let kr = clamp(hal[g].m.w / 0.7, 0.0, 1.0) /* m.w = 0,7 · kırpma: aşağı bakışta değil */;
   let q = kr * kr;
   if (q <= 0.0) {
@@ -184,10 +187,13 @@ fn arti(x: f32, h: f32) -> f32 {
     var F = vec3f(girdi[v], girdi[v + 1u], girdi[v + 2u]) - X;
     let fk = H.m.w / 0.7;
     F *= 1.0 - max(0.0, -1.0 - k.z.w) * fk * fk;
-    /* kapanırken fiziğin sürüklemesi kapağa geçer */ D = select(mix(F, D, k.d.y), F * (1.0 - k.d.w) + D * k.d.y, !ust && (tur & 4u) != 0u);
+    /* kapanırken fiziğin sürüklemesi kapağa geçer */
+    D = select(mix(F, D, k.d.y), F * (1.0 - k.d.w) + D * k.d.y, !ust && (tur & 4u) != 0u);
   }
   D += (H.m.w * (0.85e-3 / 0.7) /* KIRP_CEVRE / GERI: kırpma payı */ * (1.0 - clamp(-k.z.w, 0.0, 1.0) * (1.0 - H.m.w / 0.7))) * k.z.xyz * vec3f(H.g.w, 1.0, 1.0);
-  /* karışımdan sonra: 58'in katı kapak payının ötesinde de iner */ /* alt kapağın altında göz halkasının toplanması fiziğin itişine EKLENİR: gülünce torba yanakla birlikte kalkar. Kenarın kendisi (2 mm'ye kadar sönerek) yalnız kapağın: yoksa yanak çekiliyken kapanan göz aralık kalır */ let P = X + D;
+  /* karışımdan sonra: 58'in katı kapak payının ötesinde de iner */
+  /* alt kapağın altında göz halkasının toplanması fiziğin itişine EKLENİR: gülünce torba yanakla birlikte kalkar. Kenarın kendisi (2 mm'ye kadar sönerek) yalnız kapağın: yoksa yanak çekiliyken kapanan göz aralık kalır */
+  let P = X + D;
   konumY[v] = P.x;
   konumY[v + 1u] = P.y;
   konumY[v + 2u] = P.z;
@@ -336,11 +342,13 @@ fn nokta(g: u32, t: u32, i: u32, j: u32) -> N {
     } else if (j == 0u) {
       let yo = vec2f(-0.4 * A.x, 0.5 * (egriT[E + EN + EN / 2u].y + egriT[E + 3u * EN + EN / 2u].y) - A.y);
       var p0 = A.xy + yo * ((0.22 + 0.30 * yum(0.78, 0.97, u) * (1.0 - 0.8 * H.y.z)) /* RAF_KURE */ / max(0.3, length(yo)));
-      /* köşede iki kapağın iç sırası ortada buluşur: açıklık kalmaz */ p0.y = mix(p0.y, A.y + 0.55 * (egriT[E + select(3u, 1u, alt) * EN + k].y - A.y), yum(mix(0.90, 0.975, H.y.z), mix(0.97, 0.998, H.y.z), u));
+      /* köşede iki kapağın iç sırası ortada buluşur: açıklık kalmaz */
+      p0.y = mix(p0.y, A.y + 0.55 * (egriT[E + select(3u, 1u, alt) * EN + k].y - A.y), yum(mix(0.90, 0.975, H.y.z), mix(0.97, 0.998, H.y.z), u));
       c.p = vec3f(p0, oturt(p0.x, p0.y, 0.008 + 0.02 * yum(0.78, 0.97, u) + 0.5 * yum(mix(0.90, 0.975, H.y.z), mix(0.97, 0.998, H.y.z), u), A.z - 2.0, e));
     } else {
       let sis = max(0.0, distance(F, A) - 1.1) * sin(3.14159265 * v);
-      /* geniş kenarda derinin yuvarlağını örter */ c.p = mix(A, F, v) + vec3f(0.0, s * (0.05 * (1.0 - v) + 0.14 * sin(3.14159265 * v) + 0.10 * sis), 0.03 + 0.05 * v + 0.26 * sis + 0.7 * (1.0 - v) * yum(mix(0.90, 0.975, H.y.z), mix(0.97, 0.998, H.y.z), u));
+      /* geniş kenarda derinin yuvarlağını örter */
+      c.p = mix(A, F, v) + vec3f(0.0, s * (0.05 * (1.0 - v) + 0.14 * sin(3.14159265 * v) + 0.10 * sis), 0.03 + 0.05 * v + 0.26 * sis + 0.7 * (1.0 - v) * yum(mix(0.90, 0.975, H.y.z), mix(0.97, 0.998, H.y.z), u));
     }
     return c;
   }

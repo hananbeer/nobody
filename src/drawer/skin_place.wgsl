@@ -3,8 +3,10 @@ struct Deri {
   egim: vec2f, yukseklik: f32, oyuk: f32, puruz: vec3f, yag: f32, melanin: f32, kan: f32, oksijen: f32, sakal: f32, parlak: f32, /** 0–1: mikro çukuru dolduran yağ filmi (dar lob) */ film: f32, /** sıyıran ışıkta: ayna payının katı, yağ filmi, α katı */ islak: vec3f, /** saçılma uzaklığının katı */ sacil: f32
 }
 var<private> kbKis: f32 = 1.0;
-/* kubbe.wgsl: 24, arka lambanın payı */ var<private> yaG: vec4f = vec4f(0.0);
-/* yanakag.wgsl: sol yanağın ağı */ @bag var tenH: texture_2d<f32>; // melanin, kan, oksijen, + sakal / − ince yer
+/* kubbe.wgsl: 24, arka lambanın payı */
+var<private> yaG: vec4f = vec4f(0.0);
+/* yanakag.wgsl: sol yanağın ağı */
+@bag var tenH: texture_2d<f32>; // melanin, kan, oksijen, + sakal / − ince yer
 @bag var yagH: texture_2d<f32>; // α dar, α geniş, dar payı, F0 çarpanı
 fn hsh(p: vec2i, t: u32) -> vec2f {
   let h = karma(bitcast<u32>(p.x), bitcast<u32>(p.y), t);

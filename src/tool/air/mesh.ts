@@ -18,7 +18,8 @@ const yum = (a: number, b: number, x: number): number => {
     const l = Math.hypot(...v) || 1;
     return [v[0] / l, v[1] / l, v[2] / l];
   };
-/** Sapın ekseni: gövdenin altından aşağı, ağza 10° yatık. */ export const SAP = {
+/** Sapın ekseni: gövdenin altından aşağı, ağza 10° yatık. */
+export const SAP = {
   ust: [0, -0.026, -0.112] as V3,
   yon: bir([0, -1, 0.17]),
   boy: 0.132,
@@ -163,7 +164,8 @@ export function fonAg(): FonAg {
     () => 0.8,
   );
   {
-    /* ağız ızgarası */ const b = n;
+    /* ağız ızgarası */
+    const b = n;
     for (let h = 0; h <= 3; h++)
       for (let j = 0; j < 56; j++) {
         const a = (2 * Math.PI * j) / 56,
@@ -205,7 +207,8 @@ export function fonAg(): FonAg {
     };
   });
   {
-    /* sürgü düğme: sapın ön yüzünde */ const m: V3 = [0, 1, 2].map(
+    /* sürgü düğme: sapın ön yüzünde */
+    const m: V3 = [0, 1, 2].map(
       (a) => ust[a] + yon[a] * 0.048 + on[a] * 0.015,
     ) as V3;
     orgu(5, 16, MAL.dugme, (i, j) => {
@@ -229,7 +232,8 @@ export function fonAg(): FonAg {
     });
   }
   {
-    /* kablo: sapın yönünde DÜZ boru; gölgelendirici büker (kablo.ts) */ const a0: V3 = [
+    /* kablo: sapın yönünde DÜZ boru; gölgelendirici büker (kablo.ts) */
+    const a0: V3 = [
         0, 1, 2,
       ].map((a) => ust[a] + yon[a] * (boy - 0.004)) as V3,
       yol = (t: number): V3 => [0, a0[1] + yon[1] * 0.45 * t, a0[2] + 0.45 * yon[2] * t],

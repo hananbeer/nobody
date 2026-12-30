@@ -31,7 +31,8 @@ fn sac(P: vec3f, a: vec3f) {
   }
   let i = 4u * hucre(c);
   let q = vec3i(a * 6.4e7);
-  /* 1/64 mm² */ atomicAdd(&say[i], q.x);
+  /* 1/64 mm² */
+  atomicAdd(&say[i], q.x);
   atomicAdd(&say[i + 1u], q.y);
   atomicAdd(&say[i + 2u], q.z);
   atomicAdd(&say[i + 3u], i32(length(a) * 6.4e7));
@@ -65,7 +66,8 @@ fn kose(i: u32) -> vec3f {
   let n = vec3f(f32(atomicExchange(&say[i], 0)), f32(atomicExchange(&say[i + 1u], 0)), f32(atomicExchange(&say[i + 2u], 0)));
   let a = f32(atomicExchange(&say[i + 3u], 0));
   let w = min(1.0, a / 64.0 / 20.0);
-  /* hücre yüzü 39 mm²: yarısı dolu sayılır */ textureStore(yazK, id, vec4f(select(vec3f(0.0), n / a, a > 0.0) * w, w));
+  /* hücre yüzü 39 mm²: yarısı dolu sayılır */
+  textureStore(yazK, id, vec4f(select(vec3f(0.0), n / a, a > 0.0) * w, w));
 }
 //=== yarila
 @compute @workgroup_size(4, 4, 4) fn yarila(@builtin(global_invocation_id) id: vec3u) {
@@ -101,14 +103,16 @@ fn golgede(P: vec3f, kaynak: vec3f) -> f32 {
     }
     let yan = dot(k.xyz, d) / k.w;
     let ince = 1.0 - smoothstep(0.25, 0.65, length(k.xyz) / k.w);
-    /* iki yüzü aynı hücrede: kulak kepçesi, kanat */ let g = saturate(1.6 * k.w) * max(smoothstep(0.05, -0.35, yan), ince);
+    /* iki yüzü aynı hücrede: kulak kepçesi, kanat */
+    let g = saturate(1.6 * k.w) * max(smoothstep(0.05, -0.35, yan), ince);
     if (g > 0.05) {
       if (ilk == 0.0) {
         ilk = s;
       }
       kes *= 1.0 - g;
     }
-    /* giriş yüzü; kendi yüzeyinden çıkış sayılmaz */ if (yan < -0.35 && ince < 0.5) {
+    /* giriş yüzü; kendi yüzeyinden çıkış sayılmaz */
+    if (yan < -0.35 && ince < 0.5) {
       ic = true;
     }
     if (yan > 0.35) {
@@ -159,7 +163,8 @@ fn inen(P: vec3f) -> vec3f {
       let kal = 1.0 - 0.97 * golgede(P, J.agiz + R * (0.5 * HD / b));
       u *= kal;
       y = 0.8 * uc * duvar * yak * mix(kal, max(kal, 0.7), smoothstep(0.045, 0.08, P.y));
-      /* kafatasının üstünde engel yok: yüzey akışı başı izleyip tepeden aşar (gölgede sayılınca tepenin saçı kıpırdamıyordu) */ /* duvara yayılan akış: vuruşun kıyısında ağız hızının ~0,7'si (26.12'ye dek 0,43: etki avuç içi kadar kalıyordu) */
+      /* kafatasının üstünde engel yok: yüzey akışı başı izleyip tepeden aşar (gölgede sayılınca tepenin saçı kıpırdamıyordu) */
+      /* duvara yayılan akış: vuruşun kıyısında ağız hızının ~0,7'si (26.12'ye dek 0,43: etki avuç içi kadar kalıyordu) */
     }
     v = u * J.yon;
     let nn = k1.xyz + 0.5 * k2.xyz;
@@ -171,7 +176,8 @@ fn inen(P: vec3f) -> vec3f {
       let t = R / max(r, 1e-4) + 0.6 * J.yon;
       let tt = t - n * dot(t, n);
       let tl = length(tt);
-      /* durma noktasından dışa; yanlara gelince geriye sarılır */ let c = max(0.0, -dot(J.yon, n));
+      /* durma noktasından dışa; yanlara gelince geriye sarılır */
+      let c = max(0.0, -dot(J.yon, n));
       let duv = y * tt / max(tl, 0.05);
       v += duv * (1.0 - 0.6 * saturate(length(v) / max(uc, 0.01)));
       p = smoothstep(0.02, 0.16, k1.w) * 0.6 * (u * u * c * c - 0.3 * (u * u + y * y) * (1.0 - c * c)); // ½ρU² (ρ 1,2); yandan emme −0,3
@@ -211,7 +217,8 @@ fn inen(P: vec3f) -> vec3f {
     s += l;
   }
   v /= s;
-  /* hıza göre ağırlıklı: derinin içindeki durgun hücre sayılmaz */ let e = kalan[i];
+  /* hıza göre ağırlıklı: derinin içindeki durgun hücre sayılmaz */
+  let e = kalan[i];
   let E = vec4f(unpack2x16float(e.x), unpack2x16float(e.y));
   let don = max(0.0, E.w * J.iz.y - J.iz.z) / max(E.w, 1e-4);
   let k = J.iz.x * smoothstep(0.25, 0.7, length(v) / max(length(E.xyz), 1.5));

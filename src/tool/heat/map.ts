@@ -70,8 +70,10 @@ const gurultu = (x: number, y: number, z: number): number => {
 };
 
 export interface IsiHarita {
-  /** yaşa göre rgba8, 256² (~2 ms) */ yap(yas: number): Uint8Array<ArrayBuffer>;
-  /** gözün derideki yeri, m (sınama); boş gözde NaN */ yer: Float32Array;
+  /** yaşa göre rgba8, 256² (~2 ms) */
+  yap(yas: number): Uint8Array<ArrayBuffer>;
+  /** gözün derideki yeri, m (sınama); boş gözde NaN */
+  yer: Float32Array;
 }
 /** Parça parça kurar: her `yield`de kare çizilebilir (parça ≤ ~4 ms). */
 export function* isiHaritaAdim(K: Kafa): Generator<void, IsiHarita, void> {
@@ -247,7 +249,8 @@ export function* isiHaritaAdim(K: Kafa): Generator<void, IsiHarita, void> {
         : Math.max(burun, yanak, cene) * yum(-15, 25, p[2]);
     const al = (1 - yum(14, 44, dY)) * yum(5, 30, p[2]),
       yan = 1 - 0.4 * s * (1 - yum(30, 60, dY));
-    /* sağ yanak ana ışığın altında: aynı kan orada iki kat kızıl görünür (film: a* +6,5, hedef resim +3…4,5; sol +3,6) */ taban[
+    /* sağ yanak ana ışığın altında: aynı kan orada iki kat kızıl görünür (film: a* +6,5, hedef resim +3…4,5; sol +3,6) */
+    taban[
       4 * o
     ] = r * (1 - 0.4 * Math.min(1, kul ? 0 : wI));
     taban[4 * o + 1] = v[0] * (1 - 0.85 * Math.min(1, r / 0.6));
@@ -280,7 +283,9 @@ export function* isiHaritaAdim(K: Kafa): Generator<void, IsiHarita, void> {
         const a = guc * (0.18 * n12[o] + 0.14 * n4[o]);
         for (let c = 0; c < 4; c++) {
           const x = c ? taban[4 * o + c] : Math.max(0, taban[4 * o] - 1.7 * c8 * taban[4 * o + 1]);
-          /* çocuk solmaz: erişkinde solmanın götürdüğü kızarma onda da düşülür (1,7: 5°'de solma tam, kızarma 0,28; solma payı 0,6), yoksa çenesi ve göz altı erişkinden çok kızarır */ /* kızaran yerin ortası dolu kalır, alaca kenara ve ara tona biner */ v[
+          /* çocuk solmaz: erişkinde solmanın götürdüğü kızarma onda da düşülür (1,7: 5°'de solma tam, kızarma 0,28; solma payı 0,6), yoksa çenesi ve göz altı erişkinden çok kızarır */
+          /* kızaran yerin ortası dolu kalır, alaca kenara ve ara tona biner */
+          v[
             4 * o + c
           ] = Math.round(255 * kis(x * (1 + a * (c === 0 || c === 2 ? 1 - 0.7 * x * x : 1)), 0, 1));
         }

@@ -4,17 +4,25 @@
  * Düzey 0'da (güçlü bilgisayar, telefon, araçlar) hiçbir sınır konmaz.
  */
 export interface Usul {
-  /** 0 olağan · 1 zayıf bilgisayar · 2 önceki açılış yarıda kaldı */ seviye: 0 | 1 | 2;
-  /** kararı ne verdi; '' ise kart da sorulur (`usulKart`) */ neden: string;
+  /** 0 olağan · 1 zayıf bilgisayar · 2 önceki açılış yarıda kaldı */
+  seviye: 0 | 1 | 2;
+  /** kararı ne verdi; '' ise kart da sorulur (`usulKart`) */
+  neden: string;
 }
 export interface Aygit {
-  /** `?usul=0|1|2` */ adres: string | null;
-  /** araç kolu (`?elle`) */ elle: boolean;
-  /** art arda yarıda kalan açılış (iz.ts) */ kez: number;
+  /** `?usul=0|1|2` */
+  adres: string | null;
+  /** araç kolu (`?elle`) */
+  elle: boolean;
+  /** art arda yarıda kalan açılış (iz.ts) */
+  kez: number;
   telefon: boolean;
-  /** `navigator.deviceMemory`, GB */ bellek?: number;
-  /** Chromium sürümü; başka tarayıcıda 0 */ chromium: number;
-  /** işlemci izi; bilinmiyorsa 0 */ cekirdek: number;
+  /** `navigator.deviceMemory`, GB */
+  bellek?: number;
+  /** Chromium sürümü; başka tarayıcıda 0 */
+  chromium: number;
+  /** işlemci izi; bilinmiyorsa 0 */
+  cekirdek: number;
   pilde: boolean;
 }
 export function usulSec(a: Aygit): Usul {
@@ -24,7 +32,8 @@ export function usulSec(a: Aygit): Usul {
   if (a.kez > 0) return { seviye: 2, neden: 'yarıda kaldı' };
   if (a.telefon)
     return { seviye: 0, neden: 'telefon' }; /* orada açılış iki kata uzayabilir, ölçülmedi */
-  /* 147'den eski Chromium 8 GB'tan çoğunu da 8 diye bildirir */ if (
+  /* 147'den eski Chromium 8 GB'tan çoğunu da 8 diye bildirir */
+  if (
     a.bellek !== undefined &&
     (a.bellek < 8 || (a.bellek === 8 && a.chromium >= 147))
   )
@@ -39,7 +48,8 @@ export const hemenIste = (u: Usul, cekirdek: number): boolean =>
 export const usulKart = (u: Usul, zayif: () => boolean): Usul =>
   !u.seviye && !u.neden && zayif() ? { seviye: 1, neden: 'kart' } : u;
 
-/** Aynı anda en çok: hesap işi, ağır hat, yanında hafif hat. */ export interface Duzen {
+/** Aynı anda en çok: hesap işi, ağır hat, yanında hafif hat. */
+export interface Duzen {
   is: number;
   agir: number;
   yan: number;
@@ -49,7 +59,8 @@ const rahat = (u: Usul, cekirdek: number): boolean =>
   u.seviye === 1 && cekirdek > 8 && (u.neden === 'pil' || u.neden === 'kart');
 /** Yaş hesabı (en uzun iş, tek çekirdekte ~15 sn) baştan yürüsün mü. Sona kalınca açılışı o bitiriyor (4 sn geç), başta yürüyünce en yüksek bellek 0,2–0,5 GB artıyor: az bellekli ve az izli bilgisayarda sırasını bekler. */
 export const yasBasta = (u: Usul, cekirdek: number): boolean => !u.seviye || rahat(u, cekirdek);
-/** İlk 10 sn: makine boştan tam yüke birden çıkmasın. */ export const BASTA_SN = 10,
+/** İlk 10 sn: makine boştan tam yüke birden çıkmasın. */
+export const BASTA_SN = 10,
   BASTA: Duzen = { is: 1, agir: 1, yan: 1 };
 /** Sonrası; ışık yandıktan sonra gelen hatlar için de. */
 export const sonraki = (u: Usul, cekirdek: number): Duzen =>

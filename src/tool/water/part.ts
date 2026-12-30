@@ -19,11 +19,13 @@ const ters = (M: number[][], v: V3): V3 =>
   };
 const AGIZ = BOLGELER.map((b, i) => (/dudak|agiz/i.test(b) ? i : -1)).filter((i) => i >= 0),
   tampon = (b: unknown): GPUBuffer | null => (b instanceof GPUBuffer && b.size > 4096 ? b : null);
-/** Kapalı ağıza, göze çarpan su 60 ml / karede 1 sayılır. */ const TAM = 60000;
+/** Kapalı ağıza, göze çarpan su 60 ml / karede 1 sayılır. */
+const TAM = 60000;
 
 class SuParca implements Parca {
   readonly ad = 'su' as const;
-  /** Bardak eldeyken ve atışta 6, yalnız deri ıslakken 1,5. */ get tepeMs(): number {
+  /** Bardak eldeyken ve atışta 6, yalnız deri ıslakken 1,5. */
+  get tepeMs(): number {
     return this.elde || !!this.su.bardak || (this.su.son?.canli ?? 0) > 200 ? 6 : 1.5;
   }
   private elde = false;
@@ -149,7 +151,8 @@ class SuParca implements Parca {
     if (this.atis && q.t > this.atis.an + 2) this.atis = null; /* ıskaladı */
     if (y && !su.uyku) {
       giden.akis = su.bardak && !su.bardak.atis ? 0 : Math.min(1, y.ucan / 15000);
-      /* elde duran bardağın suyu akmıyor */ giden.islak = Math.min(1, (y.film + y.damla) / 12000);
+      /* elde duran bardağın suyu akmıyor */
+      giden.islak = Math.min(1, (y.film + y.damla) / 12000);
     }
   }
   duyu(): AracGirdi | null {
@@ -177,6 +180,7 @@ const kur: ParcaKur = async (o) => {
   const su = Su.tembel(o.g, o.kafa, SU_ALET);
   if (o.metin.hava && o.k.havaU && o.k.havaH && o.k.havaO) su.hava = o.metin.hava;
   (globalThis as { suOlc?: (s: Su, o: Ortam, saat: typeof SAAT) => void }).suOlc?.(su, o, SAAT);
-  /* yalnız ölçüm aracı koyar */ return new SuParca(o, su);
+  /* yalnız ölçüm aracı koyar */
+  return new SuParca(o, su);
 };
 export default kur;

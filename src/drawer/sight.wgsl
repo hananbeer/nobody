@@ -1,6 +1,8 @@
 const KANAT = 4.0;
-/* burun kanadı iki deri arasında kıkırdaklı 4–6 mm; ağda deliğin ucunda 1–2 mm'ye iniyor, oradan sızan ışık deliğin içinde kızıl nokta bırakıyordu */ const BURUNIC = 1.0;
-/* burun deliğinin kızıl-kahvesi golge.wgsl derinKizil'de */ const KULAK = 0.55; // ağın kepçesi gerçeğinden kalın (heliks 3–6, kepçe 6–9 mm; gerçeği 2–3 ve 3–4): ışığın yolu gerçeğe göre kısalır
+/* burun kanadı iki deri arasında kıkırdaklı 4–6 mm; ağda deliğin ucunda 1–2 mm'ye iniyor, oradan sızan ışık deliğin içinde kızıl nokta bırakıyordu */
+const BURUNIC = 1.0;
+/* burun deliğinin kızıl-kahvesi golge.wgsl derinKizil'de */
+const KULAK = 0.55; // ağın kepçesi gerçeğinden kalın (heliks 3–6, kepçe 6–9 mm; gerçeği 2–3 ve 3–4): ışığın yolu gerçeğe göre kısalır
 @bag var tenH: texture_2d<f32>;
 @bag var islakH: texture_2d<f32>; // su: r ıslaklık 0–1, g film mm × 5; V'nin 4. kanalında: 0–1 ıslaklık, 1–2 kalın film (12 → 100 µm)
 @bag var<storage, read> hiz: array<u32>;
@@ -39,8 +41,10 @@ const KANAT = 4.0;
   let tw = textureSampleLevel(tenH, orn, uv, 0.0).w;
   let ince = saturate(-1.4 * tw);
   let duvar = 12.0 * saturate(2.0 + tw);
-  /* kepçenin kalınlığı, mm (kulak.ts); 12: ışık geçmez */ let yanda = abs(uv.x - 0.5) > 0.2;
-  /* KULAK MI: şablondaki yerden (kulak ≥ 0,276, dudak ve burun ≤ 0,150; dört yaşta dinlenmede eski |x| > 50 mm ile aynı köşeler). Gerilmiş yerden sorulunca çekilen yanakta ağız köşesinin derisi 50 mm'yi geçip kulak sayılıyor, simsiyah oluyordu */ let kepce = tw < -0.5 && yanda;
+  /* kepçenin kalınlığı, mm (kulak.ts); 12: ışık geçmez */
+  let yanda = abs(uv.x - 0.5) > 0.2;
+  /* KULAK MI: şablondaki yerden (kulak ≥ 0,276, dudak ve burun ≤ 0,150; dört yaşta dinlenmede eski |x| > 50 mm ile aynı köşeler). Gerilmiş yerden sorulunca çekilen yanakta ağız köşesinin derisi 50 mm'yi geçip kulak sayılıyor, simsiyah oluyordu */
+  let kepce = tw < -0.5 && yanda;
   var kizil = vec3f(0.0);
   if (tw < -1.004 && yanda) {
     kizil = kulakKizil(KULAK * duvar) * smoothstep(12.0, 10.5, duvar);
@@ -66,7 +70,8 @@ const KANAT = 4.0;
     let kulak = yanda;
     let kanat = select(0.0, KANAT, P.y > -0.042);
     let ic = ince > 0.0;
-    /* burun, ağız içi ve kulak kepçesinin içi: gölgede kalan yere etten derin kızıl sızar (portrelerde kepçenin dibi L* 16, a* 18; sızmasız L* 5 idi) */ var yakin = 99.0;
+    /* burun, ağız içi ve kulak kepçesinin içi: gölgede kalan yere etten derin kızıl sızar (portrelerde kepçenin dibi L* 16, a* 18; sızmasız L* 5 idi) */
+    var yakin = 99.0;
     for (var i = ilk; i < ilk + u32(I.adet); i++) {
       let q = S.g[i].s - P;
       let r2 = dot(q, q);
@@ -106,7 +111,8 @@ const KANAT = 4.0;
   }
   let i4 = textureSampleLevel(islakH, orn, uv, 0.0);
   if (textureDimensions(islakH).x > 1u) {
-    /* ISLAĞIN KIYISI: 9 mm'lik çevrenin ıslak payı (`m`, düz kıyıda 0,5). Su değmemiş deride NEM, 0–0,009 (ıslaklık sayılmaz: yuzey.wgsl su > 0,01 ister; kuru parıltıyı kısar, en çok gölgede); suyun içinde ıslaklık kıyıdan 3–5 mm'de açılır: kuru parıltı bir pikselde kesilince kıyı kahverengi leke çizgisi oluyordu. Boyunda film zaten şerit şerittir, orada az. */ var m = 0.0;
+    /* ISLAĞIN KIYISI: 9 mm'lik çevrenin ıslak payı (`m`, düz kıyıda 0,5). Su değmemiş deride NEM, 0–0,009 (ıslaklık sayılmaz: yuzey.wgsl su > 0,01 ister; kuru parıltıyı kısar, en çok gölgede); suyun içinde ıslaklık kıyıdan 3–5 mm'de açılır: kuru parıltı bir pikselde kesilince kıyı kahverengi leke çizgisi oluyordu. Boyunda film zaten şerit şerittir, orada az. */
+    var m = 0.0;
     for (var j = 11; j >= 0; j--) {
       let a = 2.39996 * f32(j);
       m += textureSampleLevel(islakH, orn, uv + vec2f(cos(a), sin(a)) * 0.022 * sqrt((f32(j) + 0.5) / 12.0), 0.0).r / 12.0;
@@ -117,7 +123,8 @@ const KANAT = 4.0;
       /* dıştaki altı okuma ve ortası bir örnekse kıyı uzakta: kalanı okunmaz */
     }
     let kln = smoothstep(0.6, 1.0, i4.g);
-    /* 120–200 µm: akan yol ve su birikintisi; daha incesi derinin kabartısını izler */ let taban = select(mix(0.6, 0.12, smoothstep(0.40, 0.46, uv.y)), 1.0, i4.b > 0.0 /* terin filmi ince ve noktalıdır: kıyı payı onu kıyı sayıp parlaklığının çoğunu siliyordu */);
+    /* 120–200 µm: akan yol ve su birikintisi; daha incesi derinin kabartısını izler */
+    let taban = select(mix(0.6, 0.12, smoothstep(0.40, 0.46, uv.y)), 1.0, i4.b > 0.0 /* terin filmi ince ve noktalıdır: kıyı payı onu kıyı sayıp parlaklığının çoğunu siliyordu */);
     V.w = max(i4.r * (mix(mix(taban, 1.0, smoothstep(0.38, 0.85, m)), 1.0, kln) + kln), 0.009 * smoothstep(0.0, 0.5, m));
   } else {
     V.w = i4.r + i4.r * smoothstep(0.6, 1.0, i4.g);

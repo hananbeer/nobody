@@ -3,11 +3,13 @@ import { BOLGELER, type Kafa } from '../contract/head.ts';
 import { sirtMi } from './jaw.ts';
 import { type Dudak, dudakKur } from './lip.ts';
 
-/** Ağzın baştan okudukları. */ export type AgizKafa = Pick<
+/** Ağzın baştan okudukları. */
+export type AgizKafa = Pick<
   Kafa,
   'konum' | 'ucgen' | 'bolge' | 'egri' | 'cene'
 >;
-/** Ekin işlemci hesabı (~0,3 sn): sayfada ağzın işinde yapılır, canlı yüz durmasın. */ export interface AgizOn {
+/** Ekin işlemci hesabı (~0,3 sn): sayfada ağzın işinde yapılır, canlı yüz durmasın. */
+export interface AgizOn {
   sirt: ReturnType<typeof sirtBul>;
   dudak: Dudak;
 }
@@ -49,7 +51,8 @@ export function sirtBul(kafa: AgizKafa): {
         const m = 1000 * Math.sqrt(e),
           ic = kafa.bolge[v] === B,
           t = ic ? Math.min(1, 0.55 + m / 6) : Math.max(0, 0.55 - m / 6.4);
-        /* kırmızı dudağa geçiş 5 mm'ye yayılır */ no.set(v, (i = zk.length / 8));
+        /* kırmızı dudağa geçiş 5 mm'ye yayılır */
+        no.set(v, (i = zk.length / 8));
         zk.push(
           1000 * P[3 * v],
           1000 * P[3 * v + 1],
@@ -63,7 +66,8 @@ export function sirtBul(kafa: AgizKafa): {
       }
       return i;
     };
-  /* Üst dudağın dış sınırına uzaklık (0 sınırda, 1,8 mm'de 1): seken ışık (`sekAl`) sınırda sönsün, ağın bittiği yerde kat çizgisi kalmasın. Köşe numarasının küsuratında taşınır (0,96 pay). */ const sinir =
+  /* Üst dudağın dış sınırına uzaklık (0 sınırda, 1,8 mm'de 1): seken ışık (`sekAl`) sınırda sönsün, ağın bittiği yerde kat çizgisi kalmasın. Köşe numarasının küsuratında taşınır (0,96 pay). */
+  const sinir =
     new Set<number>();
   for (let f = 0; f < kafa.ucgen.length; f += 3) {
     const q = [0, 1, 2].map((i) => kafa.ucgen[f + i]);

@@ -5,10 +5,14 @@
 import { gevsekPay, type Ag } from './mesh.ts';
 
 export interface CozAyar {
-  /** alt adım, sn */ h: number;
-  /** alt adım başına tarama */ tur: number;
-  /** kayan ağırlıklı hız sönümü, 1/sn */ sonum: number;
-  /** en çok hız, m/sn */ hizSinir: number;
+  /** alt adım, sn */
+  h: number;
+  /** alt adım başına tarama */
+  tur: number;
+  /** kayan ağırlıklı hız sönümü, 1/sn */
+  sonum: number;
+  /** en çok hız, m/sn */
+  hizSinir: number;
 }
 export const AYAR: CozAyar = { h: 1 / 480, tur: 4, sonum: 0, hizSinir: 3 };
 /** Zar: kısalınca eğim %3'lük geçişle 0,15'e iner (sıçrama yok: dinlenme boyunda yuvarlama sertliği seçmesin); λ > 1,25'te sertleşir. Düzlem teması: köşe başına YER kadar [n, d (n·x ≥ d), k (< 0: iki yanlı, yapışık), sürtünme]. */
@@ -33,23 +37,33 @@ export class Basvuru {
   readonly y: Float64Array;
   readonly F: Float64Array;
   readonly Ft: Float64Array;
-  /** Kas etkinliği (0–1) ve en büyük kısalma. */ e = new Float64Array(96);
+  /** Kas etkinliği (0–1) ve en büyük kısalma. */
+  e = new Float64Array(96);
   c = new Float64Array(96).fill(0.25);
-  /** Kemik bağının hedef yer değiştirmesi ve bağ yönü (çene dönünce değişir). */ bagU: Float64Array;
+  /** Kemik bağının hedef yer değiştirmesi ve bağ yönü (çene dönünce değişir). */
+  bagU: Float64Array;
   bagN: Float64Array;
-  /** Köşe hedefi (mimik, kapak): [u*, k]; ezilen yerde gevşer. */ hedef: Float64Array;
-  /** Tutma: [u*, k]. */ tutH: Float64Array;
-  /** Temas düzlemleri. */ duzlem: Float64Array;
-  /** Dış kuvvet, N. */ kuvvet: Float64Array;
-  /** Mimiğin denge kayması (bu alt adım), m. */ kay: Float64Array;
-  /** Köşe → dörtyüzlü<<2 | yerel no. */ readonly kb: Uint32Array;
+  /** Köşe hedefi (mimik, kapak): [u*, k]; ezilen yerde gevşer. */
+  hedef: Float64Array;
+  /** Tutma: [u*, k]. */
+  tutH: Float64Array;
+  /** Temas düzlemleri. */
+  duzlem: Float64Array;
+  /** Dış kuvvet, N. */
+  kuvvet: Float64Array;
+  /** Mimiğin denge kayması (bu alt adım), m. */
+  kay: Float64Array;
+  /** Köşe → dörtyüzlü<<2 | yerel no. */
+  readonly kb: Uint32Array;
   readonly kl: Uint32Array;
   private readonly eb: Uint32Array;
   private readonly el: Uint32Array;
   private readonly sb: Uint32Array;
   private readonly sl: Uint32Array;
-  /** Yalnız bu köşeler çözülür (boş: hepsi). */ private etk: Uint8Array | null = null;
-  /** çözülen köşeler; onlara değen dörtyüzlüler */ kn: Uint32Array;
+  /** Yalnız bu köşeler çözülür (boş: hepsi). */
+  private etk: Uint8Array | null = null;
+  /** çözülen köşeler; onlara değen dörtyüzlüler */
+  kn: Uint32Array;
   private ta: Uint32Array;
   get etkin(): Uint8Array | null {
     return this.etk;
@@ -62,9 +76,12 @@ export class Basvuru {
       (t) => !e || e[tet[4 * t]] || e[tet[4 * t + 1]] || e[tet[4 * t + 2]] || e[tet[4 * t + 3]],
     );
   }
-  /** Bırakılan gevşek etin ek sönümü (yaş; `Denetim.donus` − 1). */ sonum = 0;
-  /** Sınırı aşıp yerine konan köşe sayısı. */ kacak = 0;
-  /** Takılıp geri çekilen düğüm-adım (`KURTAR`). */ kurtar = 0;
+  /** Bırakılan gevşek etin ek sönümü (yaş; `Denetim.donus` − 1). */
+  sonum = 0;
+  /** Sınırı aşıp yerine konan köşe sayısı. */
+  kacak = 0;
+  /** Takılıp geri çekilen düğüm-adım (`KURTAR`). */
+  kurtar = 0;
   readonly ag: Ag;
   readonly a: CozAyar;
   constructor(ag: Ag, a: Partial<CozAyar> = {}) {
@@ -202,7 +219,8 @@ export class Basvuru {
           u[i + 1] += s * b;
           u[i + 2] += s * c;
         }
-      /* sınırsız sıçrama ezilen dudakta ıraksıyordu */ const t = o2;
+      /* sınırsız sıçrama ezilen dudakta ıraksıyordu */
+      const t = o2;
       o2 = o1;
       o1 = t;
       o1.set(u);

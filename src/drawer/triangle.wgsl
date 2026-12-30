@@ -13,7 +13,8 @@ struct YamaAy {
   if (yamaA.e.y > 0.5 && t < yamaA.s.w && ((yamaS[t >> 5u] >> (t & 31u)) & 1u) == 1u) {
     return No(vec4f(2.0, 2.0, 0.5, 1.0), 0u);
   }
-  /* Kapağın katı açılırken arkası dönük üçgen araya kızıl kıymık olarak giriyordu: kenardan 3,5 mm'den ötede çizilmez, altındaki kapak derisi görünür. */ if (yamaA.e.y > 0.5 && (kose[ucgen[i]]._c > 3.5 || kose[ucgen[i]]._b < -15.0)) {
+  /* Kapağın katı açılırken arkası dönük üçgen araya kızıl kıymık olarak giriyordu: kenardan 3,5 mm'den ötede çizilmez, altındaki kapak derisi görünür. */
+  if (yamaA.e.y > 0.5 && (kose[ucgen[i]]._c > 3.5 || kose[ucgen[i]]._b < -15.0)) {
     let o = 3u * t;
     let A = kose[ucgen[o]];
     let B = kose[ucgen[o + 1u]];

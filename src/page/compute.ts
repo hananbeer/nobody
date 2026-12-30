@@ -40,7 +40,8 @@ import {
 } from '../eye/eyelid_animate.ts';
 
 export interface Isler {
-  /** Sayfanın ilk işi: karanlıkta duran adamın kaba başı (2. düzey, 82 bin üçgen; tam başın yarı süresinde). */ siluet: [
+  /** Sayfanın ilk işi: karanlıkta duran adamın kaba başı (2. düzey, 82 bin üçgen; tam başın yarı süresinde). */
+  siluet: [
     Kisi,
     {
       konum: Float32Array<ArrayBuffer>;
@@ -55,11 +56,13 @@ export interface Isler {
   ];
   goz: [HaritaIs, GozHarita | Float32Array<ArrayBuffer>];
   kil: [KilIs, KilYari];
-  /** Yalnız gençken olan teller, yüz göründükten sonra (yarı başına ~1–2 sn). */ genc: [
+  /** Yalnız gençken olan teller, yüz göründükten sonra (yarı başına ~1–2 sn). */
+  genc: [
     GencIs,
     Teller,
   ];
-  /** Derinin bölge haritaları, dilim dilim. */ deri: [DeriIs, DeriDilim];
+  /** Derinin bölge haritaları, dilim dilim. */
+  deri: [DeriIs, DeriDilim];
   dikis: [
     { kafa: Pick<Kafa, 'uv' | 'ucgen' | 'asil'>; boylar: number[] },
     Float32Array<ArrayBuffer>[],
@@ -73,33 +76,42 @@ export interface Isler {
     },
     TenSonuc,
   ];
-  /** Tişört: beden, kalıp, oturtma. */ dik: [DikKafa, Dikilmis];
-  /** Dişler, diş eti, damak; dudağın ve sırtın tabloları. */ agiz: [
+  /** Tişört: beden, kalıp, oturtma. */
+  dik: [DikKafa, Dikilmis];
+  /** Dişler, diş eti, damak; dudağın ve sırtın tabloları. */
+  agiz: [
     { kisi: Kisi; kafa: AgizKafa },
     { agiz: Omit<Agiz, 'yay'>; on: AgizOn },
   ];
-  /** Yumuşak dokunun ağı (~5 sn): yüz onu beklemez. */ fizik: [Kafa, Kurulum];
-  /** Göz kapağının 58'deki kayıtları, göz başına bir iş (~2 sn; eskiden sahne işçisini her açılışta durduruyordu). */ kapak: [
+  /** Yumuşak dokunun ağı (~5 sn): yüz onu beklemez. */
+  fizik: [Kafa, Kurulum];
+  /** Göz kapağının 58'deki kayıtları, göz başına bir iş (~2 sn; eskiden sahne işçisini her açılışta durduruyordu). */
+  kapak: [
     { kafa: Pick<Kafa, 'konum' | 'ucgen' | 'asil' | 'egri' | 'goz'>; yan: Yan },
     Kurgu,
   ];
-  /** Yaş kaydırıcısının farkları, bölünmüş (havuz.ts `yasTopla`): kök, sonra göz × yaş altı iş. */ yasKok: [
+  /** Yaş kaydırıcısının farkları, bölünmüş (havuz.ts `yasTopla`): kök, sonra göz × yaş altı iş. */
+  yasKok: [
     null,
     YasKok,
   ];
   yasGoz: [YasGozIs, KapakTablo];
-  /** Aynısı tek iş (~10 işlemci-sn): bölünmüş yol tutmazsa. */ yas: [null, YasHazir];
-  /** Göz kapağının sık örgüsü (yalnız çok yakında çizilir). `kapak`: iki `kapak` işinin kaydı; verilmezse iş onu yeniden kurar (3,5 yerine ~1 sn). */ yama: [
+  /** Aynısı tek iş (~10 işlemci-sn): bölünmüş yol tutmazsa. */
+  yas: [null, YasHazir];
+  /** Göz kapağının sık örgüsü (yalnız çok yakında çizilir). `kapak`: iki `kapak` işinin kaydı; verilmezse iş onu yeniden kurar (3,5 yerine ~1 sn). */
+  yama: [
     Pick<Kafa, 'konum' | 'ucgen' | 'asil' | 'maske' | 'egri' | 'goz' | 'nokta' | 'bolge' | 'uv'> & {
       kapak?: Record<Yan, Kurgu>;
     },
     Yama,
   ];
-  /** Arkadan gelen bir hattın metni (~0,1 sn; çizen işçide yüzü o kadar donduruyordu). */ metin: [
+  /** Arkadan gelen bir hattın metni (~0,1 sn; çizen işçide yüzü o kadar donduruyordu). */
+  metin: [
     MetinIs,
     string,
   ];
-  /** Genel deri hattının metni, dört parçaya bölünmüş (~0,25 sn). */ parca: [
+  /** Genel deri hattının metni, dört parçaya bölünmüş (~0,25 sn). */
+  parca: [
     SabitYer & { kod: string },
     Parcalar,
   ];
@@ -117,7 +129,8 @@ export interface IsSonuc {
   v?: unknown;
   hata?: string;
   ms: number;
-  /** depodan okundu */ okundu?: boolean;
+  /** depodan okundu */
+  okundu?: boolean;
 }
 
 const TABLO: { [A in IsAdi]: (v: Isler[A][0]) => Isler[A][1] } = {
@@ -134,7 +147,8 @@ const TABLO: { [A in IsAdi]: (v: Isler[A][0]) => Isler[A][1] } = {
     K.set(konum);
     N.set(normaller(konum, ucgen, asil));
     S.set(maske.sac);
-    /* Göz küreleri (kapkara: perde.ts maskesi): kapak aralığı açık kalınca başın içinden öbür kulağın ardı görünüyordu. */ [
+    /* Göz küreleri (kapkara: perde.ts maskesi): kapak aralığı açık kalınca başın içinden öbür kulağın ardı görünüyordu. */
+    [
       goz.L,
       goz.R,
     ].forEach(({ merkez: m }, g) => {
@@ -163,7 +177,8 @@ const TABLO: { [A in IsAdi]: (v: Isler[A][0]) => Isler[A][1] } = {
   kafa(kisi) {
     const { konum, uv, ucgen, asil, bolge, maske, kalinlik, cene, vekil, fizik, nokta, egri, goz } =
       kafaKur(kisi);
-    /* kopya: `kafaKur` sonucunu saklar; saklı dizilerin tamponu iletiyle giderse aynı işçide sonra gelen `yas` işi boş dizi bulur ("yaş açılmadı … detached", 9 açılışın 2'sinde) */ return structuredClone(
+    /* kopya: `kafaKur` sonucunu saklar; saklı dizilerin tamponu iletiyle giderse aynı işçide sonra gelen `yas` işi boş dizi bulur ("yaş açılmadı … detached", 9 açılışın 2'sinde) */
+    return structuredClone(
       {
         kafa: {
           konum,

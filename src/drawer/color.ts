@@ -188,7 +188,8 @@ const T = (m: number, k: number, o: number, d: number, g: number, p: number, f: 
   ten: [m / 100, k / 100, o] as V3,
   yag: [d, g, p, f] as [number, number, number, number],
 });
-/** Işığın arkadan sızdığı bölgeler (`ten` haritasının 4. kanalı −1). `src/sayfa/yumusat.ts` aynı girdiyi işçide kurar: buradan alsın. */ export const SIZAR =
+/** Işığın arkadan sızdığı bölgeler (`ten` haritasının 4. kanalı −1). `src/sayfa/yumusat.ts` aynı girdiyi işçide kurar: buradan alsın. */
+export const SIZAR =
   /kulak|burunkanadi|burunici|agizici|dudak/;
 export const TEN: Record<string, ReturnType<typeof T>> = {
   alin: T(3, 2.3, 0.7, 0.22, 0.42, 0.35, 1.15),

@@ -14,7 +14,8 @@ export const EV: V3 = [-0.004, -0.018, 0.03],
   YAN = 40,
   DIK = 15;
 /** Ev uzaklığında görülen yükseklik (m) ve 85 mm f/5 merceğin yarıçapı. */
-/** İlk bakış: açılar (derece), görülen yükseklik (m), hedefin yüksekliği (m). Araç denerken değiştirir. */ export const EVI =
+/** İlk bakış: açılar (derece), görülen yükseklik (m), hedefin yüksekliği (m). Araç denerken değiştirir. */
+export const EVI =
   {
     yan: 16,
     dik: 3,
@@ -23,23 +24,35 @@ export const EV: V3 = [-0.004, -0.018, 0.03],
   }; /* göz hizası: −2 iken kamera ağızdan bakıyordu, adam aşağı bakınca kapağı iniyor, gözün ışığı kapanıyordu (25.12) */
 const MERCEK = 85 / 5 / 2000,
   R_EV = 0.17,
-  /** yakında hedefin evden en çok uzaklığı, m: saç tepesi, kulak, köprücük içinde */ R_YAKIN = 0.24,
-  /** kadrajın inebileceği en alt yer (m): tişört buranın altına iner */ ALT = -0.36,
+  /** yakında hedefin evden en çok uzaklığı, m: saç tepesi, kulak, köprücük içinde */
+  R_YAKIN = 0.24,
+  /** kadrajın inebileceği en alt yer (m): tişört buranın altına iner */
+  ALT = -0.36,
   PAY_YAN = 14,
-  /** Bundan yakını merceğin işi, m */ DOLLY = 1.2,
+  /** Bundan yakını merceğin işi, m */
+  DOLLY = 1.2,
   PAY_DIK = 7,
   PAY_UZAK = 0.16,
-  /** Lensin önünde deriye kalan en az yer, m (ön kesme düzlemi 5 cm: daha yakını kesilir, içi görünür) */ BOSLUK = 0.095,
-  /** Engel ışınları hedef düzleminin bu kadar önünden başlar */ ENGEL = 0.35;
-/** Gezme. Görünen yükseklik (m): tam kayma, yalnız çevirme. */ const YAKINDA = [0.2, 0.3] as const,
-  /** gidilebilen yer: eksen çevresinde ± derece; yükseklik (m) */ GEZ_ACI = 88,
+  /** Lensin önünde deriye kalan en az yer, m (ön kesme düzlemi 5 cm: daha yakını kesilir, içi görünür) */
+  BOSLUK = 0.095,
+  /** Engel ışınları hedef düzleminin bu kadar önünden başlar */
+  ENGEL = 0.35;
+/** Gezme. Görünen yükseklik (m): tam kayma, yalnız çevirme. */
+const YAKINDA = [0.2, 0.3] as const,
+  /** gidilebilen yer: eksen çevresinde ± derece; yükseklik (m) */
+  GEZ_ACI = 88,
   GEZ_Y = [-0.172, 0.115] as const,
-  /** kameranın yakında dönebildiği yer (yan: yüzün önünden), derece */ GEZ_YAN = 84,
+  /** kameranın yakında dönebildiği yer (yan: yüzün önünden), derece */
+  GEZ_YAN = 84,
   GEZ_DIK = [-20, 46] as const,
-  /** yüzeyin dikine uyma payı: alın ile çene altında baş aşağı bakmasın */ DIK_PAY = 0.8,
-  /** bakışın yüzeyden sapması ve hedefin derinlik farkı bu yolda erir, m */ ERI = 0.07,
-  /** bırakınca süzülme, rad/sn: 0,25 sn'de durur */ SUZ = 13,
-  /** ok tuşu, yarı ekran / sn */ TUS_HIZ = 1.25;
+  /** yüzeyin dikine uyma payı: alın ile çene altında baş aşağı bakmasın */
+  DIK_PAY = 0.8,
+  /** bakışın yüzeyden sapması ve hedefin derinlik farkı bu yolda erir, m */
+  ERI = 0.07,
+  /** bırakınca süzülme, rad/sn: 0,25 sn'de durur */
+  SUZ = 13,
+  /** ok tuşu, yarı ekran / sn */
+  TUS_HIZ = 1.25;
 /** Kayan tutuş. `P`: tutulan nokta (dünya); `k`: ekranda durması gereken yer (ndc); `d`: bu karenin yolu, `v`: hızı (yarı ekran); `e`: hedefin yüzeye derinliği; `n`: son yüzey açısı, `sap`: bakışın ondan sapması (derece); `asim`: tutulduğunda sınırın ötesinde olan pay. */
 interface Tutus {
   P: V3;
@@ -52,7 +65,8 @@ interface Tutus {
   asim: [number, number];
   tus: boolean;
 }
-/** [a, b] içinde kendisi, dışında sertleşir. */ const sinirla = (
+/** [a, b] içinde kendisi, dışında sertleşir. */
+const sinirla = (
     x: number,
     a: number,
     b: number,
@@ -60,17 +74,20 @@ interface Tutus {
   ): number => (a + b) / 2 + lastik(x - (a + b) / 2, (b - a) / 2, pay),
   asan = (x: number, a: number, b: number): number => Math.max(0, x - b, a - x);
 export interface Bakan {
-  /** kameranın yeri ve eksenleri */ goz: V3;
+  /** kameranın yeri ve eksenleri */
+  goz: V3;
   ileri: V3;
   sag: V3;
   ust: V3;
-  /** görüş yarı yüksekliği / uzaklık */ tan: number;
+  /** görüş yarı yüksekliği / uzaklık */
+  tan: number;
   oran: number;
 }
 export type IsinAt = (o: V3, d: V3) => { yer: V3 } | null;
 
 export class KameraKolu {
-  /** Ham açı hedefi (derece): parmak buraya yazar, ekrana lastikli hâli gider. */ private ham: [
+  /** Ham açı hedefi (derece): parmak buraya yazar, ekrana lastikli hâli gider. */
+  private ham: [
     number,
     number,
   ] = [EVI.yan, EVI.dik];
@@ -86,14 +103,16 @@ export class KameraKolu {
   private tutuyor = false;
   private hiz: [number, number] = [0, 0];
   private sonTeker = 9;
-  /** Dar ekranda baş sığsın: yükseklik en / boya göre büyür. */ private oran = 1.6;
+  /** Dar ekranda baş sığsın: yükseklik en / boya göre büyür. */
+  private oran = 1.6;
   private get tan0(): number {
     return Math.max(EVI.yukseklik, 0.25 / this.oran) / 2 / UZAK;
   }
   private get tan(): number {
     return (this.tan0 * this.uzak) / this.lens;
   }
-  /** Ev noktası. Çok dik ekranda yukarı çıkar: tişörtün alt kenarı görünmesin. */ private get ev(): V3 {
+  /** Ev noktası. Çok dik ekranda yukarı çıkar: tişörtün alt kenarı görünmesin. */
+  private get ev(): V3 {
     return [
       EV[0],
       Math.max(EVI.y + 0.012 * yum(1.9, 2.3, this.oran), ALT + this.tan0 * UZAK),
@@ -103,34 +122,44 @@ export class KameraKolu {
   private get uzak(): number {
     return Math.exp(this.ln.x);
   }
-  /** Görüntü hızlı mı akıyor: saniyede 10 dereceden çok dönüş ya da %35'ten çok yaklaşma. */ get akiyor(): boolean {
+  /** Görüntü hızlı mı akıyor: saniyede 10 dereceden çok dönüş ya da %35'ten çok yaklaşma. */
+  get akiyor(): boolean {
     return Math.abs(this.yan.v) + Math.abs(this.dik.v) > 10 || Math.abs(this.ln.v) > 0.35;
   }
-  /** Lensin hedef düzlemine gerçek uzaklığı, m. */ private get lens(): number {
+  /** Lensin hedef düzlemine gerçek uzaklığı, m. */
+  private get lens(): number {
     const u = this.uzak;
     return u > DOLLY ? u : DOLLY * (u / DOLLY) ** 0.25;
   }
-  /** Lens ile hedef düzleminin arası: `uzak` + önüne çıkan burundan kaçış. */ private get ara(): number {
+  /** Lens ile hedef düzleminin arası: `uzak` + önüne çıkan burundan kaçış. */
+  private get ara(): number {
     return this.lens + this.geri.x;
   }
   private geri = new Yay(0);
   private geriHedef = 0;
 
-  /** Yüzeyin kılavuzu; yokken (açılış) yalnız çevirme. */ kilavuz: Kilavuz | null = null;
+  /** Yüzeyin kılavuzu; yokken (açılış) yalnız çevirme. */
+  kilavuz: Kilavuz | null = null;
   private tut: Tutus | null = null;
-  /** gezinin açıya eklediği, derece: ham, sınırlı, yaylı */ private ekH: [number, number] = [0, 0];
+  /** gezinin açıya eklediği, derece: ham, sınırlı, yaylı */
+  private ekH: [number, number] = [0, 0];
   private ekT: [number, number] = [0, 0];
   private ek = [new Yay(0), new Yay(0)] as const;
   private ekW = 16;
-  /** ek açı bu noktanın çevresinde döner (yoksa hedefin) */ private mil: V3 | null = null;
-  /** sınırın esnemesi: tutarken 1, bırakınca 0 */ private gev = new Yay(1);
+  /** ek açı bu noktanın çevresinde döner (yoksa hedefin) */
+  private mil: V3 | null = null;
+  /** sınırın esnemesi: tutarken 1, bırakınca 0 */
+  private gev = new Yay(1);
   private tusYon: [number, number] = [0, 0];
   private tusHiz = [new Yay(0), new Yay(0)] as const;
-  /** gezilen yol, yarı ekran */ gezdi = 0;
-  /** 1: sürükleme yüzü kaydırır, 0: çevirir. */ get yakin(): number {
+  /** gezilen yol, yarı ekran */
+  gezdi = 0;
+  /** 1: sürükleme yüzü kaydırır, 0: çevirir. */
+  get yakin(): number {
     return this.kilavuz ? 1 - yum(YAKINDA[0], YAKINDA[1], 2 * this.tan0 * this.uzak) : 0;
   }
-  /** Kayan tutuş sürüyor (el ya da süzülme). */ get kayiyor(): boolean {
+  /** Kayan tutuş sürüyor (el ya da süzülme). */
+  get kayiyor(): boolean {
     return !!this.tut && !this.tut.tus;
   }
 
@@ -191,13 +220,15 @@ export class KameraKolu {
       this.tut = null;
     }
   }
-  /** Basılı ok tuşları (−1, 0, 1; +x: sağa bak, +y: yukarı bak). */ gez(
+  /** Basılı ok tuşları (−1, 0, 1; +x: sağa bak, +y: yukarı bak). */
+  gez(
     x: number,
     y: number,
   ): void {
     this.tusYon = [x, y];
   }
-  /** Baş bu karede kıpırdadı: tutulan nokta çizilecek yerinde de imlecin altında kalır. */ oturt(
+  /** Baş bu karede kıpırdadı: tutulan nokta çizilecek yerinde de imlecin altında kalır. */
+  oturt(
     P: V3,
   ): Kamera {
     const T = this.tut;
@@ -207,7 +238,8 @@ export class KameraKolu {
     }
     return { ...this.son, goz: this.bakan().goz, hedef: this.hedef };
   }
-  /** Bakılan yer kaydı (yaş yürüyor): çerçeve onunla gider. */ tasi(v: V3): void {
+  /** Bakılan yer kaydı (yaş yürüyor): çerçeve onunla gider. */
+  tasi(v: V3): void {
     this.hedef = ekle(this.hedef, v);
     this.capa = ekle(this.capa, v);
     if (this.mil) this.mil = ekle(this.mil, v);
@@ -268,14 +300,17 @@ export class KameraKolu {
           ? ustSinir + PAY_UZAK * (1 - 1 / (1 + (h - ustSinir) / PAY_UZAK))
           : h;
   }
-  /** ln(uzaklık) alt sınırı: çapanın önünde 12 cm. */ private enYakin(): number {
+  /** ln(uzaklık) alt sınırı: çapanın önünde 12 cm. */
+  private enYakin(): number {
     return Math.max(
       this.enDar ? Math.log(this.enDar / (2 * this.tan0)) : -Infinity,
       this.ln.x + Math.log(YAKIN / Math.max(this.capaDerin, 0.05)),
     );
   }
-  /** Kadraj bundan dar olamaz (yükseklik, m; 0: sınır yok). Yaklaşma öbür sınırdaki gibi sertleşir; kalkınca görüntü yerinde durur, tekerlek sürer. */ enDar = 0;
-  /** `enDar`da yutulan yaklaşma (ln); sınır kalkınca, tekerlek son 4 sn içindeyse sürer. */ private istek = 0;
+  /** Kadraj bundan dar olamaz (yükseklik, m; 0: sınır yok). Yaklaşma öbür sınırdaki gibi sertleşir; kalkınca görüntü yerinde durur, tekerlek sürer. */
+  enDar = 0;
+  /** `enDar`da yutulan yaklaşma (ln); sınır kalkınca, tekerlek son 4 sn içindeyse sürer. */
+  private istek = 0;
   surdur(): void {
     if (this.istek < 0 && this.sonTeker < 4 && !this.tutuyor)
       this.lnHedef = Math.max(this.lnHedef + this.istek, this.enYakin());
@@ -374,7 +409,8 @@ export class KameraKolu {
     return this.son;
   }
   private son!: Kamera;
-  /** Dünya noktasının ekrandaki yeri (ndc). */ yeri(P: V3): [number, number] {
+  /** Dünya noktasının ekrandaki yeri (ndc). */
+  yeri(P: V3): [number, number] {
     const b = this.bakan(),
       f = ekle(P, b.goz, -1),
       z = ic(f, b.ileri) || 1e-6;
@@ -516,8 +552,10 @@ export class KameraKolu {
   durum(): {
     yan: number;
     dik: number;
-    /** görünen */ uzak: number;
-    /** gerçek */ lens: number;
+    /** görünen */
+    uzak: number;
+    /** gerçek */
+    lens: number;
     odak: number;
     hedef: V3;
   } {

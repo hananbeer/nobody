@@ -5,42 +5,62 @@
 import { gauss, gozDon, kis, rasgele, type V3 } from './measure.ts';
 
 export interface BakisGirdi {
-  /** Bakılan nokta (dünya, m): fare ışınının izdüşümü. null: ilgi yok. */ hedef: V3 | null;
-  /** Gülüyor: gözünü bakandan kaçırmaz. */ gulen?: boolean;
-  /** Hedef gerçekten imleç mi (huyun baktırdığı yer değil): yalnız o zaman arada başka yere kaçar. */ isaret?: boolean;
-  /** Kameranın yeri (dünya, m). */ kamera: V3;
-  /** Gözün gördüğü akı: ışıma (cd/m²) × alan (derece²). Stüdyo ~4·10⁴. */ F?: number;
-  /** 0–1. */ sikinti?: number;
-  /** Göz kısma 0–1 (ışık, gülümseme, kuşku): `huy` / mimik verir. */ kisma?: number;
-  /** Su, fön, dokunma: 0 açık, 1 sımsıkı. */ yum?: number;
-  /** Bu adımda olan: irkilme ya da dışarıdan istenen kırpma. */ olay?: 'irkil' | 'kirp' | null;
+  /** Bakılan nokta (dünya, m): fare ışınının izdüşümü. null: ilgi yok. */
+  hedef: V3 | null;
+  /** Gülüyor: gözünü bakandan kaçırmaz. */
+  gulen?: boolean;
+  /** Hedef gerçekten imleç mi (huyun baktırdığı yer değil): yalnız o zaman arada başka yere kaçar. */
+  isaret?: boolean;
+  /** Kameranın yeri (dünya, m). */
+  kamera: V3;
+  /** Gözün gördüğü akı: ışıma (cd/m²) × alan (derece²). Stüdyo ~4·10⁴. */
+  F?: number;
+  /** 0–1. */
+  sikinti?: number;
+  /** Göz kısma 0–1 (ışık, gülümseme, kuşku): `huy` / mimik verir. */
+  kisma?: number;
+  /** Su, fön, dokunma: 0 açık, 1 sımsıkı. */
+  yum?: number;
+  /** Bu adımda olan: irkilme ya da dışarıdan istenen kırpma. */
+  olay?: 'irkil' | 'kirp' | null;
 }
 export interface GozDurum {
-  /** Işık ekseni, başa göre (derece). */ x: number;
+  /** Işık ekseni, başa göre (derece). */
+  x: number;
   y: number;
-  /** Göz uzayı → yuva. */ don: [V3, V3, V3];
-  /** Bu gözün kendi kapağı (mm) ve kapanması (0–1); yoksa iki gözün ortak sayısı. */ ust?: number;
+  /** Göz uzayı → yuva. */
+  don: [V3, V3, V3];
+  /** Bu gözün kendi kapağı (mm) ve kapanması (0–1); yoksa iki gözün ortak sayısı. */
+  ust?: number;
   alt?: number;
   altYan?: number;
   kapali?: number;
 }
 export interface BakisCikti {
-  /** Görme ekseni (başa göre, iki gözün ortası) ve baş açısı. */ goz: [number, number];
+  /** Görme ekseni (başa göre, iki gözün ortası) ve baş açısı. */
+  goz: [number, number];
   bas: [number, number];
   L: GozDurum;
   R: GozDurum;
-  /** Üst kapağın dinlenme yerinden inişi, alt kapağın yükselişi, alt kapağın yana kayması (mm). */ ust: number;
+  /** Üst kapağın dinlenme yerinden inişi, alt kapağın yükselişi, alt kapağın yana kayması (mm). */
+  ust: number;
   alt: number;
   altYan: number;
-  /** Kapanma payı 0–1 (yalnız kırpma). */ kirpma: number;
-  /** Göz bebeği yarıçapı (mm), iki göz aynı. */ rp: number;
-  /** Kaşın bakışla gidişi, mm (eksi iner). */ kas: number;
-  /** Kısma, yumuşatılmış. */ kisma: number;
+  /** Kapanma payı 0–1 (yalnız kırpma). */
+  kirpma: number;
+  /** Göz bebeği yarıçapı (mm), iki göz aynı. */
+  rp: number;
+  /** Kaşın bakışla gidişi, mm (eksi iner). */
+  kas: number;
+  /** Kısma, yumuşatılmış. */
+  kisma: number;
   sicrama: boolean;
-  /** İmleçten kısa bir an kaçtı: baş katılmaz. */ kacamakta: boolean;
+  /** İmleçten kısa bir an kaçtı: baş katılmaz. */
+  kacamakta: boolean;
   hedefte: 'fare' | 'kamera' | 'kacis';
 }
-/** Görme ekseni – ışık ekseni (kappa): ışık ekseni 5,5° dışa, 1,5° aşağı (hedef adamın 12 iris merkezinden; erişkinde 4–8°). */ export const KAPPA: [
+/** Görme ekseni – ışık ekseni (kappa): ışık ekseni 5,5° dışa, 1,5° aşağı (hedef adamın 12 iris merkezinden; erişkinde 4–8°). */
+export const KAPPA: [
   number,
   number,
 ] = [5.5, -1.5];
@@ -50,7 +70,8 @@ const YAS = 58,
   DER = 180 / Math.PI,
   GOZ: Record<'L' | 'R', V3> = { L: [0.0322, 0.0167, 0.075], R: [-0.0312, 0.0154, 0.0752] };
 
-/** Sıçrama süresi (sn), genlik derece: 30 + 2,4·A ms, en çok 80 (30–80 ms; 25 ms'den kısası 60 kare/sn'de tek karelik sıçrama görünür). */ export const sicramaSure =
+/** Sıçrama süresi (sn), genlik derece: 30 + 2,4·A ms, en çok 80 (30–80 ms; 25 ms'den kısası 60 kare/sn'de tek karelik sıçrama görünür). */
+export const sicramaSure =
   (A: number): number => Math.min(80, 30 + 2.4 * A) / 1000;
 /** Sıçramanın yol payı 0–1, u = t/T. Hız ∝ s^a (1−s)^b, a + b = 2,6; tepe anı ≤ 10°'de 0,45, ≥ 50°'de 0,20. */
 const TABLO = new Map<number, Float64Array>();
@@ -104,7 +125,8 @@ export function kirpmaYol(t: number, agir = 1): number {
   const s = (t - kapan - bekle) / 0.064;
   return s * 0.064 >= acil * 1.6 ? 0 : (1 + 0.5 * s) * Math.exp(-s);
 } // sıfır hızla başlar: kapak "fırlamaz"; dipte sekerek döner (yumuşak dönüşte göz ~120 ms kapalı kalıyor, "ağır" okunuyordu)
-/** Kırpmanın dibi (1/120 sn adım). */ const DIP = 120 * (KIRPMA.kapan + KIRPMA.bekle / 2);
+/** Kırpmanın dibi (1/120 sn adım). */
+const DIP = 120 * (KIRPMA.kapan + KIRPMA.bekle / 2);
 /** Kapağın bakışla gidişi (mm): küre üstünde 0,209 mm/derece. Aşağı 0,9, yukarı 0,8; alt kapak aşağı bakışta 0,45. */
 export function kapakBakis(y: number): { ust: number; alt: number; /** kaş */ kas: number } {
   return {
@@ -121,7 +143,8 @@ const aci = (p: V3, o: V3): [number, number] => {
 };
 const ORTA: V3 = [0.0005, 0.016, 0.0751];
 
-/** Yaşa göre bakış ve kırpma çarpanları (58: 1; `huy/mizac.ts` YAS_HUY). */ export interface BakisYas {
+/** Yaşa göre bakış ve kırpma çarpanları (58: 1; `huy/mizac.ts` YAS_HUY). */
+export interface BakisYas {
   gozDur: number;
   gozIlgi: number;
   gozGec: number;
@@ -132,7 +155,8 @@ const ORTA: V3 = [0.0005, 0.016, 0.0751];
 export class Bakis {
   private r: () => number;
   private t = 0;
-  /** Bakış (dünyada, derece; iki gözün ortası): sıçramaların hedefi ve şimdiki yer. */ private yer: [
+  /** Bakış (dünyada, derece; iki gözün ortası): sıçramaların hedefi ve şimdiki yer. */
+  private yer: [
     number,
     number,
   ] = [0, 0];
@@ -150,7 +174,8 @@ export class Bakis {
   private basHiz: [number, number] = [0, 0];
   private suz: [number, number] = [0, 0];
   private mikro = 0.6;
-  /** Duran başın salınımı (derece) ve kapağın kıpırtısı (mm). */ private salin: [number, number] =
+  /** Duran başın salınımı (derece) ve kapağın kıpırtısı (mm). */
+  private salin: [number, number] =
     [0, 0];
   private salinY: [number, number] = [0, 0];
   private kapakGur = 0;
@@ -173,7 +198,8 @@ export class Bakis {
   private kirp: {
     t0: number;
     g: number;
-    /** süre çarpanı: çoğu olağan, ara sıra biri ağır; dip bir adıma denk gelir ki kapak gerçekten kapansın */ s: number;
+    /** süre çarpanı: çoğu olağan, ara sıra biri ağır; dip bir adıma denk gelir ki kapak gerçekten kapansın */
+    s: number;
   } | null = null;
   private sonraki = 2.4;
   private D = 3.3;
@@ -181,8 +207,10 @@ export class Bakis {
   private kapakY = 0;
   private kisY = 0;
   private gec: [number, number][] = [];
-  /** Son irkilme anı. */ private irk = -9;
-  /** Son büyük sıçrama: göz bir yerde en az ~0,24 sn durur (0,15 sn'de gidip dönen bakış yay gibi görünüyordu). */ private sonBuyuk =
+  /** Son irkilme anı. */
+  private irk = -9;
+  /** Son büyük sıçrama: göz bir yerde en az ~0,24 sn durur (0,15 sn'de gidip dönen bakış yay gibi görünüyordu). */
+  private sonBuyuk =
     -9;
   private yas: number;
   constructor(tohum: number, yas = YAS) {
@@ -190,20 +218,24 @@ export class Bakis {
     this.yas = yas;
     this.D = gozBebegi(SAHNE_F, yas);
   }
-  /** Yaş kaydırıcısı: göz bebeği yaşla küçülür. */ yasla(yas: number, y?: BakisYas): void {
+  /** Yaş kaydırıcısı: göz bebeği yaşla küçülür. */
+  yasla(yas: number, y?: BakisYas): void {
     this.yas = yas;
     if (y) this.Y = y;
   }
   private Y: BakisYas = { gozDur: 1, gozIlgi: 1, gozGec: 1, kacamak: 1, kirpAra: 1, kirpAgir: 1 };
-  /** İzlerken arada başka yere kısa bakış: ne zaman, bitişi, yeri. */ private kac: {
+  /** İzlerken arada başka yere kısa bakış: ne zaman, bitişi, yeri. */
+  private kac: {
     ne: number;
     son: number;
     h: [number, number];
   } = { ne: 3.5, son: -9, h: [0, 0] };
-  /** Olağan aralık (ortalama 7,4 sn, σ 0,6); huyun ve bakışın kırpmalarıyla birlikte dakikada 10–15. */ private aralik(): number {
+  /** Olağan aralık (ortalama 7,4 sn, σ 0,6); huyun ve bakışın kırpmalarıyla birlikte dakikada 10–15. */
+  private aralik(): number {
     return Math.exp(Math.log(7.4) - 0.18 + 0.6 * gauss(this.r)) * this.Y.kirpAra;
   }
-  /** İlk izlenim (`huy.ts` karsila): 0,8 sn'de tek tam kırpma, sonra ~4 sn yok. */ karsila(): void {
+  /** İlk izlenim (`huy.ts` karsila): 0,8 sn'de tek tam kırpma, sonra ~4 sn yok. */
+  karsila(): void {
     this.kars = this.t;
     this.sonraki = this.t + 0.8;
   }
@@ -232,7 +264,8 @@ export class Bakis {
       ? this.kars + 4 + 2 * this.r()
       : this.t + (cift ? this.agir * (0.56 + 0.18 * this.r()) : Math.max(0.9, this.aralik()));
   }
-  /** Son kırpma çiftin ilki mi; yaşlıda kapağın ağırlığı. */ private ikinci = false;
+  /** Son kırpma çiftin ilki mi; yaşlıda kapağın ağırlığı. */
+  private ikinci = false;
   private get agir(): number {
     return this.Y.kirpAgir;
   } /* 0,3 iken 90 yaşta kapanma 174 ms sürüyordu; istenen 100–150 ms */
@@ -406,7 +439,9 @@ export class Bakis {
         hata = Math.hypot(...e),
         izle = this.ilgi === 'fare' && t >= this.kac.son && hiz > 0.8 && hiz < 90,
         kazanc = (0.95 - 0.35 * kis((hiz - 25) / 60)) * (1 - 0.08 * kis(0.5 + this.gurP[2]));
-      /* dikkat dalgalanır: geride kalır, küçük sıçramayla yetişir */ /* düzgün izleme 90°/sn'ye dek, hızlandıkça geride kalır; açığı yakalama sıçraması kapatır */ if (
+      /* dikkat dalgalanır: geride kalır, küçük sıçramayla yetişir */
+      /* düzgün izleme 90°/sn'ye dek, hızlandıkça geride kalır; açığı yakalama sıçraması kapatır */
+      if (
         hata > (this.ilgi === 'fare' ? 1.3 : 0.35)
       ) {
         if (this.hataBas < 0) this.hataBas = t + (this.ilgi === 'fare' ? 0.03 * gauss(r) : 0);
@@ -440,7 +475,8 @@ export class Bakis {
               : this.ilgi === 'fare' && r() < 0.4 && hiz < 2
                 ? 0.6 + 0.8 * r()
                 : 0.2 + 0.4 * r();
-        /* duran nesnenin çevresinde de gezinir */ this.sicra(
+        /* duran nesnenin çevresinde de gezinir */
+        this.sicra(
           hata > 0.15 && hata < 1.5
             ? [this.yer[0] + e[0] * 0.8, this.yer[1] + e[1] * 0.8]
             : [this.yer[0] + A * Math.cos(b), this.yer[1] + A * Math.sin(b) * 0.6],
@@ -482,7 +518,8 @@ export class Bakis {
     // — 5. Kırpma.
     if (t > this.sonraki && ((!this.sic && (g.kisma ?? 0) < 0.4) || this.karsiliyor))
       this.kirpBasla();
-    /* kısıkken yarım kırpma takılma gibi görünür */ let kp = 0;
+    /* kısıkken yarım kırpma takılma gibi görünür */
+    let kp = 0;
     if (this.kirp) {
       kp = this.kirp.g * kirpmaYol(t - this.kirp.t0, this.kirp.s);
       if ((t - this.kirp.t0 > 0.42 * this.kirp.s && kp < 0.03) || t - this.kirp.t0 > 0.7)
@@ -516,7 +553,8 @@ export class Bakis {
       alt = kb.alt + kp * 1.5 + yu * 2;
     this.kapakHam += (-this.kapakHam * dt) / 1.6 + 0.2 * Math.sqrt((2 * dt) / 1.6) * gauss(r);
     this.kapakGur += (this.kapakHam - this.kapakGur) * (1 - Math.exp(-dt / 0.35));
-    /* süzülmeden kapak ve kaş kare kare titriyordu */ this.kisY +=
+    /* süzülmeden kapak ve kaş kare kare titriyordu */
+    this.kisY +=
       (kis(g.kisma ?? 0) - this.kisY) * (1 - Math.exp(-dt / 0.09));
     if (kapan > 0.3) this.sonKirp = t; // kapak iki kırpma arasında yavaşça ağırlaşır, hafifçe oynar
     // — 8. Göz bebeği: gecikme yerine süzgeç; daralma τ 0,25, genişleme τ 1,2 sn (son %30'da 4 sn); ilgi, sıkıntı, irkilme, hippus.
@@ -550,7 +588,8 @@ export class Bakis {
       altYan: 0.8 * kis(goz[0] / 30, -1, 1) + 2.4 * kp,
       kirpma: kapan,
       kisma: kis(this.kisY + 0.05 * kis(0.5 + 0.9 * this.gurP[2]) * (1 - kapan)),
-      /* kas hiç tam durmaz */ rp: kis((this.D + hip) / 2, 0.9, 3.9),
+      /* kas hiç tam durmaz */
+      rp: kis((this.D + hip) / 2, 0.9, 3.9),
       kas:
         kb.kas +
         1.6 * this.kapakGur +
@@ -564,8 +603,10 @@ export class Bakis {
       hedefte: this.ilgi,
     };
   }
-  /** Son 0,27 sn'nin akısı: [an, F]. */ private akis: [number, number][] = [];
-  /** Gevşeme 0–1: ışık sürdükçe büyür. */ private gevse = 0;
+  /** Son 0,27 sn'nin akısı: [an, F]. */
+  private akis: [number, number][] = [];
+  /** Gevşeme 0–1: ışık sürdükçe büyür. */
+  private gevse = 0;
   /**
    * IŞIK REFLEKSİ (yalnız `F` verilince; el feneri, loş stüdyo): bebek ışığa 0,23 sn sonra karşılık verir (90'da 0,27), hızla daralır (τ 0,25 sn; tavan 4 mm/sn, yaşla düşer:
    * 8 ve 24'te 1, 58'de 0,85, 90'da 0,65), ışık çekilince 1–1,5 sn'de açılır (ziyaretçi görsün diye; gerçekte 3–4 sn; yaşlıda daha ağır). Bol ışıkta ilgi ve irkilme bebeği az oynatır.
@@ -581,7 +622,8 @@ export class Bakis {
       oyna = kis((ham - 2.1) / 1.8),
       dar = Math.max(0, gozBebegi(7200, yas) - ham);
     this.gevse += ((dar > 0.3 ? 1 : 0) - this.gevse) * (1 - Math.exp(-dt / (dar > 0.3 ? 4 : 1.5)));
-    /* uzun ışıkta daralmanın %8'i geri açılır; karanlıkta sıfırlanır */ const hed = Math.max(
+    /* uzun ışıkta daralmanın %8'i geri açılır; karanlıkta sıfırlanır */
+    const hed = Math.max(
         1.8,
         ham +
           0.08 * dar * this.gevse ** 2 +

@@ -198,7 +198,8 @@ fn telDaire(p: vec2i, b: vec2i, yon: vec2f) -> f32 {
         c = incele(p, b, h.rgb);
       }
       if (abs(c.g - h.g) > 0.024 * h.g) {
-        /* kenarda renk de sıçrar: derinliğe yalnız orada bakılır */ var en = 0.0;
+        /* kenarda renk de sıçrar: derinliğe yalnız orada bakılır */
+        var en = 0.0;
         var az = 1.0;
         for (var i = 0; i < 5; i++) {
           let z = textureLoad(derinlikH, clamp(p + ARTI[i], vec2i(0), b - 1), 0);
@@ -254,7 +255,8 @@ fn telDaire(p: vec2i, b: vec2i, yon: vec2f) -> f32 {
       tY += w * select(1.0, 0.5, i > 4) * vec2f(a.x * a.x - a.y * a.y, 2.0 * a.x * a.y);
     }
     top += g;
-    /* önde uçan bulanık damla süzülmez: onu mercek yayar */ let k = yco(c);
+    /* önde uçan bulanık damla süzülmez: onu mercek yayar */
+    let k = yco(c);
     m += k;
     m2 += k * k;
   }
@@ -282,7 +284,8 @@ fn telDaire(p: vec2i, b: vec2i, yon: vec2f) -> f32 {
     z = zk;
   }
   let uk = dot(0.5 * (gozler[0].xyz + gozler[2].xyz) - S.goz, S.ileri) + 0.07;
-  /* saç silueti gözlerin ~7 cm arkasında */ let zb = select(z, 0.05 / uk, z <= 0.0);
+  /* saç silueti gözlerin ~7 cm arkasında */
+  let zb = select(z, 0.05 / uk, z <= 0.0);
   let yakinda = kenarPay(f32(b.y));
   if (oz || alt.a == 0.0) {
     h.a = daireC(zb, f32(b.y));
@@ -322,7 +325,8 @@ fn telDaire(p: vec2i, b: vec2i, yon: vec2f) -> f32 {
   // KENARIN DIŞINDAKİ HALKA (2–4 piksel): arkadaki saçın orada görünen dibi koyudur; `kenarKil` yalnız bitişik pikseli doldurur, mercek de yarım dairede yine bu koyuyu ortalar: tenin dışında ince siyah çizgi kalıyordu. Ötedeki saç daha parlaksa halka onun ortalamasını alır; önden taşan parlak tel ve arkası fon olan yer olduğu gibi kalır.
   if (yakinda > 0.0 && oz && !ben && !kendi && !kenarda && h.a > 1.0) {
     let kes = 0.05 * (1.0 / S.odak - (h.a - 0.7) * 2.0 * S.tan / max(S.diyafram * f32(b.y), 1e-6));
-    /* bundan yakını öndeki yüzey */ var n1 = vec2f(0.0);
+    /* bundan yakını öndeki yüzey */
+    var n1 = vec2f(0.0);
     var say = 0.0;
     for (var i = 0; i < 8; i++) {
       let e = array<vec2i, 8>(vec2i(4, 0), vec2i(-4, 0), vec2i(0, 4), vec2i(0, -4), vec2i(3, 3), vec2i(-3, 3), vec2i(3, -3), vec2i(-3, -3))[i];
@@ -361,13 +365,15 @@ fn telDaire(p: vec2i, b: vec2i, yon: vec2f) -> f32 {
   }
   let px = length(hz * vec2f(b));
   let duran = (1.0 - saturate(2.0 * px)) * (1.0 - saturate(f32(hiz[0]) / 400.0)) * select(1.0, 0.2, AKAN);
-  /* su akarken pikselin hareketi bilinmez: geçmiş kısalır, gölge kalmaz */ m /= 9.0;
+  /* su akarken pikselin hareketi bilinmez: geçmiş kısalır, gölge kalmaz */
+  m /= 9.0;
   let s = sqrt(max(m2 / 9.0 - m * m, vec3f(0.0))) * mix(1.0, 5.0, duran);
   var e = eskiR(uv, vec2f(b)).rgb;
   if (px < 0.02 && all(vec2i(textureDimensions(gecmis)) == b)) {
     e = textureLoad(gecmis, p, 0).rgb;
   }
-  /* boy ayrıysa kademe yeni değişmiştir */ var k = yco(e) - m;
+  /* boy ayrıysa kademe yeni değişmiştir */
+  var k = yco(e) - m;
   let o = abs(k) / max(s, vec3f(1e-5));
   let u = max(o.x, max(o.y, o.z));
   if (u > 1.0) {

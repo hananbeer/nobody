@@ -31,11 +31,13 @@ const kis = (v: number): number => Math.max(0, Math.min(1, v)),
   parlaklik = (c: V3): number => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 
 export interface FenerParca extends Parca {
-  /** Göz başına süzülmüş lüks (kosinüs, gölge, kapak, çocuk payı içinde): [L, R]. */ readonly lux: [
+  /** Göz başına süzülmüş lüks (kosinüs, gölge, kapak, çocuk payı içinde): [L, R]. */
+  readonly lux: [
     number,
     number,
   ];
-  /** 0–1 */ readonly acik: number;
+  /** 0–1 */
+  readonly acik: number;
 }
 
 const kur: ParcaKur = async (o) => {
@@ -65,7 +67,8 @@ const kur: ParcaKur = async (o) => {
     temiz = true; // temiz: gözün ışık sayısı 3
   let acik = 0,
     yanik = false,
-    /** kolun istediği: güç artınca yak, azalınca söndür (kol kendisi rampa yapsa da gecikme olmaz) */ iste = false,
+    /** kolun istediği: güç artınca yak, azalınca söndür (kol kendisi rampa yapsa da gecikme olmaz) */
+    iste = false,
     onceGuc = 0,
     degis = -9,
     yer: V3 = [0, 0, 0.4],
@@ -73,14 +76,16 @@ const kur: ParcaKur = async (o) => {
     elde = false,
     suren = 0,
     tohum = 1,
-    /** kameranın pozu: fener yanınca ya da yaklaşınca 0,3 sn'de kısılır */ uyum = 1.35;
+    /** kameranın pozu: fener yanınca ya da yaklaşınca 0,3 sn'de kısılır */
+    uyum = 1.35;
   const lux: [number, number] = [0, 0],
     gor = [1, 1],
     kapak = [0, 0],
     isikYon: V3 = [0, 0, 1];
   const rasgele = (): number => (tohum = (tohum * 48271) % 2147483647) / 2147483647;
 
-  /** Gözün o yaştaki yeri, baş uzayında (90'da 3,5 mm önde, 8'de 3–4 mm geride ve içeride: 58'inki sorulunca ışın kapağa çarpıyor, gözdeki ışık kayıyordu). */ const gozYer =
+  /** Gözün o yaştaki yeri, baş uzayında (90'da 3,5 mm önde, 8'de 3–4 mm geride ve içeride: 58'inki sorulunca ışın kapağa çarpıyor, gözdeki ışık kayıyordu). */
+  const gozYer =
     (y: Yan, i: number): V3 =>
       top(o.kafa.goz[y].merkez, ((goz ?? sonGoz)?.kay?.[i] ?? [0, 0, 0]) as V3);
   /** Göze gelen lüks: 365·(0,35/d)²·g(θ)·cos·görünürlük·(1 − kapalı). Görünürlük karede göz başına iki ışınla, camın rasgele yerlerinden; ~50 ms ortalaması. */

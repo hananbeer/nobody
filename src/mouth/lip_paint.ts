@@ -1,7 +1,8 @@
 /** Dudağın yaşı: renk, çizgi, parıltı (dudakboya.wgsl `DudakYas`). Anahtar yaşlar 8 · 24 · 58 · 90; renkler doğrusal, 58'in dudağının saçtığı ışığa (`K0`) göre yazılır ve portrelerdeki dudaktan ölçülür (yalnız sayı). */
 import { agirlik, karis } from '../age/age.ts';
 type Dort = readonly [number, number, number, number];
-/** 58'in dudağının saçtığı renk, R = 1. */ const K0 = [1, 0.27, 0.27];
+/** 58'in dudağının saçtığı renk, R = 1. */
+const K0 = [1, 0.27, 0.27];
 const T: Record<string, Dort> = {
   altR: [1.2, 1.12, 1, 0.88],
   altG: [0.445, 0.43, K0[1], 0.33],
@@ -31,23 +32,31 @@ const T: Record<string, Dort> = {
   ustY: [0.06, 0.25, 0, 0],
   ustA: [0.45, 0.9, 1.4, 0.8],
   altM: [0, 0, 0.9, 0],
-  /** çocuğun ağız köşesi: kırmızı köşeye varmadan tene karışır, çizgi kısa ve yumuşak */ kosD: [
+  /** çocuğun ağız köşesi: kırmızı köşeye varmadan tene karışır, çizgi kısa ve yumuşak */
+  kosD: [
     1, 0.35, 0, 0,
   ],
-  /** yakında dik çizgi ve pul (mm ölçekli) */ ince: [0.85, 1, 1, 1],
+  /** yakında dik çizgi ve pul (mm ölçekli) */
+  ince: [0.85, 1, 1, 1],
   inceD: [0, 0, 0, 1],
-  /** yakında ıslak pırıltı */ pir: [0.7, 0.35, 0, 0.45],
-  /** üst dudağın kırmızısı tene kaç mm'de geçer: 1 → 1,1 mm (tablonun kendi sıklığı 2,5 mm) */ kes: [
+  /** yakında ıslak pırıltı */
+  pir: [0.7, 0.35, 0, 0.45],
+  /** üst dudağın kırmızısı tene kaç mm'de geçer: 1 → 1,1 mm (tablonun kendi sıklığı 2,5 mm) */
+  kes: [
     0.5, 1, 0, 0,
   ],
-  /** köşede çarpanın çizgiye uzaklıktan kurulduğu boy, mm */ kosB: [10, 10, 0, 10],
-  /** ağız köşesi: çukur, çizginin ucu */ kosC: [0.16, 0.34, 0, 0.22],
+  /** köşede çarpanın çizgiye uzaklıktan kurulduğu boy, mm */
+  kosB: [10, 10, 0, 10],
+  /** ağız köşesi: çukur, çizginin ucu */
+  kosC: [0.16, 0.34, 0, 0.22],
   kosU: [0.1, 0.06, 0, 0.18],
-  /** açık ağızda dudağın içe dönen kıyısı ne kadar koyulur (hedef kahkahanın kenar kesiti): üst, alt */ icU: [
+  /** açık ağızda dudağın içe dönen kıyısı ne kadar koyulur (hedef kahkahanın kenar kesiti): üst, alt */
+  icU: [
     0.3, 0.24, 0.42, 0.3,
   ],
   icA: [0.26, 0.24, 0.15, 0.2],
-  /** gülen çocuğun alt dudağında kızılın köşeye uzanması */ yay: [1, 0, 0, 0],
+  /** gülen çocuğun alt dudağında kızılın köşeye uzanması */
+  yay: [1, 0, 0, 0],
   sifir: [0, 0, 0, 0],
 };
 export const dudakBoya = (yas: number): number[] => {

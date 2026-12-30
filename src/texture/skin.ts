@@ -83,7 +83,8 @@ import gurKisa from './wr_short.wgsl?raw';
 import { buda } from '../drawer/bud.ts';
 import uretHam from './generate.wgsl?raw';
 
-/** Açılışta pişen haritaların kısa metni (`kisa`). */ const PISIR_KISA = true;
+/** Açılışta pişen haritaların kısa metni (`kisa`). */
+const PISIR_KISA = true;
 const fnKes = (k: string, ad: string): string => {
   const m = new RegExp(`fn ${ad}\\s*\\(`).exec(k);
   if (!m) return '';
@@ -95,7 +96,8 @@ const fnKes = (k: string, ad: string): string => {
   }
   return '';
 };
-/** Çizimin metninde `gur` kısa (dört köşe döngüde: ~200 yerde satır içine açılıyor); kümesi 0 olanda (tek başına sınama) özgün. */ const cizOrtak = (() => {
+/** Çizimin metninde `gur` kısa (dört köşe döngüde: ~200 yerde satır içine açılıyor); kümesi 0 olanda (tek başına sınama) özgün. */
+const cizOrtak = (() => {
   const g = fnKes(ortak, 'gur');
   return g ? ortak.replace(g, () => gurKisa) : ortak;
 })();
@@ -120,7 +122,8 @@ export const deriKod = (kume = 1): string =>
   deriHam.replaceAll('@group(KUME)', `@group(${kume})`);
 export const ORTAK = ortak;
 export { yuzKur };
-/** En son kurulan deri. */ let son: DeriVeri | null = null;
+/** En son kurulan deri. */
+let son: DeriVeri | null = null;
 /** YAŞ, tek çağrı (8–90, sürekli): 128 B düzgün tampon + 11 KB'lık karo yazar; hiçbir harita yeniden pişmez, 58'de görüntü bit bit asıl hâli. */
 export function yasla(yas: number): void {
   son?.yasla(yas);
@@ -150,16 +153,21 @@ export interface DeriVeri {
   sureMs: Record<string, number>;
   dugum: GPUBuffer;
   hucreler: GPUBuffer;
-  /** A: ilk katmanlar kırışık */ yukseklik: GPUTexture;
-  /** B: 0. katman renk */ renk: GPUTexture;
-  /** `tembel`: yaş katmanlarının yeri ilk yaşta açılır, 2 ve 3 numaralı bağlar değişir; dinleyen yenisini çiziciye verir */ degisti?: (
+  /** A: ilk katmanlar kırışık */
+  yukseklik: GPUTexture;
+  /** B: 0. katman renk */
+  renk: GPUTexture;
+  /** `tembel`: yaş katmanlarının yeri ilk yaşta açılır, 2 ve 3 numaralı bağlar değişir; dinleyen yenisini çiziciye verir */
+  degisti?: (
     bag: Record<number, Bag>,
   ) => void;
-  /** yaş kaydırıcısı: haritalara dokunmaz, 128 B düzgün tampon + 11 KB'lık karo yazar (8–90, sürekli; yasboya.ts) */ yasla(
+  /** yaş kaydırıcısı: haritalara dokunmaz, 128 B düzgün tampon + 11 KB'lık karo yazar (8–90, sürekli; yasboya.ts) */
+  yasla(
     yas: number,
     bekle?: boolean,
   ): void;
-  /** yaşların kendi katmanı arka planda pişer (yaskatman.ts); bir dilim elle: ms, false: iş kalmadı (ölçü) */ yasAdim?(
+  /** yaşların kendi katmanı arka planda pişer (yaskatman.ts); bir dilim elle: ms, false: iş kalmadı (ölçü) */
+  yasAdim?(
     ms: number,
   ): boolean;
   birak(): void;
@@ -211,25 +219,37 @@ export const pisirMetni = (
   ];
 };
 export interface Secim {
-  /** yeni ince katman (harita.wgsl `ince`): kod `fn inceYeni(uv, x: mm) -> Ince` ile `fn incePay(uv) -> f32` ve kendi bağlarını (18 ve sonrası) tanımlar; verilmezse eski katman */ ince?: {
+  /** yeni ince katman (harita.wgsl `ince`): kod `fn inceYeni(uv, x: mm) -> Ince` ile `fn incePay(uv) -> f32` ve kendi bağlarını (18 ve sonrası) tanımlar; verilmezse eski katman */
+  ince?: {
     kod: string;
-    /** `incePay`in bağları */ pay?: Record<number, Bag>;
-    /** `inceYeni`nin bağları */ bag?: Record<number, Bag>;
+    /** `incePay`in bağları */
+    pay?: Record<number, Bag>;
+    /** `inceYeni`nin bağları */
+    bag?: Record<number, Bag>;
   };
-  /** ≤ 100 MB: haritalar yarı boy, boyunda hücre kaydı yok */ hafif?: boolean;
-  /** yaşların haritaları ancak kaydırıcı ilk oynayınca pişer */ tembel?: boolean;
-  /** bir gönderimde en çok bu boyda karo çizilir ve kart her birini bitirince sıradaki verilir: zayıf kartta kare arası açılmaz */ karo?: number;
-  /** iki ağır hesap sekiz bantta (sonuç aynı) */ bant?: boolean;
-  /** yalnız buradaki karolara hücre kaydı (deneme) */ hucre?: (u: number, v: number) => boolean;
-  /** deneme: haritalar ve düğümler yalnız burada; [T1, T3] hücre başına teksel */ alan?: (
+  /** ≤ 100 MB: haritalar yarı boy, boyunda hücre kaydı yok */
+  hafif?: boolean;
+  /** yaşların haritaları ancak kaydırıcı ilk oynayınca pişer */
+  tembel?: boolean;
+  /** bir gönderimde en çok bu boyda karo çizilir ve kart her birini bitirince sıradaki verilir: zayıf kartta kare arası açılmaz */
+  karo?: number;
+  /** iki ağır hesap sekiz bantta (sonuç aynı) */
+  bant?: boolean;
+  /** yalnız buradaki karolara hücre kaydı (deneme) */
+  hucre?: (u: number, v: number) => boolean;
+  /** deneme: haritalar ve düğümler yalnız burada; [T1, T3] hücre başına teksel */
+  alan?: (
     u: number,
     v: number,
   ) => boolean;
   kat?: [number, number];
-  /** kıl kökleri (kil/kok.ts): ağın ilk düğümleri olur; uv, çap µm; sözü de verilebilir (saç işçide sürerken derleme başlasın) */ kok?:
+  /** kıl kökleri (kil/kok.ts): ağın ilk düğümleri olur; uv, çap µm; sözü de verilebilir (saç işçide sürerken derleme başlasın) */
+  kok?:
     Kokler | Promise<Kokler>;
-  /** deneme: çizgi sözlüğü çizilmesin */ cizgisiz?: boolean;
-  /** deneme: harita.wgsl metninde değiştirme */ degis?: [string, string][];
+  /** deneme: çizgi sözlüğü çizilmesin */
+  cizgisiz?: boolean;
+  /** deneme: harita.wgsl metninde değiştirme */
+  degis?: [string, string][];
 }
 export interface Kokler {
   sayi: number;
@@ -242,7 +262,8 @@ export interface DeriDilim {
   j1: number;
   P: Float16Array<ArrayBuffer>;
   B: Float16Array<ArrayBuffer>;
-  /** P'nin 8 bitlik karoları, katman katman */ Y: Uint8Array<ArrayBuffer>;
+  /** P'nin 8 bitlik karoları, katman katman */
+  Y: Uint8Array<ArrayBuffer>;
   sureMs: Record<string, number>;
   tum?: {
     bas: boolean;
@@ -256,10 +277,14 @@ export interface DeriDilim {
     } | null;
     tablo: Uint32Array<ArrayBuffer>;
     ks: number;
-    /** çizginin belirdiği yaş ve kâğıt kıvrımının payı, bölge ortalaması */ bel: Float32Array<ArrayBuffer>;
-    /** göz çevresinin gerçek yer ızgarası */ cev: Float32Array | null;
-    /** kubbe tablosu (hucre/kubbe.ts) */ kub: Uint32Array<ArrayBuffer> | null;
-    /** yaşların yakın çizgi ağı (hucre/cizgiag.ts) */ ag: Uint32Array<ArrayBuffer> | null;
+    /** çizginin belirdiği yaş ve kâğıt kıvrımının payı, bölge ortalaması */
+    bel: Float32Array<ArrayBuffer>;
+    /** göz çevresinin gerçek yer ızgarası */
+    cev: Float32Array | null;
+    /** kubbe tablosu (hucre/kubbe.ts) */
+    kub: Uint32Array<ArrayBuffer> | null;
+    /** yaşların yakın çizgi ağı (hucre/cizgiag.ts) */
+    ag: Uint32Array<ArrayBuffer> | null;
   };
 }
 /** AÇILIŞTA PİŞEN HARİTALARIN METNİ, değerleri aynı, derlemesi yarı sürede: kısa `gur`; hiç kullanılmayan ikinci ince katman (`incePay` hep 0) düşer; kabartı ile rengin ince katmanı ayrı işlev; boynun iki açılımı tek metin, iki tur. Aranan satır değiştiyse atar. */
@@ -311,7 +336,8 @@ const inceli = (t: string, kod?: string, az = PISIR_KISA): string => {
   if (a < 0 || b < 0) throw new Error('deri: ince katmanın yeri yok');
   return (t.slice(0, a) + kod + t.slice(b)).replace('const INCE_KIP = 0u;', 'const INCE_KIP = 1u;');
 };
-/** Yaşların kendi pişmiş katmanını aç / kapa. Öğretmenin ölçüsü kapalı ister: harita kendi önceki sürümünün üstüne ölçülmesin. */ export const yasKatmani =
+/** Yaşların kendi pişmiş katmanını aç / kapa. Öğretmenin ölçüsü kapalı ister: harita kendi önceki sürümünün üstüne ölçülmesin. */
+export const yasKatmani =
   (acik: boolean): void => {
     katmanAcik = acik;
   };
@@ -696,7 +722,8 @@ export function deriVeri(
           },
           q = Math.min(1, Math.max(0, (18 - d) / 9)),
           ic = Math.abs(e[k][0] - 0.5 * yuz.mm) / yuz.mm;
-        /* pınar orta çizgiye yakın uç */ return [
+        /* pınar orta çizgiye yakın uç */
+        return [
           q * q * (3 - 2 * q),
           Math.min(1, Math.max(0.2, 1.35 - 9 * Math.max(0, ic - 0.06))),
           1 - yum(0.1, 0.12, ic),
@@ -809,7 +836,8 @@ export function deriVeri(
           o = (j * IZGARA + i) * 4;
         ogr.izgara[o] = Math.max(Math.log(0.014), ogr.izgara[o] + Math.log(a));
         ogr.izgara[o + 1] = Math.max(Math.log(0.026), ogr.izgara[o + 1] + Math.log(b));
-        /* alt sınır: saç kenarında ve parlayan şakakta öğretmen deriyi boyasız saymış (0,003 / 0,011), orada yeşilimsi soluk leke çıkıyordu */ ogr.izgara[
+        /* alt sınır: saç kenarında ve parlayan şakakta öğretmen deriyi boyasız saymış (0,003 / 0,011), orada yeşilimsi soluk leke çıkıyordu */
+        ogr.izgara[
           o + 2
         ] *=
           (1 - 0.92 * kapakta((i + 0.5) / IZGARA, (j + 0.5) / IZGARA)[0]) *
@@ -852,7 +880,10 @@ export function deriVeri(
             (0.8 - 0.15 * icK) *
             al +
           0.28 * dis;
-        /* iç köşe kızıl-mor, torbanın dışı soluk ve sarımsı, altındaki yanak kızıl (önden fotoğraf, a* 25 / 17 / 26) */ /* torbanın gölgesi öğretmende koyu boya olmuş: ten rengine çek, kızıllığı bırak */ /* kapağın derisi ince çapraz buruşuk; öğretmende gölgede kaybolmuş */ let s = 0;
+        /* iç köşe kızıl-mor, torbanın dışı soluk ve sarımsı, altındaki yanak kızıl (önden fotoğraf, a* 25 / 17 / 26) */
+        /* torbanın gölgesi öğretmende koyu boya olmuş: ten rengine çek, kızıllığı bırak */
+        /* kapağın derisi ince çapraz buruşuk; öğretmende gölgede kaybolmuş */
+        let s = 0;
         for (const [ad, a] of KIZARIK) s += a * w[ADLAR.indexOf(ad)];
         ogr.izgara[(3 * IZGARA * IZGARA + j * IZGARA + i) * 4 + 2] = s;
         ogr.izgara[og3 + 3] =
@@ -1060,7 +1091,8 @@ export function deriVeri(
             dort(Bv, q + 4 * k, z[0] * w, z[1] * w, kw, 0);
             mel *= Math.exp(z[0] * w * (1 - dk));
             kan *= Math.exp(z[1] * w * (1 - dk));
-            /* taban da: göz kapağında öğretmenin payı yok */ z[2] *= w;
+            /* taban da: göz kapağında öğretmenin payı yok */
+            z[2] *= w;
           }
           P[q + k + 3] = Math.min(1, Math.max(0.2, P[q + k + 3] + z[2]));
         }
@@ -1221,7 +1253,8 @@ export function deriVeri(
   return o;
 }
 interface Kurulan {
-  /** harita modülü: yaşın katmanı arka planda bundan derlenir */ hm: Promise<GPUShaderModule>;
+  /** harita modülü: yaşın katmanı arka planda bundan derlenir */
+  hm: Promise<GPUShaderModule>;
   g: Gpu;
   kisi: Kisi;
   mm: number;
@@ -1437,7 +1470,8 @@ async function deriKart(
   g.is(goz, { 0: u0, 1: Pg, 2: orn, 3: D, 4: K }, is8, is8);
   g.is(gozyaz, { 0: u0, 3: D, 4: K, 6: S, 7: G }, is8, is8);
   await sure('dugum');
-  /* `bant`: sekiz parça, her birinden sonra kart beklenir: zayıf kartta tek dağıtım ~2 sn sürüyor, Windows o sürede sürücüyü sıfırlar */ const bantli =
+  /* `bant`: sekiz parça, her birinden sonra kart beklenir: zayıf kartta tek dağıtım ~2 sn sürüyor, Windows o sürede sürücüyü sıfırlar */
+  const bantli =
     async (is: (b: GPUBuffer, satir: number) => void): Promise<void> => {
       if (!secim.bant) {
         is(u0, is8);
@@ -1832,7 +1866,8 @@ async function deriKart(
   let boya: YasBoya | null = null,
     yasK: ReturnType<typeof yasKatmanKur> | null = null;
   const belir = [0, 0, 0],
-    /** yaşın katmanı hazır mı [8, 24, 90], biri okunacak mı */ hazirPay = (
+    /** yaşın katmanı hazır mı [8, 24, 90], biri okunacak mı */
+    hazirPay = (
       yas: number,
     ): number[] => {
       const w = yasPay(yas),
@@ -1859,11 +1894,13 @@ async function deriKart(
       0.195,
       KT > 1 ? (w1 * yuz.mm) / S2 : c / k1,
       c / k3,
-      /* y1 */ y.D0 / y75.D0,
+      /* y1 */
+      y.D0 / y75.D0,
       y.D,
       y.a,
       y.uzama,
-      /* y2 */ y.gozenek * tn.gozenek,
+      /* y2 */
+      y.gozenek * tn.gozenek,
       y.yag,
       (1 - 0.75 * y.ak) *
         Math.min(1, Math.max(0, (yas - 11) / 10)) *
@@ -1873,16 +1910,19 @@ async function deriKart(
               yas,
             )[3]) /* çocukta sakal gölgesi yok; 90'da sakal aktır, derinin altında koyu kök görünmez */,
       y.leke,
-      /* y3 */ y.damar,
+      /* y3 */
+      y.damar,
       y.mel,
       y.kan,
       y.ok,
-      /* den */ 1,
+      /* den */
+      1,
       1,
       1,
       1,
       ...(boya?.sayi(yas) ?? [0, 0.58, 1, 1, 0, 0, 1, 0]),
-      /* hz */ ...hazirPay(yas),
+      /* hz */
+      ...hazirPay(yas),
     ].forEach((q, i) => (i === 3 ? v.setUint32(12, q, true) : v.setFloat32(i * 4, q, true)));
     return b;
   };
@@ -1930,7 +1970,8 @@ async function deriKart(
       } while (performance.now() - t < ms);
     };
   let birakildi = false;
-  /** İstenince pişecek yaş için bölge sayılarının yarı boy kopyası: 17 yerine 4 MB bekler. */ const yariP =
+  /** İstenince pişecek yaş için bölge sayılarının yarı boy kopyası: 17 yerine 4 MB bekler. */
+  const yariP =
     (): GPUTexture => {
       const h = m / 2,
         t = d.createTexture({
@@ -1960,7 +2001,8 @@ async function deriKart(
   const yasModul = katli ? await hm : null,
     yasP = katli ? (secim.tembel ? yariP() : TP) : null,
     bagi: Record<number, Bag> = { 0: Au, 1: orn, 2: A, 3: B, 4: D, 5: H };
-  /** Dizinin sonuna üç yaş katmanı ekler. */ const uzat = (
+  /** Dizinin sonuna üç yaş katmanı ekler. */
+  const uzat = (
     t: GPUTexture,
     format: GPUTextureFormat,
     label: string,
@@ -2044,7 +2086,8 @@ async function deriKart(
         void ARKA.sira('yas', () =>
           yasK && gerek(yasSon).some((i) => yasK!.hazir[i] < 1) ? 3 : 1,
         ).then(() => {
-          /* kare aralarına dizilir; kaydırıcıya dokunulduysa o yaş herkesten önce */ if (birakildi)
+          /* kare aralarına dizilir; kaydırıcıya dokunulduysa o yaş herkesten önce */
+          if (birakildi)
             return;
           const surer = yasK?.adim(2, gerek(yasSon));
           ARKA.js();
@@ -2096,7 +2139,8 @@ async function deriKart(
           [48, 2],
         );
       }
-      /* göz çevresinin kendi yaş tablosu, yaş boyasının altındaki boş satırlarda */ const [
+      /* göz çevresinin kendi yaş tablosu, yaş boyasının altındaki boş satırlarda */
+      const [
         s8,
         s24,
       ] = yasPay(yas);

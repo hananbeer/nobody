@@ -24,10 +24,12 @@ const top = (a: V3, b: V3, t = 1): V3 => [a[0] + t * b[0], a[1] + t * b[1], a[2]
     const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
     return t * t * (3 - 2 * t);
   };
-/** Yüzün kaba dış normali: başın dik ekseninden. */ const disa = (P: V3): V3 =>
+/** Yüzün kaba dış normali: başın dik ekseninden. */
+const disa = (P: V3): V3 =>
     bir([P[0], 0.2 * P[1], P[2] + 0.015]),
   teget = (v: V3, n: V3): V3 => bir(top(v, n, -ic(v, n)));
-/** Düzensiz: üç sinüs, −1…1. */ const oynak = (t: number, f: number, faz: number): number =>
+/** Düzensiz: üç sinüs, −1…1. */
+const oynak = (t: number, f: number, faz: number): number =>
   0.5 * Math.sin(6.283 * f * t + faz) +
   0.3 * Math.sin(6.283 * 1.73 * f * t + 2.1 * faz) +
   0.2 * Math.sin(6.283 * 2.9 * f * t + 3.7 * faz);
@@ -37,8 +39,10 @@ export const LEKE = {
   D: [0.7, 1.6, 1.8],
   G: [0.34, 0.4, 0.22],
   hz2: 1.35,
-  /** vuruştaki çukurun düzensiz soluması, basınç payı */ nabiz: 0.7,
-  /** koşan yayın gücü (24, 90 yaş), m; biçimi `fizik/cikis.ts` YAY */ sirt: [0.0011, 0.001],
+  /** vuruştaki çukurun düzensiz soluması, basınç payı */
+  nabiz: 0.7,
+  /** koşan yayın gücü (24, 90 yaş), m; biçimi `fizik/cikis.ts` YAY */
+  sirt: [0.0011, 0.001],
 };
 /**
  * P0: vuruş, d: hava yönü (baş uzayı); yuzey: verilen noktaya en yakın deri; pa: vuruştaki tepe basınç; t: sn; hz: dalganın orta sıklığı. Vuruşta (0) hava deriyi geniş, yumuşak basar ve düzensiz soluyarak bırakır; ondan uzağa koşan yaylar çizim ağında. Bir ara burada dalga her yana halka halka koşuyordu: kapalı halka, bardak izi.
@@ -56,7 +60,8 @@ export function fonLeke(
     n0 = disa(P0),
     yanda = yum(0.35, 0.8, Math.abs(n0[0])),
     dt = top(d, n0, -ic(d, n0));
-  /* yandan gelen hava yüzün önüne, ağza ve buruna akar */ const a0 = teget(
+  /* yandan gelen hava yüzün önüne, ağza ve buruna akar */
+  const a0 = teget(
     [dt[0] - 0.7 * yan * yanda, dt[1] - 0.3 + 0.18 * oynak(t, 0.9, 1), dt[2] + 1.1 * yanda],
     n0,
   );

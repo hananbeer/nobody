@@ -15,33 +15,42 @@ import type { HuyYas } from './age.ts';
 
 /** Yaşın alet sayıları (8 · 24 · 58 · 90). */
 const YAS = {
-  /** Fönde kısmadan keyfe geçiş, sn. */ keyif: [0.4, 2.5, 5, 4],
-  /** Işıkta: kısmanın gücü, başın kaçması (°), başı eğmesi (°), tek gözünü açana dek (sn). */ kisma:
+  /** Fönde kısmadan keyfe geçiş, sn. */
+  keyif: [0.4, 2.5, 5, 4],
+  /** Işıkta: kısmanın gücü, başın kaçması (°), başı eğmesi (°), tek gözünü açana dek (sn). */
+  kisma:
     [0.8, 0.95, 1, 1.15],
   kacma: [5.5, 10.5, 11, 11.5],
   egme: [1.5, 3, 4, 7.5],
   tekGoz: [2, 1.5, 2.5, 3.3],
-  /** Tam güçte sıkmanın payı (`SIK`): yaşlı deride az sıkma çok kırışır, 58 acı çekiyor gibi durmasın. */ sik: [
+  /** Tam güçte sıkmanın payı (`SIK`): yaşlı deride az sıkma çok kırışır, 58 acı çekiyor gibi durmasın. */
+  sik: [
     0.4, 1, 0.84, 0.74,
   ],
-  /** Sıkınca alt kapağın çıktığı yer (`c.kapak`, 1 = 2 mm): 24'te yalnız üst kapak iniyordu, yüz uyuyor gibi duruyordu. 0: dokunma. */ sikAlt:
+  /** Sıkınca alt kapağın çıktığı yer (`c.kapak`, 1 = 2 mm): 24'te yalnız üst kapak iniyordu, yüz uyuyor gibi duruyordu. 0: dokunma. */
+  sikAlt:
     [0, 1.1, 0, 0],
-  /** Titreme: genliği, dalga arasının çarpanı, hızı (Hz: baş, doruk, son). */ titre: [
+  /** Titreme: genliği, dalga arasının çarpanı, hızı (Hz: baş, doruk, son). */
+  titre: [
     0, 1, 1, 0.7,
   ],
   titreAra: [1, 1, 1, 1.6],
-  /** Dalgada büzülme: iki omuz kulağa kalkar (mm), baş omuzların arasına iner (mm), çene göğse gelir (°). */ buzOmuz:
+  /** Dalgada büzülme: iki omuz kulağa kalkar (mm), baş omuzların arasına iner (mm), çene göğse gelir (°). */
+  buzOmuz:
     [0, 7, 7, 4],
   buzBas: [0, 3.5, 3.5, 2],
   hz0: [8.2, 8.2, 8.2, 8],
   hz1: [10, 10, 10, 9],
   hz2: [8.2, 8.2, 8.2, 7.8],
-  /** Suyun bedeni kaçırması (`BEDEN`): çocukta en çok 0,25 (yalnız serpinti), 90 daha az ve ağır. */ beden:
+  /** Suyun bedeni kaçırması (`BEDEN`): çocukta en çok 0,25 (yalnız serpinti), 90 daha az ve ağır. */
+  beden:
     [0.2, 1.05, 1.05, 0.96],
-  /** Dökülen suda omzun kalkması: 90'ın kısa boynunda çene altı yakayı deliyordu. */ dokOmuz: [
+  /** Dökülen suda omzun kalkması: 90'ın kısa boynunda çene altı yakayı deliyordu. */
+  dokOmuz: [
     0, 1, 1, 0.74,
   ],
-  /** Silkinmenin genliği, °. */ silkin: [0, 9.5, 9, 5.5],
+  /** Silkinmenin genliği, °. */
+  silkin: [0, 9.5, 9, 5.5],
 } as const satisfies Record<string, Dort>;
 const SAKIN: IsiHal = {
   C: 21,
@@ -64,7 +73,8 @@ const S_COK = 48,
   H = 1 / 120,
   YON = (y: number): number => (y ? -1 : 1),
   CATIK = (['kas_catan', 'inen'] as const).flatMap((k) => [kasKanal(k, 0), kasKanal(k, 1)]);
-/** `ek`in kendi süzgeci (rad/sn): kapak ve yüz çabuk, omuz ağır. */ const EKW = Float64Array.from(
+/** `ek`in kendi süzgeci (rad/sn): kapak ve yüz çabuk, omuz ağır. */
+const EKW = Float64Array.from(
   { length: KANAL_N },
   (_, k) =>
     k < 2 * KAS.length
@@ -97,18 +107,23 @@ const SIK: readonly [KasAd, number, number, number?][] = [
     ['cene_ucu', 0.8, 1],
     ['kose_indiren', 0.28, 0.9],
   ];
-/** Olayın ham yolları: [sn, değer, …], olayın başından. */ interface Ham {
+/** Olayın ham yolları: [sn, değer, …], olayın başından. */
+interface Ham {
   t0: number;
   sik: number[];
   agiz: number[];
-  /** dudağın titreyerek üflemesi */ puf: number[];
-  /** başın silkinmesi: [başı, süresi, °] */ silk: [number, number, number][];
-  /** bedenin yolu (`BEDEN` sırası), birimi `BEDEN`de */ bd?: number[][];
+  /** dudağın titreyerek üflemesi */
+  puf: number[];
+  /** başın silkinmesi: [başı, süresi, °] */
+  silk: [number, number, number][];
+  /** bedenin yolu (`BEDEN` sırası), birimi `BEDEN`de */
+  bd?: number[][];
 }
 /** BEDENİN KAÇMASI: baş [x mm, y, z, eğim °, sapma, yatma], iki omuz mm, gövdenin geri yolu mm. Huyun kanal süzgecinden geçmez (baş süzgeci 0,1 sn geciktirir, omuz 14 mm'de doyar); her biri kendi yayıyla (rad/sn) `cikis`ta eklenir. */
 const BEDEN = ['x', 'y', 'z', 'egi', 'sap', 'yat', 'omL', 'omR', 'gz'] as const,
   BW = [30, 30, 30, 30, 30, 28, 23, 23, 9];
-/** Silkinmenin hızı: baş iki üç kez gider gelir. */ const SILK_HZ = 2.9;
+/** Silkinmenin hızı: baş iki üç kez gider gelir. */
+const SILK_HZ = 2.9;
 const oku = (a: number[], t: number): number => {
   const n = a.length;
   if (!n || t <= a[0]) return n ? a[1] : 0;
@@ -124,23 +139,29 @@ export interface HuyKapi {
   readonly Y: HuyYas;
   S: number;
   keyif: number;
-  /** Soluğun evresi (0 al, 1 tut, 2 ver, 3 ara). */ readonly solukFaz: number;
+  /** Soluğun evresi (0 al, 1 tut, 2 ver, 3 ara). */
+  readonly solukFaz: number;
   readonly tutuluyor: boolean;
   yaz(ad: string, g?: number): Yaz;
-  /** Besteyi başlatır. */ ekle(y: Yaz, tepki?: boolean): Beste;
+  /** Besteyi başlatır. */
+  ekle(y: Yaz, tepki?: boolean): Beste;
   yap(ad: string, yan?: 0 | 1, g?: number): Beste;
   kes(sn: number): void;
   sonra(sn: number, f: () => void): void;
-  /** Dokunulmuyor ve bir tepkinin ortasında değilken. */ bosken(f: () => void): void;
+  /** Dokunulmuyor ve bir tepkinin ortasında değilken. */
+  bosken(f: () => void): void;
   irkil(): void;
   kirp(): void;
   bak(yon: Bakis_, sn: number): void;
-  /** Bu süre boş iş yok. */ mesgul(sn: number): void;
-  /** Bu süre tepkinin içinde (sabır, eşlik durur). */ tepkide(sn: number): void;
+  /** Bu süre boş iş yok. */
+  mesgul(sn: number): void;
+  /** Bu süre tepkinin içinde (sabır, eşlik durur). */
+  tepkide(sn: number): void;
   ses(ad: SesAd, guc: number): void;
   kizar(A: number): void;
 }
-/** Kritik sönümlü ikinci derece. */ class Yay {
+/** Kritik sönümlü ikinci derece. */
+class Yay {
   x = 0;
   private v = 0;
   sifir(): void {
@@ -166,41 +187,54 @@ export class Titreme {
   private faz = 0;
   private fB = 0;
   private guc = 0;
-  /** Son vuruşun gücü. */ vur = 1;
+  /** Son vuruşun gücü. */
+  vur = 1;
   private vurH = 1;
   private kay = 0;
   private PP = 1.2;
   private B = 0.6;
   private O = 2;
   private tab = new Yay();
-  /** Süren dalganın gücü: üşüme geçince dalga da söner. */ private sol = 1;
+  /** Süren dalganın gücü: üşüme geçince dalga da söner. */
+  private sol = 1;
   private eBas = 1;
-  /** `e`nin gecikmiş izi. */ private eY = 0;
-  /** Omuzların birbirinden geç başlaması, sn [sol, sağ]. */ private gecO = [0, 0];
+  /** `e`nin gecikmiş izi. */
+  private eY = 0;
+  /** Omuzların birbirinden geç başlaması, sn [sol, sağ]. */
+  private gecO = [0, 0];
   private durT = -1;
-  /** Bu adımın çıkışı: çene ek açısı, baş [eğim, yatma, sapma] °, omuz [sol, sağ] mm. */ cene = 0;
+  /** Bu adımın çıkışı: çene ek açısı, baş [eğim, yatma, sapma] °, omuz [sol, sağ] mm. */
+  cene = 0;
   readonly basA: V3 = [0, 0, 0];
   readonly omuz: [number, number] = [0, 0];
-  /** Dalganın içi 0–1 (ense, çene, omuz). */ zarf: V3 = [0, 0, 0];
-  /** 0–1, süzülmüş genel güç. */ e = 0;
-  /** Kesik soluk: −1…1. */ kesik = 0;
-  /** Her vuruşta alt dişi üst dişe değdiren iniş, ° (`cikis` çeneden çıkarır). */ kapan = 0;
-  /** Son dalganın başladığı an (sınama). */ dalgalar: number[] = [];
+  /** Dalganın içi 0–1 (ense, çene, omuz). */
+  zarf: V3 = [0, 0, 0];
+  /** 0–1, süzülmüş genel güç. */
+  e = 0;
+  /** Kesik soluk: −1…1. */
+  kesik = 0;
+  /** Her vuruşta alt dişi üst dişe değdiren iniş, ° (`cikis` çeneden çıkarır). */
+  kapan = 0;
+  /** Son dalganın başladığı an (sınama). */
+  dalgalar: number[] = [];
   constructor(r: () => number) {
     this.r = r;
   }
   private u(a: number, b: number): number {
     return a + (b - a) * this.r();
   }
-  /** Dalganın içinde değil. */ get aralik(): boolean {
+  /** Dalganın içinde değil. */
+  get aralik(): boolean {
     return this.bas < 0;
   }
-  /** Derin soluk titremeyi bastırır: `sn` boyunca dalga başlamaz, verirken yenisi gelir. */ bastir(
+  /** Derin soluk titremeyi bastırır: `sn` boyunca dalga başlamaz, verirken yenisi gelir. */
+  bastir(
     sn: number,
   ): void {
     this.durT = this.t + sn;
   }
-  /** Soluk verilmeye başladı: sırası yakın dalga öne alınır, soluk titreyerek kesik kesik çıkar. */ verirken(): void {
+  /** Soluk verilmeye başladı: sırası yakın dalga öne alınır, soluk titreyerek kesik kesik çıkar. */
+  verirken(): void {
     if (this.bas < 0 && this.t >= this.durT && this.sira - this.t < 1.4)
       this.sira = Math.min(this.sira, this.t + 0.05);
   }
@@ -233,7 +267,8 @@ export class Titreme {
       this.B = this.u(0.3, 0.6);
       this.O = this.u(3, 4.2);
       this.B2 = this.u(0.8, 1.25);
-      /* ev bakışında (1440p) baş 5, omuz 12 piksel: eski genlik yarısıydı, üşüme değil ekran titremesi gibi okunuyordu */ this.son =
+      /* ev bakışında (1440p) baş 5, omuz 12 piksel: eski genlik yarısıydı, üşüme değil ekran titremesi gibi okunuyordu */
+      this.son =
         this.r() < 0.2 ? this.sure * this.u(0.35, 0.6) : this.sure;
       this.faz = this.u(0, 6.28);
       this.fB = this.u(0, 6.28);
@@ -322,37 +357,50 @@ export class Titreme {
 export class AletHuy {
   private readonly k: HuyKapi;
   private readonly r: () => number;
-  /** Huyun hedefine eklenen kanallar. */ readonly ek = new Float64Array(KANAL_N);
+  /** Huyun hedefine eklenen kanallar. */
+  readonly ek = new Float64Array(KANAL_N);
   private readonly ekV = new Float64Array(KANAL_N);
   private readonly hed = new Float64Array(KANAL_N);
-  /** Alışma 0–1: su, fön, ışık. */ readonly alis = { su: 0, fon: 0, isik: 0 };
+  /** Alışma 0–1: su, fön, ışık. */
+  readonly alis = { su: 0, fon: 0, isik: 0 };
   readonly titreme: Titreme;
   private w: Agirlik = [0, 0, 1, 0];
   private C = 0;
   private yas = -1;
   private bakT = { su: -9, fon: -9, isik: -9 };
-  /** Alışmanın ait olduğu yaş. */ private alisY = -99;
-  /** Çarpan yazıldığı gibi okunur: soluğun süresi, derinliği; kırpma aralığı. */ nefK = 1;
+  /** Alışmanın ait olduğu yaş. */
+  private alisY = -99;
+  /** Çarpan yazıldığı gibi okunur: soluğun süresi, derinliği; kırpma aralığı. */
+  nefK = 1;
   nefD = 1;
   kirpK = 1;
-  /** Baş çevik süzülsün. */ cevik = false;
-  /** Boş duruşun kapak sınırı kalksın. */ mesgul = false;
-  /** Sıcakta ağırlaşan kapağın boş duruş sınırına eklediği pay, mm (`canli.ts`). */ kapakPay = 0;
-  /** Deride gezen ışık lekesi (göze gelmiyorsa bakılır). */ leke: V3 | null = null;
-  /** Fönün göze gelen payı (`HuyCikti.goz.yum`). */ fonGoz = 0;
+  /** Baş çevik süzülsün. */
+  cevik = false;
+  /** Boş duruşun kapak sınırı kalksın. */
+  mesgul = false;
+  /** Sıcakta ağırlaşan kapağın boş duruş sınırına eklediği pay, mm (`canli.ts`). */
+  kapakPay = 0;
+  /** Deride gezen ışık lekesi (göze gelmiyorsa bakılır). */
+  leke: V3 | null = null;
+  /** Fönün göze gelen payı (`HuyCikti.goz.yum`). */
+  fonGoz = 0;
   private tuyT = 0;
   private ham: Ham = { t0: -99, sik: [], agiz: [], puf: [], silk: [] };
   private readonly hamS = [new Yay(), new Yay(), new Yay(), new Yay()];
-  /** Sürekli sıkma (hava, ışık) [sol, sağ]. */ private readonly surS = [new Yay(), new Yay()];
+  /** Sürekli sıkma (hava, ışık) [sol, sağ]. */
+  private readonly surS = [new Yay(), new Yay()];
   private readonly sur = [0, 0];
   private silkA = 0;
   private readonly bdS = BEDEN.map(() => new Yay());
   private bdAcik = false;
-  /** Bakanın yeri (baş uzayı). */ private kam: V3 = [0, 0, 1];
-  /** Tepeden dökülen suyun altında, 0–1. */ private readonly dokS = new Yay();
+  /** Bakanın yeri (baş uzayı). */
+  private kam: V3 = [0, 0, 1];
+  /** Tepeden dökülen suyun altında, 0–1. */
+  private readonly dokS = new Yay();
   private dokA = 0;
   private dokT = -9;
-  /** Eldeki aletin huyca bilinen yeri (baş uzayı), hızı; süren bakış. */ private readonly gor = {
+  /** Eldeki aletin huyca bilinen yeri (baş uzayı), hızı; süren bakış. */
+  private readonly gor = {
     var: false,
     yer: [0, 0, 0] as V3,
     hiz: 0,
@@ -367,20 +415,26 @@ export class AletHuy {
   private cesit: number[] = [];
   private isiSon: IsiHal = SAKIN;
   private degen = 0;
-  /** Suyun yüze son değdiği an; bu değmeye tepki verildi mi. */ private degT = -9;
+  /** Suyun yüze son değdiği an; bu değmeye tepki verildi mi. */
+  private degT = -9;
   private temas = false;
   private birik = 0;
   private suNo = 0;
   private suT = -9;
-  /** Son büyük çarpmanın anı. */ private vurT = -9;
-  /** Yolda olan atış: gücü, varacağı an, başın kaçacağı yön. */ private bekle: {
+  /** Son büyük çarpmanın anı. */
+  private vurT = -9;
+  /** Yolda olan atış: gücü, varacağı an, başın kaçacağı yön. */
+  private bekle: {
     m: number;
     an: number;
     s: number;
-    /** suyun yolu, sn: kısaysa hızlı */ v: number;
+    /** suyun yolu, sn: kısaysa hızlı */
+    v: number;
   } | null = null;
-  /** Havada akan su (süzülmemiş). */ private akan = 0;
-  /** Yüze değen suyun hızı (sızan sayaç, 0,25 sn). Bardak eldeyken `akis` 0 gelir: dökülen su yalnız buradan bilinir. */ private degH = 0;
+  /** Havada akan su (süzülmemiş). */
+  private akan = 0;
+  /** Yüze değen suyun hızı (sızan sayaç, 0,25 sn). Bardak eldeyken `akis` 0 gelir: dökülen su yalnız buradan bilinir. */
+  private degH = 0;
   private damT = -9;
   private atisSon = -9;
   private akQ = 0;
@@ -423,7 +477,8 @@ export class AletHuy {
   private get cocuk(): boolean {
     return this.C > 0.5;
   }
-  /** Çocuk payı 0–1. */ get cocukluk(): number {
+  /** Çocuk payı 0–1. */
+  get cocukluk(): number {
     return this.C;
   }
   private sutun(): number {
@@ -439,16 +494,19 @@ export class AletHuy {
           this.hed[kasKanal(ad as KasAd, y)] +=
             (o[ad as KasAd] as number) * e * (yan === 2 && y !== this.k.m.yan ? 0.9 : 1);
   }
-  /** Aletten gelen sıkıntı: en çok 48; el zaten daha çok sıktıysa dokunmaz. */ private sik(
+  /** Aletten gelen sıkıntı: en çok 48; el zaten daha çok sıktıysa dokunmaz. */
+  private sik(
     v: number,
   ): void {
     const { k } = this;
     if (!this.cocuk) k.S = Math.max(k.S, Math.min(S_COK, k.S + v));
   }
-  /** Başın bakışa eşliği (`canli.ts`): irkilirken göz bardağa bakar ama baş olduğu yerde kalır; bakışı izleyince kaçışın dönmesini siliyordu (filmde alın 34 yerine 20 mm gitti). */ get esPay(): number {
+  /** Başın bakışa eşliği (`canli.ts`): irkilirken göz bardağa bakar ama baş olduğu yerde kalır; bakışı izleyince kaçışın dönmesini siliyordu (filmde alın 34 yerine 20 mm gitti). */
+  get esPay(): number {
     return !this.cocuk && (this.bekle !== null || this.k.t - this.vurT < 0.9) ? 0.1 : 1;
   }
-  /** Bu an ağızdan üflüyor. */ get ufler(): boolean {
+  /** Bu an ağızdan üflüyor. */
+  get ufler(): boolean {
     return this.k.t >= this.ufSon[0] && this.k.t < this.ufSon[1];
   }
   private ufleIsaret(a: number, b: number): void {
@@ -544,7 +602,8 @@ export class AletHuy {
         if (sur[y] === 0 && surS[y].x < 1e-4) surS[y].sifir();
       }
   }
-  /** Üç çeşit, sırası tohumlu; üçü de oynanmadan yinelenmez. */ private sec3(): number {
+  /** Üç çeşit, sırası tohumlu; üçü de oynanmadan yinelenmez. */
+  private sec3(): number {
     if (!this.cesit.length) {
       this.cesit = [0, 1, 2];
       for (let i = 2; i > 0; i--) {
@@ -603,7 +662,8 @@ export class AletHuy {
           .z(C.ust + 1, 0, 0, 0.1, -0.16, e, 0);
       }
     }
-    /* bardağa bakar, gözü büyür */ k.ekle(y, true);
+    /* bardağa bakar, gözü büyür */
+    k.ekle(y, true);
     k.sonra(Math.max(0.01, e), () => {
       k.irkil();
       this.atisSon = k.t;
@@ -794,8 +854,10 @@ export class AletHuy {
     ilik: boolean,
     s: number,
     c3: number,
-    /** bedenin payı (alışma, hız) */ bk = 1,
-    /** tepeden dökülen su */ dok = false,
+    /** bedenin payı (alışma, hız) */
+    bk = 1,
+    /** tepeden dökülen su */
+    dok = false,
   ): number {
     const { k } = this,
       yv = 1 + 0.16 * this.w[3],
@@ -914,7 +976,8 @@ export class AletHuy {
         son + 0.9,
         0,
       ];
-    /* Yön bakana göre: 13 mm ekranda öteye, 32 mm kameradan geriye. Ev bakışında kamera 22° yanda durur; başın kendi ekseninde geri giderken ekranda suya doğru kayıyordu (filmde 15 mm). */ const kx =
+    /* Yön bakana göre: 13 mm ekranda öteye, 32 mm kameradan geriye. Ev bakışında kamera 22° yanda durur; başın kendi ekseninde geri giderken ekranda suya doğru kayıyordu (filmde 15 mm). */
+    const kx =
         this.kam[0],
       kz = Math.max(this.kam[2], 1e-3),
       kn = Math.max(Math.hypot(kx, kz), 1.42 * Math.abs(kx), 1e-3),
@@ -1069,7 +1132,8 @@ export class AletHuy {
         ? yum(2.4, 3.4, k.t - this.vurT)
         : yum(0.6, 1.2, k.t - this.vurT)) *
       yum(0.6, 1, k.t - this.atisSon);
-    /* atıştan sonra uçuşan damlalar dökülen su sayılmaz: 2 sn gözünü kapalı tutuyordu */ this.akQ +=
+    /* atıştan sonra uçuşan damlalar dökülen su sayılmaz: 2 sn gözünü kapalı tutuyordu */
+    this.akQ +=
       ((akis - this.akQ) * H) / 0.15;
     const q = this.akQ;
     this.dokBeden();
@@ -1233,7 +1297,8 @@ export class AletHuy {
       y[1] = 0.017 + 0.36 * Math.sin(el);
       y[2] = 0.075 + 0.36 * Math.cos(az) * Math.cos(el);
     }
-    /* göz ucuyla: ≤ 25° yana, ≤ 19° yukarı; baş fazla dönmesin */ const v = gor.var
+    /* göz ucuyla: ≤ 25° yana, ≤ 19° yukarı; baş fazla dönmesin */
+    const v = gor.var
       ? Math.hypot(y[0] - gor.yer[0], y[1] - gor.yer[1], y[2] - gor.yer[2]) / H
       : 0;
     gor.hiz += ((Math.min(v, 3) - gor.hiz) * H) / 0.06;
@@ -1388,7 +1453,8 @@ export class AletHuy {
       a * Math.max(K, this.C * yum(0.2, 0.7, s)),
     );
     const yon = Math.abs(yx) > 0.08 ? Math.sign(yx) * kis(1.6 * Math.abs(yx)) : 0;
-    /* 2 sn sonra yüzünü geri çevirir */ const don = er && yuzde ? yum(1.9, 2.7, s) : 0;
+    /* 2 sn sonra yüzünü geri çevirir */
+    const don = er && yuzde ? yum(1.9, 2.7, s) : 0;
     hed[C.sap] +=
       a *
       yon *
@@ -1397,7 +1463,8 @@ export class AletHuy {
         b *
         (1 - Math.max((1 - 0.45 * er) * K, 0.65 * don)) -
         (3.4 - 2.4 * er) * K);
-    /* erişkinde baş akımdan 3–5° dönük kalır; saça gelince de */ hed[C.yat] +=
+    /* erişkinde baş akımdan 3–5° dönük kalır; saça gelince de */
+    hed[C.yat] +=
       a * yon * (1.6 * go * (1 - K) - 2.6 * K);
     hed[C.egi] +=
       a *
@@ -1420,7 +1487,8 @@ export class AletHuy {
         hed[C.egi] -= 1.6 * kac;
         hed[C.z] -= 7 * kac;
         const gen = this.w[1];
-        /* 24: göz kapanmaz, sıkılarak kısılır */ hed[C.ust + yan] += (0.62 - 0.17 * gen) * kac;
+        /* 24: göz kapanmaz, sıkılarak kısılır */
+        hed[C.ust + yan] += (0.62 - 0.17 * gen) * kac;
         hed[C.alt + yan] += (0.3 + 0.3 * gen) * kac;
         hed[C.ust + 1 - yan] += 0.12 * kac;
         this.sur[yan] = Math.max(this.sur[yan], (0.6 + 0.3 * gen) * kac);
@@ -1471,7 +1539,8 @@ export class AletHuy {
     y.cevik = true;
     k.ekle(y);
   }
-  /** Havada geçen süre (sn) ve başın kaçtığı yan, süzülmüş. */ private fonAz = 0;
+  /** Havada geçen süre (sn) ve başın kaçtığı yan, süzülmüş. */
+  private fonAz = 0;
   private fonYon = 0;
   private readonly fonZ = [0, 0];
   private yuzT = -1;
@@ -1497,7 +1566,8 @@ export class AletHuy {
     k.ekle(y);
     this.ufleIsaret(T - 0.02, T + d + 0.1);
   }
-  /** Alışıp sıkılınca oflar, gözünü devirir (kızmaz). */ private bik(a: number): void {
+  /** Alışıp sıkılınca oflar, gözünü devirir (kızmaz). */
+  private bik(a: number): void {
     const { k } = this;
     if (a < 0.6 || this.cocuk || k.t < this.bikT) return;
     this.bikT = k.t + this.u(14, 22);
@@ -1584,7 +1654,8 @@ export class AletHuy {
       this.sur[y] = Math.max(this.sur[y], kis(1.15 * e) * (0.72 - 0.15 * this.C));
       hed[C.ust + y] += (0.52 + 0.08 * this.C) * e;
       hed[C.alt + y] += (0.62 + 0.35 * this.C) * e;
-      /* çocuk da kısar ama gülerek: kaşı inmez (`CATIK`), yalnız göz halkası ve kapak */ this.kas(
+      /* çocuk da kısar ama gülerek: kaşı inmez (`CATIK`), yalnız göz halkası ve kapak */
+      this.kas(
         {
           goz_dis: 0.6,
           goz_kapak: 0.75 * er,
@@ -1693,7 +1764,8 @@ export class AletHuy {
             (ilk > this.ilkY ? 2.6 : 1.2))) /* ısınınca titreme birden değil, 3–4 sn'de söner */ *
         (1 - 0.8 * this.fonK * kis(this.fonS * 3));
     this.nefK = 1 + (0.23 - 0.05 * this.w[3]) * sl + 0.12 * titre;
-    /* üfleme solukları da sayılınca toplam 1,35 kat */ this.kapakPay = 1.3 * sl;
+    /* üfleme solukları da sayılınca toplam 1,35 kat */
+    this.kapakPay = 1.3 * sl;
     this.nefD = 1 + 0.28 * sl - 0.35 * titre; /* üşüyen sığ solur */
     this.kirpK = 1 / (1 + 0.67 * sl);
     if (kf > 0.002) {
@@ -1825,7 +1897,8 @@ export class AletHuy {
           .kapak(0.16, 0, 0.8, 0.4, 0.8, 0.6)
           .ses(0.95, 'nefesVer', 0.6);
         if (y.sans(0.5)) y.bak(1, [y.u(-5, 5), -9], 1.2);
-        /* buğusuna bakar */ k.ekle(y);
+        /* buğusuna bakar */
+        k.ekle(y);
         this.ufleIsaret(0.9 / k.Y.hiz, 2.7 / k.Y.hiz);
       });
     } else if (titre <= 0.15) this.hohT = Math.max(this.hohT, t + 4);
@@ -1840,7 +1913,8 @@ export class AletHuy {
           d = y.u(0.6, 0.85);
         y.cevik = true;
         Object.assign(y, { h: 1 });
-        /* omzunu kulağına çeker, gözünü yumar, dudağını büzer; hemen güler */ y.omuz(
+        /* omzunu kulağına çeker, gözünü yumar, dudağını büzer; hemen güler */
+        y.omuz(
           14,
           13,
           0,
@@ -1936,7 +2010,8 @@ export class AletHuy {
       c.bas.yer = [x, y - 5 * D, z + 5 * D];
       c.bas.egim -= 6 * D;
     }
-    /* Gövde tek parça kalkar: boynun kökü omuz ucuyla birlikte 25–30 mm çıkınca boyun raf gibi katlanıyordu. Ağır pay 7 mm'den sonra 14'te doyar; titreme üstüne tam biner. */ for (const y of [
+    /* Gövde tek parça kalkar: boynun kökü omuz ucuyla birlikte 25–30 mm çıkınca boyun raf gibi katlanıyordu. Ağır pay 7 mm'den sonra 14'te doyar; titreme üstüne tam biner. */
+    for (const y of [
       0, 1,
     ]) {
       const q = om[y];

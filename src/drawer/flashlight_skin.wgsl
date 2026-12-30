@@ -1,10 +1,13 @@
 // EL FENERİ DERİDE VE FONDA. Yalnız aletli hatta (cizici.ts `aletHatKur`); önüne goz'un fener.wgsl'i eklenir (fenerU, fenerE: E/π, fenerGolge: görünürlük ve etteki yol, mm).
 // Stüdyonun üç lambası alan ışığıdır, atlası ve haritaları vardır; fener 22 mm'lik bir nokta: tek harita, tek yön. O yüzden ışık döngüsüne girmez, burada bir kez eklenir.
 const FENER_R = 0.011;
-/** gözü örten yama: orada `kilIsik` yok (kirpiğin gölgesi iki kez sayılırdı) */ var<private> fenKapak: f32 = 0.0;
-/** göz çevresinde geri alınan stüdyo koyuluğunun 1'i aşan payı (fenergoz.wgsl) */ var<private> fenGoz: vec3f = vec3f(1.0);
+/** gözü örten yama: orada `kilIsik` yok (kirpiğin gölgesi iki kez sayılırdı) */
+var<private> fenKapak: f32 = 0.0;
+/** göz çevresinde geri alınan stüdyo koyuluğunun 1'i aşan payı (fenergoz.wgsl) */
+var<private> fenGoz: vec3f = vec3f(1.0);
 struct FenerPay {
-  /** saçılmanın girdisi, E */ ince: vec3f, /** iki loplu ayna */ par: vec3f, tuy: vec3f, /** su filmi */ film: vec3f, /** etten geçen */ gec: vec3f, /** kulağın renk payı sönsün, 0–1 */ ton: f32
+  /** saçılmanın girdisi, E */
+  ince: vec3f, /** iki loplu ayna */ par: vec3f, tuy: vec3f, /** su filmi */ film: vec3f, /** etten geçen */ gec: vec3f, /** kulağın renk payı sönsün, 0–1 */ ton: f32
 }
 /** Pürüzün karesine camın açısı eklenir: nokta değil, 22 mm'lik kaynak. */
 fn fenerPuruz(a: vec2f, u: f32) -> vec2f {
@@ -19,7 +22,8 @@ fn fenerKanat(q: vec3f) -> f32 {
 }
 /** TENİN PARILTISI, küçük kaynakta. Stüdyonun `islat` yolu (sıyırmada daralan lob) burada yok: şakakta geniş beyaz ayna, damar gibi çizgi yapıyordu. Sıyırdıkça: normal 1–2 mm süzülür (n2), pürüz büyür, gözenek ve tüy ışığı keser, Fresnel pürüzlü yüzeyin tavanını aşmaz; sonunda E ile orantılı yumuşak tavan. */
 const FENER_TAVAN = 0.055;
-/** ışık sıyırırken: tavan yarıya iner, ayna söner; yoksa gölgenin sınırında gri-mor bir bant kalıyordu (kırmızı / yeşil 1,3) */ const FENER_SIYIR = 0.022;
+/** ışık sıyırırken: tavan yarıya iner, ayna söner; yoksa gölgenin sınırında gri-mor bir bant kalıyordu (kırmızı / yeşil 1,3) */
+const FENER_SIYIR = 0.022;
 fn fenerParilti(N: vec3f, n0: vec3f, n2: vec3f, nf: vec3f, V: vec3f, L: vec3f, h: vec3f, u: f32, lop: Lop, oyuk: f32) -> f32 {
   let cN = dot(N, L);
   let cV = max(dot(N, V), 0.0);
@@ -36,12 +40,15 @@ fn fenerParilti(N: vec3f, n0: vec3f, n2: vec3f, nf: vec3f, V: vec3f, L: vec3f, h
   let q = 1.0 - saturate(dot(V, h));
   let q2 = q * q;
   let F = lop.F0 + 0.11 * q2 * q2 * q;
-  /* tavan 1 değil: pürüzlü, tüylü yüzeyde sıyıran ayna sönük */ let kes = mix(1.0, oyuk * smoothstep(0.0, 0.5, cN), 0.35 + 0.65 * s);
+  /* tavan 1 değil: pürüzlü, tüylü yüzeyde sıyıran ayna sönük */
+  let kes = mix(1.0, oyuk * smoothstep(0.0, 0.5, cN), 0.35 + 0.65 * s);
   let r = F * mix(ggx(nl, nv, nh, a.y), ggx(nl, nv, nh, a.x), 0.6 * lop.pay) * kes;
   return smoothstep(0.02, 0.4, cN) * r / (1.0 + r / mix(FENER_SIYIR, FENER_TAVAN, smoothstep(0.15, 0.6, cN)));
 }
-/** ince tanenin aynadaki yeri: süzülmüş yüzeyin payı; süzülen eğimin pürüze geçen katı ve tavanı. Fener küçük kaynaktır: gözeneğin her kenarı ayrı ayrı parlayıp burunda ak nokta serpintisi bırakıyordu; şimdi yağlı deri gibi birleşir. */ const FENTANE = vec4f(0.80, 1.6, 0.14, 0.0);
-/** Fener yanarken aynanın yumuşak tavanı, o yerin aydınlığına göre (stüdyonun kendi noktaları da burada birleşir). */ const FENTAV = vec4f(0.075, 0.6, 0.0, 0.0);
+/** ince tanenin aynadaki yeri: süzülmüş yüzeyin payı; süzülen eğimin pürüze geçen katı ve tavanı. Fener küçük kaynaktır: gözeneğin her kenarı ayrı ayrı parlayıp burunda ak nokta serpintisi bırakıyordu; şimdi yağlı deri gibi birleşir. */
+const FENTANE = vec4f(0.80, 1.6, 0.14, 0.0);
+/** Fener yanarken aynanın yumuşak tavanı, o yerin aydınlığına göre (stüdyonun kendi noktaları da burada birleşir). */
+const FENTAV = vec4f(0.075, 0.6, 0.0, 0.0);
 fn fenerParTavan(p: vec3f, E: vec3f) -> vec3f {
   let W = vec3f(0.2126, 0.7152, 0.0722);
   let y = dot(p, W);
@@ -52,9 +59,11 @@ fn fenerParTavan(p: vec3f, E: vec3f) -> vec3f {
   }
   return p * mix(1.0, (t + a / (1.0 + a / (FENTAV.y * t))) / y, fenerU.acik);
 }
-/** YAKINDA, YALAYAN FENERDE: 1 mm'lik eş boylu yumrular kertenkele derisi gibi, tepeleri ak kabuk gibi duruyordu. x: kabartı eğiminden kesilen, y: parıltıdan kesilen, zw: geniş eğim (n2) bu arayı geçince kırışıktır, `FENKIR` kadar kesilir (kaşla kapak arasındaki iri yumrular da oraya giriyor, pul pul ak kalıyordu; 26.12 film). Yalnız fenerin payında: stüdyonun üç lambası bu dosyaya girmez. */ const FENYAK = vec4f(0.55, 0.72, 0.16, 0.36);
+/** YAKINDA, YALAYAN FENERDE: 1 mm'lik eş boylu yumrular kertenkele derisi gibi, tepeleri ak kabuk gibi duruyordu. x: kabartı eğiminden kesilen, y: parıltıdan kesilen, zw: geniş eğim (n2) bu arayı geçince kırışıktır, `FENKIR` kadar kesilir (kaşla kapak arasındaki iri yumrular da oraya giriyor, pul pul ak kalıyordu; 26.12 film). Yalnız fenerin payında: stüdyonun üç lambası bu dosyaya girmez. */
+const FENYAK = vec4f(0.55, 0.72, 0.16, 0.36);
 const FENKIR = 0.40;
-/** 1: karenin o derinlikte gördüğü yükseklik 115 mm'den az ve ışık yalıyor; 150 mm'de ya da ışık dikken 0. */ fn fenerYakin(P: vec3f, cN: f32) -> f32 {
+/** 1: karenin o derinlikte gördüğü yükseklik 115 mm'den az ve ışık yalıyor; 150 mm'de ya da ışık dikken 0. */
+fn fenerYakin(P: vec3f, cN: f32) -> f32 {
   return (1.0 - smoothstep(115.0, 150.0, 2000.0 * S.tan * dot(P - S.goz, S.ileri))) * (1.0 - smoothstep(0.50, 0.85, cN));
 }
 /** P: yüzey; Pg: gölgenin sorulduğu yer (köprü payı); nf: n0'ın ağ normalinden sapması; q: baş ekseninde, mm; w0..w2: saçılmanın piksel payları. */
@@ -86,19 +95,22 @@ fn fenerDeri(P: vec3f, Pg: vec3f, N: vec3f, n0_: vec3f, n2_: vec3f, nf_: vec3f, 
       G = kanat * (gecirgen(max(g.y, 4.0)) + 0.35 * kulakKizil(max(0.6 * g.y, 2.0))) * smoothstep(0.0, 0.35, -cN);
     }
     G *= 1.6 * fe;
-    /* et ışığı içeride yayar: geçen, geliş açısına az bağlı */ o.gec = G / (1.0 + 2.6 * G);
+    /* et ışığı içeride yayar: geçen, geliş açısına az bağlı */
+    o.gec = G / (1.0 + 2.6 * G);
     /* tepe kanal kanal yumuşar: yakın fenerde saf neon kırmızı değil, turuncuya dönen kızıl */
   }
   // Kıvrımın dibi (gülme çizgisi, burnun yanı): karşı yanaktan seken ve etten sızan kızıl ışık dolar; yalnız gölgede, yol 1–2 cm'yi geçince söner. Bu yokken çizgi siyah bir yarıktı.
   if (kul <= 0.0) {
-    /* kapakta %22: kaş kemerinin gölgesindeki kapak düz bordo levha oluyordu */ o.gec += mix(0.75, 0.16, fenKapak) * fe * (1.0 - g.x) * smoothstep(-0.45, -0.1, cN) * dudakKizil(max(g.y, 1.0)) * smoothstep(24.0, 9.0, g.y);
+    /* kapakta %22: kaş kemerinin gölgesindeki kapak düz bordo levha oluyordu */
+    o.gec += mix(0.75, 0.16, fenKapak) * fe * (1.0 - g.x) * smoothstep(-0.45, -0.1, cN) * dudakKizil(max(g.y, 1.0)) * smoothstep(24.0, 9.0, g.y);
   }
   let gol = g.x * smoothstep(0.0, 0.05, cN) * mix(kilIsik(kt, cN), 1.0, fenKapak);
   if (gol <= 0.0) {
     return o;
   }
   let yak = fenerYakin(P, cN);
-  /* gölgenin sınırında (cN → 0) her yumrunun tepesi tek başına ışık alıyor, yalnız mavi ve yeşil kanalda (kırmızı süzülmüş eğimden): mavimsi ak pullar. Işık sıyırdıkça kabartı ağa iner: et orada ışığı zaten yayar. */ let kis = mix(yak * mix(FENYAK.x, FENKIR, smoothstep(FENYAK.z, FENYAK.w, length(n2_ - N))), 0.88, yak * (1.0 - smoothstep(0.10, 0.55, cN)));
+  /* gölgenin sınırında (cN → 0) her yumrunun tepesi tek başına ışık alıyor, yalnız mavi ve yeşil kanalda (kırmızı süzülmüş eğimden): mavimsi ak pullar. Işık sıyırdıkça kabartı ağa iner: et orada ışığı zaten yayar. */
+  let kis = mix(yak * mix(FENYAK.x, FENKIR, smoothstep(FENYAK.z, FENYAK.w, length(n2_ - N))), 0.88, yak * (1.0 - smoothstep(0.10, 0.55, cN)));
   let n0 = normalize(mix(n0_, N, kis));
   let n2 = normalize(mix(n2_, N, kis));
   let nf = nf_ * (1.0 - kis);
@@ -143,4 +155,5 @@ fn fonuA(o: vec3f, d: vec3f) -> vec3f {
   let Q = fenerU.yer + yon * min(r, length(H - fenerU.yer) + 0.25);
   return f + FENER_FON * FON_R * fe * c * fenerFon(Q, k, karma(bitcast<u32>(d.x), bitcast<u32>(d.y), u32(S.kare)));
 }
-/** perdenin yansıtması: gri kumaş (0,06 iken 1,5 m gerideki leke loş perdede seçilmiyordu) */ const FENER_FON = 0.17;
+/** perdenin yansıtması: gri kumaş (0,06 iken 1,5 m gerideki leke loş perdede seçilmiyordu) */
+const FENER_FON = 0.17;

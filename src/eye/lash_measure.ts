@@ -5,22 +5,33 @@
  */
 export interface KirpikOlcu {
   sayi: number;
-  /** 58'de çizilen tel [sol göz, sağ göz]: adaylardan seçilir, eksik yerler öbek öbek. Değişirse sonraki tellerin numarası kayar. */ adet: [
+  /** 58'de çizilen tel [sol göz, sağ göz]: adaylardan seçilir, eksik yerler öbek öbek. Değişirse sonraki tellerin numarası kayar. */
+  adet: [
     number,
     number,
   ];
-  /** Köklerin iç–dış aralığı (u). */ aralik: [number, number];
-  /** Kökün ön kenardan rafa doğru yeri: raf genişliğinin payı. */ rafPay: [number, number];
-  /** Kök sırasının dikey dağılımı (mm): taban + genlik·r². */ sira: [number, number];
-  /** Kök ve uç açısı: ortalama, σ. */ kok: [number, number];
+  /** Köklerin iç–dış aralığı (u). */
+  aralik: [number, number];
+  /** Kökün ön kenardan rafa doğru yeri: raf genişliğinin payı. */
+  rafPay: [number, number];
+  /** Kök sırasının dikey dağılımı (mm): taban + genlik·r². */
+  sira: [number, number];
+  /** Kök ve uç açısı: ortalama, σ. */
+  kok: [number, number];
   uc: [number, number];
-  /** Islanınca ucun inişi. */ islakUc: number;
-  /** Boy: burun yanı → şakak yanı; tel başına çarpan aralığı. */ boy: [number, number];
+  /** Islanınca ucun inişi. */
+  islakUc: number;
+  /** Boy: burun yanı → şakak yanı; tel başına çarpan aralığı. */
+  boy: [number, number];
   boyPay: [number, number];
-  /** İç köşeye doğru kısalma. */ icKisa: number;
-  /** Yana yelpaze: yay çarpanı, σ, sabit (teğet birimi). */ yelpaze: [number, number, number];
-  /** Yana kıvrılma: σ, yay çarpanı (boyun yarısına oran). */ yanKivrim: [number, number];
-  /** Kök çapı, mm (tel başına ×0,8–1,2). */ cap: number;
+  /** İç köşeye doğru kısalma. */
+  icKisa: number;
+  /** Yana yelpaze: yay çarpanı, σ, sabit (teğet birimi). */
+  yelpaze: [number, number, number];
+  /** Yana kıvrılma: σ, yay çarpanı (boyun yarısına oran). */
+  yanKivrim: [number, number];
+  /** Kök çapı, mm (tel başına ×0,8–1,2). */
+  cap: number;
 }
 export const KIRPIK: { ust: KirpikOlcu; alt: KirpikOlcu } = {
   ust: {
@@ -61,12 +72,14 @@ export const HEDEF = {
   ust: { boy: 1, cap: 1, pay: 1 },
   alt: { boy: 1, cap: 1, pay: 0.8 },
 } as const;
-/** Büyümekte olan kısa teller: payı, boyu (×), çapı (×). */ export const KISA = {
+/** Büyümekte olan kısa teller: payı, boyu (×), çapı (×). */
+export const KISA = {
   pay: 0.2,
   boy: [0.4, 0.75],
   cap: 0.7,
 } as const;
-/** Ak tel payı ve aklığı; kalan teller 0–0,12 ağarmış. */ export const AK = {
+/** Ak tel payı ve aklığı; kalan teller 0–0,12 ağarmış. */
+export const AK = {
   pay: 0,
   ton: [0.35, 0.6],
   kalan: 0.12,
@@ -78,9 +91,11 @@ export const OBEK = {
   cek: [0.45, 0.94],
   islakKisalma: 0.1,
 } as const;
-/** Yarıçap uca doğru: cap/2 · (1 − 0,92·t^1,25); kil.wgsl `yaricapi` aynısını çizer. */ export const INCELME =
+/** Yarıçap uca doğru: cap/2 · (1 − 0,92·t^1,25); kil.wgsl `yaricapi` aynısını çizer. */
+export const INCELME =
   { pay: 0.92, us: 1.25 } as const;
-/** Açıların verildiği duruş: kapak kenarı ortasının göz merkezinden yüksekliği (derece). Kapak indikçe teller farkı kadar döner. */ export const KIRPIK_DURUS =
+/** Açıların verildiği duruş: kapak kenarı ortasının göz merkezinden yüksekliği (derece). Kapak indikçe teller farkı kadar döner. */
+export const KIRPIK_DURUS =
   { ust: 14.8, alt: -25.5 } as const;
 /** Üst kirpiğin ikinci sırası (yalnız kıl çizer): dış yarıda kısa, ince, gözün üstüne inen teller; yandan (aG60) kapak kenarı çıplak çizgi gibi duruyordu. asagi: ilk sıradan kaç derece aşağı, kökte ve uçta (ilk sıra bu kapakta kökte yatay, uçta yukarı bakar). */
 export const EKSIRA = { sayi: 0, aralik: [0.45, 0.92], boy: 0.5, asagi: [50, 88], cap: 0.85 };

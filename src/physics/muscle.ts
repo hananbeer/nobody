@@ -10,13 +10,19 @@ export interface KasTanim {
   ad: string;
   eb: string;
   yol: number[][];
-  /** kapalı halka: her yan kendi yarısı */ halka?: boolean;
-  /** mm */ sigma: number;
-  /** Pa, lif sertliği (kasılı kas lif boyunca 110 kPa) */ k: number;
-  /** ilk c (en büyük kısalma) */ c: number;
-  /** izlenen nokta ve hedef yol, mm (sol yan; dışa +x) */ iz: string;
+  /** kapalı halka: her yan kendi yarısı */
+  halka?: boolean;
+  /** mm */
+  sigma: number;
+  /** Pa, lif sertliği (kasılı kas lif boyunca 110 kPa) */
+  k: number;
+  /** ilk c (en büyük kısalma) */
+  c: number;
+  /** izlenen nokta ve hedef yol, mm (sol yan; dışa +x) */
+  iz: string;
   hedef: [number, number, number];
-  /** Yapışma çekişi (sol yan; sağ ayna): [x, y, z, yarıçap, dx, dy, dz mm, yay N/m, yalnız dudak +1 üst / −1 alt]. Lif gerilmesi tek başına köşeyi 8 mm götürüyor; gerçek yol (12–16) derinin tutunduğu yere konan bu yaylarla bulunur, aradaki et fiziğindir. */ cek?: number[][];
+  /** Yapışma çekişi (sol yan; sağ ayna): [x, y, z, yarıçap, dx, dy, dz mm, yay N/m, yalnız dudak +1 üst / −1 alt]. Lif gerilmesi tek başına köşeyi 8 mm götürüyor; gerçek yol (12–16) derinin tutunduğu yere konan bu yaylarla bulunur, aradaki et fiziğindir. */
+  cek?: number[][];
 }
 const TEMEL: KasTanim[] = [
   {
@@ -420,7 +426,8 @@ const YAYIK: Record<
     const q = Math.max(0, 1 - (x / 31) ** 2 - ((y + 54.5) / 10) ** 2),
       e = Math.max(0, 1 - (x / 28) ** 2),
       ic = 0.65 + 0.35 * yum(-48.5, -53, y);
-    /* kırmızının alt kenarı çizgisinden çok kalkar: dudak dişe gerilir, incelir */ return [
+    /* kırmızının alt kenarı çizgisinden çok kalkar: dudak dişe gerilir, incelir */
+    return [
       0.03 * x,
       ust * 15 * e * ic + (1 - ust) * 4 * e,
       0.8 - 2.2 * ust * yum(-49, -53, y),
@@ -615,7 +622,8 @@ export function cekKur(
     for (const [cx, cy, cz, r, dx, dy, dz, kk, ud = 0] of K.cek ?? []) {
       const pay = ud ? yum(0.5, 0.95, ud < 0 ? cene[i] : 1 - cene[i]) : 1;
       if (pay <= 0) continue;
-      /* köşede iki dudak ortak: çekiş oraya sönerek varır */ for (const s of [1, -1]) {
+      /* köşede iki dudak ortak: çekiş oraya sönerek varır */
+      for (const s of [1, -1]) {
         const q = 1 - ((x - s * cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2) / (r * r);
         if (q <= 0) continue;
         const w = kk * pay * q * q;

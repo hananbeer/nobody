@@ -14,8 +14,10 @@ export type Girdi =
       x: number;
       y: number;
       dokunmatik: boolean;
-      /** sağ ya da orta düğme, iki parmak, ok tuşu: et tutulmaz; uzakta kamera döner, yakında yüz kayar */ kamera?: boolean;
-      /** ok tuşu: basışın yeri imlecin yeri değildir */ tus?: true;
+      /** sağ ya da orta düğme, iki parmak, ok tuşu: et tutulmaz; uzakta kamera döner, yakında yüz kayar */
+      kamera?: boolean;
+      /** ok tuşu: basışın yeri imlecin yeri değildir */
+      tus?: true;
     }
   | { tur: 'surukle'; no?: 0 | 1; dx: number; dy: number }
   | { tur: 'birak'; no?: 0 | 1; /** basış geri alındı */ iptal?: boolean }
@@ -24,7 +26,8 @@ export type Girdi =
       kat: number;
       x: number;
       y: number;
-      /** iki parmak: tutulanı çekmez */ parmak?: boolean;
+      /** iki parmak: tutulanı çekmez */
+      parmak?: boolean;
     }
   | { tur: 'ev' }
   | /** basılı ok tuşları (−1, 0, 1; +x sağa, +y yukarı bak): yakında yüzde akar */ {
@@ -39,25 +42,39 @@ export type Giden =
     } & Usul)
   | {
       t: 'kur';
-      /** hafif kip (hafif.ts); `null`: karta bakılır */ hafif: boolean | null;
-      /** pilsiz ve izsiz karar: 'usul' iletisi gecikirse bu geçerli */ usul: Usul;
-      /** `?alet=1` */ alet: boolean;
-      /** `?kayit=1`: tanıtım çekimi, halka yok */ kayit?: boolean;
+      /** hafif kip (hafif.ts); `null`: karta bakılır */
+      hafif: boolean | null;
+      /** pilsiz ve izsiz karar: 'usul' iletisi gecikirse bu geçerli */
+      usul: Usul;
+      /** `?alet=1` */
+      alet: boolean;
+      /** `?kayit=1`: tanıtım çekimi, halka yok */
+      kayit?: boolean;
       tuval: OffscreenCanvas;
       hesap: MessagePort[];
-      /** açılış deposunun sürümü: sayfanın kodunun özeti */ surum: string;
+      /** açılış deposunun sürümü: sayfanın kodunun özeti */
+      surum: string;
       en: number;
       boy: number;
-      /** CSS pikseli başına ekran pikseli */ oran: number;
+      /** CSS pikseli başına ekran pikseli */
+      oran: number;
       elle: boolean;
-      /** `?elle=cabuk` (resim çeken sınama): uzak bakışın hız hatları beklenmez, mimik alanları aralıksız çözülür; görüntü aynı */ cabuk: boolean;
-      /** `?elle=ilk`: ilk görüntünün hafif hatlarında dur */ ilk?: boolean;
-      /** `?elle=genel` (sınama): canlı sayfanın açılış hatlarıyla kurulur; `hatSec` kolu aynı kareyi hangisiyle çizeceğini seçer */ genel: boolean;
-      /** `?azami=20` (sınama): açılışın üst sınırı, sn; 0: olağan */ azami: number;
-      /** `?sira=…` (ölçüm): derleme sırası, [ağır sayılan boy (bin harf), yanında giden hafif, aynı anda ağır, beklenen ağır, 1: 58'in derisi ışıktan sonra, 3 / 1: deri kaç aralıkta]; `yok`: sırasız */ sira: string;
-      /** sekme arkada açıldı */ gizli: boolean;
-      /** hareket azaltılsın: beklerken siluet durağan */ az: boolean;
-      /** sayfanın saati (`performance.timeOrigin`): işçinin ne kadar geç doğduğu */ t0: number;
+      /** `?elle=cabuk` (resim çeken sınama): uzak bakışın hız hatları beklenmez, mimik alanları aralıksız çözülür; görüntü aynı */
+      cabuk: boolean;
+      /** `?elle=ilk`: ilk görüntünün hafif hatlarında dur */
+      ilk?: boolean;
+      /** `?elle=genel` (sınama): canlı sayfanın açılış hatlarıyla kurulur; `hatSec` kolu aynı kareyi hangisiyle çizeceğini seçer */
+      genel: boolean;
+      /** `?azami=20` (sınama): açılışın üst sınırı, sn; 0: olağan */
+      azami: number;
+      /** `?sira=…` (ölçüm): derleme sırası, [ağır sayılan boy (bin harf), yanında giden hafif, aynı anda ağır, beklenen ağır, 1: 58'in derisi ışıktan sonra, 3 / 1: deri kaç aralıkta]; `yok`: sırasız */
+      sira: string;
+      /** sekme arkada açıldı */
+      gizli: boolean;
+      /** hareket azaltılsın: beklerken siluet durağan */
+      az: boolean;
+      /** sayfanın saati (`performance.timeOrigin`): işçinin ne kadar geç doğduğu */
+      t0: number;
     }
   | { t: 'g'; g: Girdi }
   | /** açılışın ilerlemesi, 0–1: gezen ışığın yeri; saniyede en çok 4 */ { t: 'pay'; pay: number }
@@ -107,7 +124,8 @@ export type Gelen =
   | {
       t: 'yok';
       neden: Neden;
-      /** 'zayif': özelliği tam, belleği yetmedi */ bellek?: boolean;
+      /** 'zayif': özelliği tam, belleği yetmedi */
+      bellek?: boolean;
       not?: string;
     }
   | { t: 'cevap'; no: number; v?: unknown; hata?: string };

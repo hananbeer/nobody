@@ -187,7 +187,8 @@ export type AletGelen =
       t: 'aletVar';
       ad: AletAd[];
       bekler?: AletAd[];
-      /** açılamayanlar: düğmesi soluk durur */ olmadi?: AletAd[];
+      /** açılamayanlar: düğmesi soluk durur */
+      olmadi?: AletAd[];
     }
   | { t: 'aletKuruldu'; ad: AletAd }
   | { t: 'aletHazir'; ad: AletAd }
@@ -219,7 +220,8 @@ export interface ArayuzOrtam {
   tuval: HTMLElement;
   dil: 'tr' | 'en' | 'es' | 'zh' | 'ja';
   yolla(m: AletGiden): void;
-  /** Aletin sözü altta açılıyor / kapandı: sayfa kendi sözünü çeker. Dönen: eskisi silinene dek beklenecek süre, ms. */ soz?(
+  /** Aletin sözü altta açılıyor / kapandı: sayfa kendi sözünü çeker. Dönen: eskisi silinene dek beklenecek süre, ms. */
+  soz?(
     acik: boolean,
   ): number;
 }

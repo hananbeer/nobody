@@ -104,7 +104,8 @@ fn itmeAlan(e: vec3f, g: vec3f, b: vec4f, n: vec3f) -> vec4f {
   let G_ = 0.003 + 0.05 * b.y;
   return vec4f(IT_GUC * yan * sqrt(yan) * smoothstep(0.0, 0.006, s) * (1.0 - smoothstep(b.x + 0.3 * G_, b.x + G_, s)), yan * (1.0 - (1.0 - b.y) * clamp(s / b.x, 0.0, 1.0)) * (1.0 - smoothstep(b.x, b.x + G_, s)), t * t * yan, smoothstep(0.35 * b.x, 0.95 * b.x, s));
 }
-/** Sonlu mu: derleyici NaN yokmuş gibi sadeleştirebildiğinden bitlere bakılır. */ fn sonlu(a: vec3f) -> bool {
+/** Sonlu mu: derleyici NaN yokmuş gibi sadeleştirebildiğinden bitlere bakılır. */
+fn sonlu(a: vec3f) -> bool {
   return all((bitcast<vec3u>(a) & vec3u(0x7f800000u)) != vec3u(0x7f800000u));
 }
 fn havaDip(q: f32) -> f32 {
@@ -185,7 +186,8 @@ fn cene(p: vec3f) -> vec3f {
     u = mix(u, denge, toparla);
     v *= 1.0 - toparla;
   }
-  /* bütün et yumuşakça yerine (kur.ts toparla) */ let sayi = Ut[i].w;
+  /* bütün et yumuşakça yerine (kur.ts toparla) */
+  let sayi = Ut[i].w;
   Ut[i] = vec4f(u, select(0.0, sayi, sonlu(vec3f(sayi))) + select(0.0, 1.0, bozuk));
   s.y = u + v;
   s.bagN = normalize(mix(d.yon, cene(d.yon), d.cene) + vec3f(0.0, 0.0, 1e-12));
@@ -213,11 +215,13 @@ fn cene(p: vec3f) -> vec3f {
       hs += kz * (w.xyz + 0.01 * floor(-w.w) * K[q + 1u].xyz);
       continue;
     }
-    /* ağız köşesinin zarı (denetim.ts ZARBAG) */ let e = d.X + w.xyz - K[q].xyz;
+    /* ağız köşesinin zarı (denetim.ts ZARBAG) */
+    let e = d.X + w.xyz - K[q].xyz;
     let ia = K[ITME + 2u * j];
     let ib = K[ITME + 2u * j + 1u];
     let yanda = 1.0 - smoothstep(0.05, 0.066, abs(d.X.x));
-    /* alan kulağa varmadan söner */ let itir = ia.w > 0.0 && (d.bayrak & 136u) != 0u && yanda > 0.0 && K[q].w > 0.0;
+    /* alan kulağa varmadan söner */
+    let itir = ia.w > 0.0 && (d.bayrak & 136u) != 0u && yanda > 0.0 && K[q].w > 0.0;
     var al = vec4f(0.0);
     if (itir) {
       al = itmeAlan(e, ia.xyz, ib, K[q + 3u].xyz);
@@ -235,7 +239,8 @@ fn cene(p: vec3f) -> vec3f {
       hs += k * (w.xyz + (ca - 1.0) * r + sa * cross(ek, r) + (1.0 - ca) * dot(ek, r) * ek + w.w * K[q + 1u].xyz);
       continue;
     }
-    /* kulak: kökünden döner (denetim.ts MENTESE) */ let kt = cross(K[q + 2u].xyz, K[q + 3u].xyz);
+    /* kulak: kökünden döner (denetim.ts MENTESE) */
+    let kt = cross(K[q + 2u].xyz, K[q + 3u].xyz);
     let c = kat(dot(e, K[q + 2u].xyz), dot(e, kt), K[q + 1u].w, K[q + 2u].w);
     var yol = K[q + 1u].xyz + c.x * K[q + 2u].xyz + c.y * kt + c.z * K[q + 3u].xyz;
     if (itir) {
@@ -244,7 +249,8 @@ fn cene(p: vec3f) -> vec3f {
       let tg = ia.xyz - dot(ia.xyz, d.yon) * d.yon;
       yol = mix(yol, al.y * ib.w * ((1.0 - mu) / max(0.3, length(tg)) * tg + mu * ia.xyz) + select(al.z, 0.0, dudak) * ib.z * d.yon + al.y * dot(K[q + 1u].xyz, K[q + 3u].xyz) * K[q + 3u].xyz, 1.0 - (1.0 - ia.w) * min(1.0, w.w / k));
     }
-    /* itilen et: her düğüm kendi yüzeyi boyunca kayar (denetim.ts ITME); yalnız öndeki yayın tuttuğu et parmağın katını değil itme yolunu alır */ hk += k;
+    /* itilen et: her düğüm kendi yüzeyi boyunca kayar (denetim.ts ITME); yalnız öndeki yayın tuttuğu et parmağın katını değil itme yolunu alır */
+    hk += k;
     hs += k * (w.xyz + yol);
   }
   if (hk == 0.0 && (d.bayrak & 64u) != 0u && K[TUT + 7u].w > 0.0) {
@@ -558,7 +564,8 @@ var<workgroup> wx: array<vec4f, 8>;
     let dx = vec3f(A * f.x + B * f.y + C * f.z, B * f.x + (hd.x * hd.z - ho.y * ho.y) * f.y + (ho.x * ho.y - hd.x * ho.z) * f.z, C * f.x + (ho.x * ho.y - hd.x * ho.z) * f.y + (hd.x * hd.y - ho.x * ho.x) * f.z) / det;
     let l = length(dx);
     let w = select(1.0, ASIRI, (d.bayrak & 32u) != 0u && R.durgun > 0.0 && K[TUT + 3u].w < 0.5);
-    /* az taramada aşırı gevşetme kıkırdakta kararsız */ wx[ko] = select(vec4f(0.0), vec4f(dx, select(w, d.adim / l, l * w > d.adim)), var_ && det > 1e-20 && sonlu(dx));
+    /* az taramada aşırı gevşetme kıkırdakta kararsız */
+    wx[ko] = select(vec4f(0.0), vec4f(dx, select(w, d.adim / l, l * w > d.adim)), var_ && det > 1e-20 && sonlu(dx));
   }
   workgroupBarrier();
   let dx = wx[ko];

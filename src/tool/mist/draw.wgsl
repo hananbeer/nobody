@@ -61,7 +61,8 @@ fn izle(P: vec3f, j: u32, y: Yer) -> Iz {
     return o;
   }
   let bas = smoothstep(select(0.010, 0.016, ag), select(0.026, 0.13, ag), distance(P, buguP[2u + yol].xyz));
-  /* ağızda yavaş koyulaşır: yanağın çizgisinde birden başlayınca başın arkasından çıkıyor gibiydi */ o.g = KATI * bas * mix(g.x, h.y, u) * sis(CIKIS * pow(g.y / r, select(0.9, 0.78, ag))) * min(1.0, SOL / r) * (1.0 - smoothstep(0.2, OMUR, yas)) * (1.0 - smoothstep(0.7 * q * q, q * q, y.k));
+  /* ağızda yavaş koyulaşır: yanağın çizgisinde birden başlayınca başın arkasından çıkıyor gibiydi */
+  o.g = KATI * bas * mix(g.x, h.y, u) * sis(CIKIS * pow(g.y / r, select(0.9, 0.78, ag))) * min(1.0, SOL / r) * (1.0 - smoothstep(0.2, OMUR, yas)) * (1.0 - smoothstep(0.7 * q * q, q * q, y.k));
   if (o.g < 0.005) {
     o.g = 0.0;
     return o;
@@ -77,7 +78,8 @@ fn izle(P: vec3f, j: u32, y: Yer) -> Iz {
   }
   let e = vec2f(dot(d, X), dot(d, normalize(cross(buguP[6u + yol].xyz, X)))) / r;
   o.uc = max(0.0, y.k - dot(e, e));
-  /* huninin iki ucu */ var p = vec3f(OB * e + vec2f(o.ox, 0.0), BOYU * mix(c.w, h.z, u)) + 4.1 * f32(yol);
+  /* huninin iki ucu */
+  var p = vec3f(OB * e + vec2f(o.ox, 0.0), BOYU * mix(c.w, h.z, u)) + 4.1 * f32(yol);
   let bu = BUK * (0.3 + 1.0 * smoothstep(0.0, 0.6, yas));
   p += 0.7 * bu * (textureSampleLevel(gurH, gurO, p / 8.0, 0.0).xyz - 0.5);
   for (var i = 0; i < 2; i++) {
@@ -117,7 +119,8 @@ fn arasi(a: Iz, b: Iz) -> f32 {
   }
   let q = (vec2f(id.xy) + 0.5) / vec2f(b) * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0);
   let d = S.ileri + S.sag * (q.x * S.tan * S.oran) + S.ust * (q.y * S.tan);
-  /* boyu: ileri bileşeni 1 */ let g = 1.0 / d;
+  /* boyu: ileri bileşeni 1 */
+  let g = 1.0 / d;
   let boy = length(d);
   let yon = d / boy;
   let a = (buguP[0].xyz - S.goz) * g;
@@ -142,7 +145,8 @@ fn arasi(a: Iz, b: Iz) -> f32 {
     }
     let b2 = buguP[j + 4u];
     let q = max(p.w * tasma(buguP[j + 1u].w), b2.w * tasma(buguP[j + 5u].x)) + length(buguP[j + 2u].xyz);
-    /* parçanın silindiri */ let E = b2.xyz - p.xyz;
+    /* parçanın silindiri */
+    let E = b2.xyz - p.xyz;
     let l = length(E);
     let e = E / max(l, 1e-5);
     let o = S.goz - p.xyz;
@@ -185,7 +189,8 @@ fn arasi(a: Iz, b: Iz) -> f32 {
     u[i] = 0.05 / max(textureLoad(derinlikH, vec2i((vec2f(id.xy) + 0.5 + 0.5 * o) / vec2f(b) * D), 0), 1e-4);
   }
   {
-    /* açık ağzın içi silinmiştir, derinliği sonsuz okunur: sis orada gri bir delik gibi duruyordu; ten gibi sayılır */ let on = buguU.m[2].xyz;
+    /* açık ağzın içi silinmiştir, derinliği sonsuz okunur: sis orada gri bir delik gibi duruyordu; ten gibi sayılır */
+    let on = buguU.m[2].xyz;
     if (dot(yon, on) < -0.5) {
       let A = buguP[4].xyz - S.goz;
       let w = d * (dot(A, on) / dot(d, on)) - A;
@@ -202,7 +207,8 @@ fn arasi(a: Iz, b: Iz) -> f32 {
     return;
   }
   let N = select(clamp(ceil((t1 - t0) * boy / 0.007), 7.0, buguU.adim), 6.0, max(max(u.x, u.y), max(u.z, u.w)) - t0 < 0.13);
-  /* ten hemen arkadaysa zaten görünmez */ let ds = (t1 - t0) / N;
+  /* ten hemen arkadaysa zaten görünmez */
+  let ds = (t1 - t0) / N;
   var o = 0.0;
   var oag = 0.0;
   var ob = 0.0;
@@ -307,7 +313,8 @@ fn arasi(a: Iz, b: Iz) -> f32 {
   }
   A *= on;
   J = mix(J, vec3f(dot(J, vec3f(0.2126, 0.7152, 0.0722))), 0.8);
-  /* sis renksizdir */ textureStore(buguY, id.xy, vec4f(J * A + fe * A / (o + ob), mix(0.67, ONKES, yak) * A));
+  /* sis renksizdir */
+  textureStore(buguY, id.xy, vec4f(J * A + fe * A / (o + ob), mix(0.67, ONKES, yak) * A));
   /* tenin önünde az söndürür: karartan perde griydi */
 }
 //=== ciz

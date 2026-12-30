@@ -7,8 +7,10 @@ struct Fener {
 @bag var<uniform> fenerU: Fener;
 @bag var fenerG: texture_depth_2d;
 @bag var fenerO: sampler_comparison;
-/** Camın yarıçapı, m (22 mm'lik kaynak). */ const FENER_CAM = 0.011;
-/** Haritanın yarı açısının tanjantı: 34°. */ const FENER_TAN = 0.67450852;
+/** Camın yarıçapı, m (22 mm'lik kaynak). */
+const FENER_CAM = 0.011;
+/** Haritanın yarı açısının tanjantı: 34°. */
+const FENER_TAN = 0.67450852;
 /** Koni payı, c = cos θ; 0,35 m'de: 2,5 cm'lik düz tepeli göbek, 8–10 cm'de sınırı belli etek, dışında ince halka ve 32°'de biten döküntü. */
 fn fenerKoni(c: f32) -> f32 {
   if (c < 0.848) {
@@ -84,7 +86,8 @@ fn fenerGolge(P: vec3f, N: vec3f, n: u32) -> vec2f {
     // engelleyici ara; ayrıca etteki yol
     let h = fenerNokta(k, 6.0, a);
     let hh = h * length(h);
-    /* içe sık: dokunan gölgenin engeli burnun dibindedir */ let s = o + hh * ara;
+    /* içe sık: dokunan gölgenin engeli burnun dibindedir */
+    let s = o + hh * ara;
     let d = fenerUzakta(textureLoad(fenerG, clamp(vec2i((s * vec2f(0.5, -0.5) + 0.5) * boy), vec2i(0), vec2i(bak)), 0), A);
     let sinir = fenerDuzlem(nq, e, s, w, length(hh) * ara * w * FENER_TAN);
     if (d < sinir - 2e-4 && length(hh) * ara <= 1.1 * FENER_CAM * (w - d) / (w * d) / FENER_TAN + 1.0 / boy) {
@@ -98,7 +101,8 @@ fn fenerGolge(P: vec3f, N: vec3f, n: u32) -> vec2f {
   yol *= egik / 6.0;
   let b = select(w - 0.004, ort / max(say, 1.0), say > 0.0); // engel bulunmadıysa dar süzgeç: ince engel (kirpik dibi, burun kanadı) kaçmasın
   let r = clamp(FENER_CAM * max(w - b, 0.0) / (w * b) / FENER_TAN, min(2.2 / boy, ara), ara);
-  /* en az 2,2 teksel (3,0: aydınlık deride benek %0,22): 1,5 iken burun kanadının yanında kopuk pembe parça kalıyordu */ var t = 0.0;
+  /* en az 2,2 teksel (3,0: aydınlık deride benek %0,22): 1,5 iken burun kanadının yanında kopuk pembe parça kalıyordu */
+  var t = 0.0;
   for (var k = 0u; k < 12u; k++) {
     let h = fenerNokta(k, 12.0, a + 1.7);
     let s = o + h * r;

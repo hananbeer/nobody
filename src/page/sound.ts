@@ -5,9 +5,11 @@
 import type { AletSes } from '../tool/type.ts';
 import { Calici, type FonHal, type IsiSes } from '../sound/player.ts';
 
-/** Zaman: sınama kendi saatini verir. */ export interface Saat {
+/** Zaman: sınama kendi saatini verir. */
+export interface Saat {
   kur(f: () => void, ms: number): () => void;
-  /** İşi ana iş parçacığını tutmadan bitirir. */ dilimle(is: Generator<void>): void;
+  /** İşi ana iş parçacığını tutmadan bitirir. */
+  dilimle(is: Generator<void>): void;
 }
 const SAAT: Saat = {
   kur: (f, ms) => {
@@ -23,10 +25,12 @@ const SAAT: Saat = {
     setTimeout(kos, 0);
   },
 };
-/** 18'in altında duyulan olaylar: yalnız titreyen omuzda tişörtün hışırtısı. Soluk hiçbir yaşta çalınmaz (`olay.ts` `agiz`). */ const COCUK =
+/** 18'in altında duyulan olaylar: yalnız titreyen omuzda tişörtün hışırtısı. Soluk hiçbir yaşta çalınmaz (`olay.ts` `agiz`). */
+const COCUK =
   new Set(['takirt']);
 export class Ses {
-  /** Sahne işçisi soluğun akışını yalnız dinlenirken yollar. */ dinleniyor: (
+  /** Sahne işçisi soluğun akışını yalnız dinlenirken yollar. */
+  dinleniyor: (
     acik: boolean,
   ) => void = () => {};
   private c: AudioContext | null = null;
@@ -56,7 +60,8 @@ export class Ses {
       const c = (this.c = this.ortam()),
         z = (this.z = new Calici(c, this.tohum, () => this.uyan()));
       z.yas(this.cocuk);
-      /* aygıt değişince ya da telefon araya girince bağlam kendiliğinden durur: açıksa yeniden sürer */ c.onstatechange =
+      /* aygıt değişince ya da telefon araya girince bağlam kendiliğinden durur: açıksa yeniden sürer */
+      c.onstatechange =
         () => {
           if (this.acik && !document.hidden && c.state !== 'running' && c.state !== 'closed')
             void c.resume().catch(() => {});
@@ -79,7 +84,8 @@ export class Ses {
     z.ac(acik);
     this.dinleniyor(false);
   }
-  /** Damlaların, hışırtının saati: yalnız iş varken döner. */ private uyan(): void {
+  /** Damlaların, hışırtının saati: yalnız iş varken döner. */
+  private uyan(): void {
     if (this.dur || !this.acik) return;
     this.dur = this.saat.kur(() => {
       if (!this.z?.tik()) this.sus();
@@ -94,21 +100,25 @@ export class Ses {
     if (gizli) void this.c.suspend();
     else void this.c.resume();
   }
-  /** Soluğun akışı (+ alırken, − verirken): ÇALINMAZ. Görüntüdeki soluk sürer. */ nefes(
+  /** Soluğun akışı (+ alırken, − verirken): ÇALINMAZ. Görüntüdeki soluk sürer. */
+  nefes(
     _v: number,
   ): void {}
-  /** Huyun sesi (`src/huy/isler.ts` `SES`), 0–1. Çocuktan yalnız `COCUK` duyulur. */ olay(
+  /** Huyun sesi (`src/huy/isler.ts` `SES`), 0–1. Çocuktan yalnız `COCUK` duyulur. */
+  olay(
     ad: string,
     guc: number,
   ): void {
     if (this.acik && (!this.cocuk || COCUK.has(ad))) this.z?.olay(ad, guc);
   }
-  /** Yaş: 16 altı çocuk sesi (18'de biter). */ yas(yas: number): void {
+  /** Yaş: 16 altı çocuk sesi (18'de biter). */
+  yas(yas: number): void {
     const t = Math.max(0, Math.min(1, (18 - yas) / 2));
     this.cocuk = t * t * (3 - 2 * t);
     this.z?.yas(this.cocuk);
   }
-  /** Parmak eti tuttu, bıraktı. */ tut(el: boolean): void {
+  /** Parmak eti tuttu, bıraktı. */
+  tut(el: boolean): void {
     const t = performance.now();
     if (this.acik) this.z?.tut(el, (t - this.tutT) / 1000);
     this.tutT = t;
@@ -130,7 +140,8 @@ export class Ses {
       z?.su(0);
       return;
     }
-    /* kapalıyken biten su, ses açılınca sürmesin */ if (!this.acik || !z) return;
+    /* kapalıyken biten su, ses açılınca sürmesin */
+    if (!this.acik || !z) return;
     switch (m.ad) {
       case 'savur':
         z.savur(

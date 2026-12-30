@@ -7,8 +7,10 @@ import type { Gpu } from '../shared/gpu.ts';
 export function sayfaHafif(
   arama: URLSearchParams,
   dokunmatik: boolean,
-  /** ekranın kısa kenarı, CSS pikseli */ kisa: number,
-  /** `navigator.deviceMemory`, GB */ bellek?: number,
+  /** ekranın kısa kenarı, CSS pikseli */
+  kisa: number,
+  /** `navigator.deviceMemory`, GB */
+  bellek?: number,
 ): boolean | null {
   const h = arama.get('hafif');
   if (h === '1' || h === '0') return h === '1';
@@ -85,12 +87,15 @@ export const kartZayif = (g: Gpu): boolean => {
 /** Kurulumun boyları. */
 export interface Kip {
   hafif: boolean;
-  /** UV ışık haritası, sekme, ana ışığın gölge karosu; dikiş haritaları [uv, uv/2, uv/4] */ uv: number;
+  /** UV ışık haritası, sekme, ana ışığın gölge karosu; dikiş haritaları [uv, uv/2, uv/4] */
+  uv: number;
   sekme: number;
   karo: number;
   dikis: [number, number, number];
-  /** iç çözünürlüğün üst sınırı, piksel */ enCok(en: number, boy: number, oran: number): number;
-  /** başka yaşların saçından kalan pay (parça sayısı) */ genc: number;
+  /** iç çözünürlüğün üst sınırı, piksel */
+  enCok(en: number, boy: number, oran: number): number;
+  /** başka yaşların saçından kalan pay (parça sayısı) */
+  genc: number;
 }
 export const TAM: Kip = {
   hafif: false,
@@ -112,7 +117,8 @@ export const kipi = (hafif: boolean): Kip =>
         hafif: true,
         karo: 512,
         genc: 0.85,
-        /* telefonda CSS pikseli başına 1,4 × 1,4: 390 × 844'te 546 × 1182 */ enCok: (
+        /* telefonda CSS pikseli başına 1,4 × 1,4: 390 × 844'te 546 × 1182 */
+        enCok: (
           en: number,
           boy: number,
           oran: number,

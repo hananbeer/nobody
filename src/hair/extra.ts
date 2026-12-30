@@ -62,7 +62,8 @@ const fnKes = (k: string, ad: string): string => {
   }
   throw new Error(`kilEki: ${ad} yok`);
 };
-/** Kirpiğin yönü gölgede de aynı işlevden. */ const KIRPIKYON = `${fnKes(KILW, 'rast')}\n${fnKes(KILW, 'kirpikYon')}`;
+/** Kirpiğin yönü gölgede de aynı işlevden. */
+const KIRPIKYON = `${fnKes(KILW, 'rast')}\n${fnKes(KILW, 'kirpikYon')}`;
 const ATLAS = (yapi: string) => /* wgsl */ `
 ${yapi}
 struct Kose { p: vec3f, _a: f32, n: vec3f, _b: f32, tu: vec3f, _c: f32, tv: vec3f, _d: f32 }
@@ -87,7 +88,8 @@ export interface KilEk {
   sirasi: 'ust';
   kil: Kil;
   takildi(z: { k: Record<string, Bag> }): void;
-  /** Kirpiği gölge atlasına yazan ikinci ek: `gecis` listesinde gözden ÖNCE durur. Göz takılı değilken eklenmez ('opak' ek varsa çizici kendi yedek gözünü çizmez). */ golge: {
+  /** Kirpiği gölge atlasına yazan ikinci ek: `gecis` listesinde gözden ÖNCE durur. Göz takılı değilken eklenmez ('opak' ek varsa çizici kendi yedek gözünü çizmez). */
+  golge: {
     sirasi: 'opak';
     ciz(e: GPUCommandEncoder, h: unknown, sahne: GPUBuffer, kaynak: Record<string, Bag>): void;
   };
@@ -106,7 +108,8 @@ const YAPI = (temel: string): string => {
   if (!/cSahne \{/.test(y)) throw new Error('kilEki: temel.wgsl içinde Sahne yok');
   return y;
 };
-/** Kılın hatları teller beklenmeden derlenmeye başlar (`kilEki` aynılarını hazır bulur). */ export const kilOnden =
+/** Kılın hatları teller beklenmeden derlenmeye başlar (`kilEki` aynılarını hazır bulur). */
+export const kilOnden =
   (g: Gpu, temel: string): Promise<unknown> =>
     Kil.hatlar(g, { yakin: YAKIN, gor: { wgsl: GOR(YAPI(temel)) } });
 export async function kilEki(g: Gpu, kafa: Kafa, kisi: Kisi, temel: string): Promise<KilEk> {
@@ -180,7 +183,8 @@ export async function kilEki(g: Gpu, kafa: Kafa, kisi: Kisi, temel: string): Pro
   };
   let seyrekB: GPUBuffer | null = null,
     seyrekV = 0;
-  /* zayıf kart (`YUK.kil`): Kare._a.y, bayt 108, `kareYaz`dan sonra üstüne */ let ck: Record<
+  /* zayıf kart (`YUK.kil`): Kare._a.y, bayt 108, `kareYaz`dan sonra üstüne */
+  let ck: Record<
     string,
     Bag
   > | null = null;
@@ -205,14 +209,16 @@ export async function kilEki(g: Gpu, kafa: Kafa, kisi: Kisi, temel: string): Pro
         ck = k;
         kil.deriHaber!();
       }
-      /* canlı sayfa ekleri sonradan takar, `takildi`yi çağırmaz: saç altındaki deri 58'in haritasında kalıyor, 8 ve 24'ün tepesi seyrek görünüyordu */ const uy =
+      /* canlı sayfa ekleri sonradan takar, `takildi`yi çağırmaz: saç altındaki deri 58'in haritasında kalıyor, 8 ve 24'ün tepesi seyrek görünüyordu */
+      const uy =
           (t: GPUTexture | undefined, f: GPUTextureFormat): GPUTexture | null =>
             t && t.width === W && t.height === H && t.format === f && t.usage & U.STORAGE_BINDING
               ? t
               : null,
         dis = uy(k.kilAra as GPUTexture | undefined, 'rgba16float'),
         disZ = uy(k.ucgenH as GPUTexture | undefined, 'r32uint');
-      /* çizicinin o an boş dokuları (renk: boştaki geçmiş, derinlik: işi biten üçgen numaraları): 1440p'de 44 MB ayrıca açılmasın */ if (
+      /* çizicinin o an boş dokuları (renk: boştaki geçmiş, derinlik: işi biten üçgen numaraları): 1440p'de 44 MB ayrıca açılmasın */
+      if (
         !(dis ?? uy(d?.cikis, 'rgba16float')) ||
         !(disZ ?? uy(d?.z2, 'r32uint'))
       ) {
@@ -228,7 +234,8 @@ export async function kilEki(g: Gpu, kafa: Kafa, kisi: Kisi, temel: string): Pro
         sayiV.set([kil.sayi.tel, kil.sayi.parca, kil.sayi.nokta, gy]);
         g.d.queue.writeBuffer(sayi, 0, sayiV);
       }
-      /* yaş değişince genç teller girer, çıkar */ const renk = k.ham as GPUTexture,
+      /* yaş değişince genç teller girer, çıkar */
+      const renk = k.ham as GPUTexture,
         der = k.derinlikH as GPUTexture;
       g.is(kareYaz, { 0: s, 1: kare, 7: sayi, 8: k.durus }, 1, 1, 1, e);
       e.copyBufferToBuffer(kare, 0, kil.ic.kare, 0, 384);

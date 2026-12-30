@@ -82,7 +82,8 @@ export function duzYer(K: Kumas, L: Kalip, S: number[][]): Float32Array {
 export function uzamaKay(
   L: Kalip,
   P: Float32Array,
-  /** köşe başına aşağı kayma, mm (verilmezse eteğinki) */ kay?: Float64Array,
+  /** köşe başına aşağı kayma, mm (verilmezse eteğinki) */
+  kay?: Float64Array,
 ): Float32Array<ArrayBuffer> {
   const n = A * R,
     D = new Float64Array(n),

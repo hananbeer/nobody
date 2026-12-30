@@ -2,11 +2,13 @@
 // İki hedef, ikisi de arka planda, karo karo: yükseklik dizisinde o yaşın kabartısı (mm); renk dizisinde o yaşın ince boyası (R, G: ln melanin, ln kan farkı × 100 + 128; B: kabartının, A: boyanın ölçüldüğü pay).
 // Izgaranın son kanalı (2, w): şakaktaki parıltıyı kesen uzun ince kırışığın derinliği (mm; harita.wgsl kenarKirisik).
 // Izgara (OG): 0 = iri biçim, ince güç, orta güç (mm), kabartı payı; 1 = ince boya (ln melanin, ln kan sapması), hücre ağının gücü (mm), ölçeği; 2 = boya payı, 3–8 mm'lik alaca (ln melanin, ln kan), boş.
-/** Yüzeyin yönlü ölçüsü (√metrik, belirteci 1): UV burunda enine 0,65 kat sıkışık; UV'de yuvarlak hücre yüzde uzuyordu. */ fn yasOlc(uv: vec2f) -> vec3f {
+/** Yüzeyin yönlü ölçüsü (√metrik, belirteci 1): UV burunda enine 0,65 kat sıkışık; UV'de yuvarlak hücre yüzde uzuyordu. */
+fn yasOlc(uv: vec2f) -> vec3f {
   let A = textureSampleLevel(P, orn, uv, 4, 0.0).xyz;
   return A / sqrt(max(A.x * A.z - A.y * A.y, 0.04));
 }
-/** Yaşın burnu 58'inkinden başka gerilir (yasburun.ts burunEnBoy): tanenin en-boy düzeltmesi; öbür yerde 1. */ var<private> yasD: vec2f = vec2f(1.0);
+/** Yaşın burnu 58'inkinden başka gerilir (yasburun.ts burunEnBoy): tanenin en-boy düzeltmesi; öbür yerde 1. */
+var<private> yasD: vec2f = vec2f(1.0);
 fn enBoy(w: f32) {
   yasD = select(vec2f(1.0), vec2f(exp(w + 1.0), exp(-w - 1.0)), w < -0.2);
 }
@@ -62,7 +64,8 @@ fn yasTane(q0: vec2f, M: vec3f, t: u32) -> f32 {
   return (smoothstep(0.0, 0.4, x) * (0.55 + 0.9 * kar(h1, t ^ 6u).x) - 0.55 * (0.12 + 0.88 * g * g) * exp(-x * x / 0.012) - 0.341) / 0.46;
 }
 const YTA = vec2f(0.95, 0.56);
-/* hücre aralığı, mm: iri, ince. Genlikleri ölçülmüş ızgarada (öğretmenin eğim gücü − atomlarınki) */ @fragment fn yasH(@builtin(position) q: vec4f) -> @location(0) vec4f {
+/* hücre aralığı, mm: iri, ince. Genlikleri ölçülmüş ızgarada (öğretmenin eğim gücü − atomlarınki) */
+@fragment fn yasH(@builtin(position) q: vec4f) -> @location(0) vec4f {
   let x = q.xy * u.c / u.k3;
   let uv = x / boy();
   let g0 = izg(uv, 0);

@@ -10,11 +10,14 @@ export const SATIR = 11,
   SUTUN = 25,
   ORTA = (SUTUN - 1) / 2,
   HUCRE = 2 * SATIR * SUTUN,
-  /** baytın adımı: log kazanç = (b − 128) / 64, ±2 */ ADIM = 64;
-/** Kırmızının boyu payı (1: sınır; üstü 5 mm'de bir 1) → satır. */ export const satir = (
+  /** baytın adımı: log kazanç = (b − 128) / 64, ±2 */
+  ADIM = 64;
+/** Kırmızının boyu payı (1: sınır; üstü 5 mm'de bir 1) → satır. */
+export const satir = (
   s: number,
 ): number => 10 * Math.min(1, Math.max(0, s / 2)) ** 0.6;
-/** Kenar yeri 0–128 → sütun. */ export const sutun = (k: number): number => {
+/** Kenar yeri 0–128 → sütun. */
+export const sutun = (k: number): number => {
   const q = k / 64 - 1;
   return ORTA + ORTA * Math.sign(q) * (1 - Math.max(0, 1 - Math.abs(q)) ** 0.7);
 };
@@ -85,7 +88,8 @@ const YUZ_N = YUZ_SATIR * YUZ_SUTUN,
   YL = YUZ.map((k) => coz(k)),
   KOSE_N = KOSE_SATIR * KOSE_SUTUN,
   KL = KOSE.map((k) => coz(k));
-/** Alt dudağın orta sütunları yan yana yatışır: hedefteki tek ıslak leke sütundan sütuna 1,9 kat fark bırakmıştı, dudağın ortasında dikey bir renk basamağı gibi okunuyordu (8 ve 24). */ const orta =
+/** Alt dudağın orta sütunları yan yana yatışır: hedefteki tek ıslak leke sütundan sütuna 1,9 kat fark bırakmıştı, dudağın ortasında dikey bir renk basamağı gibi okunuyordu (8 ve 24). */
+const orta =
   (v: Float32Array): Float32Array => {
     for (let n = 0; n < 2; n++)
       for (let r = 4; r <= 8; r++)
@@ -96,7 +100,8 @@ const YUZ_N = YUZ_SATIR * YUZ_SUTUN,
         }
     return v;
   };
-/** 24'ün birleşme çizgisinin hemen üstü: tablonun iki sütunu komşusunun iki katıydı, kapalı dudakta kor kızılı bir tel çiziyordu (L* 28 a* 39; hedef 20-25 / 27-31). */ const tel =
+/** 24'ün birleşme çizgisinin hemen üstü: tablonun iki sütunu komşusunun iki katıydı, kapalı dudakta kor kızılı bir tel çiziyordu (L* 28 a* 39; hedef 20-25 / 27-31). */
+const tel =
   (v: Float32Array): Float32Array => {
     for (let r = 0; r <= 3; r++)
       for (let c = 6; c <= 18; c++) {

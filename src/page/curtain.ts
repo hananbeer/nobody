@@ -4,7 +4,8 @@
  */
 import type { Gpu } from '../shared/gpu.ts';
 import type { Bakan } from './camera.ts';
-/** Işıklar yanmadan önceki fon (sRGB): çizicinin 0,35 fonuyla aynı ton, geçişte kararma olmasın. */ const FON =
+/** Işıklar yanmadan önceki fon (sRGB): çizicinin 0,35 fonuyla aynı ton, geçişte kararma olmasın. */
+const FON =
   [0.035, 0.037, 0.04] as const;
 const SILUET = /* wgsl */ `
 struct U { vp: mat4x4f, bas: mat4x4f, goz: vec4f, /** lambanın yeri | gücü (stüdyonunki 1) */ isik: vec4f, /** satırlar: başın dönmesi (dinlenmeye göre) | w: kayma, m (gecis.ts GOVDE ile aynı) */ r0: vec4f, r1: vec4f, r2: vec4f, /** omuz sol, sağ, göğüs, m | bir pikselin 1 m uzaktaki boyu */ nef: vec4f, /** gözlerin ıslak parıltısı: yer (dünya) | güç */ par: array<vec4f, 2> }
@@ -51,7 +52,8 @@ fn buyut(uv: vec2f) -> vec3f { // Catmull-Rom, 9 doğrusal okuma
     let x = abs(r - h.x); let cizgi = 1.0 - smoothstep(0.5 * h.y - 0.6, 0.5 * h.y + 0.6, x); let golge = exp(-x * x / (2.6 * h.y * h.y)); let ic = h.w * (1.0 - smoothstep(0.0, h.x, r)); c = mix(c * (1.0 - 0.3 * golge * h.z), vec3f(1.0, 0.97, 0.93), clamp((cizgi + ic) * h.z, 0.0, 1.0)); }
   return vec4f(c, 1.0);
 }`;
-/** Silüetin en çok pikseli: 4 örnekli çizilir, 4K ekranda tuval boyunda 300 MB tutuyordu (4 GB'lik kart). Loş, yumuşak bir görüntü: büyütülünce belli olmaz. */ const SIL_EN_COK =
+/** Silüetin en çok pikseli: 4 örnekli çizilir, 4K ekranda tuval boyunda 300 MB tutuyordu (4 GB'lik kart). Loş, yumuşak bir görüntü: büyütülünce belli olmaz. */
+const SIL_EN_COK =
   1920 * 1200;
 export class Perde {
   private sil!: GPUTexture;
@@ -62,15 +64,18 @@ export class Perde {
   private readonly p0: GPUBuffer;
   private readonly orn: GPUSampler;
   private ag: { v: GPUBuffer; n: GPUBuffer; s: GPUBuffer; f: GPUBuffer; say: number } | null = null;
-  /** Silüet daha bırakılmadı. */ get silVar(): boolean {
+  /** Silüet daha bırakılmadı. */
+  get silVar(): boolean {
     return !!this.ag;
   }
   private pv = new Float32Array(32);
   private bitti = false;
   private en = 0;
   private boy = 0;
-  /** `Secim.cik` */ yer: GPUBuffer;
-  /** araç: ekranın kopyası (halka dahil) okunabilsin */ kopya: GPUTexture | null = null;
+  /** `Secim.cik` */
+  yer: GPUBuffer;
+  /** araç: ekranın kopyası (halka dahil) okunabilsin */
+  kopya: GPUTexture | null = null;
   cek = false;
   private constructor(
     private readonly g: Gpu,
@@ -152,7 +157,8 @@ export class Perde {
   }: {
     konum: Float32Array<ArrayBuffer>;
     normal: Float32Array<ArrayBuffer>;
-    /** saçlı derinin payı */ sac: Float32Array<ArrayBuffer>;
+    /** saçlı derinin payı */
+    sac: Float32Array<ArrayBuffer>;
     ucgen: Uint32Array<ArrayBuffer>;
   }): void {
     const { g } = this,
@@ -174,9 +180,12 @@ export class Perde {
     yer: readonly number[],
     nefes: { omuz: readonly number[]; gogus: number },
     goz: readonly number[],
-    /** [x, y, z, güç]; güç verilmezse 1 */ isik: readonly number[],
-    /** gözlerin parıltısı (`parilti`) */ par?: number[][],
-    /** bir pikselin 1 m uzaktaki boyu */ piksel = 0,
+    /** [x, y, z, güç]; güç verilmezse 1 */
+    isik: readonly number[],
+    /** gözlerin parıltısı (`parilti`) */
+    par?: number[][],
+    /** bir pikselin 1 m uzaktaki boyu */
+    piksel = 0,
   ): void {
     const { g, ag } = this;
     if (!ag) return;
@@ -192,7 +201,8 @@ export class Perde {
     [0, 1, 2, 3].forEach((j) =>
       v.set([bas[0][j] ?? 0, bas[1][j] ?? 0, bas[2][j] ?? 0, 0], 16 + 4 * j),
     );
-    /* 4. sütun: gövdenin kayması */ v[31] = 1;
+    /* 4. sütun: gövdenin kayması */
+    v[31] = 1;
     v.set(goz, 32);
     v.set(isik, 36);
     v[39] = isik[3] ?? 1;
@@ -238,7 +248,8 @@ export class Perde {
     burun = 0,
     halka?: {
       b: Bakan;
-      /** el başına [yarıçap, kalınlık (piksel), parlaklık, dolgu] */ h: number[][];
+      /** el başına [yarıçap, kalınlık (piksel), parlaklık, dolgu] */
+      h: number[][];
     },
   ): void {
     const { g, pv } = this;

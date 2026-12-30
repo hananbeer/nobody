@@ -26,7 +26,8 @@ import {
 import { YUZEY_TABLO } from './measure.ts';
 import KOD from './eyelid.wgsl?raw';
 
-/** Göz başına ağ: [nu, nv, ilk köşe]; kapak.wgsl `ag` ile aynı sıra. */ const IZ = {
+/** Göz başına ağ: [nu, nv, ilk köşe]; kapak.wgsl `ag` ile aynı sıra. */
+const IZ = {
     sivi: [[2 * EGRI_N, 7, 0]],
     raf: [[2 * EGRI_N, 10, 1344]],
     pinar: [
@@ -42,7 +43,8 @@ const parca = (ad: string): string => {
   if (!q) throw new Error(`kapak.wgsl: ${ad}`);
   return p[0] + q.slice(q.indexOf('\n'));
 };
-/** Gölcüğün genişlik payı (1 = 6,8 mm), iç köşenin yerinden. */ const pinarEn = (
+/** Gölcüğün genişlik payı (1 = 6,8 mm), iç köşenin yerinden. */
+const pinarEn = (
   K: Kafa,
   y: Yan,
 ): number => {
@@ -52,7 +54,8 @@ const parca = (ad: string): string => {
     Math.max(0.6, (-10.5 - 1000 * (K.konum[v] - K.goz[y].merkez[0]) * (y === 'L' ? 1 : -1)) / 6.8),
   );
 };
-/** Kayıtların kopyası, köşe numaraları yerinde. */ const kayitli = (
+/** Kayıtların kopyası, köşe numaraları yerinde. */
+const kayitli = (
   t: KapakTablo,
 ): Float32Array<ArrayBuffer> => {
   const o = t.kay.slice(),
@@ -221,7 +224,8 @@ export class KapakKart {
     this.n = nk;
     this.ilk = true;
   }
-  /** Sürüklerken yeniden kurulmasın: 58'in kayıtları, çalışma dizileri ve farkların yalnız dolu yerleri. */ private asilT: {
+  /** Sürüklerken yeniden kurulmasın: 58'in kayıtları, çalışma dizileri ve farkların yalnız dolu yerleri. */
+  private asilT: {
     ana: KapakTablo;
     kay: Float32Array<ArrayBuffer>;
     kenar: Float32Array<ArrayBuffer>;
@@ -371,7 +375,8 @@ export class KapakKart {
     p.draw(this.ng);
     p.end();
   }
-  /** Önceki karenin ağ yeri = şimdiki (hareket vektörü). */ eskit(e: GPUCommandEncoder): void {
+  /** Önceki karenin ağ yeri = şimdiki (hareket vektörü). */
+  eskit(e: GPUCommandEncoder): void {
     e.copyBufferToBuffer(this.k.agP as GPUBuffer, 0, this.agO, 0, this.agO.size);
   }
 }

@@ -40,7 +40,8 @@ export const GENIS_KAT = [
     [0.5, 0.3],
   ] as const,
   GENIS_MEL = 0.25;
-/** v: UV'de yukarı (alın 0,73'ten sonra). */ export const genisKat = (
+/** v: UV'de yukarı (alın 0,73'ten sonra). */
+export const genisKat = (
   y: number,
   v: number,
 ): number => {
@@ -48,16 +49,19 @@ export const GENIS_KAT = [
   return GENIS_KAT[y][0] + (GENIS_KAT[y][1] - GENIS_KAT[y][0]) * t * t * (3 - 2 * t);
 };
 /** Anahtar yaşta [8, 24, 58, 90]: çizgisiz yerde kabartının (gözenek arası, krep) gücü. Pişmiş renk ayrıntısınınki tabloda (`renk`). */
-/** Parıltının kırıklığı, ln ayna payının sapması: 2, 5 ve 10 mm'lik dalgalar (8, 24, 58, 90); 58'inki kendi haritasında. */ const KIRIK =
+/** Parıltının kırıklığı, ln ayna payının sapması: 2, 5 ve 10 mm'lik dalgalar (8, 24, 58, 90); 58'inki kendi haritasında. */
+const KIRIK =
   [
     [0.1, 0.07, 0.08],
     [0.065, 0.05, 0.075],
     [0, 0, 0],
     [0.11, 0.06, 0.05],
   ] as const; // 90 (26.12): 0,28 / 0,15 / 0,12 şakağın örtüsünü kırık tebeşir gibi bölüyordu; kırılma artık kırışığın eğiminden
-/** Gölgenin yumuşaklığı γ (8, 24, 58, 90): gölge yanı ışıklı yana göre (aydınlık)^−γ kat açılır ve ısınır (yuzey.wgsl). */ const GOLGE =
+/** Gölgenin yumuşaklığı γ (8, 24, 58, 90): gölge yanı ışıklı yana göre (aydınlık)^−γ kat açılır ve ısınır (yuzey.wgsl). */
+const GOLGE =
   [0.27, 0.25, 0, 0.05] as const;
-/** Stüdyo duvarından dönen yansıma [8, 24, 58, 90]: taban, sağ, aşağı, kameraya (beyaz yüzeyin ışıması; ana lamba 1). Kameraya bakan ten almaz; yanlar, çene altı ve boyun alır. Yaş portrelerinden, iki bakıştan çözüldü: sağ payı üç yaşta da sıfır çıktı. 58'de 0. */ const DOLGU =
+/** Stüdyo duvarından dönen yansıma [8, 24, 58, 90]: taban, sağ, aşağı, kameraya (beyaz yüzeyin ışıması; ana lamba 1). Kameraya bakan ten almaz; yanlar, çene altı ve boyun alır. Yaş portrelerinden, iki bakıştan çözüldü: sağ payı üç yaşta da sıfır çıktı. 58'de 0. */
+const DOLGU =
     [
       [0.085, 0, 0.055, -0.105],
       [0.1, 0, -0.035, -0.135],
@@ -65,7 +69,8 @@ export const GENIS_KAT = [
       [0.09, 0, 0.06, -0.07],
     ],
   DOLGU_RENK = [1, 1, 1];
-/** Kulaktan geçen ışığın kızıl katı [8, 24, 58, 90], 0: gorus.wgsl'in verdiği kadar. Portrelerin kulak kenarından (a*, iki bakış): 8 ve 24'te kenar 3–4, 90'da 5–7 a* fazla kızıldı, 58'de 1–2 (ölçülen kat −0,15; 58'in görüntüsü değişmesin diye 0). */ const KULAK_KIZIL =
+/** Kulaktan geçen ışığın kızıl katı [8, 24, 58, 90], 0: gorus.wgsl'in verdiği kadar. Portrelerin kulak kenarından (a*, iki bakış): 8 ve 24'te kenar 3–4, 90'da 5–7 a* fazla kızıldı, 58'de 1–2 (ölçülen kat −0,15; 58'in görüntüsü değişmesin diye 0). */
+const KULAK_KIZIL =
   [0.25, 0, 0, -0.3] as const;
 /** YERİNDE PARILTI (8 ve 24; öndeki portrenin parlak ucuna göre): [u, v (UV mm), yarıçap (mm), ln ayna payı +, ln pürüz +]. Burun ucu ve sağ kanat keskin öbek; burnun yanındaki yanak ve saç dibi saten. */
 export const PARILTI_YER: Partial<
@@ -133,7 +138,8 @@ const TEN_YER: Partial<Record<number, [number, number, number, number, number, n
     [204, 264, 9, 0.35, 0.15] /* burun sırtı: açık ve sarısı eksikti */,
     [231.5, 273.5, 4.5, 0.35, -0.45],
     [228.3, 265, 4, 0.28, -0.6] /* göz pınarının altındaki mor leke */,
-    /* GÖLGE YANI (26.12 08:50 karesi, ön ve 30° birlikte çözüldü; iki bakışın ortak artığı boyanındır): kanadın dibi gerçekten koyu (oluk, iki bakışta da), kaşın altı ve burun kökü açılır */ [
+    /* GÖLGE YANI (26.12 08:50 karesi, ön ve 30° birlikte çözüldü; iki bakışın ortak artığı boyanındır): kanadın dibi gerçekten koyu (oluk, iki bakışta da), kaşın altı ve burun kökü açılır */
+    [
       226, 240, 9, 0.7, 0.47,
     ],
     [242, 254, 8, -0.12, -0.1],
@@ -260,10 +266,13 @@ export const KIMLIK_BEN = [
   [207.1, 80.3, 0.8],
 ] as const;
 export interface YasBoya {
-  /** R beliriş yaşı, G çizgide mi, B ben, A dudağın çevresi */ sabit: Uint8Array<ArrayBuffer>;
-  /** R 90'ın kendi kabartısının ölçüldüğü yer, B kâğıt payı / 1,6 */ sabit2: Uint8Array<ArrayBuffer>;
+  /** R beliriş yaşı, G çizgide mi, B ben, A dudağın çevresi */
+  sabit: Uint8Array<ArrayBuffer>;
+  /** R 90'ın kendi kabartısının ölçüldüğü yer, B kâğıt payı / 1,6 */
+  sabit2: Uint8Array<ArrayBuffer>;
   sayi: (yas: number) => number[];
-  /** null: bir öncekinin aynısı, yazma */ karo: (yas: number) => Uint8Array<ArrayBuffer> | null;
+  /** null: bir öncekinin aynısı, yazma */
+  karo: (yas: number) => Uint8Array<ArrayBuffer> | null;
   isik: (yas: number) => Uint8Array<ArrayBuffer> | null;
 }
 /** ~60 ms işlemci; adım adım: deri.ts açılıştan sonra birkaç ms'lik parçalarla yürütür, yaş daha önce istenirse bir kerede bitirir. `n`: sabit karonun boyu; `bel`: beliriş yaşı ızgarası; `nG`: gözenek sıklığı baytı (dudakta 0); `olcu`: P'nin 4. karosu (√metrik); */
@@ -273,7 +282,8 @@ export function* yasBoyaKur(
   nG: Uint8Array,
   nB: number,
   olcu: Uint8Array,
-  /** yaşın leke parçası hazır (0, 1, 2): hemen karta yazılır, bellekte tek parça durur */ benekYaz: (
+  /** yaşın leke parçası hazır (0, 1, 2): hemen karta yazılır, bellekte tek parça durur */
+  benekYaz: (
     i: number,
     t: Uint8Array<ArrayBuffer>,
   ) => void,
@@ -699,7 +709,8 @@ export function* yasBoyaKur(
       yield;
     }
     const og = YAS_OGRENCI[ANAHTAR.indexOf(ad)];
-    /* öğretmenin ölçtüğü parıltı ve pürüz çarpanı */ if (og)
+    /* öğretmenin ölçtüğü parıltı ve pürüz çarpanı */
+    if (og)
       for (const [z, ks] of [
         ['parla', [0, 1]],
         ['puruz', [2]],
@@ -777,7 +788,8 @@ export function* yasBoyaKur(
     isik: karis2(TL),
   };
 }
-/** Çocuğun dudağına ek (ln melanin, ln kan, oksijen): portreden çözülen renk 1–2 b* mora kaçıyordu, hedef mat gül. */ const DUDAK8 =
+/** Çocuğun dudağına ek (ln melanin, ln kan, oksijen): portreden çözülen renk 1–2 b* mora kaçıyordu, hedef mat gül. */
+const DUDAK8 =
   [0.09, -0.03, 0.03];
 /** deri.wgsl'e: oynak karonun kutusu, boyu, aralığı; lekelerin kutusu; dudağın 58'e göre farkı (ln melanin, ln kan, oksijen; 8, 24, 58, 90). */
 export const YAS_WGSL = /* @__PURE__ */ (() => {

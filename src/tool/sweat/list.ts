@@ -10,16 +10,19 @@ export const TN = 1024,
   PN = 256,
   ENCOK = 65536,
   BN = 128;
-/** mm³/sn, payı 1 olan bez */ export const AKI = 0.019 / 60,
+/** mm³/sn, payı 1 olan bez */
+export const AKI = 0.019 / 60,
   HIZLI = 14,
   DENGE = 3,
   NEM = 4e-4,
   KURU_SN = 42,
   DAMLA_ENCOK = 6000;
-/** Yüzdeki su, mm³: bu aralıkta akı onda birine iner (sel olmasın). */ export const SEL = [
+/** Yüzdeki su, mm³: bu aralıkta akı onda birine iner (sel olmasın). */
+export const SEL = [
   900, 1500,
 ] as const;
-/** İlk saniyelerde nem hızlı gelir (deri 2–3 sn'de parlar), sonra dengeye iner. */ export const NEM_ILK = 18;
+/** İlk saniyelerde nem hızlı gelir (deri 2–3 sn'de parlar), sonra dengeye iner. */
+export const NEM_ILK = 18;
 /** bez/cm², akı (alın 1), başlangıç sn (terin alına vardığı andan), filme giden pay. Yazılmayan bölge terlemez. Boncuğu az olan geniş yerde (çene altı, boyun, yanak) bez seyreltilir, akısı o oranda büyür: liste 5 MB'a sığsın. */
 const BOL: Partial<Record<Bolge, readonly [number, number, number, number]>> = {
   alin: [155, 1, 0, 0.42],
@@ -75,7 +78,8 @@ export interface TerHarita {
   bolge: Int16Array;
   bol: Float32Array;
   al: Float32Array;
-  /** kuru adalar: baş uzayı mm, yarıçap */ ada: number[][];
+  /** kuru adalar: baş uzayı mm, yarıçap */
+  ada: number[][];
   yakaY: number;
 }
 export function* terHaritaAdim(K: Kafa, yer: Float32Array): Generator<void, TerHarita, void> {
@@ -226,7 +230,8 @@ export function cocukBez(H: TerHarita, ham: Uint32Array): Set<number> {
   return s;
 }
 /** ÖNCÜ BEZLER: gözle seçilen boncuklar bunlardan doğar (akısı ötekilerin 20–60 katı); 65 bin eş hızlı bez ev uzaklığında görünmüyordu. En az aralık, mm; bölgenin yanında yoksa öncüsü yoktur. Eşit aralık yok: `obek` 5–12 mm'lik öbekleri sıklaştırır, aralarını boşaltır; öncelik sırasıyla seçilir, yakınında seçilmiş varsa atlanır. */
-/** 0,55 (öbeğin içi) … 1,8 (kıyısı) kat aralık; 0: hiç yok (derinin yarısından çoğu mat, boncuksuz kalır). ek: saç çizgisinin altında öbek çoğalır. */ const obek =
+/** 0,55 (öbeğin içi) … 1,8 (kıyısı) kat aralık; 0: hiç yok (derinin yarısından çoğu mat, boncuksuz kalır). ek: saç çizgisinin altında öbek çoğalır. */
+const obek =
   (p: number[], ek = 0): number => {
     const g =
       gur(p[0] / 8 + 21, p[1] / 8, p[2] / 8) + 0.55 * gur(p[0] / 3.4, p[1] / 3.4 + 70, p[2] / 3.4);
@@ -250,10 +255,12 @@ const ARA: Partial<Record<Bolge, number>> = {
   cenealti: 6,
   boyun: 8,
 };
-/** Öbeğin azı çoğu: damla alnın köşesinde, saçın dibinde, üst dudakta ve çenede toplanır; alnın ortası neredeyse boş (ıslaklığını film söyler). */ const EK: Partial<
+/** Öbeğin azı çoğu: damla alnın köşesinde, saçın dibinde, üst dudakta ve çenede toplanır; alnın ortası neredeyse boş (ıslaklığını film söyler). */
+const EK: Partial<
   Record<Bolge, number>
 > = { alin: -0.22, burunsirti: -0.1, ustdudakderisi: 0.1, cene: 0.12, yanak: -0.12, elmacik: -0.1 };
-/** Öncünün akı payı boyundan gelir (0–1): 2^(4,8·boy − 0,5); kart boncuğun durduğu hacmi aynı paydan bulur (ter.wgsl `sinir`), mm³. */ export const oncuPay =
+/** Öncünün akı payı boyundan gelir (0–1): 2^(4,8·boy − 0,5); kart boncuğun durduğu hacmi aynı paydan bulur (ter.wgsl `sinir`), mm³. */
+export const oncuPay =
     (boy: number): number => 2 ** (4.8 * boy - 0.5),
   oncuTavan = (kod: number): number => Math.exp(-5 + 5.4 * kis((kod / 64 - 9.5) / 4.8) ** 1.3);
 export const alacaKat = (p: number[]): number =>
@@ -275,7 +282,8 @@ const bezYeri = (H: TerHarita, a: number): number[] => {
     1000 * H.yer[3 * o + 2],
   ];
 };
-/** Saç çizgisine yakınlık: 1 (bitişik) … 0 (13 mm ve ötesi). */ function sacYakin(
+/** Saç çizgisine yakınlık: 1 (bitişik) … 0 (13 mm ve ötesi). */
+function sacYakin(
   H: TerHarita,
 ): Float32Array {
   const n2 = PN * PN,

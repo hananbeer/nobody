@@ -5,7 +5,8 @@ import { A, type Kumas, YK } from './pattern.ts';
 import { oturt } from './fit.ts';
 export interface Dikilmis {
   P: Float32Array;
-  /** `uzamaKay` sonucu: sayfada hesap işçisi hazırlar, yoksa ilk gerektiğinde çizim işçisi hesaplar (60–100 ms takılma). */ uzama?: Float32Array<ArrayBuffer>;
+  /** `uzamaKay` sonucu: sayfada hesap işçisi hazırlar, yoksa ilk gerektiğinde çizim işçisi hesaplar (60–100 ms takılma). */
+  uzama?: Float32Array<ArrayBuffer>;
   beden: Beden;
   ucgen: Uint32Array;
   ms: Record<string, number>;

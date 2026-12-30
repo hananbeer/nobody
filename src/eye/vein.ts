@@ -4,11 +4,13 @@
  */
 import { OLCU, boylar, gauss, gurultu2, kis, rasgele, yum } from './measure.ts';
 export const DAMAR = { n: 2048, yari: 18 } as const;
-/** `keskin`: R, 2048²; `yumusak`: G, B, A, 512² (kendi çözünürlükleri: 2048²'ye büyütmek yalnız yer yiyordu, 45 → 14 MB). */ export interface DamarHarita {
+/** `keskin`: R, 2048²; `yumusak`: G, B, A, 512² (kendi çözünürlükleri: 2048²'ye büyütmek yalnız yer yiyordu, 45 → 14 MB). */
+export interface DamarHarita {
   keskin: ReturnType<typeof boylar>;
   yumusak: ReturnType<typeof boylar>;
 }
-/** Limbusun tepeden yay uzunluğu. */ const LIMBUS = OLCU.R * Math.asin(6 / OLCU.R);
+/** Limbusun tepeden yay uzunluğu. */
+const LIMBUS = OLCU.R * Math.asin(6 / OLCU.R);
 
 export function damarKur(tohum: number, yan: 1 | -1): DamarHarita {
   const { n: N, yari } = DAMAR,
@@ -88,7 +90,8 @@ export function damarKur(tohum: number, yan: 1 | -1): DamarHarita {
       hiz = hiz * 0.82 + 0.1 * gauss(r);
       sap = (sap + hiz * kivrim) * 0.975;
       const enc = 1.5 - 0.95 * yum(8.0, 10.8, q);
-      /* haritanın kenarından içeri: ağ orada bitip sınır çizmesin */ faz +=
+      /* haritanın kenarından içeri: ağ orada bitip sınır çizmesin */
+      faz +=
         (0.15 * f1 * 2 * Math.PI) / 1.3;
       a =
         Math.atan2(-y, -x) +

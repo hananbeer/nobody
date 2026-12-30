@@ -2,19 +2,31 @@
 // Hedefte (6 mm'lik ızgarada yapı tensörü) çizgiler elmacığın çevresinde döner: dışta dik, üstte yatay, burun kıvrımının yanında yatık. Formül: gürültü (enine / YAA.y, boyuna / YAA.y, göbekten uzaklık / YAA.x) uzayında okunur;
 // göbekte yönsüz, dışına doğru çembere teğet uzar, dikişi yoktur. İki aile: göbekleri ayrı, birbirini keser. Kabartıdır, boya değil: oluğun yalnız dibi az loş. 58 ve 90'da çalışmaz.
 const YAC = vec3f(-41.5, -13.4, 88.3);
-/* birinci göbek: 24'ün baş uzayı, mm (elmacığın tepesi) */ const YAC2 = vec3f(7.98, 12.00, 6.03);
-/* ikincisi ondan bu kadar ötede (16 mm yukarıda, buruna doğru) */ const YAE1 = vec3f(0.7828, 0.0, 0.6222);
+/* birinci göbek: 24'ün baş uzayı, mm (elmacığın tepesi) */
+const YAC2 = vec3f(7.98, 12.00, 6.03);
+/* ikincisi ondan bu kadar ötede (16 mm yukarıda, buruna doğru) */
+const YAE1 = vec3f(0.7828, 0.0, 0.6222);
 const YAE2 = vec3f(0.0125, 0.9998, -0.0157);
-/* yanağın düzlemi */ const YAA = vec2f(0.92, 2.19);
-/* enine, boyuna boy (mm); ikinci ailede 0,92 katı */ const YAD = mat3x3f(0.76484, 0.64422, 0.00000, -0.40045, 0.47543, 0.78333, 0.50463, -0.59912, 0.62161);
-/* gürültü kafesi döndürülür: düz iken satır satır blok, göbekte iç içe halka (parmak izi) seçiliyordu */ const YAH = 0.44;
-/* yükseklik katı */ const YA24 = 0.70;
+/* yanağın düzlemi */
+const YAA = vec2f(0.92, 2.19);
+/* enine, boyuna boy (mm); ikinci ailede 0,92 katı */
+const YAD = mat3x3f(0.76484, 0.64422, 0.00000, -0.40045, 0.47543, 0.78333, 0.50463, -0.59912, 0.62161);
+/* gürültü kafesi döndürülür: düz iken satır satır blok, göbekte iç içe halka (parmak izi) seçiliyordu */
+const YAH = 0.44;
+/* yükseklik katı */
+const YA24 = 0.70;
 const YADIS2 = 0.10;
-/* 24: aynı kutuda 1 mm altı sapma 3,0–3,3 L* idi, hedefte 2,64 (dış yanakta 2,55): 58'inkinden kaba, yaşı 30'un üstüne çıkarıyordu */ const YADIS = 0.46;
-/* yanağın dışına doğru artışı: ana lamba orada dik vuruyor, kabartı daha az seçiliyor */ const YAB = vec2f(0.11, 0.12);
-/* oluğun loşluğu (ln), ortalaması */ const YA8 = 0.40;
-/* 8'in payı */ const YAY = 0.15;
-/* yakında (0,1 mm / piksel) deriyi kubbe hücreleri taşır: ağ orada eski meşin gibi duruyordu */ /** Ağın baş uzayındaki eğimi (mm / mm, payıyla) ve 24'ün bölge payı: yuzey.wgsl parıltının iki lobuna ayrı katla verir. */ var<private> yaG: vec4f = vec4f(0.0);
+/* 24: aynı kutuda 1 mm altı sapma 3,0–3,3 L* idi, hedefte 2,64 (dış yanakta 2,55): 58'inkinden kaba, yaşı 30'un üstüne çıkarıyordu */
+const YADIS = 0.46;
+/* yanağın dışına doğru artışı: ana lamba orada dik vuruyor, kabartı daha az seçiliyor */
+const YAB = vec2f(0.11, 0.12);
+/* oluğun loşluğu (ln), ortalaması */
+const YA8 = 0.40;
+/* 8'in payı */
+const YAY = 0.15;
+/* yakında (0,1 mm / piksel) deriyi kubbe hücreleri taşır: ağ orada eski meşin gibi duruyordu */
+/** Ağın baş uzayındaki eğimi (mm / mm, payıyla) ve 24'ün bölge payı: yuzey.wgsl parıltının iki lobuna ayrı katla verir. */
+var<private> yaG: vec4f = vec4f(0.0);
 fn yanakAg(y0: Yz90, uv: vec2f, fp: f32) -> Yz90 {
   yaG = vec4f(0.0);
   let g = uv * 400.0;
@@ -23,8 +35,10 @@ fn yanakAg(y0: Yz90, uv: vec2f, fp: f32) -> Yz90 {
     return y0;
   }
   let C = cgY1;
-  /* desen her yaşta 24'ün yüzeyine bağlı: yaş kayarken derinin üstünde yüzmez */ b *= smoothstep(-26.5, -32.0, C.X.x);
-  /* buruna 8 mm'den yakın değil */ let w = b * (YA24 * dA.agr.y + YA8 * dA.agr.x);
+  /* desen her yaşta 24'ün yüzeyine bağlı: yaş kayarken derinin üstünde yüzmez */
+  b *= smoothstep(-26.5, -32.0, C.X.x);
+  /* buruna 8 mm'den yakın değil */
+  let w = b * (YA24 * dA.agr.y + YA8 * dA.agr.x);
   if (w <= 0.004) {
     return y0;
   }
@@ -60,8 +74,10 @@ fn yanakAg(y0: Yz90, uv: vec2f, fp: f32) -> Yz90 {
 }
 /** 24'ÜN SOL ŞAKAĞI (saçın önü). Şeritte derinin ışık katı 1,4–1,7 idi (58'in haritası; alında 1,05), dokusu alnınkinin yarısı: düz, somon bir şerit. Kat komşu alnınkine iner (karede 4 L*), gözenek ve ince tane gelir. Altındaki sarı-kahve leke UV (111,5 · 272,5) ile (117,5 · 281)'de: melanin fazla, kan az. Yalnız 24'ün ağırlığıyla. */
 const SKG = vec4f(0.15, 0.095, 0.30, 0.020);
-/* ışık katının inişi, gözeneğin loşluğu, parıltının kırılması (ln), tanenin eğimi */ const SKGOZ = 0.55;
-/* gözenek boyu, mm */ fn sakak24(y0: Yz90, uv: vec2f, fp: f32) -> Yz90 {
+/* ışık katının inişi, gözeneğin loşluğu, parıltının kırılması (ln), tanenin eğimi */
+const SKGOZ = 0.55;
+/* gözenek boyu, mm */
+fn sakak24(y0: Yz90, uv: vec2f, fp: f32) -> Yz90 {
   let g = uv * 400.0;
   if (dA.agr.y <= 0.0 || g.x > 156.0 || g.y < 250.0 || g.y > 364.0 || !ypVar()) {
     return y0;

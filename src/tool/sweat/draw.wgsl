@@ -4,11 +4,13 @@
 // terPar ışıktan sonra: üç lamba boncuğun yüzünden, ıslak filmin parıltısıyla aynı hesaptan (`filmAyna`) yansır; eğimi lambayı tutmayan boncuk kendiliğinden susar (ışıltı büyütmesi yok: alnın her yerinde eşit ak nokta, döküntü gibi duruyordu)
 // Boncuk: hacim korunur; terli deri zaten ıslaktır, boncuk yassıdır (değme açısı 17–35°, akacak kadar iride 45°) ve kıyısı filme yumuşak iner: parıltı bölgesini yumrulu ıslak yüzeye çevirir, başka yerde neredeyse görünmez. Taban çember değil: bir yöne %20'ye dek uzun, kıyısı eğri; altındaki deri düz olmadığından her boncuk kendi yönüne biraz eğik.
 @bag var terH: texture_2d<u32>;
-/** noktanın gücü */ const terON = 7.0;
+/** noktanın gücü */
+const terON = 7.0;
 const SUN = 1.334;
 const SUF0 = 0.0205;
 /** Bir boncuk: ortası (pikselden, dünya, mm), uzun yönü, ekseni, r, küre yarıçapı, kos θ, uzama, kıyının evresi. */
-/** l'inci lambayla bakışın yarım yönünün deri üstündeki parçası: yansıma, yüzün o yana bu kadar eğildiği yerdedir. */ fn terYarim(l: u32, P: vec3f, N: vec3f, V: vec3f) -> vec3f {
+/** l'inci lambayla bakışın yarım yönünün deri üstündeki parçası: yansıma, yüzün o yana bu kadar eğildiği yerdedir. */
+fn terYarim(l: u32, P: vec3f, N: vec3f, V: vec3f) -> vec3f {
   let h = normalize(normalize(S.isik[l].m - P) + V);
   return h - N * dot(N, h);
 }
@@ -16,18 +18,27 @@ struct Boncuk {
   o: vec3f, r: f32, a: vec3f, R: f32, n: vec3f, ct: f32, s: f32, f: f32
 }
 var<private> terB: array<Boncuk, 4>;
-/** ilk yuva öncünün */ var<private> terN: u32 = 1u;
+/** ilk yuva öncünün */
+var<private> terN: u32 = 1u;
 const TERIRI = 5e-5;
-/* ter.wgsl IRI */ /** boncuğun örttüğü pay, saçılan ışığın katı, piksel mm */ var<private> terOrt: f32 = 0.0;
+/* ter.wgsl IRI */
+/** boncuğun örttüğü pay, saçılan ışığın katı, piksel mm */
+var<private> terOrt: f32 = 0.0;
 var<private> terKat: f32 = 1.0;
-/** örten boncuğun o pikseldeki yüzü ve pürüzü */ var<private> terY: vec3f = vec3f(0.0);
+/** örten boncuğun o pikseldeki yüzü ve pürüzü */
+var<private> terY: vec3f = vec3f(0.0);
 var<private> terA: f32 = 0.2;
-/** o boncuk öncü mü */ var<private> terOn: f32 = 0.0;
-/** akan terin izi: geniş ıslaklığın payı, damla başının ardındaki kırık parıltı */ var<private> terIzG: f32 = 0.0;
+/** o boncuk öncü mü */
+var<private> terOn: f32 = 0.0;
+/** akan terin izi: geniş ıslaklığın payı, damla başının ardındaki kırık parıltı */
+var<private> terIzG: f32 = 0.0;
 var<private> terIzP: f32 = 0.0;
-/** pikselin boncuğa oranı: 1'e varınca parlak noktası tek başına seçilmez, büyütülmez (ak toz gibi duruyordu) */ var<private> terC: f32 = 0.0;
-/** üç lambanın damlada yansıdığı küçük nokta (izde yok): 1 tepesinde */ var<private> terS: vec3f = vec3f(0.0);
-/** AKAN TERİN İZİ (akan.ts): pikselden izin ortasına (mm); ağırlık, tazelik, yarı en */ var<private> izO: vec3f = vec3f(0.0);
+/** pikselin boncuğa oranı: 1'e varınca parlak noktası tek başına seçilmez, büyütülmez (ak toz gibi duruyordu) */
+var<private> terC: f32 = 0.0;
+/** üç lambanın damlada yansıdığı küçük nokta (izde yok): 1 tepesinde */
+var<private> terS: vec3f = vec3f(0.0);
+/** AKAN TERİN İZİ (akan.ts): pikselden izin ortasına (mm); ağırlık, tazelik, yarı en */
+var<private> izO: vec3f = vec3f(0.0);
 var<private> izW: vec3f = vec3f(0.0);
 fn terHacim(c: f32) -> f32 {
   let s = sqrt(1.0 - c * c);
@@ -47,7 +58,8 @@ fn terBicim(o: vec3f, V0: f32, z: u32, N: vec3f, e: vec3f, yag: f32, on: bool) -
   let iri = smoothstep(0.2, 1.2, V0);
   // değme açısı: 17–30° küçük ve taze, 23–35° yağlı yerde; irileştikçe 45° (suya devrolurken su parçasının damlasına yaklaşır)
   let aci = mix(mix(17.0, 30.0, r1), mix(23.0, 35.0, r1), yag);
-  /* öncü diktir (42–55°): lambayı nerede olsa bir noktasında yansıtır, tek tek seçilir */ let ct = cos(radians(select(mix(aci, 45.0, smoothstep(0.25, 1.8, V0)), mix(42.0, 55.0, r1), on)));
+  /* öncü diktir (42–55°): lambayı nerede olsa bir noktasında yansıtır, tek tek seçilir */
+  let ct = cos(radians(select(mix(aci, 45.0, smoothstep(0.25, 1.8, V0)), mix(42.0, 55.0, r1), on)));
   let r = pow(V0 / terHacim(ct), 0.333333);
   let f = 6.2831853 * r2;
   let q = cross(N, e);
@@ -94,7 +106,8 @@ fn terBul(uv: vec2f, P: vec3f, N: vec3f, V: vec3f, tu: vec3f, tv: vec3f) -> vec2
   let yag = 1.0 - smoothstep(0.05, 0.13, abs(uv.x - 0.5));
   let e = normalize(tu);
   {
-    /* öncü: 256²'lik göz (1,6 mm), 3 × 3 */ let g0 = vec2i(floor(p / 4.0));
+    /* öncü: 256²'lik göz (1,6 mm), 3 × 3 */
+    let g0 = vec2i(floor(p / 4.0));
     for (var k = 0; k < 9; k++) {
       let g = g0 + vec2i(k % 3, k / 3) - 1;
       if (any(g < vec2i(0)) || any(g > vec2i(255))) {
@@ -108,7 +121,8 @@ fn terBul(uv: vec2f, P: vec3f, N: vec3f, V: vec3f, tu: vec3f, tv: vec3f) -> vec2
       let o = U * d.x + W * d.y;
       let tur = h >> 28u;
       if (tur == 15u) {
-        /* iz: gözden geçen kısa çizgi; komşu gözlerinki ağırlıkla kaynar, kesintisiz şerit olur */ let c = (h >> 12u) & 0xffffu;
+        /* iz: gözden geçen kısa çizgi; komşu gözlerinki ağırlıkla kaynar, kesintisiz şerit olur */
+        let c = (h >> 12u) & 0xffffu;
         let f = f32(c & 127u) * 0.0245437;
         let a = normalize(U * cos(f) + W * sin(f));
         let t = dot(o, a);
@@ -118,7 +132,8 @@ fn terBul(uv: vec2f, P: vec3f, N: vec3f, V: vec3f, tu: vec3f, tv: vec3f) -> vec2
           izO += w * x;
           izW += w * vec3f(1.0, f32((c >> 7u) & 63u) / 63.0, 0.36 + 0.04 * f32(c >> 13u));
         }
-        /* parıltı: üç gözden birinde, izin üstünde ~0,8 mm'lik tek nokta; damla geçtikten sonra ~2,5 sn. Boydan boya parlayan iz kaşın dibinde ak kurtçuk gibi kıvrılıyordu */ if ((karma(u32(g.x), u32(g.y), 311u) % 3u) == 0u) {
+        /* parıltı: üç gözden birinde, izin üstünde ~0,8 mm'lik tek nokta; damla geçtikten sonra ~2,5 sn. Boydan boya parlayan iz kaşın dibinde ak kurtçuk gibi kıvrılıyordu */
+        if ((karma(u32(g.x), u32(g.y), 311u) % 3u) == 0u) {
           let k = 0.1 * piksel * piksel;
           terIzP = max(terIzP, smoothstep(0.66, 0.95, f32((c >> 7u) & 63u) / 63.0) * exp(-t * t / (0.10 + k) - dot(x, x) / (0.026 + k)) * sqrt(0.026 / (0.026 + k)));
         }
@@ -138,7 +153,8 @@ fn terBul(uv: vec2f, P: vec3f, N: vec3f, V: vec3f, tu: vec3f, tv: vec3f) -> vec2
       }
     }
   }
-  /* izin üstünde başka boncuk yok: akan damla yolundakini yuttu */ var izPay = 0.0;
+  /* izin üstünde başka boncuk yok: akan damla yolundakini yuttu */
+  var izPay = 0.0;
   if (izW.x > 0.003) {
     izO /= izW.x;
     izW /= izW.x;
@@ -149,7 +165,8 @@ fn terBul(uv: vec2f, P: vec3f, N: vec3f, V: vec3f, tu: vec3f, tv: vec3f) -> vec2
     }
   }
   let coc = dA.agr.x > 0.5;
-  /* çocuğun 12 küçük boncuğu ev uzaklığında da seçilir */ if ((piksel < 0.2 || coc) && izPay < 0.4) {
+  /* çocuğun 12 küçük boncuğu ev uzaklığında da seçilir */
+  if ((piksel < 0.2 || coc) && izPay < 0.4) {
     for (var k = 0; k < 16; k++) {
       let t = t0 + vec2i(k & 3, k >> 2);
       if (any(t < vec2i(0)) || any(t >= bo)) {
@@ -230,7 +247,8 @@ fn terBul(uv: vec2f, P: vec3f, N: vec3f, V: vec3f, tu: vec3f, tv: vec3f) -> vec2
     {
       let t = min(d / B.r, 1.0);
       let kiyi = 1.0 - 0.85 * smoothstep(0.62, 1.05, t);
-      /* kıyıda filme inen etek: dış çizgi yok */ let e = terAc(x * min(1.0, B.r / max(d, 1e-5)), B, 1.0 / B.s) * (kiyi / B.R);
+      /* kıyıda filme inen etek: dış çizgi yok */
+      let e = terAc(x * min(1.0, B.r / max(d, 1e-5)), B, 1.0 / B.s) * (kiyi / B.R);
       terY = normalize(B.n + (N - B.n) * smoothstep(0.5, 1.6, piksel / B.r) + e * (1.0 - smoothstep(0.7, 2.0, piksel / B.r)));
       let y = 0.40 * piksel / B.R;
       terA = sqrt(select(0.0036, 0.0121, on) + min(y * y, 0.04));
@@ -251,7 +269,8 @@ fn terBul(uv: vec2f, P: vec3f, N: vec3f, V: vec3f, tu: vec3f, tv: vec3f) -> vec2
     let y = tt * dot(B.n, V);
     let iz = tt * V + K * (y / max(-dot(K, B.n), 0.2));
     kay = (iz - N * dot(N, iz)) * ince * w * (1.0 - 0.7 * smoothstep(0.75, 1.0, d / B.r));
-    /* DAMLA OKUNUR: ışık yanı hafif koyu, karşı yanda deriye düşen ışık odağı, onun dışında içbükey koyu kenar */ let F = SUF0 + (1.0 - SUF0) * pow(1.0 - c, 5.0);
+    /* DAMLA OKUNUR: ışık yanı hafif koyu, karşı yanda deriye düşen ışık odağı, onun dışında içbükey koyu kenar */
+    let F = SUF0 + (1.0 - SUF0) * pow(1.0 - c, 5.0);
     let g = dot(x, yt) / B.r;
     let u = d / B.r;
     let od = x + yt * 0.40 * B.r;
@@ -259,7 +278,8 @@ fn terBul(uv: vec2f, P: vec3f, N: vec3f, V: vec3f, tu: vec3f, tv: vec3f) -> vec2
     let kenar = smoothstep(0.62, 0.96, u) * (0.35 + 0.65 * smoothstep(0.25, -0.75, g));
     terKat = mix(terKat, (1.0 - F) * (0.92 - 0.12 * g) * (1.0 - select(0.10, 0.42, on) * kenar) * (1.0 + select(0.12, 0.55, on) * gun * odak), w * ince);
   }
-  /* İz çizgi değildir: ıslak derinin 3–4 mm'lik yumuşak kıyılı, en çok 3 L* koyuluğu; film orada biraz daha parlar (terPar). İnce koyu çizgi alında saç teli, çatlak gibi duruyordu (26.12). */ if (izW.x > 0.003) {
+  /* İz çizgi değildir: ıslak derinin 3–4 mm'lik yumuşak kıyılı, en çok 3 L* koyuluğu; film orada biraz daha parlar (terPar). İnce koyu çizgi alında saç teli, çatlak gibi duruyordu (26.12). */
+  if (izW.x > 0.003) {
     let g = saturate(1.0 - dot(izO, izO) / 3.6);
     terIzG = g * g * saturate(1.6 * izW.y) * (1.0 - terOrt);
     terKat *= 1.0 - 0.085 * terIzG;
@@ -284,10 +304,12 @@ fn terDeri(uv: vec2f, P: vec3f, N: vec3f, V: vec3f, tu: vec3f, tv: vec3f, n0: pt
 }
 /** par: derinin ve filmin aynası. Boncuk örtüsünde filmin parıltısının yerini boncuğun yüzünden yansıyan alır. */
 fn terPar(par: vec3f, P: vec3f, N: vec3f, V: vec3f, Vh: vec3f, kt: vec4f, uv: vec2f) -> vec3f {
-  /* uzak şakakta, siluetin kıyısında sıyıran kenar lambası filmi ve boncuğu bembeyaz bir inci gibi yakıyordu */ let sy = 1.0 - 0.88 * terPay * (1.0 - terSer) * smoothstep(0.42, 0.12, dot(N, V)) * smoothstep(0.15, 0.6, dot(N, normalize(S.isik[2].m - P)));
+  /* uzak şakakta, siluetin kıyısında sıyıran kenar lambası filmi ve boncuğu bembeyaz bir inci gibi yakıyordu */
+  let sy = 1.0 - 0.88 * terPay * (1.0 - terSer) * smoothstep(0.42, 0.12, dot(N, V)) * smoothstep(0.15, 0.6, dot(N, normalize(S.isik[2].m - P)));
   var iz = vec3f(0.0);
   if (terIzG > 0.0 || terIzP > 0.0) {
-    /* izin ortasında ~1 mm'lik ıslak yol: kopuk kopuk parlar, 2,5 sn'de söner; sürekli çizgi olsa kurtçuk gibi durur */ let yol = exp(-dot(izO, izO) / 0.40) * smoothstep(0.62, 0.95, izW.y) * smoothstep(0.38, 0.62, alaca(uv * 400.0 / 1.9));
+    /* izin ortasında ~1 mm'lik ıslak yol: kopuk kopuk parlar, 2,5 sn'de söner; sürekli çizgi olsa kurtçuk gibi durur */
+    let yol = exp(-dot(izO, izO) / 0.40) * smoothstep(0.62, 0.95, izW.y) * smoothstep(0.38, 0.62, alaca(uv * 400.0 / 1.9));
     iz = mix(0.45, 0.85, smoothstep(0.62, 0.95, izW.y)) /* yeni iz parlak ıslak yol, sonra söner */ * terIzG * sy * filmSon;
     for (var l = 0u; l < 3u; l++) {
       let hy = length(terYarim(l, P, N, V));
@@ -309,7 +331,8 @@ fn terPar(par: vec3f, P: vec3f, N: vec3f, V: vec3f, Vh: vec3f, kt: vec4f, uv: ve
       p += PI * fe * fenerGolge(P, N, 1u).x * yansi(SUF0, dot(V, h)) * ggx(c, max(dot(terY, V), 0.02), saturate(dot(terY, h)), a);
     }
   }
-  /* Tek küçük parıltı: stüdyonun kutusu büyük, yansıması damlanın yarısını kaplayıp ak boncuk yapıyordu; lambanın yansıdığı noktaya toplanır, pikselden küçük damlada söner. */ if (terOn > 0.0) {
+  /* Tek küçük parıltı: stüdyonun kutusu büyük, yansıması damlanın yarısını kaplayıp ak boncuk yapıyordu; lambanın yansıdığı noktaya toplanır, pikselden küçük damlada söner. */
+  if (terOn > 0.0) {
     let G = 0.02 * terON * (1.0 - smoothstep(0.30, 0.90, terC));
     p *= 0.45;
     for (var l = 0u; l < 3u; l++) {

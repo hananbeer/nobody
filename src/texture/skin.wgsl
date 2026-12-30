@@ -4,7 +4,8 @@ struct DeriAyar {
   mm: f32, hucre: f32, c: f32, tohum: u32, ikincil: f32, alfa0: f32, /** T1, T3 tekseli (mm) */ t1: f32, t3: f32, /** YAŞ, 58'e göre çarpan (haritalar yaştan bağımsız pişer): kırışık (75'e göre), çizgi derinliği, yönlülük, gözenek uzaması */ y1: vec4f, /** gözenek, yağ, koyu kıl, leke eşiği */ y2: vec4f, /** damar, melanin, kan, oksijen */ y3: vec4f, /** deneme, bütün yüzde çarpan: ayna payı, pürüz, kabartı, gözenek */ den: vec4f, /** YAŞ BOYASI (yasboya.ts): 58'den farklı mı, yaş / 100, renk ayrıntısının gücü, kabartının gücü */ yas: vec4f, /** ağırlıklar: 8, 24, 58, 90 */ agr: vec4f, /** yaşın kendi pişmiş katmanı (yaskatman.ts): hazır pay 8, 24, 90; w: okunacak mı */ hz: vec4f
 }
 struct Deri {
-  /** yüzeyde u ve v doğrultusunda gerçek eğim (mm/mm; T = Pu/|Pu|, B = Pv/|Pv|) */ egim: vec2f, /** mm, dinlenmiş yüzeye göre */ yukseklik: f32, /** 0–1: gözenek / çizgi içinin gördüğü açıklık (ortam ışığı ve saçılan ışık çarpanı) */ oyuk: f32, /** GGX α1, α2 (ana eksenler) ve 1. eksenin açısı (rad, u'dan v'ye) */ puruz: vec3f, /** 0–1 */ yag: f32, /** hacim payları */ melanin: f32, kan: f32, /** 0–1 */ oksijen: f32, /** 0–1: derinin altındaki koyu kıl (gri-mavi gölge) */ sakal: f32, /** ayna payı çarpanı (parlak.ts) */ parlak: f32, /** 0–1: mikro çukuru dolduran yağ filmi (dar lob) */ film: f32, /** sıyıran ışıkta (parlak.ts FILM_YER): ayna payının katı, yağ filmi (1'den çoğu ıslak), α katı */ islak: vec3f, /** saçılma uzaklığının katı (yaş) */ sacil: f32
+  /** yüzeyde u ve v doğrultusunda gerçek eğim (mm/mm; T = Pu/|Pu|, B = Pv/|Pv|) */
+  egim: vec2f, /** mm, dinlenmiş yüzeye göre */ yukseklik: f32, /** 0–1: gözenek / çizgi içinin gördüğü açıklık (ortam ışığı ve saçılan ışık çarpanı) */ oyuk: f32, /** GGX α1, α2 (ana eksenler) ve 1. eksenin açısı (rad, u'dan v'ye) */ puruz: vec3f, /** 0–1 */ yag: f32, /** hacim payları */ melanin: f32, kan: f32, /** 0–1 */ oksijen: f32, /** 0–1: derinin altındaki koyu kıl (gri-mavi gölge) */ sakal: f32, /** ayna payı çarpanı (parlak.ts) */ parlak: f32, /** 0–1: mikro çukuru dolduran yağ filmi (dar lob) */ film: f32, /** sıyıran ışıkta (parlak.ts FILM_YER): ayna payının katı, yağ filmi (1'den çoğu ıslak), α katı */ islak: vec3f, /** saçılma uzaklığının katı (yaş) */ sacil: f32
 }
 @group(KUME) @binding(0) var<uniform> dA: DeriAyar;
 @group(KUME) @binding(1) var dOrn: sampler;
@@ -78,7 +79,8 @@ fn dCokgen(p: vec2f, t: u32) -> vec4f {
 fn kirisDer(w: f32, D0: f32, fl: f32, e: f32) -> f32 {
   let x0 = sqrt(4.0 * D0 * D0 + w * w) - w;
   let x = max(0.05 * x0, x0 + fl * max(0.0, -e - 0.02) - 0.6 * fl * max(0.0, e));
-  /* gerilince de iz kalır */ return 0.5 * sqrt(max(0.0, (w + x) * (w + x) - w * w));
+  /* gerilince de iz kalır */
+  return 0.5 * sqrt(max(0.0, (w + x) * (w + x) - w * w));
 }
 // YAŞ BOYASI (yasboya.ts): komşu iki yaşın kendi tabanı ve orta boyu, ağırlıklı ortalama (mutlak ln melanin, ln kan, oksijen; oynak karo, 4 dokunuşla yumuşak).
 fn dYasTaban(uv: vec2f) -> vec3f {
@@ -104,10 +106,13 @@ fn dYasIsik(uv: vec2f) -> vec4f {
 /** KİMLİK BENLERİ: 58'in boyasında en belirgin beş leke (sol yanak, sol kaş üstü, burun sırtı, sağ yanak, boyun çukuru); her yaşta aynı UV yerinde. UV (400 mm'lik karede mm), 58'deki yarıçap (mm), koyuluk. Liste yasboya.ts `KIMLIK_BEN` ile aynı. */
 const KBEN = array<vec4f, 5>(vec4f(248.0, 219.4, 1.0, 1.0), vec4f(220.5, 315.3, 0.75, 0.95), vec4f(200.0, 247.1, 0.7, 0.8), vec4f(162.5, 221.0, 0.95, 0.95), vec4f(207.1, 80.3, 0.8, 0.9));
 const KBCAP = vec4f(0.35, 0.70, 1.0, 1.15);
-/* çapın 58'e göre katı: 8, 24, 58, 90 */ const KBMEL = vec4f(1.5, 1.4, 0.9, 1.0);
+/* çapın 58'e göre katı: 8, 24, 58, 90 */
+const KBMEL = vec4f(1.5, 1.4, 0.9, 1.0);
 const KBKAN = vec4f(0.05, 0.10, 0.30, 0.35);
-/* gençte daha kahve */ const KBKAB = vec4f(0.0, 0.02, 0.0, 0.10);
-/* kabarıklık, mm */ const KBGENC = array<vec2f, 5>(vec2f(0.7, 0.5), vec2f(0.0, 0.0), vec2f(0.0, 0.0), vec2f(0.12, 0.4), vec2f(0.6, 0.5));
+/* gençte daha kahve */
+const KBKAB = vec4f(0.0, 0.02, 0.0, 0.10);
+/* kabarıklık, mm */
+const KBGENC = array<vec2f, 5>(vec2f(0.7, 0.5), vec2f(0.0, 0.0), vec2f(0.0, 0.0), vec2f(0.12, 0.4), vec2f(0.6, 0.5));
 /* 8 ve 24'te benin gücü: burun–yanak oluğundaki 8'de yok sayılır (hedefinde yok, leke okunuyordu); alındaki ve burundaki yaşla belirir, iki yanaktaki soluk durur (kör panel 2: "dört keskin koyu ben") */
 /** ln melanin, ln kan, yükseklik ve eğimi (√metrik çerçevede). `A`: UV mm → gerçek mm. Yarıçap yaşla sürekli büyür: ben yerinde kalır, silinip yeniden belirmez. */
 fn dKimlikBen(uv: vec2f, A: vec3f, fp: f32) -> array<vec3f, 2> {
@@ -187,7 +192,8 @@ fn cevreYas(uv: vec2f) -> vec3f {
   }
   return vec3f((0.25 * 255.0 * t.xy - 128.0) / 127.0 * CVARA, (0.25 * 255.0 * t.z - 128.0) / 127.0 * 0.5);
 }
-/* KAZ AYAĞI (58, 90): hedef portreden okunan yelpaze, UV mm'de üçüncü derece v(t). Çizgi başına [x0, x1, güç, σ mm], [katsayılar]. KZS: 58 sağ, 58 sol, 90 sağ, 90 sol. Oluğun iki yanı kabarır, sırt ışığı yakalar. */ const KZS = array<u32, 5>(0u, 2u, 7u, 11u, 17u);
+/* KAZ AYAĞI (58, 90): hedef portreden okunan yelpaze, UV mm'de üçüncü derece v(t). Çizgi başına [x0, x1, güç, σ mm], [katsayılar]. KZS: 58 sağ, 58 sol, 90 sağ, 90 sol. Oluğun iki yanı kabarır, sırt ışığı yakalar. */
+const KZS = array<u32, 5>(0u, 2u, 7u, 11u, 17u);
 const KZ = array<vec4f, 34>(vec4f(138.52, 128.45, 0.45, 0.28), vec4f(262, -5, 5.37, -2.3), vec4f(140.54, 130.98, 0.4, 0.26), vec4f(269.35, -2.4, -1.4, 3.93), vec4f(256.52, 271.31, 0.8, 0.42), vec4f(274.12, -33.54, 39.81, -14.47), vec4f(257.78, 265.45, 0.56, 0.3), vec4f(273.81, -8.97, -0.23, 5.08), vec4f(259.04, 277.41, 0.36, 0.3), vec4f(265.51, -6.83, 2.64, -5.24), vec4f(260.32, 267.69, 0.28, 0.26), vec4f(260.55, -3.7, -0.34, 0), vec4f(266.67, 276.34, 0.32, 0.26), vec4f(271.01, 7.41, -10.13, 3.45), vec4f(144.81, 129.66, 1.2, 0.5), vec4f(271.07, -14.05, 3.16, 5.3), vec4f(141.03, 131.54, 0.48, 0.28), vec4f(269.69, -4.26, 2.14, 0), vec4f(139.36, 131.38, 0.48, 0.3), vec4f(262.07, -1.29, -0.71, 0), vec4f(141.39, 132.24, 0.32, 0.26), vec4f(271.82, -1.4, 0.62, 0), vec4f(253.59, 284.3, 1.43, 0.6), vec4f(273.47, -30.22, 23.77, -0.8), vec4f(256.94, 266.18, 1.2, 0.5), vec4f(273.33, -3.37, -6.73, 6.42), vec4f(260.01, 275.37, 0.39, 0.28), vec4f(269.37, -15.82, 16.08, -1.82), vec4f(260.29, 283.03, 0.6, 0.32), vec4f(265.38, -24.36, 40.37, -30.9), vec4f(265.93, 281.23, 0.3, 0.28), vec4f(271.56, -3.83, -2.55, 3.89), vec4f(260.32, 269.78, 0.27, 0.28), vec4f(257.12, -1.65, -0.63, 0));
 fn kazAyagi(y0: Yz90, uv: vec2f, fp: f32) -> Yz90 {
   var o = y0;
@@ -242,8 +248,10 @@ fn kazAyagi(y0: Yz90, uv: vec2f, fp: f32) -> Yz90 {
   return o;
 }
 const KZG = vec3f(0.16, 0.07, 0.42);
-/* oluk, sırt (mm), loşluk */ const KZB = array<vec4f, 2>(vec4f(126.0, 254.0, 147.0, 277.0), vec4f(251.0, 247.0, 288.0, 278.0));
-/* ALT KAPAĞIN İKİ KIVRIMI (8, 24): portreden okunan çizgi, göz kutusunda (CVK, CVB) ikinci derece v(u) = x + y·u + z·u²; w: iç ucun u'su. Sıra: 8 sağ, 8 sol, 24 sağ, 24 sol. Aralarındaki kama gölgeli. x dip, yzw yükseklik ve eğim. */ const ALTK = array<vec4f, 8>(vec4f(0.589, -1.81, 2.73, 0.58), vec4f(0.349, -0.954, 1.882, 0.58), vec4f(1.509, -3.341, 2.412, 0.45), vec4f(1.642, -3.671, 2.461, 0.48), vec4f(0.601, -1.585, 2.262, 0.57), vec4f(0.544, -1.526, 2.252, 0.56), vec4f(1.42, -3.049, 2.201, 0.49), vec4f(1.479, -3.234, 2.295, 0.50));
+/* oluk, sırt (mm), loşluk */
+const KZB = array<vec4f, 2>(vec4f(126.0, 254.0, 147.0, 277.0), vec4f(251.0, 247.0, 288.0, 278.0));
+/* ALT KAPAĞIN İKİ KIVRIMI (8, 24): portreden okunan çizgi, göz kutusunda (CVK, CVB) ikinci derece v(u) = x + y·u + z·u²; w: iç ucun u'su. Sıra: 8 sağ, 8 sol, 24 sağ, 24 sol. Aralarındaki kama gölgeli. x dip, yzw yükseklik ve eğim. */
+const ALTK = array<vec4f, 8>(vec4f(0.589, -1.81, 2.73, 0.58), vec4f(0.349, -0.954, 1.882, 0.58), vec4f(1.509, -3.341, 2.412, 0.45), vec4f(1.642, -3.671, 2.461, 0.48), vec4f(0.601, -1.585, 2.262, 0.57), vec4f(0.544, -1.526, 2.252, 0.56), vec4f(1.42, -3.049, 2.201, 0.49), vec4f(1.479, -3.234, 2.295, 0.50));
 var<private> altMor: f32;
 fn altKiv(uv: vec2f, mm: f32, fk: f32) -> vec4f {
   altMor = 0.0;
@@ -262,18 +270,21 @@ fn altKiv(uv: vec2f, mm: f32, fk: f32) -> vec4f {
     for (var c = 0u; c < 3u; c++) {
       var a = ALTK[4u * y + 2u * i + min(c, 1u)];
       a.x -= select(0.012, 0.022, y == 1u) + select(0.0, 0.050, c == 2u);
-      /* çizgiler ekranda 1,3 mm yukarı düşüyordu */ let e = (a.y + 2.0 * a.z * n.x) * CVB.y / CVB.x;
+      /* çizgiler ekranda 1,3 mm yukarı düşüyordu */
+      let e = (a.y + 2.0 * a.z * n.x) * CVB.y / CVB.x;
       let r = 1.0 / sqrt(1.0 + e * e);
       let d = (n.y - a.x - n.x * (a.y + n.x * a.z)) * CVB.y * mm * r;
       let t = (a.w - n.x) * sg;
-      /* iç uçtan dışa, kutu eni */ let f = w * smoothstep(-0.02, 0.07, t) * smoothstep(select(0.31, 0.27, y == 1u), select(0.16, 0.09, y == 1u), t) * select(select(1.0, 0.75, c == 1u), 0.45, c == 2u) /* 24: yay dışa doğru daha erken söner, torba gibi göz altını çeviriyordu */;
+      /* iç uçtan dışa, kutu eni */
+      let f = w * smoothstep(-0.02, 0.07, t) * smoothstep(select(0.31, 0.27, y == 1u), select(0.16, 0.09, y == 1u), t) * select(select(1.0, 0.75, c == 1u), 0.45, c == 2u) /* 24: yay dışa doğru daha erken söner, torba gibi göz altını çeviriyordu */;
       let s2 = 0.25 * 0.25;
       let S = s2 + fk * fk;
       let q = f * sqrt(s2 / S) * exp(-0.5 * d * d / S);
       let g = (d * select(-1.0, 1.0, c == 1u) - 0.9) / 0.9;
       let dy = (d - 1.5) / 0.9;
       let ya = 0.10 * f * select(0.0, 1.0, c == 0u) * exp(-0.5 * dy * dy);
-      /* kıvrımın üstünde yastık */ o += vec4f(q + select(0.20, 0.0, c == 2u) * f * exp(-g * g) * smoothstep(0.24, 0.08, t), ya - 0.15 * q, (0.15 * q * d / S - ya * dy / 0.9) * vec2f(-e, 1.0) * r);
+      /* kıvrımın üstünde yastık */
+      o += vec4f(q + select(0.20, 0.0, c == 2u) * f * exp(-g * g) * smoothstep(0.24, 0.08, t), ya - 0.15 * q, (0.15 * q * d / S - ya * dy / 0.9) * vec2f(-e, 1.0) * r);
       if (c == 1u) {
         altMor += w * smoothstep(select(-9.0, -7.0, y == 1u), select(-5.0, -3.5, y == 1u), d) * smoothstep(0.2, -1.8, d) * smoothstep(-0.10, 0.02, t) * smoothstep(0.20, 0.06, t);
       }
@@ -311,7 +322,8 @@ fn cevreKiv(uv: vec2f, mm: f32, fk: f32) -> vec4f {
   let r = 1.0 / sqrt(1.0 + e * e);
   let d = (uv.y - CVK[i].y - y * CVB.y) * mm * r;
   let yg = dA.agr.x + dA.agr.y;
-  /* 8 ve 24: kalem çizgisi değil, ~1 mm'lik yumuşak gölge */ let s0 = mix(CVKIV.y, 0.44, yg);
+  /* 8 ve 24: kalem çizgisi değil, ~1 mm'lik yumuşak gölge */
+  let s0 = mix(CVKIV.y, 0.44, yg);
   let kd = CVKIV.x * mix(1.0, 0.55, yg);
   let s2 = s0 * s0;
   let S = s2 + fk * fk;
@@ -343,7 +355,8 @@ fn dKivrim(p: vec2f, aci: f32, ara: f32, uz: f32, en: f32, fp: f32, t: u32) -> v
   }
   return o * (0.1 + 1.2 * gu);
 }
-/** Kâğıdın üç ailesi: yönü, aralığı, eni, gücü. */ const KAGK = array<vec4f, 3>(vec4f(0.75, 2.6, 0.42, 0.11), vec4f(-0.7, 2.9, 0.45, 0.11), vec4f(0.1, 6.0, 1.05, 0.22));
+/** Kâğıdın üç ailesi: yönü, aralığı, eni, gücü. */
+const KAGK = array<vec4f, 3>(vec4f(0.75, 2.6, 0.42, 0.11), vec4f(-0.7, 2.9, 0.45, 0.11), vec4f(0.1, 6.0, 1.05, 0.22));
 /** İki ayak izi birden (pikselin ve ince saçılmanınki): gürültü ayak izine bağlı değil, bir kez okunur. `dKivrim` ile aynı hesap. */
 fn dKivrim2(p: vec2f, aci: f32, ara: f32, uz: f32, en: f32, fp: vec2f, t: u32) -> mat2x3f {
   let k = fract(aci / PI + 2.0) * 12.0;
@@ -371,7 +384,8 @@ fn dKivrim2(p: vec2f, aci: f32, ara: f32, uz: f32, en: f32, fp: vec2f, t: u32) -
   }
   return o * (0.1 + 1.2 * gu);
 }
-/** Geniş ayak izinin (genisPx) derinin gerçek mm'sindeki kısa ekseni. */ fn genisAyak(A: vec3f) -> f32 {
+/** Geniş ayak izinin (genisPx) derinin gerçek mm'sindeki kısa ekseni. */
+fn genisAyak(A: vec3f) -> f32 {
   let ax = olc(A, vec2f(genisPx.x, 0.0) * dA.mm);
   let ay = olc(A, vec2f(0.0, genisPx.y) * dA.mm);
   let s = 0.25 * vec3f(ax.x * ax.x + ay.x * ay.x, ax.y * ax.y + ay.y * ay.y, ax.x * ax.y + ay.x * ay.y);
@@ -392,7 +406,8 @@ fn dKagit(p0: vec2f, yn: vec2f, fp: vec2f) -> mat2x3f {
 }
 /** YAŞIN KENDİ PİŞMİŞ KATMANI (yaskatman.ts): 8, 24, 90; 58'in atomlarının o yaştaki karşılığı. */
 struct YasKat {
-  /** yerel ağırlık 8, 24, 58, 90 */ w: vec4f, /** Δln melanin, Δln kan: katmanların toplamı, gücü düzeltilmiş */ renk: vec2f, /** ölçülmüş pay (58 dışındaki ağırlığa göre): boya, kabartı */ boya: f32, kab: f32, /** güç düzeltmesi: 1 / √Σw² */ guc: f32
+  /** yerel ağırlık 8, 24, 58, 90 */
+  w: vec4f, /** Δln melanin, Δln kan: katmanların toplamı, gücü düzeltilmiş */ renk: vec2f, /** ölçülmüş pay (58 dışındaki ağırlığa göre): boya, kabartı */ boya: f32, kab: f32, /** güç düzeltmesi: 1 / √Σw² */ guc: f32
 }
 /** Tenin açıklık katı (8, 24, 58, 90): melanin–kan modeli gencin parlak, doygun tonuna tek başına yetişmiyor (öğretmen–ters çevirme farkı: 8 yaşta ΔE 3,0 → 1,1). Boya 1 / kat ile oturur, kat ışıkta geri verilir; parıltı değişmez. */
 const YAS_KAT = vec4f(1.2, 1.1, 1.0, 1.1);
@@ -407,7 +422,8 @@ fn dYasAg(p: vec2f) -> vec4f {
   let n = clamp(0.5 + 0.85 * gur(p / 6.0, dA.tohum ^ 91u).x, 0.0, 1.0);
   return max(vec4f(0.0), 1.0 - abs(floor(s) + smoothstep(0.0, 1.0, saturate((t - n * (1.0 - YKYUM)) / YKYUM)) - vec4f(0.0, 1.0, 2.0, 3.0)));
 }
-/** ÇOCUĞUN ÇENE ALTI (ve kulak altından çene köşesi): portrede temiz, düz deri; ölçülemeyen yerin tanesi ve alacası UV gerilince tel tel kahve kir okunuyordu. 0–1 pay: ince boya tabana, ince kabartı söner. */ var<private> cAlt: f32;
+/** ÇOCUĞUN ÇENE ALTI (ve kulak altından çene köşesi): portrede temiz, düz deri; ölçülemeyen yerin tanesi ve alacası UV gerilince tel tel kahve kir okunuyordu. 0–1 pay: ince boya tabana, ince kabartı söner. */
+var<private> cAlt: f32;
 fn cocukAlt(uv: vec2f) -> f32 {
   let p = vec2f(abs(uv.x * 400.0 - 200.0), uv.y * 400.0);
   let d = (p - vec2f(111.0, 180.0)) / vec2f(11.0, 20.0);
@@ -417,7 +433,8 @@ fn dYasKat(uv: vec2f, gx0: vec2f, gy0: vec2f) -> YasKat {
   let bs = max(yzBoya(uv, gx0, gy0), IZA.y * kbCocukBurun(uv) / max(dA.mm * max(length(gx0), length(gy0)), 1e-4));
   let gx = bs * gx0;
   let gy = bs * gy0;
-  /* 90'ın yüz ortası: ince boyayı ölçülmüş çizgiler taşır (yuz90.wgsl) */ let w = dYasAg(uv * dA.mm);
+  /* 90'ın yüz ortası: ince boyayı ölçülmüş çizgiler taşır (yuz90.wgsl) */
+  let w = dYasAg(uv * dA.mm);
   let r = vec3f(w.xy, w.w) * dA.hz.xyz;
   var o = YasKat(w, vec2f(0.0), 0.0, 0.0, inverseSqrt(dot(w, w)));
   let q = o.guc * 255.0 / 100.0;
@@ -443,7 +460,8 @@ fn dYasYuk(k: YasKat, uv: vec2f, gx0: vec2f, gy0: vec2f, e0: f32) -> vec3f {
   let gx = bs * gx0;
   let gy = bs * gy0;
   let e = bs * e0;
-  /* 90'ın yüz ortası: ince bandı ölçülmüş çizgiler taşır (yuz90.wgsl) */ let r = k.guc * vec3f(k.w.xy, k.w.w) * dA.hz.xyz;
+  /* 90'ın yüz ortası: ince bandı ölçülmüş çizgiler taşır (yuz90.wgsl) */
+  let r = k.guc * vec3f(k.w.xy, k.w.w) * dA.hz.xyz;
   let n = i32(textureNumLayers(dYuk)) - 3;
   var o = vec3f(0.0);
   for (var i = 0; i < 3; i++) {
@@ -460,33 +478,55 @@ const GENC_LEKE = vec4f(0.26, 0.22, 0.7, 0.85);
 /* gençte 58'in ayrıntısı: ln melanin ve ln kanın yumuşak sınırı; çizgili bölgede kalan boya ve kabartı payı */
 // KAPAK YERİ (cizici/yama.wgsl): piksel hareketli göz kapağındaysa derisindeki o anki gerçek mm. Yalnız ana geçiş doldurur; ötekilerde pay 0'dır, kapak derinin UV'sinden okunur.
 var<private> kpPay: f32;
-/* + üst, − alt */ var<private> kpKap: f32;
-/* kapanma payı: 0 açık, 1 kapalı */ var<private> kpYer: vec2f;
-/* kapak boyunca, kenardan */ var<private> kpX: vec2f;
+/* + üst, − alt */
+var<private> kpKap: f32;
+/* kapanma payı: 0 açık, 1 kapalı */
+var<private> kpYer: vec2f;
+/* kapak boyunca, kenardan */
+var<private> kpX: vec2f;
 var<private> kpY: vec2f;
-/* d(yer) / d(piksel) */ var<private> kpU: vec2f;
+/* d(yer) / d(piksel) */
+var<private> kpU: vec2f;
 var<private> kpV: vec2f;
-/* d(yer) / d(uv mm) */ var<private> kpBoy: vec2f;
-/* o anki |∂P/∂u|, |∂P/∂v| (mm / uv mm) */ var<private> kpUz: f32;
-/* 0 yakın, 1 portre uzaklığı */ var<private> kpSag: bool;
-/* adamın sağ gözü mü */ var<private> kpMel: f32;
-/* kapağın melanin payı (ln) */ var<private> kpSuz: f32;
-/* > 0: bu ayak iziyle süz (mm) */ const KPYAS = vec4f(0.80, 1.30, 1.0, 1.30);
-/* kapağın dokusu yaşa göre: 8, 24, 58, 90 */ const KPYAK = vec4f(0.40, 0.50, 0.0, 0.50);
-/* yakında ek */ const KATG = vec3f(0.48, 0.22, 0.45);
-/* kıvrım: loşluk, kan, melanin (ln) */ const KPNEM = 0.55;
-/* kapağın nemi */ const KPNEMY = vec4f(0.75, 0.90, 1.0, 1.80);
-/* nemin yaşa göre payı: gencin kapağı mat değil, pembe parlar */ const KPKURU = 0.05;
-/* kapağın kalan geniş parıltısı: kapanınca da aynı açıdaki yanağın ayna payını geçmez (ölçü: 0,08 → 1,0 kat) */ /* KAPAK DERİSİNİN AYDINLIĞI (oyuk çarpanı), 8 / 24 / 58 / 90: hedef yakınlarda kirpik dibinden kıvrıma L* 56–57, iki gözde aynı; ağın kendi çukuru ve göz çevresinin loşluğu kapağı 8–16 L* karartıyordu. SAG: adamın sağ gözü, SOL: sol gözü. */ const KPAC_SAG = vec4f(0.80, 0.80, 1.06, 0.78);
+/* d(yer) / d(uv mm) */
+var<private> kpBoy: vec2f;
+/* o anki |∂P/∂u|, |∂P/∂v| (mm / uv mm) */
+var<private> kpUz: f32;
+/* 0 yakın, 1 portre uzaklığı */
+var<private> kpSag: bool;
+/* adamın sağ gözü mü */
+var<private> kpMel: f32;
+/* kapağın melanin payı (ln) */
+var<private> kpSuz: f32;
+/* > 0: bu ayak iziyle süz (mm) */
+const KPYAS = vec4f(0.80, 1.30, 1.0, 1.30);
+/* kapağın dokusu yaşa göre: 8, 24, 58, 90 */
+const KPYAK = vec4f(0.40, 0.50, 0.0, 0.50);
+/* yakında ek */
+const KATG = vec3f(0.48, 0.22, 0.45);
+/* kıvrım: loşluk, kan, melanin (ln) */
+const KPNEM = 0.55;
+/* kapağın nemi */
+const KPNEMY = vec4f(0.75, 0.90, 1.0, 1.80);
+/* nemin yaşa göre payı: gencin kapağı mat değil, pembe parlar */
+const KPKURU = 0.05;
+/* kapağın kalan geniş parıltısı: kapanınca da aynı açıdaki yanağın ayna payını geçmez (ölçü: 0,08 → 1,0 kat) */
+/* KAPAK DERİSİNİN AYDINLIĞI (oyuk çarpanı), 8 / 24 / 58 / 90: hedef yakınlarda kirpik dibinden kıvrıma L* 56–57, iki gözde aynı; ağın kendi çukuru ve göz çevresinin loşluğu kapağı 8–16 L* karartıyordu. SAG: adamın sağ gözü, SOL: sol gözü. */
+const KPAC_SAG = vec4f(0.80, 0.80, 1.06, 0.78);
 const KPAC_SOL = vec4f(0.95, 0.70, 1.06, 0.76);
 const KPKAN = vec4f(-0.22, -0.22, 0.0, -0.10);
 const KPMEL = vec4f(-0.60, -0.40, 0.0, -0.40);
 const KPKAP = vec4f(1.04, 0.84, 1.0, 1.0);
 const KPKIR = 1.9;
-/* kapalı gözde alt kapağa düşen kirpik gölgesi (ln) */ const KPKUS_SOL = vec4f(0.20, 0.44, 0.0, 0.24);
+/* kapalı gözde alt kapağa düşen kirpik gölgesi (ln) */
+const KPKUS_SOL = vec4f(0.20, 0.44, 0.0, 0.24);
 const KPKUS_SAG = vec4f(0.36, 0.24, 0.0, 0.52);
-/* üst kapağın kirpik dibi kuşağı: loşluk */ /* kan ve melanin (ln): hedefte kapak soluk, sarısı az */ const KPKOYU = vec3f(0.0, 0.02, 0.16);
-/* kapağın loşluğu hedefe göre: 24 üst, 24 alt, 90 alt (ölçü: kenarın 2–4 mm ötesi) */ /** KAPALI KAPAĞIN KATI, kenardan gerçek mm: kapak_oynat.ts KATY yayının kapak üstündeki yeri (adamın sağ, sol gözü; x = −14 … 14, dörder mm; 8, 24, 58, 90). */ const KATS = array<array<vec4f, 8>, 2>(array<vec4f, 8>(vec4f(5.93, 6.64, 4.15, 5.91), vec4f(4.29, 5.97, 6.18, 5.67), vec4f(5.78, 6.61, 7.22, 5.85), vec4f(7.31, 8.43, 7.76, 7.99), vec4f(7.12, 8.91, 7.59, 8.34), vec4f(6.52, 7.94, 6.52, 7.33), vec4f(4.51, 6.24, 4.87, 5.70), vec4f(3.28, 4.07, 4.80, 4.79)), array<vec4f, 8>(vec4f(6.71, 5.13, 7.05, 6.79), vec4f(5.30, 4.97, 8.80, 5.31), vec4f(6.81, 6.78, 9.08, 7.35), vec4f(7.36, 9.00, 8.75, 9.17), vec4f(6.51, 8.94, 8.00, 9.57), vec4f(5.66, 7.89, 6.77, 8.07), vec4f(4.38, 7.32, 5.06, 6.20), vec4f(2.77, 5.99, 4.19, 4.43)));
+/* üst kapağın kirpik dibi kuşağı: loşluk */
+/* kan ve melanin (ln): hedefte kapak soluk, sarısı az */
+const KPKOYU = vec3f(0.0, 0.02, 0.16);
+/* kapağın loşluğu hedefe göre: 24 üst, 24 alt, 90 alt (ölçü: kenarın 2–4 mm ötesi) */
+/** KAPALI KAPAĞIN KATI, kenardan gerçek mm: kapak_oynat.ts KATY yayının kapak üstündeki yeri (adamın sağ, sol gözü; x = −14 … 14, dörder mm; 8, 24, 58, 90). */
+const KATS = array<array<vec4f, 8>, 2>(array<vec4f, 8>(vec4f(5.93, 6.64, 4.15, 5.91), vec4f(4.29, 5.97, 6.18, 5.67), vec4f(5.78, 6.61, 7.22, 5.85), vec4f(7.31, 8.43, 7.76, 7.99), vec4f(7.12, 8.91, 7.59, 8.34), vec4f(6.52, 7.94, 6.52, 7.33), vec4f(4.51, 6.24, 4.87, 5.70), vec4f(3.28, 4.07, 4.80, 4.79)), array<vec4f, 8>(vec4f(6.71, 5.13, 7.05, 6.79), vec4f(5.30, 4.97, 8.80, 5.31), vec4f(6.81, 6.78, 9.08, 7.35), vec4f(7.36, 9.00, 8.75, 9.17), vec4f(6.51, 8.94, 8.00, 9.57), vec4f(5.66, 7.89, 6.77, 8.07), vec4f(4.38, 7.32, 5.06, 6.20), vec4f(2.77, 5.99, 4.19, 4.43)));
 fn kat58(x: f32) -> f32 {
   let t = clamp((x + 14.0) / 4.0, 0.0, 6.999);
   let i = i32(t);
@@ -520,8 +560,10 @@ fn kpTablo(x: f32, V: f32) -> vec3f {
 }
 /** Kapalı kapağın dokusu, 8 / 24 / 58 / 90 (ölçü: hedefte 0,25–1 mm bandı bizimkinin 1,5 katı, 1–2 mm'lik kan ve boya alacası 1,6 katı): kata koşut krep, iri dalga, ince tel (ln oyuk); alaca (ln kan, ln melanin), damar; krebin derinliği (mm) */
 const KPD = array<vec4f, 7>(vec4f(0.06, 0.13, 0.13, 0.17), vec4f(0.04, 0.06, 0.13, 0.24), vec4f(0.0, 0.10, 0.0, 0.08), vec4f(0.34, 0.30, 0.28, 0.60), vec4f(0.45, 0.36, 0.32, 0.34), vec4f(0.14, 0.10, 0.10, 0.38), vec4f(0.010, 0.026, 0.030, 0.038));
-/** Katın ince çizgisi: ln loşluk (8, 24, 58, 90). */ const KPIZ = vec4f(0.16, 0.28, 0.48, 0.52);
-/** altındaki yumuşak gölge */ const KPGL = vec4f(0.12, 0.15, 0.14, 0.12);
+/** Katın ince çizgisi: ln loşluk (8, 24, 58, 90). */
+const KPIZ = vec4f(0.16, 0.28, 0.48, 0.52);
+/** altındaki yumuşak gölge */
+const KPGL = vec4f(0.12, 0.15, 0.14, 0.12);
 fn kapaliKapak(o: ptr<function, Deri>, pay: f32, fp: f32) {
   let x = kpYer.x;
   let y = kpYer.y;
@@ -535,15 +577,18 @@ fn kapaliKapak(o: ptr<function, Deri>, pay: f32, fp: f32) {
   let uc = smoothstep(-15.5, -11.5, x) * (1.0 - smoothstep(12.5, 16.5, x));
   let ir = smoothstep(-14.0, 1.5, x);
   let gk = gur(vec2f(x / 3.6, 7.0), dA.tohum ^ 461u).x;
-  /* çizgi iç köşeye doğru incelip kaybolur, ortada eni ve koyuluğu oynar: tek kalınlıkta düz çizgi kapağı yapıştırılmış plaka gibi gösteriyordu */ let en = mix(0.13, 0.27, ir) * (1.0 + 0.45 * gk);
+  /* çizgi iç köşeye doğru incelip kaybolur, ortada eni ve koyuluğu oynar: tek kalınlıkta düz çizgi kapağı yapıştırılmış plaka gibi gösteriyordu */
+  let en = mix(0.13, 0.27, ir) * (1.0 + 0.45 * gk);
   let s = max(en, 0.55 * fp);
   let q = (y - h) / s;
   let iz = uc * mix(0.05, 1.0, ir * ir) * (1.0 + 0.7 * gk) * (en / s) * exp(-0.5 * q * q);
   let gb = (y - h) / select(0.35, mix(0.9, 1.7, ir), y < h);
   let golge = uc * mix(0.25, 1.0, ir) * exp(-gb * gb);
-  /* altında yumuşak gölge */ let e = y / max(0.34, 0.6 * fp);
+  /* altında yumuşak gölge */
+  let e = y / max(0.34, 0.6 * fp);
   let kok = smoothstep(-15.0, -11.0, x) * (1.0 - smoothstep(10.0, 14.5, x)) * exp(-e * e) * min(1.0, 0.57 / max(fp, 0.57));
-  /* kirpik dibi: sıcak kahve, kesintisiz siyah şerit değil */ r += vec3f(-0.75 * dot(dA.agr, KPIZ), 0.45, 0.55) * iz + vec3f(-dot(dA.agr, KPGL), 0.12, 0.12) * golge /* kat çizgisi sıcak kahve; 0,2'lik payla boz mavi tel gibi duruyordu */ + vec3f(-0.75, 0.15, 0.30) * kok;
+  /* kirpik dibi: sıcak kahve, kesintisiz siyah şerit değil */
+  r += vec3f(-0.75 * dot(dA.agr, KPIZ), 0.45, 0.55) * iz + vec3f(-dot(dA.agr, KPGL), 0.12, 0.12) * golge /* kat çizgisi sıcak kahve; 0,2'lik payla boz mavi tel gibi duruyordu */ + vec3f(-0.75, 0.15, 0.30) * kok;
   let t = dA.tohum;
   let z = vec2f(dot(dA.agr, KPD[3]), dot(dA.agr, KPD[4]));
   let nb_ = gurCift(vec2f(x / 2.3, y / 1.7), vec2f(x / 1.2, y / 1.0), t ^ 451u, t ^ 453u);
@@ -570,11 +615,13 @@ fn kapaliKapak(o: ptr<function, Deri>, pay: f32, fp: f32) {
       r.x += k2 * dot(dA.agr, KPD[2]) * gur(vec2f(x / 0.95, dg / 0.40), t ^ 457u).x;
     }
   }
-  /* kata koşut ince kırışık, damar */(*o).oyuk = exp(mix(log(max((*o).oyuk, 1e-3)), r.x, 0.94 * w));
+  /* kata koşut ince kırışık, damar */
+  (*o).oyuk = exp(mix(log(max((*o).oyuk, 1e-3)), r.x, 0.94 * w));
   (*o).kan = exp(mix(log(max((*o).kan, 1e-5)), r.y, 0.92 * w));
   (*o).melanin = exp(mix(log(max((*o).melanin, 1e-5)), r.z, 0.92 * w));
 }
-/** x yükseklik (mm), y kenardan yukarı eğim. */ fn cizgi58(fk: f32) -> vec2f {
+/** x yükseklik (mm), y kenardan yukarı eğim. */
+fn cizgi58(fk: f32) -> vec2f {
   let x = kpYer.x;
   let y = kpYer.y;
   let h = kat58(x);
@@ -597,7 +644,8 @@ fn kapakYasi() -> vec4f {
   if (kpPay > 0.0) {
     var kr = vec4f(0.0);
     if (dA.agr.w > 0.004) {
-      /* 90: krep kırışığı: kapak boyunca ince, kopuk, düzensiz aralı çizgiler; çıplak kapak kırışık yüzde düz bir yama gibi duruyordu */ for (var i = 0; i < 5; i++) {
+      /* 90: krep kırışığı: kapak boyunca ince, kopuk, düzensiz aralı çizgiler; çıplak kapak kırışık yüzde düz bir yama gibi duruyordu */
+      for (var i = 0; i < 5; i++) {
         let a = f32(i);
         let m = 1.0 + 1.15 * a + 0.55 * gur(vec2f(x / 3.4, 13.0 + 7.0 * a), dA.tohum ^ 403u).x + 0.035 * x * (a - 2.0) * 0.5;
         let en = 0.15 + 0.06 * gur(vec2f(x / 5.0, 31.0 + a), dA.tohum ^ 404u).x;
@@ -610,7 +658,8 @@ fn kapakYasi() -> vec4f {
         kr += w * vec4f(D * (0.5 * k - e), D * (e * q / en - 0.5 * k * q2 / 0.30), 0.13 * e, 0.10 * e);
       }
     }
-    /* KAPAK YÜZÜ (hedef portrelerin 98 noktası): kirpik dibinden ~2 mm'ye koyu kızıl-kahve, yukarı doğru açılır; üstüne kirpiklerin gölgesi düşer, demet demet, dışa yelpaze. Düz açık pembe bant duruyordu. */ let kap_ = 1.0 - 0.75 * kpKap;
+    /* KAPAK YÜZÜ (hedef portrelerin 98 noktası): kirpik dibinden ~2 mm'ye koyu kızıl-kahve, yukarı doğru açılır; üstüne kirpiklerin gölgesi düşer, demet demet, dışa yelpaze. Düz açık pembe bant duruyordu. */
+    let kap_ = 1.0 - 0.75 * kpKap;
     let yb = max(y, 0.0) / select(dot(dA.agr, vec4f(1.9, mix(1.7, 3.0, kpKap), 2.0, 2.0)), dot(dA.agr, vec4f(1.7, mix(1.6, 2.4, kpKap), 2.0, 2.1)), kpSag);
     let bn = kap_ * exp(-yb * yb) * (1.0 + 0.18 * g) * smoothstep(-14.5, -10.5, x) * smoothstep(14.0, 10.0, x);
     var gk = smoothstep(3.7, 0.7, y + 0.8 * g) * kap_ * mix(0.15, 1.0, kpUz);
@@ -621,22 +670,26 @@ fn kapakYasi() -> vec4f {
     kpMel = bn * dot(dA.agr, vec4f(0.45, 0.55, 0.0, 0.40)) + gk * dot(dA.agr, vec4f(0.10, 0.16, 0.0, 0.10));
     let kv = (y - 4.7) / 1.0;
     let kiv_ = kap_ * exp(-kv * kv) * smoothstep(-14.0, -10.0, x) * smoothstep(13.0, 9.0, x);
-    /* kıvrımın dibi */ kr.z += kiv_ * dot(dA.agr, vec4f(0.10, 0.24, 0.0, 0.26));
+    /* kıvrımın dibi */
+    kr.z += kiv_ * dot(dA.agr, vec4f(0.10, 0.24, 0.0, 0.26));
     kr.w += bn * (dot(dA.agr, vec4f(0.30, 0.34, 0.0, 0.30)) + select(0.0, 0.40 * dA.agr.w, kpSag)) + kiv_ * dot(dA.agr, vec4f(0.0, 0.08, 0.0, 0.16));
     kr.z += bn * select(dot(dA.agr, KPKUS_SOL), dot(dA.agr, KPKUS_SAG), kpSag) + gk * dot(dA.agr, vec4f(0.16, 0.24, 0.0, 0.14));
     let kt = kr + vec4f(0.0, 0.0, KPKOYU.x * dA.agr.y + (0.50 + 0.22 * smoothstep(-2.0, 7.0, x)) * (y58 - 0.55 * dA.agr.w) * smoothstep(1.25, 0.05, y) * smoothstep(-13.0, -8.0, x) * (1.0 + 0.25 * g), 0.12 * dA.agr.w * smoothstep(9.0, 3.0, y) * (1.0 + 0.3 * g) + 0.65 * dA.agr.w * smoothstep(2.1, 1.3, y + 0.3 * g) /* 90: üst kapağın 1,5–2 mm'lik kenarı pembe et */ /* 90'ın kapağı morumsu pembe */);
     let kbg = (dA.agr.x + dA.agr.y) * kap_ * smoothstep(1.5 + 1.1 * smoothstep(3.0, 9.0, x), 0.15, y + 0.25 * g) * smoothstep(-11.0, -5.0, x);
     kpMel += (0.80 + 0.50 * dA.agr.x * smoothstep(2.0, 7.0, x)) * kbg;
-    /* 8 ve 24: kirpik bandının dibi, kenardan ~1 mm koyu kahve */ return vec4f(kt.xy, min(kt.z + (0.42 - 0.20 * dA.agr.y) * kbg, 0.90), kt.w);
+    /* 8 ve 24: kirpik bandının dibi, kenardan ~1 mm koyu kahve */
+    return vec4f(kt.xy, min(kt.z + (0.42 - 0.20 * dA.agr.y) * kbg, 0.90), kt.w);
   }
   let ge = dA.agr.x + dA.agr.y;
   let ky_ = (y - dot(dA.agr, vec4f(0.05, 0.0, 0.0, 0.10))) / 0.50;
   let kk_ = exp(-ky_ * ky_) * (1.0 - 0.30 * kpUz) * (1.0 - 0.85 * kpKap);
   let kg_ = select(exp(-(y + 0.05) * (y + 0.05) / 0.18) * smoothstep(3.0, 8.5, x) * dot(dA.agr, vec4f(0.45, 0.62, 0.0, 0.26)) + 0.24 * dA.agr.x * smoothstep(3.0, 8.0, x) * smoothstep(9.0, 3.0, y) * smoothstep(13.0, 10.0, x), 0.0, kpSag);
-  /* gölgedeki gözün dış yarısı: küre lambayı keser, kenarın dibi koyu çizgi (hedefte L* 21–36, bizde 43–70 idi) */ let kd_ = (y - dot(dA.agr, vec4f(1.25, 1.25, 0.9, 1.6))) / dot(dA.agr, vec4f(0.40, 0.40, 0.4, 0.75));
+  /* gölgedeki gözün dış yarısı: küre lambayı keser, kenarın dibi koyu çizgi (hedefte L* 21–36, bizde 43–70 idi) */
+  let kd_ = (y - dot(dA.agr, vec4f(1.25, 1.25, 0.9, 1.6))) / dot(dA.agr, vec4f(0.40, 0.40, 0.4, 0.75));
   let kd = exp(-kd_ * kd_);
   kpMel = -kk_ * dot(dA.agr, vec4f(0.90, 0.60, 0.0, 0.35));
-  /* kenarın son milimetresi soluk pembe: yalnız sarısı alınır, aydınlatılmaz (aydınlatınca 24'te +10–17 L*'lık krem bant, maske deliği gibi); kirpik dibi koyuca bir hat */ var o = vec4f(0.0, 0.0, KPKOYU.y * dA.agr.y + KPKOYU.z * dA.agr.w + 0.05 * dA.agr.x * smoothstep(0.9, 2.0, y) + kg_ - kk_ * dot(dA.agr, vec4f(-0.10, 0.10, 0.0, 0.0)) + kd * dot(dA.agr, vec4f(0.06, 0.16, 0.0, 0.14)), 0.06 * dA.agr.y + 0.45 * dA.agr.w + 0.55 * dA.agr.w * select(0.5, 1.0, kpSag) * smoothstep(2.4, 1.4, y + 0.3 * g) /* 90: alt kapakta 2 mm kızıl şerit, adamın sağında güçlü */ - kk_ * dot(dA.agr, vec4f(0.45, 0.0, 0.0, 0.10)) + kd * dot(dA.agr, vec4f(0.0, 0.10, 0.0, 0.25)) + 0.62 * dA.agr.w * smoothstep(0.3, 1.8, y) * smoothstep(6.5, 3.0, y) * (0.75 + 0.5 * g) * select(smoothstep(-6.0, 3.0, x) * smoothstep(13.0, 9.0, x), 0.55 * smoothstep(2.0, -5.0, x) * smoothstep(-14.0, -10.0, x), kpSag));
+  /* kenarın son milimetresi soluk pembe: yalnız sarısı alınır, aydınlatılmaz (aydınlatınca 24'te +10–17 L*'lık krem bant, maske deliği gibi); kirpik dibi koyuca bir hat */
+  var o = vec4f(0.0, 0.0, KPKOYU.y * dA.agr.y + KPKOYU.z * dA.agr.w + 0.05 * dA.agr.x * smoothstep(0.9, 2.0, y) + kg_ - kk_ * dot(dA.agr, vec4f(-0.10, 0.10, 0.0, 0.0)) + kd * dot(dA.agr, vec4f(0.06, 0.16, 0.0, 0.14)), 0.06 * dA.agr.y + 0.45 * dA.agr.w + 0.55 * dA.agr.w * select(0.5, 1.0, kpSag) * smoothstep(2.4, 1.4, y + 0.3 * g) /* 90: alt kapakta 2 mm kızıl şerit, adamın sağında güçlü */ - kk_ * dot(dA.agr, vec4f(0.45, 0.0, 0.0, 0.10)) + kd * dot(dA.agr, vec4f(0.0, 0.10, 0.0, 0.25)) + 0.62 * dA.agr.w * smoothstep(0.3, 1.8, y) * smoothstep(6.5, 3.0, y) * (0.75 + 0.5 * g) * select(smoothstep(-6.0, 3.0, x) * smoothstep(13.0, 9.0, x), 0.55 * smoothstep(2.0, -5.0, x) * smoothstep(-14.0, -10.0, x), kpSag));
   {
     var gk = smoothstep(0.35, 0.9, y) * smoothstep(3.0, 1.5, y + 0.8 * g) * smoothstep(-9.0, -5.0, x) * smoothstep(13.0, 10.0, x) * (1.0 - 0.7 * kpKap) * mix(0.15, 1.0, kpUz);
     if (gk > 0.0) {
@@ -647,7 +700,8 @@ fn kapakYasi() -> vec4f {
     kpMel += gk * dot(dA.agr, vec4f(0.20, 0.25, 0.0, 0.10));
   }
   o.w = mix(o.w, 0.95 * (1.0 - exp(-max(o.w, 0.0) / 0.95)), dA.agr.w);
-  /* 90: üst üste binen kan terimleri mor şerit oluyordu */ o.z = min(o.z, 0.62);
+  /* 90: üst üste binen kan terimleri mor şerit oluyordu */
+  o.z = min(o.z, 0.62);
   if (ge < 0.004) {
     return o;
   }
@@ -661,12 +715,15 @@ fn kapakYasi() -> vec4f {
     let e = exp(-0.5 * q * q);
     let w = ge * mix(mix(1.0, 0.45, a), mix(2.2, 1.5, a), gen_) * smoothstep(mix(-14.0, mix(-7.0, -14.0, gen_), a), mix(-8.0, mix(1.0, -7.0, gen_), a), x) * smoothstep(8.0 + 4.0 * gen_, 0.0 + 4.0 * gen_, x) * (0.8 + 0.35 * g) * (1.0 - dA.agr.y * (0.78 + 0.20 * smoothstep(-3.0, 5.0, x))) /* 24: kapağa koşut tek koyu yay torba gibi yaşlı gösteriyordu; dış yarısı söner, yerini aşağıdaki çapraz kıvrımlar alır */;
     let D = 0.12;
-    /* dışa doğru söner: göz çevresinde gözlük gibi halka kalıyordu */ /* üstündeki et hafif kabarır */ let q2 = (y - m + 1.0) / 0.75;
+    /* dışa doğru söner: göz çevresinde gözlük gibi halka kalıyordu */
+    /* üstündeki et hafif kabarır */
+    let q2 = (y - m + 1.0) / 0.75;
     let k = exp(-0.5 * q2 * q2);
     o += w * vec4f(D * (0.45 * k - e), D * (e * q / en - 0.45 * k * q2 / 0.75), 0.12 * e, 0.20 * e);
   }
   if (dA.agr.y > 0.004) {
-    /* 24: iç köşeden çapraz çıkıp dışa sönen üç ince kıvrım (hedef y24 göz yakınları) */ for (var i = 0; i < 3; i++) {
+    /* 24: iç köşeden çapraz çıkıp dışa sönen üç ince kıvrım (hedef y24 göz yakınları) */
+    for (var i = 0; i < 3; i++) {
       let a = f32(i);
       let s = x + 12.5;
       let ey = 0.10 + 0.16 * a - 0.007 * s;
@@ -688,11 +745,14 @@ fn kapakYasi() -> vec4f {
   }
   return o;
 }
-/** Kapanma payı; 58'den gençte aynı sayıda katın yeri ve gücü de gelir (yama.wgsl kapanma). */ var<private> kpKat: f32;
+/** Kapanma payı; 58'den gençte aynı sayıda katın yeri ve gücü de gelir (yama.wgsl kapanma). */
+var<private> kpKat: f32;
 var<private> kpKg: f32;
 var<private> kpInik: f32;
-/* 8: açık gözle kapalı göz arasında inmiş kapak, 0–1 */ var<private> kpUst: f32;
-/* katın üstündeki derinin payı: kapağın rengi orada biter */ fn kapAc(k: f32) -> f32 {
+/* 8: açık gözle kapalı göz arasında inmiş kapak, 0–1 */
+var<private> kpUst: f32;
+/* katın üstündeki derinin payı: kapağın rengi orada biter */
+fn kapAc(k: f32) -> f32 {
   let q = floor(0.5 * max(k, 0.0));
   kpKg = 0.0;
   kpKat = 0.0;
@@ -722,7 +782,9 @@ fn kapakYeri(pay: f32, kap: f32, yer: vec2f, px: vec2f, py: vec2f, fx: vec2f, fy
 fn kapakSuz(mm: f32) {
   kpSuz = mm;
 }
-/** Çizici isterse (piksel ince saçılmanın süzgecinden küçükken): 0,45 mm'lik ayak izinin UV'deki eni ve boyu; sonuç, derinin o genişlikteki eğimi (kırışık + pişmiş kabartı + kâğıt kıvrımı). `deri()`nin okuduğu bölge haritaları iki kez okunmaz. */ /** Çizici yazar (cizim.wgsl `uzakPayi`): 58 dışında, piksel yakının hücresinden büyükken 1. Yakın planın hücresi, tanesi, mikro çizgisi bu payla söner; UV geçişlerinde 0. Bildirim satırı aynen kalmalı: cizici.ts `yasSabit` uzak hatta sabite çevirir. */ var<private> uzakta = 0.0;
+/** Çizici isterse (piksel ince saçılmanın süzgecinden küçükken): 0,45 mm'lik ayak izinin UV'deki eni ve boyu; sonuç, derinin o genişlikteki eğimi (kırışık + pişmiş kabartı + kâğıt kıvrımı). `deri()`nin okuduğu bölge haritaları iki kez okunmaz. */
+/** Çizici yazar (cizim.wgsl `uzakPayi`): 58 dışında, piksel yakının hücresinden büyükken 1. Yakın planın hücresi, tanesi, mikro çizgisi bu payla söner; UV geçişlerinde 0. Bildirim satırı aynen kalmalı: cizici.ts `yasSabit` uzak hatta sabite çevirir. */
+var<private> uzakta = 0.0;
 var<private> genisPx = vec2f(0.0);
 var<private> genisE = vec2f(0.0);
 /** x: yükseklik (mm), yz: kapak boyunca ve kenardan yukarı eğim (mm / mm). */
@@ -736,7 +798,8 @@ fn dKapak(kat: i32, goz: u32) -> vec3f {
   return dEgim(q, kat, gx, gy, e * o, e);
 }
 const OLCGOZ = 0.25;
-/* ölçülmüş kabartıda pişmiş gözeneğin payı */ const GOZK = 0.42;
+/* ölçülmüş kabartıda pişmiş gözeneğin payı */
+const GOZK = 0.42;
 const VADI = 0.08;
 const KES = 0.6; // harita süzgeci pikselden dar: ince ayrıntı keskin kalır, kalan kırpışmayı çizicinin kare birikimi siler
 /** GÖZ ÇEVRESİNİN PAYI TAM (8, 90): orada cocukGoz / yasliGoz bütün alanları kendi değeriyle değiştirir (mix(eski, yeni, 1)); altındaki gövde hesaplanıp atılıyordu. 90'da renk payı ortadan 44 mm ötede incelir (yasliGoz `sk`): orada gövde gerekir. gzT doğruyken gövdenin pahalı parçaları koşmaz; sonraya kalan tek şeyler (yzK, kpUz, kpSag, kbKis, yaG, o.sacil) yine kurulur. Gövdeyi ayrı işleve bölmek 24'ü ve yanağı 0,3–0,7 ms yavaşlatmıştı: bayrak bölmez. */
@@ -757,7 +820,8 @@ fn gozTam(uv: vec2f) -> bool {
 fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
   let A4 = dPk(4, uv);
   let olcPay = A4.w;
-  /* ölçülmüş cildin payı */ let A = A4.xyz * vec3f(3.0, 3.0, 3.0) - vec3f(0.0, 1.5, 0.0);
+  /* ölçülmüş cildin payı */
+  let A = A4.xyz * vec3f(3.0, 3.0, 3.0) - vec3f(0.0, 1.5, 0.0);
   let Ai = olcTers(A);
   let p0 = uv * dA.mm;
   let fx = olc(A, fpx * dA.mm);
@@ -775,7 +839,8 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
   if (dA.agr.w > 0.0 && fp < 0.55) {
     fp9 = mix(fp, cgAyak(uv, fpx, fpy, fp), dA.agr.w);
   }
-  /* 90: ayak izi kendi yüzeyinde */ if (dA.mm > 200.0 /* baş tablosu olmayan düz sınama parçasında kubbe yok: türevi 0/0 */ && fp9 < select(0.25, 0.21, dA.agr.x + dA.agr.y + dA.agr.w <= 0.0) && uzakta < 1.0 && !gzT) {
+  /* 90: ayak izi kendi yüzeyinde */
+  if (dA.mm > 200.0 /* baş tablosu olmayan düz sınama parçasında kubbe yok: türevi 0/0 */ && fp9 < select(0.25, 0.21, dA.agr.x + dA.agr.y + dA.agr.w <= 0.0) && uzakta < 1.0 && !gzT) {
     kb_ = kubbeBak(uv, Ai, fp9, gerinim);
   }
   if (dA.agr.w > 0.0) {
@@ -801,8 +866,10 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
     kb_.renk += kbCilYakin(uv, fp, yk_.renk.x, kq.ac);
   }
   let ykH = yk_.kab * (1.0 - yk_.w.z);
-  /* 58 dışının ölçülmüş payı */ yk_.renk *= 1.0 - mix(0.12, 0.15, dA.agr.w) * kb_.kis;
-  /* ince hücreler (hucre/kubbe.wgsl); en başta, ötekiler okunmadan: kart aynı anda az sayı tutsun */ let P0 = dPk(0, uv) * vec4f(2.0, 2.0, 2.0, 2.0) - vec4f(1.0, 1.0, -0.5, -0.5);
+  /* 58 dışının ölçülmüş payı */
+  yk_.renk *= 1.0 - mix(0.12, 0.15, dA.agr.w) * kb_.kis;
+  /* ince hücreler (hucre/kubbe.wgsl); en başta, ötekiler okunmadan: kart aynı anda az sayı tutsun */
+  let P0 = dPk(0, uv) * vec4f(2.0, 2.0, 2.0, 2.0) - vec4f(1.0, 1.0, -0.5, -0.5);
   let P1 = dPk(1, uv) * vec4f(0.7, 0.03, 300.0, 1.0);
   let p2 = dPk(2, uv);
   let P2 = vec4f(p2.x * 2.5, 2.0 * p2.y * p2.y, p2.z * 10.0, 2.0 * p2.w * p2.w);
@@ -813,18 +880,22 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
   let P7 = dPk(7, uv) * vec4f(8.0 * dA.den.x, 2.0 * dA.den.y, 1.0, 1.0);
   let nl = i32(textureNumLayers(dYuk));
   let cev = nl >= 8;
-  /* 3, 6: göz çevresi yok; 8, 11: göz çevresi ve üç yaşın katmanı var */ let c3 = cevreUc(uv);
+  /* 3, 6: göz çevresi yok; 8, 11: göz çevresi ve üç yaşın katmanı var */
+  let c3 = cevreUc(uv);
   let cpy = c3.x;
   let cds = select(cpy, c3.y, cev) * dot(dA.agr, CVSUS);
   let ye = P7.z * (1.0 - 0.88 * cds) /* göz çevresinin hücreleri kendi katmanında (goz/cevre.wgsl); ikisi üst üste çatlak deri gibi duruyordu */;
-  /* hücre kuralının payı (src/hucre): eski mikro çizgi ve gözenek o kadar çekilir */ let parla = max(P5.x, 0.85);
+  /* hücre kuralının payı (src/hucre): eski mikro çizgi ve gözenek o kadar çekilir */
+  let parla = max(P5.x, 0.85);
   let mat = P5.x / parla;
-  /* parıltı çarpanı: 0,85'e kadarı oyukta (melanin ile kan karşılığını taşır), altı yağda ve pürüzde */ var sirt = 0.0;
+  /* parıltı çarpanı: 0,85'e kadarı oyukta (melanin ile kan karşılığını taşır), altı yağda ve pürüzde */
+  var sirt = 0.0;
   var kx = fpx * KES;
   var ky = fpy * KES;
   var fk = 0.5 * fp;
   if (dA.agr.z < 1.0 && fp * yzK < YKF.y) {
-    /* 8, 24 ve 90'ın burun yanı, yakında: 58'in karesinde pişmiş boya, kırışık ve atom derinin uzadığı yerde lif oluyordu; ince ucu orada söner */ let gk = (1.0 - abs(kpPay)) * (1.0 - yzUzak(fp)) * yzGer(uv) * select(1.0, dA.agr.w * kbBurunYani(uv), dA.agr.w > 0.0);
+    /* 8, 24 ve 90'ın burun yanı, yakında: 58'in karesinde pişmiş boya, kırışık ve atom derinin uzadığı yerde lif oluyordu; ince ucu orada söner */
+    let gk = (1.0 - abs(kpPay)) * (1.0 - yzUzak(fp)) * yzGer(uv) * select(1.0, dA.agr.w * kbBurunYani(uv), dA.agr.w > 0.0);
     if (gk > 0.0) {
       let bu = max(1.0, YGE.w * gk / max(fp, 1e-4));
       kx *= bu;
@@ -849,7 +920,8 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
   if (kw > 0.0) {
     T3 = mix(T3, textureSampleLevel(dRenk, dOrn, uv, 0, max(0.0, log2(1.4 / dA.t3))), 0.85 * kw);
   }
-  /* kapakta UV 2–3 kat gerilip toplanır: boyanın ince izi çizgi çizgi uzuyordu */ var yKir = 1.0;
+  /* kapakta UV 2–3 kat gerilip toplanır: boyanın ince izi çizgi çizgi uzuyordu */
+  var yKir = 1.0;
   var yKab = 1.0;
   var yOks = 0.0;
   var yKag = 0.0;
@@ -858,11 +930,13 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
   var c9 = 0.0;
   var kbn = array<vec3f, 2>(vec3f(0.0), vec3f(0.0));
   var yMim = 0.0;
-  /* gencin mimik kıvrımı: dinlenirken yok, kaş kalkınca alında, çatınca kaş arasında */ var cYas = 1.0;
+  /* gencin mimik kıvrımı: dinlenirken yok, kaş kalkınca alında, çatınca kaş arasında */
+  var cYas = 1.0;
   var cIsik = 1.0;
   var yGoz = 0.0;
   var kisB = vec2f(1.0);
-  /* 8 ve 24: 58'in pişmiş boyasından yaşın kendi tabanına kat */ if (dA.yas.x > 0.5 && !gzT) {
+  /* 8 ve 24: 58'in pişmiş boyasından yaşın kendi tabanına kat */
+  if (dA.yas.x > 0.5 && !gzT) {
     // yalnız 58'den uzakta: çizgi kendi beliriş yaşında açılır, 58'in lekesi gençte 5 mm'lik ortalamasına yaklaşır; dudak ve ben (s8.z) her yaşta kalır
     let s8 = dPk(8, uv);
     let bas = s8.x;
@@ -879,12 +953,15 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
       yKag *= 1.0 + 0.5 * boyn;
     }
     yKab *= 1.0 - 0.75 * dA.agr.x * (1.0 - smoothstep(0.34, 0.41, uv.y));
-    /* çocuğun boynu düz */ yKir = mix(yKir, 0.2, yKap);
+    /* çocuğun boynu düz */
+    yKir = mix(yKir, 0.2, yKap);
     yKab = mix(yKab, 0.22, yKap);
     yKag *= 1.0 - 0.5 * yKap;
     yKag *= 1.0 - yk_.kab;
     yKap *= 1.0 - yk_.kab;
-    /* 90'ın kendi çizgisi ölçülmüş yerde 58'inki ve yordamsal kâğıt geri çekilir */ /* yaşlı boyun: iri sarkık kıvrım biçimden gelir; 58'in ince çizgisi iki katına çıkınca kir gibi duruyordu */ {
+    /* 90'ın kendi çizgisi ölçülmüş yerde 58'inki ve yordamsal kâğıt geri çekilir */
+    /* yaşlı boyun: iri sarkık kıvrım biçimden gelir; 58'in ince çizgisi iki katına çıkınca kir gibi duruyordu */
+    {
       let gn = dA.agr.y * (1.0 - s8.z) * (1.0 - yk_.boya) * min(1.0, P1.z / 80.0);
       if (gn > 0.003) {
         // GENÇTE 58'in ayrıntısı ikiye ayrılır: herkeste olan ince alacalık kalır; yaşa ait olan (çizginin ve kıvrımlı bölgenin boyası, iri koyu güneş lekesi) söner. Bölge, çizgisinin beliriş yaşından tanınır (alın, göz altı, oluk ≤ 34; yanak, burun, çene ≥ 42).
@@ -899,7 +976,8 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
     let ort = max(textureSampleLevel(dRenk, dOrn, uv, 0, log2(4.7 / dA.t3)).xy, vec2f(0.01));
     let or = max(T3.xy, vec2f(0.01)) / ort;
     let kil = dA.agr.w * smoothstep(1.10, 1.35, or.x);
-    /* boyalı kıl yaşlıda ağarır: koyulaşmaz, silinir */ let y3 = log(dA.y3.yz);
+    /* boyalı kıl yaşlıda ağarır: koyulaşmaz, silinir */
+    let y3 = log(dA.y3.yz);
     let G = dYasTaban(uv);
     var lk = vec3f(0.0);
     if (yk_.boya < 0.995) {
@@ -910,7 +988,8 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
       c9 = clamp(-k9.x / 0.09, -0.8, 1.7);
       lk += vec3f(0.24, 0.15, 0.0) * c9 * yKap;
     }
-    /* çatlağın dibi: ışık deride dağılınca ince eğim silinir, fotoğrafta kalan iz renktir */ let dd = 1.0 - min(1.0, P1.z / 80.0);
+    /* çatlağın dibi: ışık deride dağılınca ince eğim silinir, fotoğrafta kalan iz renktir */
+    let dd = 1.0 - min(1.0, P1.z / 80.0);
     let yD = YAS_DUDAK * dA.agr;
     kbn = dKimlikBen(uv, A, fp);
     let e = mix(mix(dA.yas.z, dA.agr.z, s8.z) /* 58'in kendi lekesi ağırlığı kadar, kalanı kbn */, 0.03, kil * (1.0 - s8.z)) * (1.0 - s8.w * (1.0 - dA.agr.z));
@@ -921,7 +1000,8 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
     }
     ten = mix(ten, G.xy, cAlt);
     if (cev && c3.x > 0.0) {
-      /* göz çevresi: 58'in lekesi ve ıslağı değil, o yaşın kendi tablosu (goz/cevre_yas_tablo.ts) */ let cy = cevreYas(uv);
+      /* göz çevresi: 58'in lekesi ve ıslağı değil, o yaşın kendi tablosu (goz/cevre_yas_tablo.ts) */
+      let cy = cevreYas(uv);
       let ay = dot(dA.agr, CVAYR);
       yGoz = c3.x;
       ten = mix(ten, 2.0 * log(ort) + y3 + 2.0 * mix(ay, e58, yk_.boya) * log(or) + cy.xy + dA.agr.w * lk.xy + yk_.renk, yGoz * (1.0 - yk_.boya) /* ölçülmüş yaşın ten rengi göz çevresinde de kendi haritasından: ayrı tablo açık halka bırakıyordu */);
@@ -940,7 +1020,8 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
   }
   let T2 = momentAc(textureSampleGrad(dRenk, dOrn, momentUv(uv, 0.5 * f32(textureDimensions(dRenk).x)), 1, 0.5 * fpx, 0.5 * fpy));
   let nk = select(1, 4, dA.t1 < 0.75 * dA.t3);
-  /* kırışık karosu: 1 ya da 4 (T1 tekseli T3'ün yarısıysa 4). Katman sayısından çıkarma: hafif kipte üç yaşın katmanı kaydırıcı oynayana dek yok, 8 katman hem 1 hem 4 karo olabilir. Sonra kabartı, gözenek; varsa göz çevresi ve kapak karosu (goz/cevre.wgsl), en sonda üç yaşın kabartısı */ let yn = yonu(P0.xy);
+  /* kırışık karosu: 1 ya da 4 (T1 tekseli T3'ün yarısıysa 4). Katman sayısından çıkarma: hafif kipte üç yaşın katmanı kaydırıcı oynayana dek yok, 8 katman hem 1 hem 4 karo olabilir. Sonra kabartı, gözenek; varsa göz çevresi ve kapak karosu (goz/cevre.wgsl), en sonda üç yaşın kabartısı */
+  let yn = yonu(P0.xy);
   let a = 1.0 + (P0.z - 1.0) * dA.y1.z;
   let uz = 1.0 + (P0.w - 1.0) * dA.y1.w;
   let L = P1.x;
@@ -948,7 +1029,8 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
   let D = P1.y * dA.y1.y * cdy;
   let yG = dA.y2.x * cdy;
   let Dg = P3.z * yG;
-  /* cdy: göz çevresinin ince dokusu kendi katmanında; burun köprüsüne doğru söner */ let duz = 1.0 - T2.w; // yara izi: mikro çizgi, gözenek yok
+  /* cdy: göz çevresinin ince dokusu kendi katmanında; burun köprüsüne doğru söner */
+  let duz = 1.0 - T2.w; // yara izi: mikro çizgi, gözenek yok
   var h = 0.0;
   var eg = vec2f(0.0);
   var oyuk = 1.0;
@@ -968,20 +1050,24 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
   let em = 0.5 * (gerinim.x + gerinim.y);
   let ger = clamp(em / 0.25, 0.0, 1.0);
   let cz = clamp(1.0 - 4.0 * em, 0.3, 1.8 - 0.75 * dA.agr.x);
-  /* dolgun çocuk derisi sıkışınca kırışmaz */ let Dz = D * cz;
+  /* dolgun çocuk derisi sıkışınca kırışmaz */
+  let Dz = D * cz;
   let gF = clamp(gerinim, vec3f(-0.35), vec3f(0.5)) * (1.3 + clamp(-7.0 * em, 0.0, 0.8)) + vec3f(1.0, 1.0, 0.0);
   // 1) Kırışık haritası (tam kasılmadaki derinlik) × gerinimden gelen pay
   let dudakta = 1.0 - min(1.0, P1.z / 80.0);
-  /* gözeneksiz tek bölge */ let yK = mix(dA.y1.x, 0.42 + 0.33 * dA.y1.x, dudakta); // dudağın çatlağı her yaşta var
+  /* gözeneksiz tek bölge */
+  let yK = mix(dA.y1.x, 0.42 + 0.33 * dA.y1.x, dudakta); // dudağın çatlağı her yaşta var
   let dik = vec2f(-yn.y, yn.x);
   let D1 = max(P2.w, 1e-3);
   let g = mix(yKir, 1.0 - 0.3 * dA.agr.x /* çocuğun dudağında dikey çizgi silik */, dudakta) * max(0.0, clamp(kirisDer(P2.x, P2.y * yK, P2.z, nEn(gerinim, dik)) / D1, 0.0, 1.6) - mix(olcPay * (1.0 - P5.w), 1.0, ykH) * clamp(kirisDer(P2.x, P2.y * yK, P2.z, 0.0) / D1, 0.0, 1.6)) + yMim * (1.0 + 1.2 * smoothstep(0.55, 0.85, abs(dik.x))) /* kaş arasının dik çizgisi */ * (1.0 - dudakta) * max(0.0, clamp(kirisDer(P2.x, P2.y * yK, P2.z, nEn(gerinim, dik)) / D1, 0.0, 1.6) - clamp(kirisDer(P2.x, P2.y * yK, P2.z, 0.0) / D1, 0.0, 1.6));
-  /* ölçülmüş kabartı dinlenme çizgisini zaten taşır: orada yalnız mimiğin eklediği; P5.w: kopmayan uzun oluk, ölçülmüşün yerini alır */ let t1 = dA.t1;
+  /* ölçülmüş kabartı dinlenme çizgisini zaten taşır: orada yalnız mimiğin eklediği; P5.w: kopmayan uzun oluk, ölçülmüşün yerini alır */
+  let t1 = dA.t1;
   let kr = karoda1(uv, select(1, 2, nk > 1));
   let e1 = max(0.6 * t1, fk);
   var k1 = vec3f(0.0);
   if (g > 0.002 && !gzT) {
-    /* aşağıda hep g ile çarpılır */ k1 = dEgim(kr.uv, kr.k, kx * kr.s, ky * kr.s, vec2f(e1 * kr.s / dA.mm), e1);
+    /* aşağıda hep g ile çarpılır */
+    k1 = dEgim(kr.uv, kr.k, kx * kr.s, ky * kr.s, vec2f(e1 * kr.s / dA.mm), e1);
     k1 = vec3f(k1.x, olc(Ai, k1.yz));
   }
   h += g * k1.x;
@@ -989,7 +1075,8 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
   let yar = max(0.0, -g * k1.x) / max(P2.x, 0.3);
   oyuk *= 1.0 / (1.0 + (0.5 + 0.25 * P5.w) * yar);
   kizil += (0.5 + 1.3 * P5.w) * min(yar, 0.6);
-  /* oluğun içi kararmaz, ısınır: ışık iki yandan deri içinden gelir */ let nem = dudakta * smoothstep(0.012, 0.06, -g * k1.x);
+  /* oluğun içi kararmaz, ısınır: ışık iki yandan deri içinden gelir */
+  let nem = dudakta * smoothstep(0.012, 0.06, -g * k1.x);
   let yag = max(T3.z, 0.97 * nem); // dudak: çatlağın dibi nemli, ince parlar
   // T2'nin görünmeyen payı: 0,39 mm'nin altında alan yumuşak, varyans ayak izinin karesiyle azalır. 2,2: mip kutusu + çift doğrusal + ±1 teksel fark, pikselin 2,2 katını ortalar. 0,5: kırışığın azı çok dik, çoğu düz; hem karartma hem pürüz varyansın yarısı gibi davranır.
   let M2 = olcKov(Ai, T2.xyz);
@@ -999,16 +1086,19 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
   var kyS = vec4f(0.0);
   let l = select(max(clamp(log2(2.0 * fp / dA.c), 0.0, 1.0), uzakta), 1.0, uzakta >= 1.0) /* uzak hatta derleyici de bilsin: gözenek ve mikro çizgi döngüleri metinden düşer */;
   let gozOrt = P3.x / 100.0 * 2.0 * PI * P3.y * P3.y / 6.76 * 1.28 * P3.z;
-  /* pişmiş gözenek derinliğinin bölge ortalaması; çizgininki 0,75 D */ let gp = gozOrt / (gozOrt + 0.75 * P1.y + 1e-6);
+  /* pişmiş gözenek derinliğinin bölge ortalaması; çizgininki 0,75 D */
+  let gp = gozOrt / (gozOrt + 0.75 * P1.y + 1e-6);
   let gy = mix(dA.y1.y * cz, yG * (1.0 + 0.4 * ger), gp);
   let e2 = max(0.6 * dA.c, fk);
   let ci = u32(uv.x > 0.4965);
   let cq = (uv - CVK[ci]) / CVB;
   let cic = cev && all(cq > vec2f(0.004)) && all(cq < vec2f(0.996));
   let atom0 = yk_.kab < 0.999 || yk_.w.z > 0.0;
-  /* yaşın katmanı tam: 58'in atomları 0 ile çarpılıyordu, okunmaz */ let krepY = select(0.0, 1.0 - yzUzak(fp), cic && dA.yas.x > 0.5);
+  /* yaşın katmanı tam: 58'in atomları 0 ile çarpılıyordu, okunmaz */
+  let krepY = select(0.0, 1.0 - yzUzak(fp), cic && dA.yas.x > 0.5);
   let atom = (atom0 || krepY > 0.0) && !gzT;
-  /* yakında göz çevresinin ince krebi (0,035 mm/teksel) öbür yaşlarda da okunur, gücü CEVYAS */ var k2 = vec3f(0.0);
+  /* yakında göz çevresinin ince krebi (0,035 mm/teksel) öbür yaşlarda da okunur, gücü CEVYAS */
+  var k2 = vec3f(0.0);
   var krKaba = vec3f(0.0);
   if (!atom) {
   } else if (cic) {
@@ -1027,15 +1117,18 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
   let cw = select(0.0, cpy, cic);
   let gx_ = em + sqrt(0.25 * (gerinim.x - gerinim.y) * (gerinim.x - gerinim.y) + gerinim.z * gerinim.z);
   let kivKap = (1.0 - (dA.agr.x + dA.agr.y) * max(kpPay, 0.0) * kpKap) / (1.0 + 3.0 * max(0.0, gx_ - 0.06));
-  /* kapanan kapakta kıvrım açılır; 8 ve 24'te yerini kapağın kendi yayı (kat58) alır: deriye bağlı çizgi yarıda kopuyordu */ var cac = mix(1.0, 1.0 / (1.0 + 1.7 * max(0.0, gx_ - 0.06)), cw);
+  /* kapanan kapakta kıvrım açılır; 8 ve 24'te yerini kapağın kendi yayı (kat58) alır: deriye bağlı çizgi yarıda kopuyordu */
+  var cac = mix(1.0, 1.0 / (1.0 + 1.7 * max(0.0, gx_ - 0.06)), cw);
   cac = mix(cac, 1.0, kw);
   k2 *= cac;
   if (cic && dA.yas.x > 0.5) {
     yKab = mix(yKab, dot(dA.agr, mix(CEVYAS, CEVYAK, krepY)), cw);
   }
   yKab = mix(yKab, yk_.guc * yk_.w.z, yk_.kab * (1.0 - krepY * cpy));
-  /* 58'in atomları, çizgileri kendi ağırlığı kadar */ yKab *= koDuz(uv);
-  /* 8 ve 24: kulağın önü düz */ let yKab0 = yKab;
+  /* 58'in atomları, çizgileri kendi ağırlığı kadar */
+  yKab *= koDuz(uv);
+  /* 8 ve 24: kulağın önü düz */
+  let yKab0 = yKab;
   var pt = Putur(0.0, vec2f(0.0), 1.0, 1.0, 1.0, 0.0);
   var wl_ = 0.0;
   var kpK = 0.0;
@@ -1043,8 +1136,10 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
   let ke_ = min(cq, 1.0 - cq);
   var pc = pt;
   if (dA.yas.x > 0.5 && !gzT && (kwG > 0.0 || (cic && krepY > 0.0))) {
-    /* pütür: kapakta (0) ve kaşın altıyla iç köşenin altında (1), tek metin */ wl_ = kwG * select(1.0, 1.0 - smoothstep(4.0, 6.0, kpYer.y), kpPay > 0.0);
-    /* katın üstünde kapağın mm'si derinin içine gider: orada derinin kendi yeri */ for (var n = 0; n < 2; n++) {
+    /* pütür: kapakta (0) ve kaşın altıyla iç köşenin altında (1), tek metin */
+    wl_ = kwG * select(1.0, 1.0 - smoothstep(4.0, 6.0, kpYer.y), kpPay > 0.0);
+    /* katın üstünde kapağın mm'si derinin içine gider: orada derinin kendi yeri */
+    for (var n = 0; n < 2; n++) {
       let iki = n == 1;
       pt = pc;
       pc = kbPutur(select(kpYer, p0, iki), select(max(length(kpX), length(kpY)), fk, iki), select(wl_ * (1.0 - yzUzak(fp)), select(0.0, mix(dot(dA.agr, PTU) * cw, dot(dA.agr, PTV) * smoothstep(0.02, 0.14, min(ke_.x, ke_.y)), smoothstep(0.45, 0.60, cq.y)) * (1.0 - wl_) * krepY, cic), iki), !iki);
@@ -1058,7 +1153,8 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
   } else if (kwG > 0.0) {
     kpUz = smoothstep(0.12, 0.55, fk);
     let kk = dKapak(nk + 3, ci);
-    /* kapağın kendi karosu: gerçek mm, o anki kapakta */ k2 = mix(k2 * yKab, dot(dA.agr, KPYAS + KPYAK * (1.0 - kpUz) + PTY * (1.0 - yzUzak(fp))) * (1.0 - 0.62 * kpInik) /* gerilen kapakta dikey ak çizgi */ * vec3f(kk.x, vec2f(dot(kk.yz, kpU), dot(kk.yz, kpV)) * vec2f(length(A.xy), length(A.yz)) / kpBoy), kw + 0.65 * (kwG - kw) * (1.0 - kpUz));
+    /* kapağın kendi karosu: gerçek mm, o anki kapakta */
+    k2 = mix(k2 * yKab, dot(dA.agr, KPYAS + KPYAK * (1.0 - kpUz) + PTY * (1.0 - yzUzak(fp))) * (1.0 - 0.62 * kpInik) /* gerilen kapakta dikey ak çizgi */ * vec3f(kk.x, vec2f(dot(kk.yz, kpU), dot(kk.yz, kpV)) * vec2f(length(A.xy), length(A.yz)) / kpBoy), kw + 0.65 * (kwG - kw) * (1.0 - kpUz));
     yKab = 1.0;
     if (dA.yas.x > 0.5) {
       k2 += vec3f(pt.h, vec2f(dot(pt.g, kpU), dot(pt.g, kpV)) * vec2f(length(A.xy), length(A.yz)) / kpBoy);
@@ -1076,7 +1172,8 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
     kpK = kw * ky_.w + pt.kan;
     kpM = kw * kpMel;
     if (kpKg > 0.0 && genK > 0.0) {
-      /* KIVRIM: gölge sabit çizgide değil, katın o anki yerinde; kapakta ~2 mm'de yumuşak söner, kaş altı derisinde ~2 mm */ let dk_ = kpYer.y - kpKat + 0.035 * (kpKat - 3.0) * clamp(kpYer.x, -12.0, 12.0);
+      /* KIVRIM: gölge sabit çizgide değil, katın o anki yerinde; kapakta ~2 mm'de yumuşak söner, kaş altı derisinde ~2 mm */
+      let dk_ = kpYer.y - kpKat + 0.035 * (kpKat - 3.0) * clamp(kpYer.x, -12.0, 12.0);
       let al_ = min(dk_, 0.0) / 1.0;
       let us_ = max(dk_ - 0.8, 0.0) / 1.5;
       let gg_ = kwG * kpKg * genK * smoothstep(-16.0, -11.0, kpYer.x) * smoothstep(18.0, 13.0, kpYer.x) * exp(-al_ * al_ - us_ * us_);
@@ -1086,8 +1183,10 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
       kpUst = kpKg * genK * smoothstep(-0.8, 1.2, dk_);
     }
   }
-  /* kapanan kapak 2–3 kat gerilir: krep açılıp düzleşir, enine çizgi çizgi uzamaz */ if (cic && dA.yas.x > 0.5 && !gzT && krepY > 0.0) {
-    /* kaşın altı ve iç köşenin altı: aynı pütür, derinin kendi milimetresinde */ k2 += vec3f(pc.h, pc.g) / max(yKab, 0.02);
+  /* kapanan kapak 2–3 kat gerilir: krep açılıp düzleşir, enine çizgi çizgi uzamaz */
+  if (cic && dA.yas.x > 0.5 && !gzT && krepY > 0.0) {
+    /* kaşın altı ve iç köşenin altı: aynı pütür, derinin kendi milimetresinde */
+    k2 += vec3f(pc.h, pc.g) / max(yKab, 0.02);
     oyuk *= pc.oyuk;
     kpK += pc.kan;
     pt.par *= pc.par;
@@ -1115,7 +1214,8 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
   }
   let ckr = exp(CVR * clamp(k2.x * yKab, -0.12, 0.07) * cw);
   oyuk *= exp(CVL * clamp(k2.x * yKab, -0.14, 0.05) * cw);
-  /* krebin dibi: koyuluğun yarısı az ışık, yarısı kan ve boya */ altMor = 0.0;
+  /* krebin dibi: koyuluğun yarısı az ışık, yarısı kan ve boya */
+  altMor = 0.0;
   var ckv = vec4f(0.0);
   if (cic && dA.yas.x > 0.5 && !gzT) {
     ckv = cw * kivKap * (1.0 - dA.agr.x * kpKg) * cevreKiv(uv, dA.mm, fk);
@@ -1137,9 +1237,15 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
   if (kpPay > 0.0 && kw > 0.0 && dA.agr.w > 0.004 && !gzT) {
     kIsl = 1.20 * dA.agr.w * (1.0 - kpKap) * exp(-kTum * kTum) * clamp(0.60 + 0.9 * gur(vec2f(kpYer.x / 2.2, 17.0), dA.tohum ^ 413u).x, 0.0, 1.2);
   }
-  /* 90: üst kapağın tümseğinde yatay ıslak parıltı */ /* ıslaklık yalnız kirpik dibindeki yarım milimetrede: bütün kapağa yayılınca inen kapak simli far gibi parlıyordu */ cpar = mix(cpar, max(KPNEM * kDip * select(cYas, dot(dA.agr, KPNEMY), dA.yas.x > 0.5), KPKURU + 0.18 * (1.0 - dA.agr.z - 0.6 * dA.agr.x /* çocuğun kapağı: lamba kapağın bütününü ağartıyor, kenarı kalın ve soluk şerit okunuyordu */ - select(0.0, 0.85 * dA.agr.y, kpPay < 0.0) /* 24'ün alt kapağında nem dikey çiziklerde koşut ak sürüntü gibi parlıyordu */) * (1.0 - kpKap) * (1.0 - kpUz) * (1.0 - kpInik) + kIsl), kw);
-  /* yakında, açık gözde kapağın ortası nemli */ /* torbanın dibi kuru: orada tek tek beyaz kıymık parlıyordu */ let ctep = exp(CVP.z * clamp(k2.x * yKab, -0.07, 0.008) * cw);
-  /* tepe ıslak, dip mat */ /* göz çevresinde yağ yer yer: krep ışıl ışıl */ k2 *= P6.z * yKab;
+  /* 90: üst kapağın tümseğinde yatay ıslak parıltı */
+  /* ıslaklık yalnız kirpik dibindeki yarım milimetrede: bütün kapağa yayılınca inen kapak simli far gibi parlıyordu */
+  cpar = mix(cpar, max(KPNEM * kDip * select(cYas, dot(dA.agr, KPNEMY), dA.yas.x > 0.5), KPKURU + 0.18 * (1.0 - dA.agr.z - 0.6 * dA.agr.x /* çocuğun kapağı: lamba kapağın bütününü ağartıyor, kenarı kalın ve soluk şerit okunuyordu */ - select(0.0, 0.85 * dA.agr.y, kpPay < 0.0) /* 24'ün alt kapağında nem dikey çiziklerde koşut ak sürüntü gibi parlıyordu */) * (1.0 - kpKap) * (1.0 - kpUz) * (1.0 - kpInik) + kIsl), kw);
+  /* yakında, açık gözde kapağın ortası nemli */
+  /* torbanın dibi kuru: orada tek tek beyaz kıymık parlıyordu */
+  let ctep = exp(CVP.z * clamp(k2.x * yKab, -0.07, 0.008) * cw);
+  /* tepe ıslak, dip mat */
+  /* göz çevresinde yağ yer yer: krep ışıl ışıl */
+  k2 *= P6.z * yKab;
   k2 += ckv.yzw;
   if (yk_.kab > 0.004) {
     let ks = 0.85 * (1.0 - 0.85 * dA.agr.w /* 90'ın kırışığı yakında da pişmiş katmandan (hucre/yaskabart.wgsl) */) * kb_.kis;
@@ -1148,20 +1254,25 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
     if (ks > 0.01) {
       yYuk = mix(yYuk, dYasYuk(yk_, uv, gs * Ai.xy, gs * Ai.yz, 1.8), ks);
     }
-    /* 58 gibi: iki okumanın değeri karışır; adım büyütülünce ince kabartı tümüyle siliniyordu */ if (dA.agr.w > 0.0) {
+    /* 58 gibi: iki okumanın değeri karışır; adım büyütülünce ince kabartı tümüyle siliniyordu */
+    if (dA.agr.w > 0.0) {
       yYuk *= 1.0 - dA.agr.w * max(0.85 * yzYumru(uv), 0.75 * yzYanak(uv * 400.0) * smoothstep(302.0, 318.0, uv.x * 400.0));
     }
-    /* sağ şakaktaki et parçası (yuz90.wgsl KB9YU) */ k2 += kbKazan(fp9) * yk_.kab * (1.0 - kw) * yYuk;
+    /* sağ şakaktaki et parçası (yuz90.wgsl KB9YU) */
+    k2 += kbKazan(fp9) * yk_.kab * (1.0 - kw) * yYuk;
     yTep = kbYasPar(uv, yYuk.x, yk_.guc * vec3f(yk_.w.xy, yk_.w.w) * dA.hz.xyz, yk_.kab * (1.0 - kw) * (1.0 - kb_.kis));
   }
   {
     let en = olc(Ai, k2.yz);
     let ez = nEn(gerinim, en / max(length(en), 1e-6));
     let tep = 1.8 + 1.4 * olcPay;
-    /* ölçülmüş kabartı dinlenme kırışığını da taşır: gerilince onun gibi açılır */ k2 = vec3f(k2.x * mix(clamp(1.0 - tep * em, 0.6, 1.5 - 0.45 * dA.agr.x), 1.0, kw), k2.yz * mix(clamp(1.0 - tep * ez, 0.6, 1.5 - 0.45 * dA.agr.x), 1.0, kw));
+    /* ölçülmüş kabartı dinlenme kırışığını da taşır: gerilince onun gibi açılır */
+    k2 = vec3f(k2.x * mix(clamp(1.0 - tep * em, 0.6, 1.5 - 0.45 * dA.agr.x), 1.0, kw), k2.yz * mix(clamp(1.0 - tep * ez, 0.6, 1.5 - 0.45 * dA.agr.x), 1.0, kw));
   }
-  /* çizgi sözlüğü de bu katmanda: enine sıkışan ince çizgi derinleşir, gerilen açılır */ sirt = mix(olcPay, 1.0, ykH) * clamp(-15.0 * k2.x, -0.45, 0.6);
-  /* ölçülmüş yerde sırtlar yağlı ve keskin, çukurlar mat */ var goz = 0.0;
+  /* çizgi sözlüğü de bu katmanda: enine sıkışan ince çizgi derinleşir, gerilen açılır */
+  sirt = mix(olcPay, 1.0, ykH) * clamp(-15.0 * k2.x, -0.45, 0.6);
+  /* ölçülmüş yerde sırtlar yağlı ve keskin, çukurlar mat */
+  var goz = 0.0;
   if (l > 0.0 && !gzT) {
     let kg = gy * dEgim(uv, nk + 1, kx, ky, vec2f(e2 / dA.mm), e2);
     goz = -kg.x;
@@ -1180,7 +1291,8 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
     eg += (1.0 - kw) * olc(Ai, k9.yz);
     oyuk *= 1.0 - 0.18 * (1.0 - kw) * c9;
   }
-  /* kapakta UV'deki kabartı dikey gerilir, inen kapak boğum boğum duruyordu: orada yalnız kapağın kendi krebi */ var kgG = vec3f(0.0);
+  /* kapakta UV'deki kabartı dikey gerilir, inen kapak boğum boğum duruyordu: orada yalnız kapağın kendi krebi */
+  var kgG = vec3f(0.0);
   if (yKag > 0.005) {
     var gw = fp;
     if (genisPx.x > 0.0) {
@@ -1221,7 +1333,8 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
       kpSag = ci == 0u;
       kpUz = smoothstep(0.12, 0.55, fk);
       let ky_ = kyS;
-      /* yukarıdakiyle aynı girdiler */ q2 += kw * vec3f(ky_.x, ky_.y * vec2f(kpU.y, kpV.y) * vec2f(length(A.xy), length(A.yz)) / kpBoy);
+      /* yukarıdakiyle aynı girdiler */
+      q2 += kw * vec3f(ky_.x, ky_.y * vec2f(kpU.y, kpV.y) * vec2f(length(A.xy), length(A.yz)) / kpBoy);
     }
     q2 *= P6.z * yKab;
     if (cic && dA.yas.x > 0.5) {
@@ -1262,7 +1375,8 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
     b1 = bb[0];
     b2 = bb[1];
   }
-  /* portrede (l = 1) hücre okunmaz, gürültü boşuna */ let bA = 0.075;
+  /* portrede (l = 1) hücre okunmaz, gürültü boşuna */
+  let bA = 0.075;
   let p = p0 + bA * vec2f(b1.x, b2.x);
   let Mb = mat2x2f(vec2f(1.0 + bA / 0.42 * b1.y, bA / 0.42 * b2.y), vec2f(bA / 0.42 * b1.z, 1.0 + bA / 0.42 * b2.z)); // d(p)/d(p0), sütunlar
   let mA = mat2x2f(vec2f(A.x, A.y), vec2f(A.y, A.z));
@@ -1290,7 +1404,8 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
     oyuk *= yz.oyuk;
     kb_.renk = kb_.renk * yzKr + yz.renk;
   }
-  /* 90'ın yüz ortası (yuz90.wgsl) */ if (dA.agr.z + dA.agr.w > 0.0 && fp < 1.0 && !gzT) {
+  /* 90'ın yüz ortası (yuz90.wgsl) */
+  if (dA.agr.z + dA.agr.w > 0.0 && fp < 1.0 && !gzT) {
     let a0 = yz;
     yz = kazAyagi(yz, uv, fp);
     h += yz.h - a0.h;
@@ -1314,9 +1429,11 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
     oyuk *= yz.oyuk / max(o0, 1e-3);
     kb_.renk += yz.renk - r0;
   }
-  /* 24 ve 8: ölçülmüş izler (iz.wgsl), portrenin ince dokusu (gozag.wgsl) */ var cbn = 1.0;
+  /* 24 ve 8: ölçülmüş izler (iz.wgsl), portrenin ince dokusu (gozag.wgsl) */
+  var cbn = 1.0;
   if (dA.agr.x + dA.agr.y > 0.0 && fp < YKF.y) {
-    /* 58'in kareli gözeneği ve çizgisi 8'in burnunda, 24'ün kanadında uzayıp kesik ve lif oluyordu; yerini kbInce'nin yuvarlak tanesi alır */ cbn = 1.0 - (1.0 - yzUzak(fp)) * min(1.0, 0.92 * kbCocukBurun(uv) + 0.9 * dA.agr.y * kbBurunKanat(kbR(kbP)));
+    /* 58'in kareli gözeneği ve çizgisi 8'in burnunda, 24'ün kanadında uzayıp kesik ve lif oluyordu; yerini kbInce'nin yuvarlak tanesi alır */
+    cbn = 1.0 - (1.0 - yzUzak(fp)) * min(1.0, 0.92 * kbCocukBurun(uv) + 0.9 * dA.agr.y * kbBurunKanat(kbR(kbP)));
   }
   let kc = select(1.0 - l, 0.0, gzT);
   let kd = kc * (1.0 - kb_.kis) * cbn;
@@ -1325,7 +1442,8 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
   eg += kbk * olc(Ai, kb_.eg);
   oyuk *= mix(1.0, kb_.oyuk, kbk);
   tepe = kb_.parlak * yTep;
-  /* pişmiş ağ (H2.g) devralır */ if (dA.agr.w > 0.0 && fp < 0.7 && !gzT) {
+  /* pişmiş ağ (H2.g) devralır */
+  if (dA.agr.w > 0.0 && fp < 0.7 && !gzT) {
     let cg = cgYakin(uv, A, max(fp9, fp) /* sıkışık yerde çizgi UV'de sık: ince ayak iziyle kopuk kopuk oluyordu */, (1.0 - kw) * yz.cizgi);
     h += cg.h;
     eg += cg.eg;
@@ -1333,10 +1451,12 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
     tepe *= cg.parlak;
     kb_.renk += cg.renk;
   }
-  /* 90: ölçülmüş çizgi ağı yakında, uzun kıvrımları her uzaklıkta (hucre/cizgiag.ts) */ let s1 = 0.042 * L;
+  /* 90: ölçülmüş çizgi ağı yakında, uzun kıvrımları her uzaklıkta (hucre/cizgiag.ts) */
+  let s1 = 0.042 * L;
   let s2 = 0.12 * L;
   let ko = 0.1 * min(1.3, 33.0 * D / L);
-  /* çizgi içi karartma: gerçek yakın çekimde çizgi koyu çentik değil, kabartıdır (parlaklık çarpıklığı ≈ 0) */ let hc = vec2i(floor(p / dA.c));
+  /* çizgi içi karartma: gerçek yakın çekimde çizgi koyu çentik değil, kabartıdır (parlaklık çarpıklığı ≈ 0) */
+  let hc = vec2i(floor(p / dA.c));
   var rc = vec2f(0.0);
   let sira = dHucre(hc);
   if (sira >= 0 && kc <= 0.0) {
@@ -1478,11 +1598,13 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
   let vi = VI * dA.ikincil * dA.ikincil * D * D / (L * L) * (1.0 - ki * ki / pow(1.0 + sp / 8e-5, 1.5));
   let sg = P3.y / 2.6 * 0.75;
   let yer = mix(1.0, clamp(goz / max(gozOrt * yG + select(0.0, 0.75 * Dz, sira >= 0), 1e-6), 0.25, 4.0), l);
-  /* çukurun olduğu yer pürüzlü, arası parlak */ let vg = yer * 0.0128 * Dg * Dg * (P3.x + max(0.0, P1.z - P3.x) * pow(0.085 / max(P3.y, 0.085), 1.6)) * (1.0 - pow(sg * sg / (sg * sg + sp), 2.0));
+  /* çukurun olduğu yer pürüzlü, arası parlak */
+  let vg = yer * 0.0128 * Dg * Dg * (P3.x + max(0.0, P1.z - P3.x) * pow(0.085 / max(P3.y, 0.085), 1.6)) * (1.0 - pow(sg * sg / (sg * sg + sp), 2.0));
   let b = min(0.7, by);
   let al = dA.alfa0 + max(0.044 - 0.179 * yag, -0.101) - 0.06 * smoothstep(0.9, 1.0, yag) - 0.035 * ger;
   let vt = 0.5 * al * al - kb * kb * (0.0014 + 0.0030 * pow(3.24e-6 / (3.24e-6 + sp), 1.5));
-  /* boynuz hücresi görününce tabandan düşer */ let bz = duz * (yer * vc + vi + 4.6 * D * D * (1.0 - kt * kt));
+  /* boynuz hücresi görününce tabandan düşer */
+  let bz = duz * (yer * vc + vi + 4.6 * D * D * (1.0 - kt * kt));
   let y1 = 1.0 - b * 0.6;
   let y2 = 1.0 + b * 0.6; // yön boyunca uzanan çizgi, ona DİK eğim üretir
   S += vec3f(bz * (y1 * yn.x * yn.x + y2 * yn.y * yn.y) + duz * vg, bz * (y1 * yn.y * yn.y + y2 * yn.x * yn.x) + duz * vg, bz * (y1 - y2) * yn.x * yn.y);
@@ -1494,30 +1616,38 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
   let cok = saturate(P7.y - 1.0);
   let mS = 0.5 * (S.x + S.y);
   let mW = 0.35 * (1.0 - 0.85 * fw) * (1.0 - 0.7 * cok) * mS + vt * mix(0.56, 0.2, fw) * (1.0 - 0.6 * cok);
-  /* sıyıran ışığın lobu: 1'den çoğu ıslak, daha keskin */ let cuz = smoothstep(0.04, 0.17, fk);
+  /* sıyıran ışığın lobu: 1'den çoğu ıslak, daha keskin */
+  let cuz = smoothstep(0.04, 0.17, fk);
   let cvs = CVS * cw * cuz;
-  /* göz çevresinin ince dokusu pikselden küçülünce eğim saçılması pürüze geçer: portrede yağlı şerit olmasın */ S = 0.35 * (1.0 - 0.85 * film) * S + vec3f(cvs, cvs, 0.0) + vec3f(vt, vt, 0.0) * mix(0.56, 0.2, film);
-  /* yağ filmi mikro çukuru doldurur: dar lob. Taban çarpanı süzüleni kısmaz: süzülen kabartının payını da kısarsa uzakta enerji kaybolur, kırpışır */ // 0,35: çukurların eğimi Gauss değil (çoğu yer düz, azı dik); parlama tepesi aynı varyanslı Gauss'tan yüksek kalır
+  /* göz çevresinin ince dokusu pikselden küçülünce eğim saçılması pürüze geçer: portrede yağlı şerit olmasın */
+  S = 0.35 * (1.0 - 0.85 * film) * S + vec3f(cvs, cvs, 0.0) + vec3f(vt, vt, 0.0) * mix(0.56, 0.2, film);
+  /* yağ filmi mikro çukuru doldurur: dar lob. Taban çarpanı süzüleni kısmaz: süzülen kabartının payını da kısarsa uzakta enerji kaybolur, kırpışır */
+  // 0,35: çukurların eğimi Gauss değil (çoğu yer düz, azı dik); parlama tepesi aynı varyanslı Gauss'tan yüksek kalır
   let m = 0.5 * (S.x + S.y);
   let f = sqrt(max(0.0, 0.25 * (S.x - S.y) * (S.x - S.y) + S.z * S.z));
   var o: Deri;
   o.egim = olc(A, eg) / max(vec2f(length(A.xy), length(A.yz)), vec2f(0.2));
   o.egim *= 1.0 - 0.85 * (dA.agr.x + dA.agr.y) * cw * (1.0 - 0.4 * kw) * smoothstep(0.10, 0.5, gx_);
-  /* kapanan kapağın üstündeki deri 2–4 kat açılır: kabartısı dik çizikler olup uzuyordu (8, 24); gerçekte orada krep düzleşir */ /* √metrik çerçevesinden yüzeyin u ve v doğrultusuna */ o.yukseklik = h;
+  /* kapanan kapağın üstündeki deri 2–4 kat açılır: kabartısı dik çizikler olup uzuyordu (8, 24); gerçekte orada krep düzleşir */
+  /* √metrik çerçevesinden yüzeyin u ve v doğrultusuna */
+  o.yukseklik = h;
   o.oyuk = oyuk * parla;
   if (dA.agr.x > 0.0) {
-    /* 8: kaşın iç ucu ile göz pınarı arasındaki yama ışıldıyordu (hedeften 8–13 L* açık): yumuşak çukur */ let kk = (400.0 * uv - vec2f(187.3, 286.5)) / vec2f(6.0, 10.0);
+    /* 8: kaşın iç ucu ile göz pınarı arasındaki yama ışıldıyordu (hedeften 8–13 L* açık): yumuşak çukur */
+    let kk = (400.0 * uv - vec2f(187.3, 286.5)) / vec2f(6.0, 10.0);
     o.oyuk *= 1.0 - 0.36 * dA.agr.x * exp(-dot(kk, kk));
   }
   if (dA.agr.x + dA.agr.y > 0.0) {
-    /* 8 ve 24: ağız köşesinde yumuşak gölge çukuru; çizgi tek başına siyah bir tel gibi bitiyordu */ let kq = vec2f(400.0 * abs(uv.x - 0.5) - 29.6, 400.0 * uv.y - 189.7);
+    /* 8 ve 24: ağız köşesinde yumuşak gölge çukuru; çizgi tek başına siyah bir tel gibi bitiyordu */
+    let kq = vec2f(400.0 * abs(uv.x - 0.5) - 29.6, 400.0 * uv.y - 189.7);
     let kr = vec2f(kq.x / select(2.2, 3.2, kq.x > 0.0), (kq.y - 0.35 * max(kq.x, 0.0)) / 2.0);
     o.oyuk *= 1.0 - dot(dA.agr, vec4f(0.18, 0.14, 0.0, 0.0)) * exp(-dot(kr, kr));
   }
   if (dA.yas.x > 0.5) {
     o.oyuk = mix(o.oyuk, 1.0, 0.45 * dA.agr.w * (1.0 - cw));
   }
-  /* 90: kıvrımın içi ten renginde kalır, boya gibi kararmaz */ var kzn = 1.0;
+  /* 90: kıvrımın içi ten renginde kalır, boya gibi kararmaz */
+  var kzn = 1.0;
   if (dA.yas.x > 0.5 && dA.hz.w > 0.1) {
     kzn = mix(1.0, dot(dA.agr, YAS_KAT), (1.0 - dudakta) * (1.0 - yGoz * (1.0 - yk_.boya)));
     o.oyuk *= kzn;
@@ -1525,11 +1655,13 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
   o.puruz = vec3f(sqrt(2.0 * max(vec2f(m + f, m - f), vec2f(0.001))) * exp(sirt) * P5.y * pow(mat, -0.4) * (1.0 + CVPU * yal + CVPI * cpar), 0.5 * atan2(2.0 * S.z, S.x - S.y));
   let kpg = select(0.0, kw * smoothstep(0.5, 1.7, kpYer.y) * (1.0 - kpUst), kpPay > 0.0);
   let kpk = (1.0 - dA.agr.z) * kpKap;
-  /* KAPANAN KAPAK: açık göze göre soldurulmuş rengi çevrenin tonuna döner (8, 24, 90'da soluk pembe-gri bant gibi duruyordu) */ if (kpg > 0.0) {
+  /* KAPANAN KAPAK: açık göze göre soldurulmuş rengi çevrenin tonuna döner (8, 24, 90'da soluk pembe-gri bant gibi duruyordu) */
+  if (kpg > 0.0) {
     o.oyuk *= 1.0 - 0.10 * kpInik * kpg;
     o.oyuk *= mix(1.0, dot(dA.agr, select(KPAC_SAG, KPAC_SOL, uv.x > 0.4965)) * mix(1.0, dot(dA.agr, KPKAP), kpk), kpg);
   }
-  /* kapalı gözde alt kapağa sık kirpiklerin demet demet gölgesi düşer; üst kapağın rengi kapaliKapak'ta */ if (kw * kpKap > 0.004) {
+  /* kapalı gözde alt kapağa sık kirpiklerin demet demet gölgesi düşer; üst kapağın rengi kapaliKapak'ta */
+  if (kw * kpKap > 0.004) {
     let y_ = kpYer.y;
     let x_ = kpYer.x;
     if (kpPay <= 0.0) {
@@ -1560,7 +1692,8 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
   o.sakal = sakal;
   o.parlak = P6.x * (1.0 + mix(CVP.y, CVP.w, cuz) * cpar) * ctep * tepe * (1.0 - 0.45 * kpk * kpg) * pt.par;
   o.puruz = vec3f(o.puruz.xy * pt.pur, o.puruz.z);
-  /* kapanan kapakta doku 2–3 kat gerilir: dik parlak çizgiler */ o.film = film;
+  /* kapanan kapakta doku 2–3 kat gerilir: dik parlak çizgiler */
+  o.film = film;
   o.islak = vec3f((1.0 - CVFI.y * yal) * P7.x / max(P6.x, 0.05), P7.y, sqrt(clamp(mW / max(m, 1e-6), 0.05, 2.0)));
   if (gzT) {
     kbKis = kbSiyir(uv);
@@ -1606,14 +1739,16 @@ fn deri(uv: vec2f, fpx: vec2f, fpy: vec2f, gerinim: vec3f) -> Deri {
       o.puruz = vec3f(o.puruz.xy * yz.puruz, o.puruz.z);
       o.oksijen = min(o.oksijen + yz.oks, 1.0);
     }
-    /* çok yakında kuru deri; 90'ın sağ alın köşesinde saten (hucre) */ let k3 = YAS_KIRIK * dA.agr * (1.0 - 0.9 * dA.agr.x * smoothstep(32.0, 24.0, abs(uv.x * 400.0 - 203.0)) * smoothstep(196.0, 206.0, uv.y * 400.0) * smoothstep(298.0, 286.0, uv.y * 400.0)) /* çocuğun küçük burnunda UV tek yönde gerilir, gürültü fırça izine dönüyordu */;
+    /* çok yakında kuru deri; 90'ın sağ alın köşesinde saten (hucre) */
+    let k3 = YAS_KIRIK * dA.agr * (1.0 - 0.9 * dA.agr.x * smoothstep(32.0, 24.0, abs(uv.x * 400.0 - 203.0)) * smoothstep(196.0, 206.0, uv.y * 400.0) * smoothstep(298.0, 286.0, uv.y * 400.0)) /* çocuğun küçük burnunda UV tek yönde gerilir, gürültü fırça izine dönüyordu */;
     let kd = 1.0 - dudakta;
     o.parlak *= exp(clamp(kd * 4.0 * (k3.x * smoothstep(1.0, 0.4, fp) * gur(p0 / 0.9, dA.tohum ^ 81u).x + k3.y * smoothstep(2.4, 1.0, fp) * gur(p0 / 2.2, dA.tohum ^ 82u).x + k3.z * gur(p0 / 5.2, dA.tohum ^ 83u).x), -0.9, 0.7));
     /* parıltı yer yer kırılır (portrelerde 2, 5 ve 10 mm'lik dalgalar): düz cam gibi durmaz */
   }
   if (dA.agr.z < 1.0 && !gzT) {
     let ki_ = kbKulakIsik(uv);
-    /* .x (yumuşak oluk, KOI) kullanılmaz: 24'te kulağın önündeki koyu çizginin üçte biriydi; kıvrımlar kulakonu.wgsl'de */ o.parlak *= ki_.y;
+    /* .x (yumuşak oluk, KOI) kullanılmaz: 24'te kulağın önündeki koyu çizginin üçte biriydi; kıvrımlar kulakonu.wgsl'de */
+    o.parlak *= ki_.y;
     o.islak.x *= ki_.y;
   }
   if (uv.x > 0.58 && uv.y > 0.63) {

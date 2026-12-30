@@ -75,7 +75,8 @@ import type { Is } from './loading.ts';
 import { sigdir } from '../hair/age.ts';
 import { YasCanli } from '../age/live.ts';
 import { agirlik } from '../age/age.ts';
-/* sonda: modüllerin sırası değişince sıkışan betik 2 KB büyüyor */ import {
+/* sonda: modüllerin sırası değişince sıkışan betik 2 KB büyüyor */
+import {
   Aletler,
   bellekSay,
   giysiSecenek,
@@ -126,7 +127,8 @@ const SIP = uygula(devrik(M0), HEDEF) as V3,
 
 /** Yüzün oynayan parçaları: her karede sırayla fizik → kapak → boyun → çizici. */
 interface Yuz {
-  /** derinin yaşı */ yasla(yas: number): void;
+  /** derinin yaşı */
+  yasla(yas: number): void;
   kafa: Kafa;
   goz: GozEk;
   govde: Govde;
@@ -140,13 +142,15 @@ const HALKA = {
   ustunde: [13, 1.5, 0.5, 0],
   bas: [8, 1.8, 0.8, 0.12],
   tut: [5.5, 2, 0.95, 0.35],
-  /** alet eldeyken nişan: suda düşeceği, fönde üflediği yer; basınca sıkışır. Fener yanarken çok soluk: ışığın kendisi gösterir */ nisan:
+  /** alet eldeyken nişan: suda düşeceği, fönde üflediği yer; basınca sıkışır. Fener yanarken çok soluk: ışığın kendisi gösterir */
+  nisan:
     [11, 1.5, 0.6, 0],
   nisanBas: [7, 1.9, 0.95, 0.16],
   isik: [11, 1.3, 0.13, 0],
   isikBas: [8, 1.5, 0.3, 0],
 } as const;
-/** Atışın dalgası: sn, ilk ve son yarıçap (CSS pikseli). */ const DALGA = {
+/** Atışın dalgası: sn, ilk ve son yarıçap (CSS pikseli). */
+const DALGA = {
   sn: 0.28,
   r: [7, 27],
 } as const;
@@ -170,11 +174,14 @@ class Halka {
   }
 }
 
-/** Firefox (en az 163'e dek) kartın bitirdiğini yalnız 100 ms'de bir ya da sıradaki `submit`te bildirir: kare süresi hep kare aralığı kadar görünüyor, her kart en alt kademeye ve 20 kareye iniyordu. Beklenen kare varken boş gönderimle sorulur; başka tarayıcıda hiç çalışmaz. */ const DURT =
+/** Firefox (en az 163'e dek) kartın bitirdiğini yalnız 100 ms'de bir ya da sıradaki `submit`te bildirir: kare süresi hep kare aralığı kadar görünüyor, her kart en alt kademeye ve 20 kareye iniyordu. Beklenen kare varken boş gönderimle sorulur; başka tarayıcıda hiç çalışmaz. */
+const DURT =
   /Firefox\//.test(navigator.userAgent);
-/** Bu tarayıcılar hatları kare gönderdikleri iş parçacığında, sırayla derler: arkadan gelen ağır hat bitene dek görüntü durur. */ const SIRALI =
+/** Bu tarayıcılar hatları kare gönderdikleri iş parçacığında, sırayla derler: arkadan gelen ağır hat bitene dek görüntü durur. */
+const SIRALI =
   DURT || /^(?!.*Chrome).*Safari\//.test(navigator.userAgent);
-/** Hafif hatların sınırı: en ince piksel (mm) ve iç görüntünün en çok satırı (yüzün en yakın yeri ev bakışında 0,24 mm'nin üstünde kalsın; dik ve kare pencerede işler). */ const ILK =
+/** Hafif hatların sınırı: en ince piksel (mm) ve iç görüntünün en çok satırı (yüzün en yakın yeri ev bakışında 0,24 mm'nin üstünde kalsın; dik ve kare pencerede işler). */
+const ILK =
   {
     mm: 0.16 /* 0,10'da yakın gözenek ve çizginin %97'si hâlâ eksikti, burada %29'u */,
     satir: 1460,
@@ -201,14 +208,17 @@ class Sahne {
   fizik: Fizik | null = null;
   agiz: AgizEk | null = null;
   private dil: number[] = [0, 0, 0];
-  /** Fizik takılalı, sn. */ private canli = 0;
+  /** Fizik takılalı, sn. */
+  private canli = 0;
   private olaylar: DokunOlay[] = [];
   private halkalar = [new Halka(), new Halka(), new Halka()];
   private halkaDurum: number[][] = [];
   private dokunmatik = false;
   private tuttu = false;
-  /** Süren kart okuması (araç sonucu bekler). */ okuma: Promise<void> = Promise.resolve();
-  /** CSS pikseli → ekran pikseli */ oran = 1;
+  /** Süren kart okuması (araç sonucu bekler). */
+  okuma: Promise<void> = Promise.resolve();
+  /** CSS pikseli → ekran pikseli */
+  oran = 1;
   private isaret: { x: number; y: number } | null = null;
   private ustunde: boolean | null = null;
   private basili: ('yuz' | 'bos' | 'alet' | null)[] = [null, null];
@@ -216,43 +226,57 @@ class Sahne {
   private sonSurukle = 9;
   private bekleyenSur: [number, number] | null = null;
   private kirpti = false;
-  /** Yaş kaydırıcısı: son görülen yaş, durduğundan beri (sn), son karşılanan yaş. */ private yasGor = 58;
+  /** Yaş kaydırıcısı: son görülen yaş, durduğundan beri (sn), son karşılanan yaş. */
+  private yasGor = 58;
   private yasDur = 9;
   private yasKars = 58;
-  /** Kaydırıcı elde. */ yasTut = false;
-  /** Kaç kez karşıladı. */ kars = 0;
+  /** Kaydırıcı elde. */
+  yasTut = false;
+  /** Kaç kez karşıladı. */
+  kars = 0;
   private karsila(yas: number, kay = false): void {
     this.yasKars = yas;
     this.kars++;
     this.davranis.karsila?.(kay);
   }
   private duyurdu = false;
-  /** ışık yandı (bir kez): ağır hatlar bundan sonra istenir */ isikta?: () => void;
-  /** ışığın açılışında ekrana giden ilk karenin bittiği an, ms */ ilkIsik = 0;
-  /** Ses açık: soluğun akışı yollanır. */ nefesli = false;
+  /** ışık yandı (bir kez): ağır hatlar bundan sonra istenir */
+  isikta?: () => void;
+  /** ışığın açılışında ekrana giden ilk karenin bittiği an, ms */
+  ilkIsik = 0;
+  /** Ses açık: soluğun akışı yollanır. */
+  nefesli = false;
   constructor(
     readonly g: Gpu,
     readonly perde: Perde,
     readonly c: Cizen,
     readonly y: Yuz,
     readonly elle: boolean,
-    /** beklerken yaşayan adam: aynı duruştan sürer */ readonly davranis: Davranis = davranisKur(
+    /** beklerken yaşayan adam: aynı duruştan sürer */
+    readonly davranis: Davranis = davranisKur(
       ADAM,
     ),
   ) {
     perde.yer = y.secim.cik;
   }
-  /** Aletler; yalnız `?alet=1`de, yaş hazır olunca. */ alet: Aletler | null = null;
+  /** Aletler; yalnız `?alet=1`de, yaş hazır olunca. */
+  alet: Aletler | null = null;
   private Mo: M3 = M0;
   private To: V3 = [0, 0, 0];
-  /** iç çözünürlüğün üst sınırı, piksel */ enCok = EN_COK;
-  /** Işık yanmadan önceki deneme kareleri: ekranda siluet durur, saat işlemez. 1: lambalar açıkmış gibi (kart gerçek işi görür), 2: karanlık (geçmişte ışıklı kare kalmasın). */ perdede:
+  /** iç çözünürlüğün üst sınırı, piksel */
+  enCok = EN_COK;
+  /** Işık yanmadan önceki deneme kareleri: ekranda siluet durur, saat işlemez. 1: lambalar açıkmış gibi (kart gerçek işi görür), 2: karanlık (geçmişte ışıklı kare kalmasın). */
+  perdede:
     0 | 1 | 2 = 0;
-  /** Karanlıktaki adam: perde arkasındaki kareler onun duruşunu çizer, ekranı o sürdürür (davranışı iki yerden yürütmek başını sıçratırdı). */ bekleyen: Bekleyis | null =
+  /** Karanlıktaki adam: perde arkasındaki kareler onun duruşunu çizer, ekranı o sürdürür (davranışı iki yerden yürütmek başını sıçratırdı). */
+  bekleyen: Bekleyis | null =
     null;
-  /** gözlerin merkezi: siluetin parıltısı yüz belirirken de sürer */ gozler: Gozler | null = null;
-  /** Kart belleği sınırdayken (1440p'de su ve ter birlikte) aletin eksik yeri çizimden açılır, MB. Ekran dokuları piksel başına ~75 bayt: 20 MB kenarda %4. */ darlik = 0;
-  /** İlk görüntünün hafif hatları sürüyor (cizici/ilk.ts): gözenek ve ince kabartı onlarda yok, tam hatlar gelene dek o kadar yaklaşılmaz. */ ilkGoruntu = false;
+  /** gözlerin merkezi: siluetin parıltısı yüz belirirken de sürer */
+  gozler: Gozler | null = null;
+  /** Kart belleği sınırdayken (1440p'de su ve ter birlikte) aletin eksik yeri çizimden açılır, MB. Ekran dokuları piksel başına ~75 bayt: 20 MB kenarda %4. */
+  darlik = 0;
+  /** İlk görüntünün hafif hatları sürüyor (cizici/ilk.ts): gözenek ve ince kabartı onlarda yok, tam hatlar gelene dek o kadar yaklaşılmaz. */
+  ilkGoruntu = false;
   tamGeldi(): void {
     if (this.ilkGoruntu) {
       this.ilkGoruntu = false;
@@ -272,15 +296,19 @@ class Sahne {
       k = Math.min(1, Math.sqrt(Math.max(0.7 * px, px - (1e6 * this.darlik) / 75) / (en * boy)));
     this.c.z.boyut([Math.max(16, Math.round(en * k)), Math.max(16, Math.round(boy * k))], tasi);
     this.kol.enDar = this.ilkGoruntu ? ILK.mm * 1e-3 * boy * k : 0;
-    /* tam boydan: kademe oynayınca sınır oynamasın */ if (this.kademe.boyut(boy * k, en * k))
+    /* tam boydan: kademe oynayınca sınır oynamasın */
+    if (this.kademe.boyut(boy * k, en * k))
       this.c.z.nitelik(this.kademe.nitelik);
   }
   get olcu(): [number, number] {
     return this.c.z.ic;
   }
-  /** Yaş kaydırıcısı (`src/yas`); hazırlığı bitene dek null. */ yas: YasCanli | null = null;
-  /** Ağız eki canlı yüze sonradan gelirse temas gölgesi 1,5 sn'de belirir. */ agizGir = 1;
-  /** İçi (diş, dil) gelene dek dudak tutulmaz, çene açılmaz: arkası boş. */ agizBekle = false;
+  /** Yaş kaydırıcısı (`src/yas`); hazırlığı bitene dek null. */
+  yas: YasCanli | null = null;
+  /** Ağız eki canlı yüze sonradan gelirse temas gölgesi 1,5 sn'de belirir. */
+  agizGir = 1;
+  /** İçi (diş, dil) gelene dek dudak tutulmaz, çene açılmaz: arkası boş. */
+  agizBekle = false;
   private agizPay = 1;
   agizKilit(v: boolean): void {
     this.agizBekle = this.el.dudakYok = v;
@@ -290,13 +318,15 @@ class Sahne {
     this.yas = q;
     this.fizik?.yasTak(q.fark);
   }
-  /** Yaş yürüdü; durduğu ilk karede sıçrayan ışığın teni bir kez yenilenir. */ tenEski = false;
+  /** Yaş yürüdü; durduğu ilk karede sıçrayan ışığın teni bir kez yenilenir. */
+  tenEski = false;
   /** İşaretçinin altı: ışın ağacından, kaba (dinlenmedeki yüz). Kesin yer `Secim`den gelir. */
   altinda(x: number, y: number): Isabet | null {
     const { o, d } = this.kol.isin(x, y);
     return this.vur(o, d);
   }
-  /** Ağaç 58'indir: başka yaşta ışın oraya çevrilir, yer kendi ışınında kalır. */ private vur(
+  /** Ağaç 58'indir: başka yaşta ışın oraya çevrilir, yer kendi ışınında kalır. */
+  private vur(
     o: V3,
     d: V3,
   ): Isabet | null {
@@ -313,7 +343,8 @@ class Sahne {
     this.alet = a;
     if (this.fizik) a.fizikTak(this.fizik);
   }
-  /** Alet ele alındı ya da bırakıldı: tutulan et ve basış salınır. */ aletSec(
+  /** Alet ele alındı ya da bırakıldı: tutulan et ve basış salınır. */
+  aletSec(
     ad: AletAd | null,
     hemen: boolean,
   ): void {
@@ -323,21 +354,26 @@ class Sahne {
       if (this.basili[no] !== 'bos') this.basili[no] = null;
     }
   }
-  /** Sol düğme aletin mi. */ get aletBasili(): boolean {
+  /** Sol düğme aletin mi. */
+  get aletBasili(): boolean {
     return this.basili[0] === 'alet';
   }
-  /** Klavyeyle nişan alınıyor: imleç yüzde değilken de halka görünür, kalan sn. */ private nisanSure = 0;
+  /** Klavyeyle nişan alınıyor: imleç yüzde değilken de halka görünür, kalan sn. */
+  private nisanSure = 0;
   nisanGoster(): void {
     this.nisanSure = 2.5;
   }
-  /** atılan suyun düşeceği yer, dünyada: su oraya, imlecin altına gider; baş irkilince halka onunla kaçmaz */ private dalga: {
+  /** atılan suyun düşeceği yer, dünyada: su oraya, imlecin altına gider; baş irkilince halka onunla kaçmaz */
+  private dalga: {
     P: V3;
     t: number;
   } | null = null;
   atilan: V3 | null = null;
-  /** araç: kaçıncı atış ve o anda ekranda düştüğü yer */ private atisNo = 0;
+  /** araç: kaçıncı atış ve o anda ekranda düştüğü yer */
+  private atisNo = 0;
   private atisYer: number[] | null = null;
-  /** araç (`nisan`): ndc */ get nisanda(): object {
+  /** araç (`nisan`): ndc */
+  get nisanda(): object {
     const h = this.alet?.hal,
       y = (P: V3 | null | undefined): number[] | null => (P ? this.kol.yeri(P) : null);
     return {
@@ -347,7 +383,8 @@ class Sahne {
       guc: h?.guc,
       uzak: h?.uzak,
       yer: y(h?.nisan),
-      /** başın uzayında, mm */ deri:
+      /** başın uzayında, mm */
+      deri:
         h?.nisan && uygula(devrik(this.M), ekle(h.nisan, this.T, -1)).map((v) => 1000 * v),
       halka: this.halkaDurum[0],
       dalga: this.halkaDurum[1],
@@ -356,7 +393,8 @@ class Sahne {
       atilan: y(this.atilan && ekle(uygula(this.M, this.atilan), this.T)),
     };
   }
-  /** Boşluk: imlecin olduğu yerde değil, aletin olduğu yerde çalışır (`kol.ts`: NaN). */ aletBas(
+  /** Boşluk: imlecin olduğu yerde değil, aletin olduğu yerde çalışır (`kol.ts`: NaN). */
+  aletBas(
     basili: boolean,
   ): void {
     const k = this.alet?.secili && this.alet.kol;
@@ -398,9 +436,11 @@ class Sahne {
     )
       this.tani = Math.max(this.t + 1.2, 4.6);
   }
-  /** Karşılama ışıkla başlar, ama ilk ziyarette kaslar ondan sonra gelir: tanıma mimiği (kaş, gülümseme) bir kez yinelenir. */ private tani = 0;
+  /** Karşılama ışıkla başlar, ama ilk ziyarette kaslar ondan sonra gelir: tanıma mimiği (kaş, gülümseme) bir kez yinelenir. */
+  private tani = 0;
 
-  /** Kenar payı: kulağın ya da burnun kıyısını bir iki pikselle kaçıran da eti tutar. `r`: pay, ekranın yarı boyuna oran (fare ~5, parmak ~14 piksel). */ private kay: [
+  /** Kenar payı: kulağın ya da burnun kıyısını bir iki pikselle kaçıran da eti tutar. `r`: pay, ekranın yarı boyuna oran (fare ~5, parmak ~14 piksel). */
+  private kay: [
     number,
     number,
   ][] = [
@@ -509,7 +549,8 @@ class Sahne {
     }
     kol.eve();
   }
-  /** Dinlenmedeki baş uzayından dünyaya (araç). */ dunyada(P: V3): V3 {
+  /** Dinlenmedeki baş uzayından dünyaya (araç). */
+  dunyada(P: V3): V3 {
     const g = this.goren(this.kol.bakan());
     return g.dunya(P, g.govdePay(P));
   }
@@ -522,12 +563,14 @@ class Sahne {
     const M = devrik(this.M);
     this.tutNokta = P && uygula(M, ekle(P, this.T, -1));
   }
-  /** Kamerayla tutulan nokta, başın uzayında: baş kıpırdasa da imlecin altında kalır. */ private tutNokta: V3 | null =
+  /** Kamerayla tutulan nokta, başın uzayında: baş kıpırdasa da imlecin altında kalır. */
+  private tutNokta: V3 | null =
     null;
   private tusla = false;
   private yaklasti = false;
   private gezildi = false;
-  /** Yaş yürürken bakılan yer yüzde aynı kalır (gözse göz): ekranın ortasındaki derinin o yaştaki yeri. */ private yasYeri():
+  /** Yaş yürürken bakılan yer yüzde aynı kalır (gözse göz): ekranın ortasındaki derinin o yaştaki yeri. */
+  private yasYeri():
     (() => V3) | null {
     const ya = this.yas;
     if (!ya || this.kol.yakin <= 0) return null;
@@ -594,7 +637,8 @@ class Sahne {
     };
   }
 
-  /** Karede kopyalanan kaynak sözlükleri: ad eklenince yavaşlar (`hizla.ts`); ekleyen çok (yaş, fizik, aletler), onun için ara sıra bakılır. */ kaynaklar: object[] =
+  /** Karede kopyalanan kaynak sözlükleri: ad eklenince yavaşlar (`hizla.ts`); ekleyen çok (yaş, fizik, aletler), onun için ara sıra bakılır. */
+  kaynaklar: object[] =
     [];
   private sayi = 0;
   /** Bir perde karesi. `ciz` yanlışsa yalnız kamera ve davranış yürür (araç: hızlı sarma). */
@@ -634,7 +678,8 @@ class Sahne {
       alt = p && this.altinda(p.x, p.y),
       yuzde = !!alt && tutulur(alt.bolge);
     kol.netle((alt ?? (kol.durum().uzak < 1.2 ? this.altinda(0, 0) : null))?.yer ?? null);
-    /* boşta: uzaktayken yakın göz, yakındayken ekranın ortası */ if (yuzde !== this.ustunde) {
+    /* boşta: uzaktayken yakın göz, yakındayken ekranın ortası */
+    if (yuzde !== this.ustunde) {
       this.ustunde = yuzde;
       yolla({ t: 'ustunde', yuz: yuzde });
     }
@@ -720,7 +765,8 @@ class Sahne {
         this.canli += dt;
         const k = kis(this.canli / 0.6),
           q = h.c;
-        /* yaşın kasları huyda (`huy/yas.ts`) */ fizige(
+        /* yaşın kasları huyda (`huy/yas.ts`) */
+        fizige(
           f.denetim,
           k < 1 || this.agizPay < 1
             ? {
@@ -841,7 +887,8 @@ class Sahne {
       H = A?.hal ?? null,
       bas = this.aletBasili;
     this.nisanSure = Math.max(0, this.nisanSure - dt);
-    /* alet: halka kolun gerçek nişanında durur (parmak payı, çocuğun gözünden kayan su, basılan yer dahil), aletin gövdesinin üstünden de görünür */ const nisan =
+    /* alet: halka kolun gerçek nişanında durur (parmak payı, çocuğun gözünden kayan su, basılan yer dahil), aletin gövdesinin üstünden de görünür */
+    const nisan =
       A?.secili &&
       H &&
       H.ad === A.secili &&
@@ -914,7 +961,8 @@ class Sahne {
       this.tuttu = tuttu;
       yolla({ t: 'tuttu', el: tuttu });
     }
-    /* Çizimin içinde, kıldan hemen önce: `ucgenH` kıldan sonra telin derinliğini taşır, sakallı ve tüylü deri orada bulunmaz. Kare çizilmediyse (yüz durağan) ayrı gönderim. */ let soz: ReturnType<
+    /* Çizimin içinde, kıldan hemen önce: `ucgenH` kıldan sonra telin derinliğini taşır, sakallı ve tüylü deri orada bulunmaz. Kare çizilmediyse (yüz durağan) ayrı gönderim. */
+    let soz: ReturnType<
       typeof y.secim.is
     > = null;
     const is = (e: GPUCommandEncoder): void => {
@@ -954,23 +1002,28 @@ class Sahne {
   private ucan = 0;
   private dur = false;
   readonly olcum = {
-    /** kırpılmamış kare aralığı */ ara: [] as number[],
+    /** kırpılmamış kare aralığı */
+    ara: [] as number[],
     kare: [] as number[],
     kart: [] as number[],
     islemci: [] as number[],
-    /** 60 ms'yi aşan aralıklar: [ms, bittiği an, önceki karenin işlemci payı ve kart süresi, nitelik] */ uzun: [] as number[][],
+    /** 60 ms'yi aşan aralıklar: [ms, bittiği an, önceki karenin işlemci payı ve kart süresi, nitelik] */
+    uzun: [] as number[][],
     acik: false,
   };
-  /** İlk 20 sn'nin 35 ms'yi aşan aralıkları: [ms, bittiği an, önceki karenin işlemci payı ve kart süresi, nitelik]. */ readonly uzunlar: number[][] =
+  /** İlk 20 sn'nin 35 ms'yi aşan aralıkları: [ms, bittiği an, önceki karenin işlemci payı ve kart süresi, nitelik]. */
+  readonly uzunlar: number[][] =
     [];
   private islemciSon = 0;
   private kartSon = 0;
-  /** İlk 20 sn, saniye saniye: karelerin kart süresi ve nitelik kademesi. */ readonly saniyeler: {
+  /** İlk 20 sn, saniye saniye: karelerin kart süresi ve nitelik kademesi. */
+  readonly saniyeler: {
     kart: number[];
     kademe: number;
     kare: number;
   }[] = [];
-  /** Yavaş kart ipucu: en alt kademede 5 sn boyunca kareler arası ortanca 66 ms'yi aşarsa sayfaya bir kez söylenir. Arkada iş pişerken (çok yavaş kartta dakikalar) önünde parça olmayan karenin kendi süresi de o kadarsa. NVIDIA kartı iki kartlı dizüstünün zayıf olanı değildir. */ private yavasBak = true;
+  /** Yavaş kart ipucu: en alt kademede 5 sn boyunca kareler arası ortanca 66 ms'yi aşarsa sayfaya bir kez söylenir. Arkada iş pişerken (çok yavaş kartta dakikalar) önünde parça olmayan karenin kendi süresi de o kadarsa. NVIDIA kartı iki kartlı dizüstünün zayıf olanı değildir. */
+  private yavasBak = true;
   private yavasAra: number[] = [];
   private yavasSn = 0;
   private yavasMi(ham: number): void {
@@ -993,7 +1046,8 @@ class Sahne {
   }
   private durtme = 0;
   private durtAcilis = false;
-  /** `acilis`: döngü başlamadan önceki deneme kareleri beklenirken de. */ durt(
+  /** `acilis`: döngü başlamadan önceki deneme kareleri beklenirken de. */
+  durt(
     acilis = this.durtAcilis,
   ): void {
     if (!DURT) return;
@@ -1006,7 +1060,8 @@ class Sahne {
       }
     }, 4);
   }
-  /** Sıradaki tazelemeyi ister (araç kolu `tazeleme` başka hızda ekran taklit eder). */ iste: (
+  /** Sıradaki tazelemeyi ister (araç kolu `tazeleme` başka hızda ekran taklit eder). */
+  iste: (
     f: (t: number) => void,
   ) => void = (f) => void requestAnimationFrame(f);
   dongu = (simdi: number): void => {
@@ -1067,21 +1122,25 @@ class Sahne {
       }
       if (o.acik) o.kart.push(ms);
       if (this.t <= ACILDI || !olur || this.alet?.derler) return;
-      /* arkada pişen iş, derlenen alet çözünürlüğü düşürmez */ const kurulu =
+      /* arkada pişen iş, derlenen alet çözünürlüğü düşürmez */
+      const kurulu =
         !this.fizik || this.canli > 1;
-      /* fizik yeni takılınca (1 sn) kart onunla da uğraşır: yalnız çok ağırsa inilir. Fizik gelmeden de sayılır: ilk ziyarette saniyeler sonra geliyor, o arada kademe yükselip kareler düzensizleşiyordu */ this.kademe.derler =
+      /* fizik yeni takılınca (1 sn) kart onunla da uğraşır: yalnız çok ağırsa inilir. Fizik gelmeden de sayılır: ilk ziyarette saniyeler sonra geliyor, o arada kademe yükselip kareler düzensizleşiyordu */
+      this.kademe.derler =
         !SIRALI && ARKA.derler;
       if (this.kademe.kare(net, kurulu, performance.now())) this.c.z.nitelik(this.kademe.nitelik);
     });
     ARKA.kare(t1, this.tempo.n * this.tempo.T);
   };
-  /** Kamera oynarken aralık kısa kalır (0,73'ün altına inmeden); 0,4 sn durunca görüntü keskinleşir (`Kademe.hareket`). Et çekilirken kural durandakiyle aynı: önce keskinlik. */ private akisT = 9;
+  /** Kamera oynarken aralık kısa kalır (0,73'ün altına inmeden); 0,4 sn durunca görüntü keskinleşir (`Kademe.hareket`). Et çekilirken kural durandakiyle aynı: önce keskinlik. */
+  private akisT = 9;
   private akis(dt: number): void {
     this.akisT = this.kol.akiyor || this.yasTut ? 0 : this.akisT + dt;
     if (this.t > ACILDI && this.kademe.hareket(this.akisT < 0.4))
       this.c.z.nitelik(this.kademe.nitelik);
   }
-  /** Alet ele alınınca kademe ve aralık en ağır ana göre önceden kurulur; atışın ilk 2,5 sn'sinde hiç oynamaz; her şey durulduktan 2 sn sonra eskisine döner. */ private tepe = 0;
+  /** Alet ele alınınca kademe ve aralık en ağır ana göre önceden kurulur; atışın ilk 2,5 sn'sinde hiç oynamaz; her şey durulduktan 2 sn sonra eskisine döner. */
+  private tepe = 0;
   private tepeDur = 0;
   private atisT = 0;
   private aletKademe(dt: number): void {
@@ -1102,8 +1161,10 @@ class Sahne {
     this.atisT = A.atista ? this.atisT + dt : 0;
     kademe.donuk = this.tepe > 0 && this.atisT > 0 && this.atisT < 2.5;
   }
-  /** Tanıtım çekimi: derinin üstünde halka yok, imleç görünür. */ halkasiz = false;
-  /** Kart durdu: sekme değişince döngü yeniden başlamasın. */ olu = false;
+  /** Tanıtım çekimi: derinin üstünde halka yok, imleç görünür. */
+  halkasiz = false;
+  /** Kart durdu: sekme değişince döngü yeniden başlamasın. */
+  olu = false;
   gizli(g: boolean): void {
     if (!this.elle) ARKA.gec(g ? 'serbest' : 'kare');
     this.once = 0;
@@ -1122,7 +1183,8 @@ const kareBekle = (): Promise<unknown> =>
     requestAnimationFrame(r);
     setTimeout(r, 100);
   });
-/** Birkaç kare çizilsin (`Ayar.sirali`); sekme arkadaysa yarım saniye. */ const birkacKare =
+/** Birkaç kare çizilsin (`Ayar.sirali`); sekme arkadaysa yarım saniye. */
+const birkacKare =
   (): Promise<void> =>
     new Promise((r) => {
       let n = 4;
@@ -1133,13 +1195,15 @@ const kareBekle = (): Promise<unknown> =>
       requestAnimationFrame(f);
       setTimeout(r, 500);
     });
-/** Bir kare çizilsin (`Ayar.ara`), en çok 0,25 sn: kart süreci önceki hattın metnini okurken kare gelmez; kısa beklenince sonraki metin de aynı pakete giriyordu. */ let arali = false;
+/** Bir kare çizilsin (`Ayar.ara`), en çok 0,25 sn: kart süreci önceki hattın metnini okurken kare gelmez; kısa beklenince sonraki metin de aynı pakete giriyordu. */
+let arali = false;
 const birKare = (): Promise<void> =>
   new Promise((r) => {
     requestAnimationFrame(() => r());
     setTimeout(r, 250);
   });
-/** Açılışın üst sınırı, ms (sayfa açılalı): dolunca hazır olanla açılır. */ const AZAMI = 100_000;
+/** Açılışın üst sınırı, ms (sayfa açılalı): dolunca hazır olanla açılır. */
+const AZAMI = 100_000;
 /** Kart durdu: döngü susar, sayfa söyler. */
 const kayip = (not: string): void => {
   if (sahne) sahne.olu = true;
@@ -1148,7 +1212,8 @@ const kayip = (not: string): void => {
 };
 /** Bekleyen adamın karesi araya girebilsin: açılışın dağıtımı tek seferde ~0,5 sn (soğukta) işçiyi tutuyordu. */
 const soluk = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
-/** Sonucu sonra beklenecek söz: arada reddedilirse tarayıcı 'yakalanmadı' demesin. */ const tut = <
+/** Sonucu sonra beklenecek söz: arada reddedilirse tarayıcı 'yakalanmadı' demesin. */
+const tut = <
   T,
 >(
   p: Promise<T>,
@@ -1156,8 +1221,10 @@ const soluk = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
   p.catch(() => {});
   return p;
 };
-/** Sayfadan gelen yaş; hazırlık bitmeden gelirse bekler. */ let ilkYas: number | null = null;
-/** hatları gelmiş yaşlar; kaydırıcıda dışı seçilirse yüz sınıra dek yürür, aralık açılınca oradan sürer */ let yasAcik: [
+/** Sayfadan gelen yaş; hazırlık bitmeden gelirse bekler. */
+let ilkYas: number | null = null;
+/** hatları gelmiş yaşlar; kaydırıcıda dışı seçilirse yüz sınıra dek yürür, aralık açılınca oradan sürer */
+let yasAcik: [
     number,
     number,
   ] = [24, 58],
@@ -1167,7 +1234,8 @@ const yasAralik = (): void => yolla({ t: 'yasAralik', alt: yasAcik[0], ust: yasA
     yasIste = y;
     sahne?.yas?.git(Math.max(yasAcik[0], Math.min(yasAcik[1], y)));
   };
-/** Sayfanın usul kararı ('usul' iletisi). Depo geç yanıtlarsa (yavaş disk) ikinci kez, daha yüksek düzeyle gelir. */ let usulVer!: (
+/** Sayfanın usul kararı ('usul' iletisi). Depo geç yanıtlarsa (yavaş disk) ikinci kez, daha yüksek düzeyle gelir. */
+let usulVer!: (
     u: Usul,
   ) => void,
   usulSon: Usul | null = null,
@@ -1177,12 +1245,16 @@ const usulP = new Promise<Usul>((r) => {
 });
 let sahne: Sahne | null = null,
   boyutlar: [number, number] = [1, 1],
-  /** ses, yüz gelmeden açıldıysa soluk beklesin */ nefesIste = false,
-  /** sekme arkada: Safari'nin işçisi o hâlde de kare ister */ gizliMi = false,
+  /** ses, yüz gelmeden açıldıysa soluk beklesin */
+  nefesIste = false,
+  /** sekme arkada: Safari'nin işçisi o hâlde de kare ister */
+  gizliMi = false,
   pikselOrani = 1;
 const birikmis: Girdi[] = [];
-/** yüz gelene dek girdi karanlıktaki adama gider */ let karanlikta: Bekleyis | null = null;
-/** `?elle=ilk` (sınama): sayfa ilk görüntünün hafif hatlarında durur, `tamEv` kolu tamları getirir. */ let evAc:
+/** yüz gelene dek girdi karanlıktaki adama gider */
+let karanlikta: Bekleyis | null = null;
+/** `?elle=ilk` (sınama): sayfa ilk görüntünün hafif hatlarında durur, `tamEv` kolu tamları getirir. */
+let evAc:
     (() => void) | null = null,
   evBitti: Promise<unknown> = Promise.resolve();
 async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
@@ -1215,10 +1287,12 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
     silP = havuz.is('siluet', ADAM) /* en önce */,
     kafaP = havuz.is('kafa', ADAM);
   for (const p of [silP, kafaP]) p.catch(() => {});
-  /** Girdisi olmayan altı iş. Yaşın kökü başın hesabı biter bitmez, onu yapan işçide (temeli orada saklı); gerisi altı iş, `yasTopla`. Az işçide yeri başta değil (yüzün hesapları bekler). */ const ilkIsler =
+  /** Girdisi olmayan altı iş. Yaşın kökü başın hesabı biter bitmez, onu yapan işçide (temeli orada saklı); gerisi altı iş, `yasTopla`. Az işçide yeri başta değil (yüzün hesapları bekler). */
+  const ilkIsler =
     (
       yasSonra: boolean,
-      /** iki irisin önünde: yan yana iş sayısı artmasın */ once?: Promise<unknown>,
+      /** iki irisin önünde: yan yana iş sayısı artmasın */
+      once?: Promise<unknown>,
     ) => {
       const yas = birden && !yasSonra && havuz.adet >= 6 ? yasKokIs(havuz, true) : null,
         gozIs = (ad: HaritaIs['ad'], parca?: HaritaIs['parca']) =>
@@ -1233,14 +1307,16 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
       yas?.catch(() => {});
       return { yas, goz };
     };
-  /* USUL AÇILIŞ (usul.ts): zayıf bilgisayarda işler ve hatlar azar azar. Kararı sayfa verir (iletisi gelmezse 0,55 sn'de ilk bildiği), kart kesinleştirir. */ const cekirdek =
+  /* USUL AÇILIŞ (usul.ts): zayıf bilgisayarda işler ve hatlar azar azar. Kararı sayfa verir (iletisi gelmezse 0,55 sn'de ilk bildiği), kart kesinleştirir. */
+  const cekirdek =
       navigator.hardwareConcurrency || 4,
     sayfaUsulP = birden
       ? Promise.race([usulP, new Promise<Usul>((r) => setTimeout(() => r(m.usul), 550))])
       : Promise.resolve(m.usul),
     erkenP = sayfaUsulP.then((u) => {
       if (!hemenIste(u, cekirdek)) return null;
-      /* derinin ve ışınımın metni işçide: adam belirdiği an bu iplik 0,6 sn metin kurmasın. İki iris onları bekler: fazladan iki iş siluetin hesabını 0,4 sn geciktiriyordu */ const M =
+      /* derinin ve ışınımın metni işçide: adam belirdiği an bu iplik 0,6 sn metin kurmasın. İki iris onları bekler: fazladan iki iş siluetin hesabını 0,4 sn geciktiriyordu */
+      const M =
           birden &&
           m.alet &&
           METIN.fener &&
@@ -1283,13 +1359,16 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
   sure['usul beklendi'] = Math.round(performance.now() - u0);
   const U = {
       usul: usulKart(usulSon ?? ilkUsul, () => kartZayif(g)),
-      /** şu anki sınır; `null`: yok */ duzen: null as Duzen | null,
-      /** siluetin hatları istendi: ötekiler sınırlanabilir */ hat: false,
+      /** şu anki sınır; `null`: yok */
+      duzen: null as Duzen | null,
+      /** siluetin hatları istendi: ötekiler sınırlanabilir */
+      hat: false,
     },
     sonra = (): Duzen => sonraki(U.usul, cekirdek),
     usulHat = (): boolean => !!U.duzen && !SIRALI && !m.sira /* `?sira=` verildiyse o geçerli */,
     yasOn = birden && havuz.adet >= 6 && (!!erken || yasBasta(U.usul, cekirdek));
-  /** Ağır hatlar bitince de kalkmaz, ışıktan sonra da sürer. */ const duzenKoy = (
+  /** Ağır hatlar bitince de kalkmaz, ışıktan sonra da sürer. */
+  const duzenKoy = (
     d: Duzen,
   ): void => {
     U.duzen = d;
@@ -1311,11 +1390,13 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
       duzenKoy(BASTA);
       setTimeout(() => duzenKoy(sonra()), 1000 * BASTA_SN);
       ARKA.enAcele = 2;
-      /* bir iş ya da hat hiç bitmezse sınır ötekileri sonsuza dek tutmasın */ setTimeout(
+      /* bir iş ya da hat hiç bitmezse sınır ötekileri sonsuza dek tutmasın */
+      setTimeout(
         () => {
           if (!sahne || sure['süre doldu']) {
             U.duzen = null;
-            /* kalıcı: aşağıda geri konmasın */ havuz.sinir(Infinity);
+            /* kalıcı: aşağıda geri konmasın */
+            havuz.sinir(Infinity);
             HATSIRA.koy(null);
           }
         },
@@ -1328,7 +1409,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
     };
   usulYaz();
   if (U.usul.seviye) usulBasla();
-  /* önceki açılışın yarıda kaldığı sonradan öğrenildi: başlamış işler sürer, kalanı azar azar */ usulArtti =
+  /* önceki açılışın yarıda kaldığı sonradan öğrenildi: başlamış işler sürer, kalanı azar azar */
+  usulArtti =
     () => {
       if (sahne || !usulSon || usulSon.seviye <= U.usul.seviye) return;
       const yok = !U.usul.seviye;
@@ -1346,7 +1428,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
   const perde = await Perde.kur(g, m.tuval);
   perde.boyutla(...boyutlar);
   an('perde');
-  /* DERLEME DÜZENİ (hatsira.ts): ışığa kalan yolu en uzun olan hat önce, aynı anda en çok 10. Benzetimde 16, 12 ve 24 izde en iyisi bu; 14'te ve sınırsızda kazancın çoğu gidiyor. `?sira=N`: başka sınır, `?sira=80,4,12,11,1`: metni 80 bin harften uzun olanı öne alan eski kural (ölçüm), `?sira=yok`: sırasız. 58'in kendi derisi ışıktan sonraya kalır (`elli8Sonra`). */ const duzen =
+  /* DERLEME DÜZENİ (hatsira.ts): ışığa kalan yolu en uzun olan hat önce, aynı anda en çok 10. Benzetimde 16, 12 ve 24 izde en iyisi bu; 14'te ve sınırsızda kazancın çoğu gidiyor. `?sira=N`: başka sınır, `?sira=80,4,12,11,1`: metni 80 bin harften uzun olanı öne alan eski kural (ölçüm), `?sira=yok`: sırasız. 58'in kendi derisi ışıktan sonraya kalır (`elli8Sonra`). */
+  const duzen =
     m.sira && m.sira !== 'yok' ? m.sira.split(',').map(Number) : [10];
   U.hat = true;
   if (U.duzen && usulHat()) duzenKoy(U.duzen);
@@ -1379,7 +1462,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
     m.az,
   );
   if (U.duzen) bek.enAz = 0.03;
-  /* en çok 30 kare/sn */ const silHazir = silP.then(async (s) => {
+  /* en çok 30 kare/sn */
+  const silHazir = silP.then(async (s) => {
     an('kaba baş');
     perde.agVer(s);
     bek.kare(1 / 60);
@@ -1428,7 +1512,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
       },
     );
   for (const p of [kokP, dilimP, deriP]) p.catch(() => {});
-  /** Önceden istenen iki metin; adam belirdikten 1,2 sn sonra yanıt yoksa ya da iş düştüyse çizici kendisi kurar. */ const yetisen =
+  /** Önceden istenen iki metin; adam belirdikten 1,2 sn sonra yanıt yoksa ya da iş düştüyse çizici kendisi kurar. */
+  const yetisen =
       <T>(ad: string, p: Promise<T>): Promise<T | null> =>
         Promise.race([
           p
@@ -1448,7 +1533,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
     onMetin = onM
       ? { D: onM.D, uv: yetisen('ışınım', onM.uv), parca: yetisen('deri', onM.parca) }
       : undefined;
-  /* Sayfa her yaşı ve yakınlığı çizen genel hatlarla açılır, özel hatlar ışıktan sonra gelir; araçlar 58'in tam hatlarıyla, `?elle=ilk` hafif eşleriyle. */ const hafifIlk =
+  /* Sayfa her yaşı ve yakınlığı çizen genel hatlarla açılır, özel hatlar ışıktan sonra gelir; araçlar 58'in tam hatlarıyla, `?elle=ilk` hafif eşleriyle. */
+  const hafifIlk =
       !!m.ilk,
     c = new Cizen(g, {
       ...(m.cabuk
@@ -1459,7 +1545,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
             ...(birden || m.genel
               ? {
                   genelOnce: true,
-                  /* hatları kare gönderdiği iplikte derleyen tarayıcıda özel hatlar hiç gelmez: onda 58'inki baştan */ elli8Sonra:
+                  /* hatları kare gönderdiği iplikte derleyen tarayıcıda özel hatlar hiç gelmez: onda 58'inki baştan */
+                  elli8Sonra:
                     birden && !SIRALI && m.sira !== 'yok' && (duzen.length === 1 || duzen[4] === 1),
                   cokCekirdek:
                     !SIRALI &&
@@ -1481,7 +1568,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
       karo: kip.karo,
     });
   if (birden) await soluk();
-  /* Gözün ve kılın hatları da başı ve telleri beklemeden derlenmeye başlar. */ const gozHarP =
+  /* Gözün ve kılın hatları da başı ve telleri beklemeden derlenmeye başlar. */
+  const gozHarP =
       Promise.all(gozP).then(([r, l, k]) => {
         an('göz haritası');
         const boy = kip.hafif ? gozKucult : (h: GozHarita) => h;
@@ -1504,18 +1592,21 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
       ? new KilSarma(kilYamalari(), (ad) => c.z.k[ad] ?? alet.kukla[ad as keyof typeof alet.kukla])
       : undefined;
   kilIsit(g, TEMEL, sar);
-  /* Tişörtünkiler de; aletli metin ayrı kapsamda derlenir, bozuksa yüzü düşürmez. */ const giysiG =
+  /* Tişörtünkiler de; aletli metin ayrı kapsamda derlenir, bozuksa yüzü düşürmez. */
+  const giysiG =
       alet ? (Object.create(g, { modul: { value: kapsamli(g) } }) as Gpu) : g,
     giysiS = { kumas: TISORT, ...(alet ? giysiSecenek(alet.kukla) : {}) },
     giysiH = giysiHatlar(giysiG, TEMEL, giysiS);
-  /* yaşın hatları da: metinleri baştan belli, ama deri haritaları ve teller bitince isteniyor, açılışın son 5–7 sn'sini onlar tutuyordu */ if (
+  /* yaşın hatları da: metinleri baştan belli, ama deri haritaları ve teller bitince isteniyor, açılışın son 5–7 sn'sini onlar tutuyordu */
+  if (
     birden &&
     !SIRALI
   ) {
     yasKabartOnden(g.d, deriKod(0), DERI_DUZEN(2));
     Kil.yasOnden(g);
   }
-  /* Yüzün beklemediği işler (tam hatlar, dokunma, ağız içi, kaydırıcı) ışık yandıktan sonra derlenir: yüzle birlikte başlayınca onu 2–4 sn, ışıkla birlikte başlayınca ışığın açılışını 0,7–1 sn geciktiriyorlardı. */ let goster!: () => void;
+  /* Yüzün beklemediği işler (tam hatlar, dokunma, ağız içi, kaydırıcı) ışık yandıktan sonra derlenir: yüzle birlikte başlayınca onu 2–4 sn, ışıkla birlikte başlayınca ışığın açılışını 0,7–1 sn geciktiriyorlardı. */
+  let goster!: () => void;
   const gorunduP = new Promise<void>((r) => {
     goster = r;
   });
@@ -1541,7 +1632,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
   an('kafa');
   bek.goz = { L: kafa.goz.L.merkez, R: kafa.goz.R.merkez };
   await soluk();
-  /* Kaydırıcıyı açan beş adım (iki hat, hesap, kart, kıl); her biri sayfadaki çizgiyi bir pay aydınlatır. */ let yasBiten = 0,
+  /* Kaydırıcıyı açan beş adım (iki hat, hesap, kart, kıl); her biri sayfadaki çizgiyi bir pay aydınlatır. */
+  let yasBiten = 0,
     gencVar = true;
   const yasAdimi = (ad: string): void => {
     an(ad);
@@ -1566,7 +1658,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
   );
   kilVer(kilP);
   await soluk();
-  /* Dokunmanın zinciri açılışın en uzunuydu: hesap 5 sn, ardından kurulum ve kartta çözülen mimik alanları 4 sn. Çok işçide kıldan hemen sonra gider: derinin, tenin ve kapağın hesabı kartın hatlarından 3 sn önce bitip bekliyordu. */ const fizikErkenP =
+  /* Dokunmanın zinciri açılışın en uzunuydu: hesap 5 sn, ardından kurulum ve kartta çözülen mimik alanları 4 sn. Çok işçide kıldan hemen sonra gider: derinin, tenin ve kapağın hesabı kartın hatlarından 3 sn önce bitip bekliyordu. */
+  const fizikErkenP =
     birden && !U.duzen && havuz.adet >= 6 ? tut(havuz.is('fizik', durgun, true)) : null;
   if (fizikErkenP) await soluk();
   const dikP = tut(
@@ -1610,7 +1703,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
           sec = { kumas: TISORT, dikilmis };
         const tak = giysiTak(giysiG, K, TEMEL, { ...giysiS, dikilmis, hatlar: giysiH });
         if (!alet) return tak;
-        /* aletli tişört derlenmezse yüz düşmesin: aletsizi kurulur */ return tak.catch((e) => {
+        /* aletli tişört derlenmezse yüz düşmesin: aletsizi kurulur */
+        return tak.catch((e) => {
           console.warn('tişört aletsiz kuruldu', e);
           return giysiTak(g, K, TEMEL, sec);
         });
@@ -1672,7 +1766,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
     yamaVeriP = birden
       ? tut(giysiP.then((G) => yamaIs(G.kafa.ucgen)))
       : null; /* sahneyi beklemez: takılması sonra; önde gitmez: usulde ağzı ve dokunmayı 0,5–1 sn geciktiriyordu */
-  /** Yaş hesabı (havuz.ts `yasTopla`). `kok` verilmemişse şimdi istenir. Altı parça hep sıranın sonunda: yüzün, dokunmanın ve ağzın hesabını geciktirmez. */ const yasIste_ =
+  /** Yaş hesabı (havuz.ts `yasTopla`). `kok` verilmemişse şimdi istenir. Altı parça hep sıranın sonunda: yüzün, dokunmanın ve ağzın hesabını geciktirmez. */
+  const yasIste_ =
     (kok?: ReturnType<typeof yasKokIs> | null) =>
       (!kok && U.duzen && sonra().is <= 2
         ? havuz.is(
@@ -1707,7 +1802,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
   // Mimiklerin denge alanlarını ilk açılışta kart çözer (arka planda, saniyelerce); sonra depodan gelir ve kart ilk saniyelerde yalnız yüzle uğraşır.
   const alanP = depodan<Float32Array>(m.surum, 'alan');
   // Dokunma ve ağız içi: hesapları yüzün son işleri bitince (tel, deri, kapak; depodan gelirken hemen), hatları yüz göründükten sonra; kısa adımlarla.
-  /* geri gelen ziyaretçi: hesaplar depodan, hatlar tarayıcının saklısından; beklemeden, eskisi gibi */ const sicak =
+  /* geri gelen ziyaretçi: hesaplar depodan, hatlar tarayıcının saklısından; beklemeden, eskisi gibi */
+  const sicak =
       Object.keys(havuz.sure).some((k) => /^kafa\d+\*$/.test(k)),
     arkaya = sicak && !SIRALI /* onlarda kalıcı hat saklısı yok */ ? Promise.resolve() : gorunduP;
   if (birden && sicak) {
@@ -1784,13 +1880,15 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
         return a;
       }),
     );
-  /* beklerken: dokunmanın ve ağzın hatları, yaşın ve genç tellerin hesabı da hemen */ if (birden) {
+  /* beklerken: dokunmanın ve ağzın hatları, yaşın ve genç tellerin hesabı da hemen */
+  if (birden) {
     fizikHat = fizikHatlar(g, kafa, SIRALI ? (f) => agizSira(f) : undefined);
     agizHat();
   }
   const yasVeriP = birden ? tut(yasIste_(yasIlk)) : null,
     gencHesapP = birden ? tut(kilP.then((h) => h.genc())) : null;
-  /* kapalı ağzın küçük hatları yüzden önce istenir (yüz onları beklemez); az çekirdekte ve hatları sırayla derleyen tarayıcıda ışıktan sonra */ if (
+  /* kapalı ağzın küçük hatları yüzden önce istenir (yüz onları beklemez); az çekirdekte ve hatları sırayla derleyen tarayıcıda ışıktan sonra */
+  if (
     !birden &&
     havuz.adet >= 6 &&
     !SIRALI
@@ -1807,7 +1905,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
   /* YAŞIN İŞLERİ (hesap + hatlar): yüz göründükten, 58'in tam hatları yerine geçtikten sonra (`evP`). Hatlar aralık aralık gelir, önce 24–58; ağır genel üçlü en son. Araçlar yalnız tam hatlarla çizer. */
   const yasBasla = (
     evP: Promise<void>,
-    /** 24–58'in hatları bundan sonra istenir; öbürleri hep `evP`den sonra */ onceP: Promise<unknown>,
+    /** 24–58'in hatları bundan sonra istenir; öbürleri hep `evP`den sonra */
+    onceP: Promise<unknown>,
   ) => ({
     veri: tut(yasIste_()),
     hat: m.elle
@@ -1909,14 +2008,16 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
       gecis.splice(1, 0, Object.assign(a, { ad: 'agiz' }));
       a.sirala(c.z);
       a.goster(0, 1);
-      /* gölge ışığın bütün görünümlerinden: dörtte biriyle kıpırdayan yüzde dişler kumlanıyor */ if (
+      /* gölge ışığın bütün görünümlerinden: dörtte biriyle kıpırdayan yüzde dişler kumlanıyor */
+      if (
         !m.elle &&
         sahne === s
       ) {
         a.belir(0);
         s.agizGir = 0;
       }
-      /* yüz görünmeden yetişirse perde arkasında */ s.agiz = a;
+      /* yüz görünmeden yetişirse perde arkasında */
+      s.agiz = a;
       s.yas?.tak(s.y.giysi, a);
       return a.ic;
     })
@@ -1941,7 +2042,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
     if (!aletin) console.error('kart hatası', h.message);
     (g as unknown as { hata: string | null }).hata = null;
   });
-  /** Mimik alanları bitince (ilk ziyarette kart çözer) depoya. */ const alanYaz =
+  /** Mimik alanları bitince (ilk ziyarette kart çözer) depoya. */
+  const alanYaz =
     async (): Promise<void> => {
       const f = s.fizik;
       if (!f) return;
@@ -1952,16 +2054,19 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
           console.error('mimik alanları bitmedi', e);
           return;
         }
-        /* eksik alan depoya yazılmaz */ an('alanlar');
+        /* eksik alan depoya yazılmaz */
+        an('alanlar');
         yolla({ t: 'sure', sure });
         if (m.elle) return;
-        /* araç kolu bekler: alan bitmeden mimik eksik çıkar */ if (!(await alanP)) {
+        /* araç kolu bekler: alan bitmeden mimik eksik çıkar */
+        if (!(await alanP)) {
           do await new Promise((r) => setTimeout(r, 1000));
           while (s.el.dolu);
           sure['alanlar yazıldı'] = Number(await depoya(m.surum, 'alan', await f.alanOku()));
         }
       } catch (e) {
-        /* mimik yalnız çözücüyle sürer; yüz yaşıyor, 'kart durdu' denmez */ console.error(
+        /* mimik yalnız çözücüyle sürer; yüz yaşıyor, 'kart durdu' denmez */
+        console.error(
           'alanlar bitmedi',
           e,
         );
@@ -1981,7 +2086,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
         'deri',
         ilkP.then(() => c.z.herYas),
       );
-    /* bu yoksa çizecek deri de yok: 58'in kendi hattı ışıktan sonraya kaldı */ let deriVar = false;
+    /* bu yoksa çizecek deri de yok: 58'in kendi hattı ışıktan sonraya kaldı */
+    let deriVar = false;
     hazirMi.then(
       () => {
         deriVar = true;
@@ -1989,7 +2095,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
       },
       () => {},
     );
-    /* yüz hiçbir yolda gözsüz açılmaz: perde ve sürenin dolması aşağıda bunu bekler */ const gozHatP =
+    /* yüz hiçbir yolda gözsüz açılmaz: perde ve sürenin dolması aşağıda bunu bekler */
+    const gozHatP =
       tut(gozOnP.then((z) => z.hatlar).then(() => an('göz hatları')));
     void say('goz', Promise.all([gozEkP, gozHatP]));
     void say('agiz', agizTak);
@@ -2047,7 +2154,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
           haber({ t: 'yasAralik', alt: yasAcik[0], ust: yasAcik[1] });
           haber({ t: 'yasHazir' });
           if (acildi)
-            /* süre dolunca açılan yüze sonradan geldi */ void q.isit((y) => kil.kil.yasla(y));
+            /* süre dolunca açılan yüze sonradan geldi */
+            void q.isit((y) => kil.kil.yasla(y));
           return q;
         })
         .catch((e) => {
@@ -2057,7 +2165,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
         }),
       katman = (async () => {
         if (kip.hafif) {
-          /* bu kipte yaşların katmanı bellek için ilk çekişte açılıp pişiyordu; ilk çekiş beklemesin diye yeri şimdi açılır */ deri.yasla(
+          /* bu kipte yaşların katmanı bellek için ilk çekişte açılıp pişiyordu; ilk çekiş beklemesin diye yeri şimdi açılır */
+          deri.yasla(
             24,
             false,
           );
@@ -2108,7 +2217,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
     const yamaP = yamaVeriP!
       .then(async (Y) => {
         await kareAra();
-        /* hesap sahneden önce biter: takılması kurulumun uzun adımına binmesin */ c.z.yamaTak(Y);
+        /* hesap sahneden önce biter: takılması kurulumun uzun adımına binmesin */
+        c.z.yamaTak(Y);
         an('kapak örgüsü');
       })
       .catch((e) => console.error('kapak örgüsü açılmadı', e));
@@ -2124,7 +2234,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
     ]).then(() =>
       Promise.race([katman, new Promise((r) => setTimeout(r, 15_000))]),
     ); /* katmanın hattı düştüyse pişmez: ötekiler hazırken en çok 15 sn */
-    /** gözün bir hattı düşerse kalan beklenmez: hata hemen söylenir */ const gozle = <T>(
+    /** gözün bir hattı düşerse kalan beklenmez: hata hemen söylenir */
+    const gozle = <T>(
       p: Promise<T>,
     ): Promise<T> => Promise.race([p, gozHatP.then(() => p)]);
     await gozle(ilkP);
@@ -2147,11 +2258,14 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
     if (usulHat()) duzenKoy(sonra());
     else HATSIRA.koy(null);
     await gozHatP;
-    /* süre dolsa da; düşerse açılış eskisi gibi hata verir */ if (!deriVar) {
-      /* süre doldu ya da her yaşın hattı hiç derlenmedi: 58'in kendi hatları istenir, hangisi önce gelirse yüz onunla açılır */ console.warn(
+    /* süre dolsa da; düşerse açılış eskisi gibi hata verir */
+    if (!deriVar) {
+      /* süre doldu ya da her yaşın hattı hiç derlenmedi: 58'in kendi hatları istenir, hangisi önce gelirse yüz onunla açılır */
+      console.warn(
         "her yaşın derisi hazır değil, 58'in kendi hattı isteniyor",
       );
-      /* usulde yer az: 58'in ağır hattı araya girip bekleneni geciktirmesin, 30 sn sonra istenir */ const elli8 =
+      /* usulde yer az: 58'in ağır hattı araya girip bekleneni geciktirmesin, 30 sn sonra istenir */
+      const elli8 =
         async (): Promise<unknown> => {
           if (usulHat())
             await Promise.race([
@@ -2195,7 +2309,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
       }
     }
     ARKA.gec('dur');
-    /* deneme kareleri temiz ölçülsün */ s.durt(true);
+    /* deneme kareleri temiz ölçülsün */
+    s.durt(true);
     let en = 1e9;
     const saat = !SIRALI && ARKA.derler && g.d.features.has('timestamp-query');
     for (let i = 0; i < 5; i++) {
@@ -2215,7 +2330,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
     s.durt(false);
     sure['ilk kare ölçüsü'] = Math.round(en);
     if (saat) {
-      /* hatlar derlenirken haber geç gelir (aynı kartta 16 da ölçüldü 61 de): kartın kendi saatine bakılır; olmazsa ilk pencereler düzeltir (`Kademe.derlerken`) */ const o =
+      /* hatlar derlenirken haber geç gelir (aynı kartta 16 da ölçüldü 61 de): kartın kendi saatine bakılır; olmazsa ilk pencereler düzeltir (`Kademe.derlerken`) */
+      const o =
           SAAT.oku().then(
             () => SAAT.alt.KARE ?? 0,
             () => 0,
@@ -2259,18 +2375,21 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
         });
     if (gizliMi) {
       bek.lamba.sabit = LAMBA.ev;
-      /* arkada kare gelmedi, lamba yolda kaldı: ışık evinden açılsın */ s.gizli(true);
+      /* arkada kare gelmedi, lamba yolda kaldı: ışık evinden açılsın */
+      s.gizli(true);
     } /* ziyaretçi gelince `gizli(false)` başlatır: ışık ve karşılama boşa oynamaz */ else {
       ARKA.gec('kare');
       requestAnimationFrame(s.dongu);
     }
     acildi = true;
     if (SIRALI) arali = true;
-    /* o tarayıcıda özel hatlar gelmez, ama sıradaki her hat yine kareler arasında derlenir */ for (const q of bek_.splice(
+    /* o tarayıcıda özel hatlar gelmez, ama sıradaki her hat yine kareler arasında derlenir */
+    for (const q of bek_.splice(
       0,
     ))
       yolla(q);
-    /* önce bitenler: sayfa kaydırıcıyı ve tepsiyi 'hazir'ın içinde kurar, o an tutulur */ yolla({
+    /* önce bitenler: sayfa kaydırıcıyı ve tepsiyi 'hazir'ın içinde kurar, o an tutulur */
+    yolla({
       t: 'hazir',
       sure,
       sicak,
@@ -2300,7 +2419,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
         );
     }
     void havuz.bitti().then(() => yolla({ t: 'hesapBitti' }));
-    /* sayfa bunu duyunca işçileri kapatır */ yolla({ t: 'sure', sure });
+    /* sayfa bunu duyunca işçileri kapatır */
+    yolla({ t: 'sure', sure });
     await alanYaz();
     return;
   }
@@ -2309,7 +2429,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
   bek.dur();
   if (!m.elle) {
     ARKA.gec('dur');
-    /* deneme kareleri temiz ölçülsün */ s.durt(true);
+    /* deneme kareleri temiz ölçülsün */
+    s.durt(true);
     let en = 1e9;
     const saat = !SIRALI && ARKA.derler && g.d.features.has('timestamp-query');
     for (let i = 0; i < 5; i++) {
@@ -2329,7 +2450,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
     s.durt(false);
     sure['ilk kare ölçüsü'] = Math.round(en);
     if (saat) {
-      /* hatlar derlenirken haber geç gelir (aynı kartta 16 da ölçüldü 61 de): kartın kendi saatine bakılır; olmazsa ilk pencereler düzeltir (`Kademe.derlerken`) */ const o =
+      /* hatlar derlenirken haber geç gelir (aynı kartta 16 da ölçüldü 61 de): kartın kendi saatine bakılır; olmazsa ilk pencereler düzeltir (`Kademe.derlerken`) */
+      const o =
           SAAT.oku().then(
             () => SAAT.alt.KARE ?? 0,
             () => 0,
@@ -2345,7 +2467,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
     }
     if (s.kademe.basla(en)) s.c.z.nitelik(s.kademe.nitelik);
   }
-  /* ilk iki tam kare kartta ~0,3 sn (dokular, gölgeler ilk kez dolar): silüet dururken geçsin, geçişin başında takılmasın; sonraki en çok üçünün en kısası zayıf kartın kademesini seçer */ an(
+  /* ilk iki tam kare kartta ~0,3 sn (dokular, gölgeler ilk kez dolar): silüet dururken geçsin, geçişin başında takılmasın; sonraki en çok üçünün en kısası zayıf kartın kademesini seçer */
+  an(
     'hazır',
   );
   const [ilk5, sonra5] = bek.enUzun.map(Math.round);
@@ -2359,7 +2482,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
   s.oran = pikselOrani;
   sahne = s;
   s.boyut(...boyutlar);
-  /* perde arkasındaki kareler sürerken değişen pencere; aynıysa bir şey yapmaz */ if (!m.elle) {
+  /* perde arkasındaki kareler sürerken değişen pencere; aynıysa bir şey yapmaz */
+  if (!m.elle) {
     if (gizliMi)
       s.gizli(true); /* ziyaretçi gelince `gizli(false)` başlatır: ışık ve karşılama boşa oynamaz */
     else {
@@ -2381,7 +2505,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
       an('ışık yandı');
       if (s.ilkIsik) sure['ilk ışıklı kare'] = Math.round(s.ilkIsik - t0);
     });
-  /* ilk ziyaret: ağır hatlar birer kare arayla (`Ayar.ara`; saklıdan gelen beklemez), onlardan önce fiziğin küçük hatları */ if (
+  /* ilk ziyaret: ağır hatlar birer kare arayla (`Ayar.ara`; saklıdan gelen beklemez), onlardan önce fiziğin küçük hatları */
+  if (
     (!sicak || SIRALI) &&
     !m.elle
   )
@@ -2415,7 +2540,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
         (e) => console.error("58'in tam hatları derlenmedi, hafifleri sürüyor", e),
       ),
   );
-  /* tam deri derleyicinin sırasına ağızdan ve dokunmadan önce girer: hızla yakınlaşan ziyaretçi onu görüyor */ void isikP
+  /* tam deri derleyicinin sırasına ağızdan ve dokunmadan önce girer: hızla yakınlaşan ziyaretçi onu görüyor */
+  void isikP
     .then(() =>
       m.ilk
         ? undefined
@@ -2425,7 +2551,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
   void evP.then(() => s.tamGeldi());
   if (hafifIlk && !m.elle)
     setTimeout(() => s.tamGeldi(), 60000); /* derleme hiç dönmezse sınır takılı kalmasın */
-  /* yaş katmanının pişme hatları (320 bin harflik iki tane) da tam yüzden sonra */ if (
+  /* yaş katmanının pişme hatları (320 bin harflik iki tane) da tam yüzden sonra */
+  if (
     (!sicak || SIRALI) &&
     !m.elle
   ) {
@@ -2437,10 +2564,13 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
   evBitti = evP; // `Gpu` yakalanmamış hatayı saklar, sonraki her `bitti()` ve `oku()` onu fırlatır: canlı sayfada tek bir uyarı aletlerin bellek vermesini, terin açılmasını kalıcı bozmasın. Konsolda görünür, araç kolunda (`?elle`) eskisi gibi saklanır.
   // Açık aletin belleği yetmediyse onu `Aletler` kapatır ve kendi uyarısını yazar.
   // Yaş kaydırıcısı: hazırlığı yüz görünür görünmez başlar (her yaşı çizen hatlar en uzun iş; dokunmayı ve ağzı beklemez); bitince kaydırıcı açılır.
-  /* çok çekirdekte 24–58'in iki hattı ile kılın yaş hatları 58'in tam hatlarının hemen ardından istenir, onlarla birlikte derlenir: sıraya dizilince kaydırıcı ilk ziyarette 20 sn geç açılıyordu. Az çekirdekte ve hatları sırayla derleyen tarayıcıda tam yüzden sonra */ const yasOnce: Promise<unknown> =
+  /* çok çekirdekte 24–58'in iki hattı ile kılın yaş hatları 58'in tam hatlarının hemen ardından istenir, onlarla birlikte derlenir: sıraya dizilince kaydırıcı ilk ziyarette 20 sn geç açılıyordu. Az çekirdekte ve hatları sırayla derleyen tarayıcıda tam yüzden sonra */
+  const yasOnce: Promise<unknown> =
       m.elle || SIRALI || havuz.adet < 6 ? evP : Promise.race([evP, c.z.evIstendi]),
     { veri: yasVeri, hat: yasHat } = yasBasla(evP, yasOnce);
-  /* Kılın yaş maskesi ve hatları kaydırıcı açılmadan hazır olur: erken çeken ziyaretçide tek kare 0,9 sn takılıyordu. */ /* Genç teller 58'de çizilmez: hesapları yüzü bekletmesin diye burada istenir; yaş maskesi onlardan çıkar. */ const gencP =
+  /* Kılın yaş maskesi ve hatları kaydırıcı açılmadan hazır olur: erken çeken ziyaretçide tek kare 0,9 sn takılıyordu. */
+  /* Genç teller 58'de çizilmez: hesapları yüzü bekletmesin diye burada istenir; yaş maskesi onlardan çıkar. */
+  const gencP =
     tut(
       kilP
         .then((h) => h.genc())
@@ -2466,7 +2596,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
     await derle;
     yasAdimi('kılın yaşı');
   })().catch((e) => console.error('kılın yaşı hazırlanmadı', e));
-  /* Yakının yaş hatları: aletler de gelince. Hafif kipte yok (bellek); hatları sırayla derleyen tarayıcıda da (her biri görüntüyü saniyelerce durdururdu). */ const yakinVar =
+  /* Yakının yaş hatları: aletler de gelince. Hafif kipte yok (bellek); hatları sırayla derleyen tarayıcıda da (her biri görüntüyü saniyelerce durdururdu). */
+  const yakinVar =
       !kip.hafif && !SIRALI && !m.cabuk,
     yakin = (): void => {
       if (yakinVar)
@@ -2566,7 +2697,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
       c.aletTak(A.golge, A.son);
       s.aletTak(A);
       await Promise.race([fizikTak, A.dokunuldu]);
-      /* erken seçilen alet fiziği beklemez */ await A.kur(
+      /* erken seçilen alet fiziği beklemez */
+      await A.kur(
         (ad) => {
           an(ad);
           yolla({ t: 'sure', sure });
@@ -2584,7 +2716,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
   await agizTak;
   for (const [k, v] of Object.entries(havuz.sure)) sure[`işçi ${k}`] = v;
   void havuz.bitti().then(() => yolla({ t: 'hesapBitti' }));
-  /* sayfa bunu duyunca işçileri kapatır: yaş ve kapak örgüsü işi yarıda kalırsa kaydırıcı hiç açılmıyordu */ yolla(
+  /* sayfa bunu duyunca işçileri kapatır: yaş ve kapak örgüsü işi yarıda kalırsa kaydırıcı hiç açılmıyordu */
+  yolla(
     { t: 'sure', sure },
   );
   // Göz kapağının sık örgüsü: yalnız göze çok yaklaşınca çizilir, açılışı bekletmez.
@@ -2604,7 +2737,8 @@ async function kur(m: Extract<Giden, { t: 'kur' }>): Promise<void> {
       )
         await new Promise((r) => setTimeout(r, 500));
       await Promise.all([yasHat?.G, yasHat?.Y]).catch(() => {});
-      /* bütün yaşlar açıldıktan sonra; yakın planın genel üçlüsü aletlerle birlikte pişer */ an(
+      /* bütün yaşlar açıldıktan sonra; yakın planın genel üçlüsü aletlerle birlikte pişer */
+      an(
         'arka plan',
       );
       arkaBitti();
@@ -2648,20 +2782,23 @@ const KOL: Record<string, (s: Sahne, ...v: never[]) => unknown> = {
     await s.g.bitti(0);
     return performance.now() - t;
   },
-  /** Aynı kare hangi deri hattıyla (`?elle=genel`): 'genel', 'alet', '' (her zamanki). */ hatSec(
+  /** Aynı kare hangi deri hattıyla (`?elle=genel`): 'genel', 'alet', '' (her zamanki). */
+  hatSec(
     s,
     k: '' | 'genel' | 'alet',
   ) {
     s.c.z.hatSec = k;
     return s.c.z.hatVar;
   },
-  /** Işıktan sonra gelen özel hatlar da yerine geçsin (canlı sayfanın oturmuş hâli). */ async ozelHat(
+  /** Işıktan sonra gelen özel hatlar da yerine geçsin (canlı sayfanın oturmuş hâli). */
+  async ozelHat(
     s,
   ) {
     await s.c.z.ozelHatlar(true);
     return s.c.z.hatVar;
   },
-  /** Hafif hatların yerine tamları (`?elle=ilk`). */ async tamEv() {
+  /** Hafif hatların yerine tamları (`?elle=ilk`). */
+  async tamEv() {
     evAc?.();
     await evBitti;
   },
@@ -2672,7 +2809,8 @@ const KOL: Record<string, (s: Sahne, ...v: never[]) => unknown> = {
   girdi(s, g: Girdi) {
     s.girdi(g);
   },
-  /** İlk bakışı dener. */ evi(s, o: Partial<typeof EVI>) {
+  /** İlk bakışı dener. */
+  evi(s, o: Partial<typeof EVI>) {
     Object.assign(EVI, o);
     s.kol.eve();
   },
@@ -2749,7 +2887,8 @@ const KOL: Record<string, (s: Sahne, ...v: never[]) => unknown> = {
     };
     for (let i = 1, o = 0; i <= n; i++) {
       const u = Math.min(1, i / (3 + 12 * a));
-      /* sayfa gibi: ikisi birden */ s.girdi({
+      /* sayfa gibi: ikisi birden */
+      s.girdi({
         tur: 'oyna',
         x: x + (Math.cos(aci) * L * u) / 1.78,
         y: y + Math.sin(aci) * L * u,
@@ -2764,7 +2903,8 @@ const KOL: Record<string, (s: Sahne, ...v: never[]) => unknown> = {
       await kare(1);
     }
     await bak();
-    /* tutulmadıysa: göze değdi (kırpar) ya da deri yok (kumaş, boşluk: kamera döner) */ const sonuc =
+    /* tutulmadıysa: göze değdi (kırpar) ya da deri yok (kumaş, boşluk: kamera döner) */
+    const sonuc =
         tuttu ? 'tuttu' : (s.el.hal(0)?.evre ?? 'kamera'),
       k1 = s.kol.durum();
     s.girdi({ tur: 'birak' });
@@ -2793,7 +2933,8 @@ const KOL: Record<string, (s: Sahne, ...v: never[]) => unknown> = {
       kalan: q.tut.some(Boolean) || q.bas.some(Boolean) || s.el.dolu,
     };
   },
-  /** Resimler ekranın kendisi olsun: imleç halkası da görünür. */ cek(s, acik: boolean) {
+  /** Resimler ekranın kendisi olsun: imleç halkası da görünür. */
+  cek(s, acik: boolean) {
     s.perde.cek = acik;
     if (!acik) {
       s.perde.kopya?.destroy();
@@ -2806,7 +2947,8 @@ const KOL: Record<string, (s: Sahne, ...v: never[]) => unknown> = {
   one(s, k: number) {
     s.el.one = k;
   },
-  /** Aletler (`?alet=1`): ele al (null: bırak), parça açılana dek bekler. */ async alet(
+  /** Aletler (`?alet=1`): ele al (null: bırak), parça açılana dek bekler. */
+  async alet(
     s,
     ad: AletAd | null,
     hemen = true,
@@ -2817,7 +2959,8 @@ const KOL: Record<string, (s: Sahne, ...v: never[]) => unknown> = {
     await s.alet?.bekle();
     return s.alet?.durum;
   },
-  /** `n` kare ve o arada görülen en büyük değerler. */ async aletKural(s, dt: number, n: number) {
+  /** `n` kare ve o arada görülen en büyük değerler. */
+  async aletKural(s, dt: number, n: number) {
     const o: Record<string, number> = {},
       en = (k: string, v: number | undefined): void => {
         if (v !== undefined) o[k] = Math.max(o[k] ?? 0, Number.isFinite(v) ? v : 1e9);
@@ -2854,21 +2997,25 @@ const KOL: Record<string, (s: Sahne, ...v: never[]) => unknown> = {
     await s.g.bitti(0);
     return o;
   },
-  /** İmleç, basılı mı (sol düğme). */ aletYer(s, x: number, y: number, basili = false) {
+  /** İmleç, basılı mı (sol düğme). */
+  aletYer(s, x: number, y: number, basili = false) {
     s.girdi({ tur: 'oyna', x, y });
     const once = s.aletBasili;
     if (basili && !once) s.girdi({ tur: 'bas', x, y, dokunmatik: false });
     else if (!basili && once) s.girdi({ tur: 'birak' });
   },
-  /** Aletin nişanı, halkası, son atışın düştüğü yer. */ nisan: (s) => s.nisanda,
-  /** Ortam sıcaklığı, °C. */ async isi(s, C: number) {
+  /** Aletin nişanı, halkası, son atışın düştüğü yer. */
+  nisan: (s) => s.nisanda,
+  /** Ortam sıcaklığı, °C. */
+  async isi(s, C: number) {
     if (s.alet) {
       s.alet.isiSec(C);
       await s.alet.bekle();
     }
   },
   aletDurum: (s) => s.alet?.durum ?? null,
-  /** Terin sayıları: bez, görünen boncuk (≥ 20e-6 mm³), 0,1 mm'yi aşan, en büyük yarıçap (yarım küre), haritanın doluluğu ve ortalaması, deri hattına bağlı mı. */ async ter(
+  /** Terin sayıları: bez, görünen boncuk (≥ 20e-6 mm³), 0,1 mm'yi aşan, en büyük yarıçap (yarım küre), haritanın doluluğu ve ortalaması, deri hattına bağlı mı. */
+  async ter(
     s,
   ) {
     const p = s.alet?.parca('ter') as unknown as
@@ -2909,17 +3056,21 @@ const KOL: Record<string, (s: Sahne, ...v: never[]) => unknown> = {
       deriHatti: z.alet.ter,
     };
   },
-  /** İlk izlenim (araçta kendiliğinden olmaz). */ karsila(s, yas?: boolean) {
+  /** İlk izlenim (araçta kendiliğinden olmaz). */
+  karsila(s, yas?: boolean) {
     s.davranis.karsila?.(yas);
   },
-  /** Mimik filmi: huya tarif (`Huy.tarif`). */ tarif(s, ...v: unknown[]) {
+  /** Mimik filmi: huya tarif (`Huy.tarif`). */
+  tarif(s, ...v: unknown[]) {
     (s.davranis as unknown as { c: { huy: { tarif(...v: unknown[]): void } } }).c.huy.tarif(...v);
   },
-  /** Yaş (boşsa yalnız okur); `hemen`: yürümeden. */ yas(s, y?: number, hemen = true) {
+  /** Yaş (boşsa yalnız okur); `hemen`: yürümeden. */
+  yas(s, y?: number, hemen = true) {
     if (y !== undefined) s.yas?.git(y, hemen);
     return s.yas ? s.yas.yas : null;
   },
-  /** Zayıf kart taklidi: iç çözünürlüğün üst sınırı kalkar (4K / 5K tuval olduğu gibi çizilir). */ sinirsiz(
+  /** Zayıf kart taklidi: iç çözünürlüğün üst sınırı kalkar (4K / 5K tuval olduğu gibi çizilir). */
+  sinirsiz(
     s,
     piksel: number,
   ) {
@@ -2927,7 +3078,8 @@ const KOL: Record<string, (s: Sahne, ...v: never[]) => unknown> = {
     s.boyut(...boyutlar);
     return s.olcu;
   },
-  /** `hz` tazelemeli ekran taklidi: döngü ekranın değil bu saatin vuruşlarında döner. */ tazeleme(
+  /** `hz` tazelemeli ekran taklidi: döngü ekranın değil bu saatin vuruşlarında döner. */
+  tazeleme(
     s,
     hz: number,
   ) {
@@ -2941,7 +3093,8 @@ const KOL: Record<string, (s: Sahne, ...v: never[]) => unknown> = {
       setTimeout(() => f(v), Math.max(0, v - n));
     };
   },
-  /** Yakının yaş hatlarını kaldırır / geri koyar: genel hatla aynı sayfada karşılaştırma. */ yakinHat(
+  /** Yakının yaş hatlarını kaldırır / geri koyar: genel hatla aynı sayfada karşılaştırma. */
+  yakinHat(
     s,
     acik: boolean,
   ) {
@@ -2957,10 +3110,12 @@ const KOL: Record<string, (s: Sahne, ...v: never[]) => unknown> = {
     }
     return Object.keys(c).filter((k) => /^deri[GOY]$/.test(k)).length;
   },
-  /** Kademe (0 en iyi). */ nitelik(s, i: number) {
+  /** Kademe (0 en iyi). */
+  nitelik(s, i: number) {
     s.c.z.nitelik(s.kademe.numara(i));
   },
-  /** Derinin hâli: en çok yer değiştirme (mm), sayı olmayan ve 45 mm'yi aşan köşe. */ async deri(
+  /** Derinin hâli: en çok yer değiştirme (mm), sayı olmayan ve 45 mm'yi aşan köşe. */
+  async deri(
     s,
   ) {
     const f = s.fizik;
@@ -3032,7 +3187,8 @@ const KOL: Record<string, (s: Sahne, ...v: never[]) => unknown> = {
       }
     return { ters, kopuk, yer };
   },
-  /** Adlı deri noktasına en yakın et düğümünün yer değiştirmesi, mm. */ async yerde(
+  /** Adlı deri noktasına en yakın et düğümünün yer değiştirmesi, mm. */
+  async yerde(
     s,
     ad: string,
   ) {
@@ -3054,7 +3210,8 @@ const KOL: Record<string, (s: Sahne, ...v: never[]) => unknown> = {
     const u = await f.u();
     return [0, 1, 2].map((a) => 1000 * u[4 * k + a]);
   },
-  /** Maymun sınaması: tohumlu rastgele dizi (`src/fizik/maymun.ts`). */ maymun: (
+  /** Maymun sınaması: tohumlu rastgele dizi (`src/fizik/maymun.ts`). */
+  maymun: (
     s,
     v: Parameters<typeof maymunKolu>[2],
   ) =>
@@ -3070,7 +3227,8 @@ const KOL: Record<string, (s: Sahne, ...v: never[]) => unknown> = {
       },
       v,
     ),
-  /** Patlama yakalayıcı: 'ac', 'oyna' (tutuş dizisi), 'oku' (kare kare en büyük sıçrama), 'kapat'. */ patlama:
+  /** Patlama yakalayıcı: 'ac', 'oyna' (tutuş dizisi), 'oku' (kare kare en büyük sıçrama), 'kapat'. */
+  patlama:
     (s, is: string, v?: unknown) =>
       patlamaKolu(
         s,
@@ -3081,7 +3239,8 @@ const KOL: Record<string, (s: Sahne, ...v: never[]) => unknown> = {
         v,
       ),
   kayip: () => kayip('deneme'),
-  /** Yakalanmamış kart hatası taklidi: 'bellek' ya da doğrulama. */ kartHata(s, tur: string) {
+  /** Yakalanmamış kart hatası taklidi: 'bellek' ya da doğrulama. */
+  kartHata(s, tur: string) {
     s.g.d.dispatchEvent(
       new GPUUncapturedErrorEvent('uncapturederror', {
         error:
@@ -3090,7 +3249,8 @@ const KOL: Record<string, (s: Sahne, ...v: never[]) => unknown> = {
     );
   },
   altinda: (s, x: number, y: number) => s.altinda(x, y),
-  /** Arka plan sırası: biten parça, son bitişin anı, parça süresi. */ arka: () => ({
+  /** Arka plan sırası: biten parça, son bitişin anı, parça süresi. */
+  arka: () => ({
     kip: ARKA.kip,
     say: ARKA.say,
     parca: ARKA.parca,
@@ -3142,7 +3302,8 @@ self.onmessage = (e: MessageEvent<Giden>) => {
     kur(m).catch((h: Error & { neden?: 'yok' | 'kapali' | 'zayif' }) => {
       console.error(h);
       if (sahne) return;
-      /* yüz yaşıyor: sonradan gelen parçanın hatası onu kapatmaz; kart gerçekten giderse `kayip` söyler */ const neden =
+      /* yüz yaşıyor: sonradan gelen parçanın hatası onu kapatmaz; kart gerçekten giderse `kayip` söyler */
+      const neden =
         h.neden ??
         (/CİHAZ KAYBI/.test(h.message)
           ? 'bozuldu'
@@ -3186,7 +3347,8 @@ self.onmessage = (e: MessageEvent<Giden>) => {
   if (m.t === 'yas') {
     if (sahne?.yas) yasGit(m.yas);
     else ilkYas = m.yas;
-    /* `ilkYas` ilk karede katmanı bekletir: her sürüklemede yazılınca, durulan yaşın bütün pişirmesi tek seferde kuyruğa giriyor, yüz donuyordu */ return;
+    /* `ilkYas` ilk karede katmanı bekletir: her sürüklemede yazılınca, durulan yaşın bütün pişirmesi tek seferde kuyruğa giriyor, yüz donuyordu */
+    return;
   }
   if (m.t === 'nefesIste') {
     nefesIste = m.acik;

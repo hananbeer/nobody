@@ -66,7 +66,8 @@ fn kose(i: u32) -> vec3f {
       let d = buguP[j + 3u];
       var h = v.xyz;
       var yas = select(1.5, 1.0, guc > 0.03) * select(1.5, 1.0, y == 2u) * dt;
-      /* burundan çıkan kısa ömürlü */ if (buguU.ayar.w > 0.5) {
+      /* burundan çıkan kısa ömürlü */
+      if (buguU.ayar.w > 0.5) {
         let w = havaOku(p.xyz).xyz;
         let l = length(w);
         h = mix(h, w, 1.0 - exp(-dt * 5.0 * l));

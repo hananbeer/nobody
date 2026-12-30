@@ -15,11 +15,14 @@ export interface Vadi {
 }
 export interface BasYuz extends Yuz {
   vadi: Vadi[];
-  /** gerçek yerdeki (mm) deri noktasının UV'si (kare mm) */ uv3(p: ArrayLike<number>): N2;
-  /** işaret noktası, mm; ağda yoksa null (ona bağlı çizgiler çizilmez) */ nokta(
+  /** gerçek yerdeki (mm) deri noktasının UV'si (kare mm) */
+  uv3(p: ArrayLike<number>): N2;
+  /** işaret noktası, mm; ağda yoksa null (ona bağlı çizgiler çizilmez) */
+  nokta(
     ad: string,
   ): [number, number, number] | null;
-  /** köşe dizisi → kare mm */ egri(ad: string): N2[];
+  /** köşe dizisi → kare mm */
+  egri(ad: string): N2[];
   ms: Record<string, number>;
 }
 

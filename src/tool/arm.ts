@@ -8,33 +8,42 @@ import type { V3 } from '../contract/head.ts';
 import { BARDAK, eksenAci, type Poz } from '../water/glass.ts';
 import { cocukPay, type AletAd, type AletHal, type AletKolu, type Atim } from './type.ts';
 
-/** en yakın, olağan, en uzak, m */ const UZAK: Record<AletAd, [number, number, number]> = {
+/** en yakın, olağan, en uzak, m */
+const UZAK: Record<AletAd, [number, number, number]> = {
   fener: [0.16, 0.35, 0.9],
   su: [0.2, 0.2, 0.2],
   fon: [0.12, 0.22, 0.4],
   tuy: [0.04, 0.05, 0.08],
 };
-/** Savurma eşiği ve doyduğu yer, ekran yüksekliği / sn. */ const SAVUR = [1.6, 5] as const,
+/** Savurma eşiği ve doyduğu yer, ekran yüksekliği / sn. */
+const SAVUR = [1.6, 5] as const,
   SU_HIZ = [2.2, 3.8] as const;
-/** Bardakta bu kadar kısa basış, imleç kaymış da olsa, basılan yere atar; uzunu döker, sn. */ const ATIS_TIK = 0.35,
-  /** nişan derinliğinin yayı (rad/sn): burnun kenarında sıçramasın; ekrandaki yer bundan etkilenmez */ DERIN_W = 70,
-  /** fener bırakılınca ışığın imlece dönüşü, sn */ DON = 0.15,
-  /** bundan az gezen basış, süresi ne olursa olsun, tıktır (ekran yüksekliği); ağız bu kadar eğilince su dökülür, artık atılmaz */ SABIT = 0.04,
+/** Bardakta bu kadar kısa basış, imleç kaymış da olsa, basılan yere atar; uzunu döker, sn. */
+const ATIS_TIK = 0.35,
+  /** nişan derinliğinin yayı (rad/sn): burnun kenarında sıçramasın; ekrandaki yer bundan etkilenmez */
+  DERIN_W = 70,
+  /** fener bırakılınca ışığın imlece dönüşü, sn */
+  DON = 0.15,
+  /** bundan az gezen basış, süresi ne olursa olsun, tıktır (ekran yüksekliği); ağız bu kadar eğilince su dökülür, artık atılmaz */
+  SABIT = 0.04,
   DOKER = 0.45,
-  /** yüzü ıskalayan basış bu uzaklıklarda deri arar, ekran yüksekliği */ ARA_R = [
+  /** yüzü ıskalayan basış bu uzaklıklarda deri arar, ekran yüksekliği */
+  ARA_R = [
     0.012, 0.025, 0.045, 0.07, 0.1,
   ];
 const EMNIYET = 0.055,
   TIK = 0.2,
   TIK_PX = 4,
   PARMAK_PX = 56,
-  /** serpinti: basış arası, sn; ml; 10 sn'de en çok basış */ SERP = {
+  /** serpinti: basış arası, sn; ml; 10 sn'de en çok basış */
+  SERP = {
     ara: 0.51,
     ml: 0.3,
     sn: 10.02,
     en: 10,
   },
-  /** bir geçişten sonra bu sürede en çok bir geçiş daha */ GECIS = 1.12,
+  /** bir geçişten sonra bu sürede en çok bir geçiş daha */
+  GECIS = 1.12,
   GOZ = new Set<string>(['goz', 'kapak', 'kapakici', 'gozalti', 'kazayagi']);
 type Is =
   | { t: 'bas'; x: number; y: number; dok: boolean }
@@ -70,7 +79,8 @@ export function aletKoluKur(boyPx: () => number = () => 844, yalnizBasinca = fal
     parmak = false;
   // Basış
   let basili = false,
-    /** düğme gerçekten basılı (alet değişirken `basili` düşer) */ tutulu = false,
+    /** düğme gerçekten basılı (alet değişirken `basili` düşer) */
+    tutulu = false,
     basT = 0,
     yol = 0,
     kis0: [number, number] = [0, 0],
@@ -80,18 +90,24 @@ export function aletKoluKur(boyPx: () => number = () => 844, yalnizBasinca = fal
   let D = 0.35;
   const dy = new Yay(0.35),
     derin = new Yay(1.4),
-    /** nişanınki */ derinN = new Yay(1.4),
+    /** nişanınki */
+    derinN = new Yay(1.4),
     yan = new Yay(65),
     dik = new Yay(-12),
     arka = new Yay(0),
     kaldir = new Yay(0);
   let taraf = 1,
-    /** çocukta fönün duruşu; ikisi arasında gidip gelmesin */ fonNo = -1;
-  /** basılan yer (dünya), savrulan su oraya gider */ let basYer: V3 | null = null,
-    /** o andaki göz: kamera yürüdüyse ekran noktası artık o deri değildir */ basO: V3 | null =
+    /** çocukta fönün duruşu; ikisi arasında gidip gelmesin */
+    fonNo = -1;
+  /** basılan yer (dünya), savrulan su oraya gider */
+  let basYer: V3 | null = null,
+    /** o andaki göz: kamera yürüdüyse ekran noktası artık o deri değildir */
+    basO: V3 | null =
       null,
-    /** basılan ekran noktası */ basN: [number, number] | null = null,
-    /** fener bırakıldı: kaymanın imlece dönüşü, kalan sn */ donT = 0;
+    /** basılan ekran noktası */
+    basN: [number, number] | null = null,
+    /** fener bırakıldı: kaymanın imlece dönüşü, kalan sn */
+    donT = 0;
   let gez: [number, number] = [0, 0],
     kilitli = false,
     P0: V3 | null = null,
@@ -99,7 +115,8 @@ export function aletKoluKur(boyPx: () => number = () => 844, yalnizBasinca = fal
     guc = 0;
   let yanik = false,
     yakIste = false,
-    /** elden bırakılınca söndü: yeniden yanması için son geçişler eskimeli */ indi = false;
+    /** elden bırakılınca söndü: yeniden yanması için son geçişler eskimeli */
+    indi = false;
   const gecisler: number[] = [],
     serpler: number[] = [];
   let kip: 'bardak' | 'serpinti' = 'bardak',
@@ -108,7 +125,8 @@ export function aletKoluKur(boyPx: () => number = () => 844, yalnizBasinca = fal
     dok = 0,
     dolu = 1,
     sayi = 0,
-    /** atıştan sonra el aşağıda: yeni bardak istendi mi; o arada gezilen yol; dokunup kaldırdı, gelince atılsın */ bardakIste = false,
+    /** atıştan sonra el aşağıda: yeni bardak istendi mi; o arada gezilen yol; dokunup kaldırdı, gelince atılsın */
+    bardakIste = false,
     gezdi = 0,
     gelinceAt = false,
     sonYuz: V3 | null = null;
@@ -174,7 +192,8 @@ export function aletKoluKur(boyPx: () => number = () => 844, yalnizBasinca = fal
           const q = g.isin(x, y).d;
           return ekle([0, 0, 0], q, 1 / (ic(q, g.ileri) || 1));
         };
-      /** iki ekran yeri arası, ekran yüksekliği */ const boyu = (dx: number, dY: number): number =>
+      /** iki ekran yeri arası, ekran yüksekliği */
+      const boyu = (dx: number, dY: number): number =>
         Math.hypot(dx * oran, dY) / 2;
       let tik = false,
         bitti = false,
@@ -336,7 +355,8 @@ export function aletKoluKur(boyPx: () => number = () => 844, yalnizBasinca = fal
             if (v && GOZ.has(v.bolge)) continue;
             const s = g.vur(o, ekle(yon0, g.ust, (0.005 * yn * (k + 2)) / orta)),
               h = s && !GOZ.has(s.bolge) ? s : yn > 0 ? v : null;
-            /* aşağıya ancak pay da güvenliyse */ if (
+            /* aşağıya ancak pay da güvenliyse */
+            if (
               k < az &&
               (yn > 0 || (h && h.bolge !== 'govde'))
             ) {
@@ -360,7 +380,8 @@ export function aletKoluKur(boyPx: () => number = () => 844, yalnizBasinca = fal
         derinN.x = z0;
         derinN.v = 0;
       } else derinN.git(z0, DERIN_W, dt);
-      /** Basılan ekran noktasının altındaki deri; ıskaladıysa ona en yakın deri. */ const basilan =
+      /** Basılan ekran noktasının altındaki deri; ıskaladıysa ona en yakın deri. */
+      const basilan =
         (): V3 | null => {
           if (!basN) return v0 && v0.yer;
           const [X, Y] = basN,
@@ -499,7 +520,8 @@ export function aletKoluKur(boyPx: () => number = () => 844, yalnizBasinca = fal
       } // yüzü alttan aydınlatmaz (dünyada ölçülür: kamera alçalınca da)
       if (cp > 0 && ad === 'fon') D = Math.max(D, lerp(UZAK.fon[0], 0.25, cp));
       if (suda) D = cp > 0 ? 0.3 : UZAK.su[1];
-      /* çocukta serpinti eskisi gibi 30 cm'den */ dy.git(D, 12, dt);
+      /* çocukta serpinti eskisi gibi 30 cm'den */
+      dy.git(D, 12, dt);
       if (cp > 0 && ad === 'fon') dy.x = Math.max(dy.x, lerp(UZAK.fon[0], 0.25, cp));
       let P = ekle(Hel, u, dy.x);
 
@@ -530,7 +552,8 @@ export function aletKoluKur(boyPx: () => number = () => 844, yalnizBasinca = fal
       if (suda) {
         evreT += dt;
         if (kip === 'serpinti') {
-          /* parmakta: ikinci parmak gelebilir (girdi.ts BIRLIKTE) */ const serpAn = parmak
+          /* parmakta: ikinci parmak gelebilir (girdi.ts BIRLIKTE) */
+          const serpAn = parmak
             ? (bitti && basT < 0.18) || (basili && basT >= 0.18 && basT - dt < 0.18)
             : basti;
           while (serpler.length && T - serpler[0] >= SERP.sn) serpler.shift();
@@ -600,7 +623,8 @@ export function aletKoluKur(boyPx: () => number = () => 844, yalnizBasinca = fal
               boyu((c?.[0] ?? 0) - kis0[0], (c?.[1] ?? 0) - kis0[1]) < SABIT
             )
               gelinceAt = true;
-            /* dökmeye yetmeyen uzun basış da tıktır (0,35–0,8 sn arası hiçbir şey yapmıyordu): bardak doğrulunca atar */ if (
+            /* dökmeye yetmeyen uzun basış da tıktır (0,35–0,8 sn arası hiçbir şey yapmıyordu): bardak doğrulunca atar */
+            if (
               (gelinceAt && dok < 0.05) ||
               (bitti && dok < 0.05 && basT < ATIS_TIK && !savrulur)
             ) {
@@ -660,7 +684,8 @@ export function aletKoluKur(boyPx: () => number = () => 844, yalnizBasinca = fal
         }
         // Bardak: dik durur, ağzı yüze biraz yatık. Dökerken nişanın üstüne gelir, savururken ileri atılıp geri döner.
         const yat = birim([-u[0], 0, -u[2]]),
-          /* DÖKÜŞ YANDAN: ağız karşıya eğilince izleyici bardağın dibini görüyor, su başın arkasına iniyordu. Eğme yana döner: bardak yandan görünür, su alına düşüp yüzden akar. */ dkY =
+          /* DÖKÜŞ YANDAN: ağız karşıya eğilince izleyici bardağın dibini görüyor, su başın arkasına iniyordu. Eğme yana döner: bardak yandan görünür, su alına düşüp yüzden akar. */
+          dkY =
             yum(0, 0.4, dok) * 0.86,
           yanK = kis(yan.x / 16, -1, 1),
           sagY = birim([g.sag[0], 0, g.sag[2]]),
@@ -674,12 +699,14 @@ export function aletKoluKur(boyPx: () => number = () => 844, yalnizBasinca = fal
               yatD,
               -0.034 * dkY,
             );
-          /* saç çizgisinin üstü: 4,5 cm önde durunca su alna değmeden iniyordu; yandan dökerken su ağızdan 3–4 cm ileri düşer, bardak o kadar geride durur */ P =
+          /* saç çizgisinin üstü: 4,5 cm önde durunca su alna değmeden iniyordu; yandan dökerken su ağızdan 3–4 cm ileri düşer, bardak o kadar geride durur */
+          P =
             [0, 1, 2].map((i) => lerp(P[i], U[i], ust)) as V3;
           P = ekle(P, u, -0.09 * s);
         }
         const aci = kip === 'bardak' ? (8 + 110 * guc + 80 * s) * RAD : 0,
-          /* sonunda ağız aşağı bakar: yatay kalan bardak boşalmıyor, geri çekilirken suyu havaya savuruyordu */ q =
+          /* sonunda ağız aşağı bakar: yatay kalan bardak boşalmıyor, geri çekilirken suyu havaya savuruyordu */
+          q =
             kip === 'bardak' ? eksenAci([yatD[2], 0, -yatD[0]], aci) : ([0, 0, 0, 1] as Poz['q']),
           e: V3 = [yatD[0] * Math.sin(aci), Math.cos(aci), yatD[2] * Math.sin(aci)];
         poz = { p: P, q };

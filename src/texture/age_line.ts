@@ -3,10 +3,13 @@
  * Çil başına 8 harf: u, v (ikişer; 400 mm'lik kare), uzun σ (mm × 50), kısa / uzun σ, açı, güç (L* × 4). Renk hepsinde ortaktır.
  */
 import { KOD64 as KOD } from './age_student.ts';
-/** 1 L* koyuluğun ln melanini ve ln kanı. */ const CIL_RENK = [0.1, 0.027],
-  /** ölçülen noktanın çapı küçük ve koyu okunmuştu: çap ve koyuluk katı (hedefin yakın karesi: kenarı yumuşak, turuncu) */ CIL_BOY =
+/** 1 L* koyuluğun ln melanini ve ln kanı. */
+const CIL_RENK = [0.1, 0.027],
+  /** ölçülen noktanın çapı küçük ve koyu okunmuştu: çap ve koyuluk katı (hedefin yakın karesi: kenarı yumuşak, turuncu) */
+  CIL_BOY =
     [1.35, 0.78];
-/** 8 ve 24 yaşın katmanında gücün payı. */ const CIL_PAY = [1, 0.12] as const;
+/** 8 ve 24 yaşın katmanında gücün payı. */
+const CIL_PAY = [1, 0.12] as const;
 /** Çillerin kapladığı deri: göz, kaş ve dudak dışarıda. */
 export const cilYeri = (x: number, y: number): boolean => {
   const d = Math.abs(x - 200);
@@ -48,7 +51,8 @@ export const alaca8 = (x: number, y: number): number => {
     0.6 * s(104, 114, x) * s(166, 156, x) * s(184, 196, y) * s(262, 250, y)
   );
 };
-/** Çil bölgesinde gözenek boyu rastgele renk alacasının payı (8). */ export const CIL_ALACA = 0.5;
+/** Çil bölgesinde gözenek boyu rastgele renk alacasının payı (8). */
+export const CIL_ALACA = 0.5;
 export function cilEk(yas: number, o: Float32Array<ArrayBuffer>): Float32Array<ArrayBuffer> {
   const p = CIL_PAY[yas];
   if (!p) return o;

@@ -12,11 +12,14 @@ export interface Yay {
   Z: number;
   n: number;
   boy: number;
-  /** yay boyu s (işaretli; + adamın solu) → [x, z, tx, tz, nx, nz] (teğet +s'ye, normal dışa) */ yer(
+  /** yay boyu s (işaretli; + adamın solu) → [x, z, tx, tz, nx, nz] (teğet +s'ye, normal dışa) */
+  yer(
     s: number,
   ): number[];
-  /** noktaya en yakın s ve dışa uzaklık */ iz(x: number, z: number, s0: number): [number, number];
-  /** ısırma düzleminin yüksekliği */ occ(z: number): number;
+  /** noktaya en yakın s ve dışa uzaklık */
+  iz(x: number, z: number, s0: number): [number, number];
+  /** ısırma düzleminin yüksekliği */
+  occ(z: number): number;
 }
 export const YAY = {
   ust: { A: 24.6, B: 43.2, Z: 45.53, n: 2.35 },
@@ -106,13 +109,19 @@ interface Tur {
   oB: number[];
   oL: number[];
   Wc: number;
-  /** değme yüksekliği: yakın, uzak (boy payı) */ hc: [number, number];
-  /** kenar köşesi yuvarlaklığı: yakın, uzak, mm */ r: [number, number];
-  /** kesit üssü: kenarda, boyunda */ n: [number, number];
-  /** tepeler: [x, o] (yarım genişlik / derinlik payı), h mm */ tepe?: [number, number, number][];
+  /** değme yüksekliği: yakın, uzak (boy payı) */
+  hc: [number, number];
+  /** kenar köşesi yuvarlaklığı: yakın, uzak, mm */
+  r: [number, number];
+  /** kesit üssü: kenarda, boyunda */
+  n: [number, number];
+  /** tepeler: [x, o] (yarım genişlik / derinlik payı), h mm */
+  tepe?: [number, number, number][];
   egim?: number;
-  /** köpek dişi sırtı */ sivri?: number;
-  /** eğim: kökü geri (−) / öne, derece; uzağa yatma */ tork: number;
+  /** köpek dişi sırtı */
+  sivri?: number;
+  /** eğim: kökü geri (−) / öne, derece; uzağa yatma */
+  tork: number;
   yat: number;
 }
 const az = (BL: number): Pick<Tur, 'oB' | 'oL'> => ({
@@ -361,29 +370,36 @@ const ara = (y: number[], u: number): number => {
 };
 
 export interface Dis {
-  /** 0–27: üst sol 0–6, üst sağ 7–13, alt sol 14–20, alt sağ 21–27 (adamın solu; içten dışa) */ no: number;
+  /** 0–27: üst sol 0–6, üst sağ 7–13, alt sol 14–20, alt sağ 21–27 (adamın solu; içten dışa) */
+  no: number;
   ust: boolean;
   yan: 1 | -1;
   sira: number;
   tur: Tur;
   olc: number;
-  /** aşınma (boydan), görünen boy (kenardan diş etine), taç boyu */ asin: number;
+  /** aşınma (boydan), görünen boy (kenardan diş etine), taç boyu */
+  asin: number;
   gorunen: number;
   tac: number;
   s: number;
   kay: number;
-  /** kenarın ısırma düzleminden köke doğru yüksekliği, mm */ yuk: number;
-  /** köşe yuvarlaklığı çarpanı */ kose: number;
-  /** diş uzayı eksenleri ve kökeni, mm */ X: V3;
+  /** kenarın ısırma düzleminden köke doğru yüksekliği, mm */
+  yuk: number;
+  /** köşe yuvarlaklığı çarpanı */
+  kose: number;
+  /** diş uzayı eksenleri ve kökeni, mm */
+  X: V3;
   O: V3;
   H: V3;
   p: V3;
   tohum: number;
   egik: number;
   lob: number;
-  /** kesici kenarda eski küçük kırık: yer (x, mm), derinlik, genişlik */ kirik?: V3;
+  /** kesici kenarda eski küçük kırık: yer (x, mm), derinlik, genişlik */
+  kirik?: V3;
 }
-/** Ön dişte değme yüzünün boyu (taç boyunun payı): üstte uzun, etin üçgeni kısa kalsın; altta kısa (geniş köpek dişi dile giriyordu). */ export const degme =
+/** Ön dişte değme yüzünün boyu (taç boyunun payı): üstte uzun, etin üçgeni kısa kalsın; altta kısa (geniş köpek dişi dile giriyordu). */
+export const degme =
   (d: { ust: boolean; tur: { tepe?: unknown } }): number =>
     d.tur.tepe ? 0.28 : d.ust ? 0.34 : 0.17;
 /** Kesit: h mm (kenardan). Yarım genişlik yakın / uzak, dudak ve dil derinliği, üs. */
@@ -420,7 +436,8 @@ function kesit(d: Dis, h: number): [number, number, number, number, number] {
     kar(t.n[0], t.n[1], Math.min(1, Math.max(0, u)) ** 0.7),
   ];
 }
-/** Son `ustYuz`ün azı çukuruna yakınlığı, 0–1. */ let sonOluk = 0;
+/** Son `ustYuz`ün azı çukuruna yakınlığı, 0–1. */
+let sonOluk = 0;
 /** Isıran yüzün yüksekliği (0 tepe; + köke doğru). */
 function ustYuz(d: Dis, x: number, o: number, k: AgizKisi): number {
   const t = d.tur;
@@ -479,7 +496,8 @@ export function icinde(d: Dis, x: number, o: number, h: number): number {
 
 const don = (d: Dis, x: number, o: number, h: number): V3 =>
   [0, 1, 2].map((a) => d.p[a] + x * d.X[a] + o * d.O[a] + h * d.H[a]) as V3;
-/** Baş uzayı → diş uzayı [x, o, h]. */ export const tersi = (d: Dis, p: V3): V3 => {
+/** Baş uzayı → diş uzayı [x, o, h]. */
+export const tersi = (d: Dis, p: V3): V3 => {
   const q = [p[0] - d.p[0], p[1] - d.p[1], p[2] - d.p[2]];
   return [d.X, d.O, d.H].map((e) => q[0] * e[0] + q[1] * e[1] + q[2] * e[2]) as V3;
 };
@@ -650,7 +668,8 @@ export function disler(k: AgizKisi, yaylar: { ust: Yay; alt: Yay }): Dis[] {
           koy(b + bos + 0.01);
         }
         if (on && i < 2) d.egik = (-0.92 * d.X[1]) / d.H[1] + 0.35 * d.egik;
-        /* kökü yatık dişin de kenarı ağız çizgisine koşut aşınır: orta çizgide basamak ve yana yatık dizi bundandı */ L.push(
+        /* kökü yatık dişin de kenarı ağız çizgisine koşut aşınır: orta çizgide basamak ve yana yatık dizi bundandı */
+        L.push(
           d,
         );
       }
@@ -670,7 +689,8 @@ export class Yigin {
   get u(): Uint32Array<ArrayBuffer> {
     return this.U.subarray(0, this.m) as Uint32Array<ArrayBuffer>;
   }
-  /** Seyrek üçgenler (iki satırda, iki sütunda bir; aynı köşeler): ağız ekranda küçükken. */ get u2(): Uint32Array<ArrayBuffer> {
+  /** Seyrek üçgenler (iki satırda, iki sütunda bir; aynı köşeler): ağız ekranda küçükken. */
+  get u2(): Uint32Array<ArrayBuffer> {
     return Uint32Array.from(this.az);
   }
   /** m × n ızgara; `kapali`: sütunlar halka. Normal köşelerden; `ters` üçgen yönünü çevirir. */
@@ -776,7 +796,8 @@ export class Yigin {
     this.n += K;
   }
 }
-/** Köşe türleri. */ export const TUR = {
+/** Köşe türleri. */
+export const TUR = {
   dis: 0,
   et: 1,
   damak: 2,

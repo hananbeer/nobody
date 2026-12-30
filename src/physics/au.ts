@@ -4,11 +4,16 @@
  */
 export interface AuTanim {
   ad: string;
-  /** kas kanalı → pay */ kas?: Record<string, number>;
-  /** çene açılması, derece */ cene?: number;
-  /** çene yana, mm (sol + ) */ yana?: number;
-  /** kapak: üst, alt (0 açık, 1 kapalı) */ kapak?: [number, number];
-  /** ağız içi, Pa */ basinc?: number;
+  /** kas kanalı → pay */
+  kas?: Record<string, number>;
+  /** çene açılması, derece */
+  cene?: number;
+  /** çene yana, mm (sol + ) */
+  yana?: number;
+  /** kapak: üst, alt (0 açık, 1 kapalı) */
+  kapak?: [number, number];
+  /** ağız içi, Pa */
+  basinc?: number;
 }
 export const AU = {
   1: { ad: 'kaş içi kalkar', kas: { alin_ic: 1 } },

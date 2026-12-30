@@ -6,18 +6,25 @@ import { BOLGELER, type V3 } from '../contract/head.ts';
 import { devrik, kis, type M3, RAD, uygula, uz } from './compute_small.ts';
 
 const EKSEN = -0.02,
-  /** açı: ilk, adım (derece), sayı */ A = [-126, 7, 37] as const,
-  /** yükseklik (m) */ Y = [-0.25, 0.01, 41] as const,
+  /** açı: ilk, adım (derece), sayı */
+  A = [-126, 7, 37] as const,
+  /** yükseklik (m) */
+  Y = [-0.25, 0.01, 41] as const,
   BULANIK = [2, 2.2] as const,
-  /** omuza tırmanmasın: boyunda en geniş */ OMUZ = 0.11,
+  /** omuza tırmanmasın: boyunda en geniş */
+  OMUZ = 0.11,
   ATLA = ['kapakici', 'agizici', 'burunici', 'kulak'];
 export interface KilavuzYer {
-  /** eksenin çevresinde açı (derece, adamın soluna +) */ aci: number;
+  /** eksenin çevresinde açı (derece, adamın soluna +) */
+  aci: number;
   y: number;
-  /** eksenden uzaklık ve kılavuzun oradaki yarıçapı, m */ r: number;
+  /** eksenden uzaklık ve kılavuzun oradaki yarıçapı, m */
+  r: number;
   R: number;
-  /** dışarı bakan normal, dünya */ n: V3;
-  /** ona dik bakan kameranın açıları, derece */ yan: number;
+  /** dışarı bakan normal, dünya */
+  n: V3;
+  /** ona dik bakan kameranın açıları, derece */
+  yan: number;
   dik: number;
 }
 export class Kilavuz {
@@ -101,7 +108,8 @@ export class Kilavuz {
         this.N.push([n[0] / L, n[1] / L, n[2] / L]);
       }
   }
-  /** Yüzün baktığı yan (derece): başın önü. */ get on(): number {
+  /** Yüzün baktığı yan (derece): başın önü. */
+  get on(): number {
     return Math.atan2(this.M[0][2], this.M[2][2]) / RAD;
   }
   at(p: V3): KilavuzYer {

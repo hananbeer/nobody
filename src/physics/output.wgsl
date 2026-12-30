@@ -53,7 +53,8 @@ fn dudakDuz(X: vec3f, cene: f32) -> vec3f {
   let u = max(0.0, 1.0 - x * x / 0.000625);
   let l = max(0.0, 1.0 - x * x / 0.000729);
   let ay = (x - 0.021) / 0.0075;
-  /* gülünce üst dudak gerilip incelir, içeri kıvrılır: kırmızının üst sınırı iner, serbest kenar yerinde kalır; s: sınırdan yukarı, m */ let s = X.y + 0.05 + 6.6 * x * x;
+  /* gülünce üst dudak gerilip incelir, içeri kıvrılır: kırmızının üst sınırı iner, serbest kenar yerinde kalır; s: sınırdan yukarı, m */
+  let s = X.y + 0.05 + 6.6 * x * x;
   let ince = us * (1.0 - smoothstep(0.017, 0.027, x)) * select(clamp(1.0 + s / 0.004, 0.0, 1.0), 1.0 - smoothstep(0.0, 0.013, s), s > 0.0);
   return vec3f(0.0, kose * select(A.dudak[0].y, A.dudak[0].x, sol) + yan * select(A.dudak[0].w, A.dudak[0].z, sol) + us * u * u * (1.0 - smoothstep(-0.05, -0.037, X.y)) * A.dudak[1].x + smoothstep(0.35, 0.65, cene) * l * l * smoothstep(-0.084, -0.066, X.y) * smoothstep(0.05, 0.065, X.z) * A.dudak[1].y + smoothstep(0.35, 0.65, cene) * smoothstep(-0.084, -0.066, X.y) * smoothstep(0.05, 0.065, X.z) * exp(-ay * ay) * (1.0 - 0.8 * smoothstep(-0.057, -0.0535, X.y)) /* dış kenar çok, ağız çizgisi az iner: dudak kapalı kalır */ * select(A.goz.w, A.goz.z, sol) - ince * A.ger.w, 0.0);
 }
@@ -71,7 +72,8 @@ fn koseDuz(X: vec3f, cene: f32) -> f32 {
   let e = (x - 26.3) / 1.3;
   let K = select(A.kose.y, A.kose.x, sol);
   let alt = 0.3 * K * exp(-e * e) * smoothstep(0.45, 0.7, cene);
-  /* alt dudağın ucu da biraz kalkar: uç küt kalıyordu */ return smoothstep(0.055, 0.07, X.z) * smoothstep(-9.0, -6.0, v) * (1.0 - smoothstep(1.0, 8.5, v)) * (alt + (1.0 - smoothstep(0.35, 0.65, cene)) * (select(0.35, 1.0, sol) * A.kose.z * exp(-b * b) - K * exp(-a * a) - A.kose.w * smoothstep(0.0, 1.0, v) * exp(-c * c)));
+  /* alt dudağın ucu da biraz kalkar: uç küt kalıyordu */
+  return smoothstep(0.055, 0.07, X.z) * smoothstep(-9.0, -6.0, v) * (1.0 - smoothstep(1.0, 8.5, v)) * (alt + (1.0 - smoothstep(0.35, 0.65, cene)) * (select(0.35, 1.0, sol) * A.kose.z * exp(-b * b) - K * exp(-a * a) - A.kose.w * smoothstep(0.0, 1.0, v) * exp(-c * c)));
 }
 /** KANAT YANI: kas yanağı kanattan yana çekince kanat kıvrımının dinlenmede gizli duran içi 3 mm açılıyor, burnun yanında "C" biçimli keskin bir çizgi bırakıyordu (24 ve 58); gerçek gülüşte et kanada dayanır. X: 58 uzayında dinlenme, m; dönüş: pay, 0–1. */
 fn kanatKapa(X: vec3f, cene: f32) -> f32 {
@@ -105,7 +107,8 @@ fn kanatKapa(X: vec3f, cene: f32) -> f32 {
   let x = k.X + u; // basınç: tutma + basma + kıstıran parmakların kendi sıkışı (iki yandan; net kuvveti sıfır, çözücüde görünmez)
   let pr = max(1.0 - smoothstep(PARMAK, PARMAK + 0.01, distance(k.X, A.yum[0].xyz)), 1.0 - smoothstep(PARMAK, PARMAK + 0.01, distance(k.X, A.yum[1].xyz)));
   let tp = pr * min(1.0, s.tut.w / TUT_K);
-  /* tutma parmak ucu kadar yerde, hafif solar: yayın gücü bütün yamaya yayılınca itilen yanak yeşilimsi, gözeneksiz bir levhaya dönüyordu */ let f = A.basma * (max(0.0, s.k0 * (s.d0.w - dot(s.d0.xyz, x))) + max(0.0, s.k1 * (s.d1.w - dot(s.d1.xyz, x))));
+  /* tutma parmak ucu kadar yerde, hafif solar: yayın gücü bütün yamaya yayılınca itilen yanak yeşilimsi, gözeneksiz bir levhaya dönüyordu */
+  let f = A.basma * (max(0.0, s.k0 * (s.d0.w - dot(s.d0.xyz, x))) + max(0.0, s.k1 * (s.d1.w - dot(s.d1.xyz, x))));
   ku[i] = vec4f(u, min(60.0, f / k.alan * 0.001 + pr * min(PARMAK_PA, s.tut.w * length(s.tut.xyz - u) / k.alan * 0.001 + A.kistir * min(1.0, s.tut.w / TUT_K))) + 64.0 * floor(63.0 * tp)); // w: basınç (< 64) + 64 × tutuş payı
 }
 // İtilen etin yumuşatması (`cikis.ts` yumusat).
@@ -115,7 +118,8 @@ fn kanatKapa(X: vec3f, cene: f32) -> f32 {
 @group(0) @binding(6) var<storage, read> kR: array<vec4f>; // yaşın katının açılma yolu (`cikis.ts` acKur)
 override YUM_YAKIN = 0.035;
 override YUM_UZAK = 0.06;
-/** Tutuşun çevresinde yaşın kendi katlarının açılma payı (58'de 0). */ fn acPay(X: vec3f) -> f32 {
+/** Tutuşun çevresinde yaşın kendi katlarının açılma payı (58'de 0). */
+fn acPay(X: vec3f) -> f32 {
   var r = 0.0;
   for (var g = 0u; g < 2u; g++) {
     if (A.ger[g] > 0.0) {
@@ -240,7 +244,8 @@ fn fonSirt(X: vec3f) -> f32 {
   let yan = dot(cross(b, A.fon[2].xyz), t);
   let duz = dot(t, A.fon[2].xyz);
   let boy = duz + 0.7 * max(d, 0.0) * smoothstep(0.0, 0.012, duz);
-  /* yanak öne dönerken yol yüzey boyunca ölçülür */ var h = 0.0;
+  /* yanak öne dönerken yol yüzey boyunca ölçülür */
+  var h = 0.0;
   for (var j = 0u; j < 4u; j++) {
     let q = A.fon[2].w / 6.2831853 * 0.28 + 0.25 * f32(j);
     let n = floor(q);
@@ -319,7 +324,8 @@ fn gulYay(n: u32, x: f32, y: f32) -> f32 {
   let e = 0.1 * (c.y + t * (2.0 * c.z + 3.0 * t * c.w));
   let d = (y - c.x - t * (c.y + t * (c.z + t * c.w))) / sqrt(1.0 + e * e);
   let g = 1.0 + 0.5 * smoothstep(38.0, 50.0, x);
-  /* ağ dışa doğru seyrekleşir (0,6 → 1,3 mm): ince yayın kenarı tırtık tırtık kalıyordu */ let b = d / (g * select(k.z, k.y, d > 0.0));
+  /* ağ dışa doğru seyrekleşir (0,6 → 1,3 mm): ince yayın kenarı tırtık tırtık kalıyordu */
+  let b = d / (g * select(k.z, k.y, d > 0.0));
   let r = (d - 2.2 * g * k.y) / (1.4 * g * k.y);
   return smoothstep(s.x, s.y, x) * (1.0 - smoothstep(s.z, s.w, x)) * (k.w * exp(-r * r) - k.x * exp(-b * b));
 }
@@ -336,12 +342,14 @@ fn olukAlt(X: vec3f, ham: f32) -> f32 {
   let ust = 1.0 - smoothstep(-43.0, -34.0, y);
   var h = 0.0;
   if (sol) {
-    /* gölgedeki yan: iç yakası dik (koyu, ince çizgi), dış yakası yatık, ötede geniş ve alçak kabarık. Alt ucu 13 mm'de erir: orada et zaten ışığa dönük, sönmeyen dik dış yaka yara izi gibi parlıyordu. Dişsiz gülümsemede kasın kendi kıvrımı sığ, çizgi daha derin çizilir */ let gk = smoothstep(1.0, 1.2, ham);
+    /* gölgedeki yan: iç yakası dik (koyu, ince çizgi), dış yakası yatık, ötede geniş ve alçak kabarık. Alt ucu 13 mm'de erir: orada et zaten ışığa dönük, sönmeyen dik dış yaka yara izi gibi parlıyordu. Dişsiz gülümsemede kasın kendi kıvrımı sığ, çizgi daha derin çizilir */
+    let gk = smoothstep(1.0, 1.2, ham);
     let d = select(v / 2.8, v / 1.5, v < 0.0);
     let r = (v - 7.0) / 4.5;
     h = smoothstep(-62.0, -49.0, y) * ust * (0.6 * exp(-r * r) * smoothstep(-2.0, 2.0, v) - (5.2 - 1.6 * gk) * exp(-d * d) * smoothstep(-8.0, -4.0, v));
     if (gk > 0.0 && y < -36.0) {
-      /* dişli gülüşte oluğun ucundaki yanak ışığa dönük dar bir sırttı (68 L*, hedef 57): iç yanı dolar, sırt alçalır */ let a = vec2f((x - 35.3) / 5.55, (y + 54.7) / 6.9);
+      /* dişli gülüşte oluğun ucundaki yanak ışığa dönük dar bir sırttı (68 L*, hedef 57): iç yanı dolar, sırt alçalır */
+      let a = vec2f((x - 35.3) / 5.55, (y + 54.7) / 6.9);
       let b = vec2f((x - 36.6) / 6.2, (y + 55.65) / 7.7);
       h += gk * smoothstep(28.0, 33.0, x) * (3.95 * exp(-dot(a, a)) - 3.64 * exp(-dot(b, b)));
     }
@@ -364,7 +372,8 @@ fn olukYasli(X: vec3f, kh: f32) -> f32 {
   let t = 0.1 * y + 5.6;
   let uc = smoothstep(0.05, 0.06, X.z) /* dış kabarık orada bitmemişti */ * smoothstep(-74.0 + 3.0 * kh, -60.0 + 7.0 * kh, y) * (1.0 - smoothstep(-44.0, -35.0, y));
   if (X.x > 0.0) {
-    /* gölgedeki yan: koyuluğu dik iç yaka verir */ let v = x - 39.0 + 1.8 * t * t;
+    /* gölgedeki yan: koyuluğu dik iç yaka verir */
+    let v = x - 39.0 + 1.8 * t * t;
     let d = v / select(3.8, 1.9 + 0.5 * kh, v < 0.0);
     let r = (v - 9.0) / 7.0;
     return 0.001 * uc * (0.9 * exp(-r * r) * smoothstep(-1.0, 4.0, v) - (3.2 - 1.1 * kh) * exp(-d * d) * smoothstep(-9.0, -4.5, v));
@@ -412,12 +421,15 @@ fn gulKat(X: vec3f, kz: f32) -> f32 {
   let ham = select(A.sik.y, A.sik.z, sag);
   let p = min(ham, 1.0);
   let kal = 4.0 * (ham - p);
-  /* kahkahada 1 mm'ye dek yukarı (8) */ let q = p * max(kz, 0.75);
-  /* kaz ayağı: gözü kısan kas derinleştirir */ var h = 0.0;
+  /* kahkahada 1 mm'ye dek yukarı (8) */
+  let q = p * max(kz, 0.75);
+  /* kaz ayağı: gözü kısan kas derinleştirir */
+  var h = 0.0;
   if (A.sik.w > 0.0) {
     let n = select(0u, 2u, sag);
     let kk = 1.0 - smoothstep(5.2, 8.7, select(y - 2.0, y, sag));
-    /* kapağın kenarına (sol 11,7, sağ 9,7 mm) varmadan söner: ince üçgenler orada ters dönüyordu */ h += A.sik.w * (p * kk * (gulYay(n, x, y - kal) + gulYay(n + 1u, x, y - kal)) + q * gulYay(select(17u, 18u, sag), x, y));
+    /* kapağın kenarına (sol 11,7, sağ 9,7 mm) varmadan söner: ince üçgenler orada ters dönüyordu */
+    h += A.sik.w * (p * kk * (gulYay(n, x, y - kal) + gulYay(n + 1u, x, y - kal)) + q * gulYay(select(17u, 18u, sag), x, y));
   }
   if (A.dudak[1].w > 0.0) {
     let n = select(4u, 7u, sag);
@@ -429,7 +441,8 @@ fn gulKat(X: vec3f, kz: f32) -> f32 {
     }
   }
   if (A.sik.w < 0.0) {
-    /* 58 (`huy/yas.ts` gozKat58; satır 19–21 sol, 22–23 sağ) */ for (var j = select(19u, 22u, sag); j < select(22u, 24u, sag); j++) {
+    /* 58 (`huy/yas.ts` gozKat58; satır 19–21 sol, 22–23 sağ) */
+    for (var j = select(19u, 22u, sag); j < select(22u, 24u, sag); j++) {
       h -= A.sik.w * p * gulYay(j, x, y);
     }
   }
@@ -470,7 +483,8 @@ const YANAK = vec3f(0.043, -0.022, 0.074);
 override KIR = 7.0;
 override DUZ = 0.6;
 override TUT_K = 250.0;
-/* parmak ucunun yarıçapı (m), kıyısı 10 mm yumuşak; en çok basıncı (kPa) */ override PARMAK = 0.004;
+/* parmak ucunun yarıçapı (m), kıyısı 10 mm yumuşak; en çok basıncı (kPa) */
+override PARMAK = 0.004;
 override PARMAK_PA = 3.0; // parmak arasında kabartı düzleşir
 @compute @workgroup_size(64) fn cikis(@builtin(global_invocation_id) id: vec3u) {
   let i = id.x + id.y * 65536u;
@@ -500,7 +514,8 @@ override PARMAK_PA = 3.0; // parmak arasında kabartı düzleşir
   if (kp0 < 1.0 && A.yanak.w == 0.0) {
     x += (1.0 - kp0) * (k.kab - vec3f(dot(a.xyz, kb), dot(b.xyz, kb), dot(c.xyz, kb)));
   }
-  /* 58'in kabartısı genç yüzde kıpırdamaz: yaşın biçimi kendi derisidir (`huy/yas.ts` cizgi) */ let kp = unpack4x8unorm(A.kiv);
+  /* 58'in kabartısı genç yüzde kıpırdamaz: yaşın biçimi kendi derisidir (`huy/yas.ts` cizgi) */
+  let kp = unpack4x8unorm(A.kiv);
   var oy = 0.0;
   if (A.sik.w < 0.0) {
     let p = select(A.sik.z, A.sik.y, k.X.x > 0.0);
@@ -520,13 +535,15 @@ override PARMAK_PA = 3.0; // parmak arasında kabartı düzleşir
       kzy *= 1.0 - gp;
       ol += gp * olukAlt(k.X, select(A.sik.z, A.sik.y, k.X.x > 0.0));
     }
-    /* 24 gülünce: göz altı ve kaz ayağı gulKat'ın */ if (A.sik.w < 0.0) {
+    /* 24 gülünce: göz altı ve kaz ayağı gulKat'ın */
+    if (A.sik.w < 0.0) {
       kzy *= 1.0 + A.sik.w * min(1.0, select(A.sik.z, A.sik.y, k.X.x > 0.0)) * (1.0 - smoothstep(0.046, 0.052, abs(k.X.x)));
       if (k.X.x > 0.0) {
         kzy *= 1.0 + 0.7 * A.sik.w * smoothstep(0.5, 1.0, A.sik.y) * (1.0 - smoothstep(0.007, 0.011, k.X.y)) * smoothstep(0.046, 0.052, k.X.x);
       }
     }
-    /* 58: yalnız göz altının tek yayı yerini bırakır, kaz ayağı kalır; kahkahada elmacığın kısa çizgileri yerini yanakCizgi'ye bırakır */ ol += oy;
+    /* 58: yalnız göz altının tek yayı yerini bırakır, kaz ayağı kalır; kahkahada elmacığın kısa çizgileri yerini yanakCizgi'ye bırakır */
+    ol += oy;
     let nr = normalize(cross(u, v));
     let pk = select(kp.yw, kp.xz, k.X.x > 0.0);
     let yo = select(1.0, -1.0, dot(cross(k.tu.xyz, k.tv.xyz), vec3f(k.X.x, 0.0, k.X.z)) < 0.0);
@@ -580,7 +597,8 @@ override PARMAK_PA = 3.0; // parmak arasında kabartı düzleşir
 }
 // YAŞIN KENDİ TABLOSU (yaş değişince bir kez): kaba köşe, açılma yolu ve kabartı o yaşın derisinden; 58 uzayında çözülen yer değiştirme bunun üstüne biner (`cikis.ts` YasYuzey). Her şey `boy`a bölünür: `yas/kart.ts` sonucu boyla çarpar.
 struct Yas {
-  /** 8, 24, 90'nın ağırlığı | başın boyu */ w: vec4f, /** 58'in ağırlığı, köşe sayısı */ d: vec4f
+  /** 8, 24, 90'nın ağırlığı | başın boyu */
+  w: vec4f, /** 58'in ağırlığı, köşe sayısı */ d: vec4f
 }
 @group(0) @binding(7) var<uniform> Y: Yas;
 @group(0) @binding(6) var<storage, read> fark: array<f32>;

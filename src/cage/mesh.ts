@@ -8,12 +8,14 @@ export const N = 23,
 export interface Cok {
   n: number;
   q: number[];
-  /** kenar → sertlik (0–1 karışık, ≥ 1 o kadar düzey sert) */ sert: Map<number, number>;
+  /** kenar → sertlik (0–1 karışık, ≥ 1 o kadar düzey sert) */
+  sert: Map<number, number>;
 }
 export interface Kafes extends Cok {
   ad: Map<string, number>;
   adlar: string[];
-  /** dörtgenin parçası */ parca: string[];
+  /** dörtgenin parçası */
+  parca: string[];
 }
 export const kk = (a: number, b: number) => (a < b ? a * 0x200000 + b : b * 0x200000 + a);
 
@@ -242,8 +244,10 @@ export class SatirYaz {
   }
 }
 export interface Komsu {
-  /** köşe → kenar komşuları */ kenar: number[][];
-  /** köşe → çapraz komşular */ capraz: number[][];
+  /** köşe → kenar komşuları */
+  kenar: number[][];
+  /** köşe → çapraz komşular */
+  capraz: number[][];
   acik: Uint8Array;
   kenarlar: Map<number, { a: number; b: number; f: number[] }>;
 }

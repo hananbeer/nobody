@@ -25,21 +25,32 @@ export const kar = (a: number, b: number, t: number): number => a + (b - a) * t;
 
 export interface AgizKisi {
   tohum: number;
-  /** diş boyu çarpanı */ olcek: number;
-  /** kesici kenarda aşınma, mm (boydan düşer); azı tepelerinde düzleşme 0–1 */ asinma: number;
+  /** diş boyu çarpanı */
+  olcek: number;
+  /** kesici kenarda aşınma, mm (boydan düşer); azı tepelerinde düzleşme 0–1 */
+  asinma: number;
   duz: number;
-  /** diş eti çekilmesi, mm; dişler arasında etin tepesi dişten ne kadar aşağıda (kara üçgen), mm */ cekilme: number;
+  /** diş eti çekilmesi, mm; dişler arasında etin tepesi dişten ne kadar aşağıda (kara üçgen), mm */
+  cekilme: number;
   ucgen: number;
-  /** çapraşma: alt kesicilerde öne arkaya kayma, mm; dönme, derece */ capras: number;
+  /** çapraşma: alt kesicilerde öne arkaya kayma, mm; dönme, derece */
+  capras: number;
   donme: number;
-  /** alt orta aralık, mm */ aralik: number;
-  /** 0 beyaz – 1 koyu sarı */ sari: number;
-  /** taş ve leke payı 0–1 */ tas: number;
-  /** mine çatlağı sayısı (ağızda) */ catlak: number;
-  /** kesici kenarda görünen dentin çizgisi, mm */ dentin: number;
-  /** dil pası 0–1; diş eti kızarıklığı 0–1 */ pas: number;
+  /** alt orta aralık, mm */
+  aralik: number;
+  /** 0 beyaz – 1 koyu sarı */
+  sari: number;
+  /** taş ve leke payı 0–1 */
+  tas: number;
+  /** mine çatlağı sayısı (ağızda) */
+  catlak: number;
+  /** kesici kenarda görünen dentin çizgisi, mm */
+  dentin: number;
+  /** dil pası 0–1; diş eti kızarıklığı 0–1 */
+  pas: number;
   kizar: number;
-  /** Işığın gördüğü dudak hizası: üst ve alt orta kesicinin kenarı, dinlenmede (y, mm) */ ustKenar: number;
+  /** Işığın gördüğü dudak hizası: üst ve alt orta kesicinin kenarı, dinlenmede (y, mm) */
+  ustKenar: number;
   altKenar: number;
 }
 export function agizKisi(k: Pick<Kisi, 'tohum' | 'yas' | 'erkek'>): AgizKisi {

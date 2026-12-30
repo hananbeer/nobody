@@ -95,17 +95,23 @@ import ONCE from './prior.wgsl?raw';
 export interface Sahne {
   kamera: Kamera;
   isik: Isik[];
-  /** baş duruşu: yukarı, yana (derece); yana +: izleyicinin sağına */ poz: [number, number];
-  /** pozlama çarpanı */ pozlama: number;
+  /** baş duruşu: yukarı, yana (derece); yana +: izleyicinin sağına */
+  poz: [number, number];
+  /** pozlama çarpanı */
+  pozlama: number;
   fon: number;
-  /** 0 tam; 1 parlaklık, 2 dağınık, 3 renk, 4 normal, 5 görünürlük, 6 sekme, 7 geçirgenlik, 8 UV, 9 pürüz (α dar, α geniş, dar payı) */ goster: number;
+  /** 0 tam; 1 parlaklık, 2 dağınık, 3 renk, 4 normal, 5 görünürlük, 6 sekme, 7 geçirgenlik, 8 UV, 9 pürüz (α dar, α geniş, dar payı) */
+  goster: number;
   carpan: number;
   keskin: number;
   tuy: number;
-  /** yüzdeki yağ filmi, 0 (kuru) – 1: yağlı bölgelerde (alın, burun) dar parlama artar */ yag: number;
-  /** deri kabartısının eğim çarpanı (1: dokunun verdiği) */ kabart: number;
+  /** yüzdeki yağ filmi, 0 (kuru) – 1: yağlı bölgelerde (alın, burun) dar parlama artar */
+  yag: number;
+  /** deri kabartısının eğim çarpanı (1: dokunun verdiği) */
+  kabart: number;
 }
-/** Kapak yamasına ayrılan yer: köşe, üçgen (goz/yama.ts 174 bin ve 346 bin kurar; sığmazsa yama hiç binmez, yalnız uyarı düşer). */ const YAMA_YER =
+/** Kapak yamasına ayrılan yer: köşe, üçgen (goz/yama.ts 174 bin ve 346 bin kurar; sığmazsa yama hiç binmez, yalnız uyarı düşer). */
+const YAMA_YER =
   [184000, 368000] as const;
 export const SAHNE = (o: Partial<Sahne> = {}): Sahne => ({
   kamera: kamera(),
@@ -135,12 +141,18 @@ export interface KareBilgi {
 /** Aynı görüntü tamponuna çizen yabancı geçiş (göz, kıl). `sirasi`: 'opak' deriden hemen sonra, 'ust' TAA'dan sonra. */
 export interface Ek {
   sirasi: 'opak' | 'ust';
-  /** süre tablosundaki adı */ ad?: string;
-  /** Çizici kurulunca bir kez (kaynaklar hazır, ilk kareden önce). */ takildi?(z: Cizici): void;
-  /** Ek hâlâ kıpırdıyor (sallanan kumaş, akan su): durunca birikme beklesin. */ oynuyor?(): boolean;
-  /** Şu an odaktan yakında küçük, parlak parçalar çiziyor (uçan su): alan derinliği onları ayrı ön katmandan yayar (≈ 0,3 ms); derinliği GERÇEK yazılmalı. */ onde?(): boolean;
-  /** Şu an kılı savuruyor (fön): kılın zaman süzgeci yüz dursa da kısa geçmişle karışır, yoksa duran başta savrulan tel silinir. */ eser?(): boolean;
-  /** Karenin işlemci değerleri, çizimden önce. */ kare?(b: KareBilgi): void;
+  /** süre tablosundaki adı */
+  ad?: string;
+  /** Çizici kurulunca bir kez (kaynaklar hazır, ilk kareden önce). */
+  takildi?(z: Cizici): void;
+  /** Ek hâlâ kıpırdıyor (sallanan kumaş, akan su): durunca birikme beklesin. */
+  oynuyor?(): boolean;
+  /** Şu an odaktan yakında küçük, parlak parçalar çiziyor (uçan su): alan derinliği onları ayrı ön katmandan yayar (≈ 0,3 ms); derinliği GERÇEK yazılmalı. */
+  onde?(): boolean;
+  /** Şu an kılı savuruyor (fön): kılın zaman süzgeci yüz dursa da kısa geçmişle karışır, yoksa duran başta savrulan tel silinir. */
+  eser?(): boolean;
+  /** Karenin işlemci değerleri, çizimden önce. */
+  kare?(b: KareBilgi): void;
   ciz(
     e: GPUCommandEncoder,
     h: {
@@ -159,60 +171,93 @@ export interface Kayma {
   d: Float32Array;
 }
 export interface Ayar {
-  /** ekran (çıktı) boyu */ boy: [number, number];
-  /** Yaş `yasla()` ile bildirilecek (sayfa): açılışta deriyi okuyan üç hat yalnız 58 için derlenir, ötekiler `tamHatlar()` ile arkadan gelir. Verilmezse (araçlar) hep genel hat. */ yas?: 58;
-  /** Sınama: her yaşın deri hattı bölünmez, eskisi gibi tek hat ya da üç aralık. */ tekHat?: boolean;
-  /** İlk görüntü hafif eşlerle gelir (ilk.ts): `borular` tam üçlüyü beklemez, `tamEv()` getirir. */ hafifIlk?: boolean;
-  /** Canlı sayfa: açıldıktan sonra hiçbir şey eksik değildir. `borular` 58'in derisi ve genel ışık haritalarıyla biter; her yaşı ve her yakınlığı çizen tek genel deri hattı `herYas`tır (alet varsa aletlisi: fener ve ter kapalıyken aynı resim). Öbür özel hatlar yalnız hız kazandırır, ışıktan sonra `ozelHatlar` getirir (görüntü aynı). */ genelOnce?: boolean;
-  /** en az 12 işlemci izi: ağır hat üçe bölünüp yan yana derlenir */ cokCekirdek?: boolean;
-  /** `genelOnce`: 58'in kendi derisi de özel hatlarla, ışıktan sonra gelir; o ana dek 58'i her yaşın hattı çizer (bir ağır derleme eksilir) */ elli8Sonra?: boolean;
-  /** Aletli deri hattı da baştan istenir: açılışın en uzun iki işinden biri. */ aletMetin?: AletMetin;
-  /** İki ağır metnin çizici kurulmadan önce işçiden istenmiş hâli (`onMetinIs`); `null`: gelmedi, burada kurulur. */ onMetin?: {
-    /** hangi derinin metni; çizicininki değilse kullanılmaz */ D: string;
+  /** ekran (çıktı) boyu */
+  boy: [number, number];
+  /** Yaş `yasla()` ile bildirilecek (sayfa): açılışta deriyi okuyan üç hat yalnız 58 için derlenir, ötekiler `tamHatlar()` ile arkadan gelir. Verilmezse (araçlar) hep genel hat. */
+  yas?: 58;
+  /** Sınama: her yaşın deri hattı bölünmez, eskisi gibi tek hat ya da üç aralık. */
+  tekHat?: boolean;
+  /** İlk görüntü hafif eşlerle gelir (ilk.ts): `borular` tam üçlüyü beklemez, `tamEv()` getirir. */
+  hafifIlk?: boolean;
+  /** Canlı sayfa: açıldıktan sonra hiçbir şey eksik değildir. `borular` 58'in derisi ve genel ışık haritalarıyla biter; her yaşı ve her yakınlığı çizen tek genel deri hattı `herYas`tır (alet varsa aletlisi: fener ve ter kapalıyken aynı resim). Öbür özel hatlar yalnız hız kazandırır, ışıktan sonra `ozelHatlar` getirir (görüntü aynı). */
+  genelOnce?: boolean;
+  /** en az 12 işlemci izi: ağır hat üçe bölünüp yan yana derlenir */
+  cokCekirdek?: boolean;
+  /** `genelOnce`: 58'in kendi derisi de özel hatlarla, ışıktan sonra gelir; o ana dek 58'i her yaşın hattı çizer (bir ağır derleme eksilir) */
+  elli8Sonra?: boolean;
+  /** Aletli deri hattı da baştan istenir: açılışın en uzun iki işinden biri. */
+  aletMetin?: AletMetin;
+  /** İki ağır metnin çizici kurulmadan önce işçiden istenmiş hâli (`onMetinIs`); `null`: gelmedi, burada kurulur. */
+  onMetin?: {
+    /** hangi derinin metni; çizicininki değilse kullanılmaz */
+    D: string;
     uv: Promise<string | null>;
     parca: Promise<Parcalar | null>;
   };
-  /** Hat metnini başka iş parçacığında hazırlar (sayfa: hesap işçisi). Verilmezse ya da düşerse burada, adım adım. */ metin?: (
+  /** Hat metnini başka iş parçacığında hazırlar (sayfa: hesap işçisi). Verilmezse ya da düşerse burada, adım adım. */
+  metin?: (
     v: MetinIs,
-    /** kaydırıcı ya da tam yüz onu bekliyor */ acele: boolean,
+    /** kaydırıcı ya da tam yüz onu bekliyor */
+    acele: boolean,
   ) => Promise<string>;
-  /** Canlı yüzde ağır hatların arası: her birinin metnini kart süreci tek parçada okur (20–80 ms); on beşi birden istenince görüntü 0,3 sn duruyordu. */ ara?: () => Promise<void>;
-  /** Tarayıcı hatları kare gönderdiği iş parçacığında, sırayla derliyor (Firefox, Safari): arkadan gelen ağır hatlar birer birer istenir, aralarında bu beklenir (birkaç kare). */ sirali?: () => Promise<void>;
-  /** UV haritası */ uv: number;
+  /** Canlı yüzde ağır hatların arası: her birinin metnini kart süreci tek parçada okur (20–80 ms); on beşi birden istenince görüntü 0,3 sn duruyordu. */
+  ara?: () => Promise<void>;
+  /** Tarayıcı hatları kare gönderdiği iş parçacığında, sırayla derliyor (Firefox, Safari): arkadan gelen ağır hatlar birer birer istenir, aralarında bu beklenir (birkaç kare). */
+  sirali?: () => Promise<void>;
+  /** UV haritası */
+  uv: number;
   sekme: number;
-  /** ana ışık karosu (dolgu, kenar yarısı) */ karo: number;
-  /** LTC tablosu; verilmezse dosyadaki (ltc_tablo.ts) */ ltc?: LtcTablo | Promise<LtcTablo>;
+  /** ana ışık karosu (dolgu, kenar yarısı) */
+  karo: number;
+  /** LTC tablosu; verilmezse dosyadaki (ltc_tablo.ts) */
+  ltc?: LtcTablo | Promise<LtcTablo>;
   ekler?: {
     deri?: string;
     deriKaynak?: Kaynaklar;
-    /** ten.wgsl'in yerine (izdüşüm denemesi) */ ten?: string;
-    /** kılın UV çarpanları */ kilT?: GPUTexture;
+    /** ten.wgsl'in yerine (izdüşüm denemesi) */
+    ten?: string;
+    /** kılın UV çarpanları */
+    kilT?: GPUTexture;
     kilK?: GPUTexture;
     gecis?: Ek[];
-    /** kapaklar oynatılmadan önceki ağ (göz eki `kafa.konum`u ilk bakışa getirir); fark ilk kapak kayması sayılır */ dinlenme?: Float32Array;
-    /** göz ekinin kapaklı konum tamponu: `bagla` ile verilince işlemciden gelen ilk kapak kayması kalkar (iki kez eklenmesin) */ kapakli?: GPUBuffer;
-    /** göz kapağının sık örgüsü (goz/yama.ts); true: yeri ayrılır, sonra `yamaTak` */ yama?:
+    /** kapaklar oynatılmadan önceki ağ (göz eki `kafa.konum`u ilk bakışa getirir); fark ilk kapak kayması sayılır */
+    dinlenme?: Float32Array;
+    /** göz ekinin kapaklı konum tamponu: `bagla` ile verilince işlemciden gelen ilk kapak kayması kalkar (iki kez eklenmesin) */
+    kapakli?: GPUBuffer;
+    /** göz kapağının sık örgüsü (goz/yama.ts); true: yeri ayrılır, sonra `yamaTak` */
+    yama?:
       Yama | true;
-    /** baş ağı + sona eklenmiş kumaş vekili (`giysiTak`ın `kafa`sı); `Cizici.kur`a verilen başın yerine geçer */ kafa?: Kafa;
-    /** kumaş vekili: ilk köşesi ve üçgenleri (çizim köşe numarasıyla). İnce gölgede (`inceGolge`) deri üçgenlerine eklenir */ kumas?: {
+    /** baş ağı + sona eklenmiş kumaş vekili (`giysiTak`ın `kafa`sı); `Cizici.kur`a verilen başın yerine geçer */
+    kafa?: Kafa;
+    /** kumaş vekili: ilk köşesi ve üçgenleri (çizim köşe numarasıyla). İnce gölgede (`inceGolge`) deri üçgenlerine eklenir */
+    kumas?: {
       ilk: number;
       ucgen: Uint32Array;
     };
   };
-  /** yüz, ışık ve kamera durunca kareler portreye doğru birikir */ birik: boolean;
-  /** portrede gölge ince ağdan (gerçek zamanda hep vekilden) */ inceGolge: boolean;
-  /** portrede piksel başına görünümlerin 1/adim'i */ adim: number;
-  /** kulak ve burun kanadı geçirgenliği */ gecirgen: boolean;
+  /** yüz, ışık ve kamera durunca kareler portreye doğru birikir */
+  birik: boolean;
+  /** portrede gölge ince ağdan (gerçek zamanda hep vekilden) */
+  inceGolge: boolean;
+  /** portrede piksel başına görünümlerin 1/adim'i */
+  adim: number;
+  /** kulak ve burun kanadı geçirgenliği */
+  gecirgen: boolean;
 }
 
 /** Gerçek zaman kademesi. */
 export interface Nitelik {
-  /** iç çözünürlük / ekran */ olcek: number;
-  /** piksel, karede ışık görünümlerinin 1/adim'ini örnekler */ adim: number;
-  /** UV haritaları (gölge, sekme, saçılma) kaç karede bir; gölge atlası her karede */ uvAra?: number;
-  /** deri, pikseli bundan (mm) küçükken yarı yarıya boyanır, kalanını TAA tamamlar; varsayılan 0,12 (yakın plan); 0 / false: hiç, 1: her uzaklıkta (zayıf kart) */ dama?:
+  /** iç çözünürlük / ekran */
+  olcek: number;
+  /** piksel, karede ışık görünümlerinin 1/adim'ini örnekler */
+  adim: number;
+  /** UV haritaları (gölge, sekme, saçılma) kaç karede bir; gölge atlası her karede */
+  uvAra?: number;
+  /** deri, pikseli bundan (mm) küçükken yarı yarıya boyanır, kalanını TAA tamamlar; varsayılan 0,12 (yakın plan); 0 / false: hiç, 1: her uzaklıkta (zayıf kart) */
+  dama?:
     boolean | number;
-  /** `YUK.kil`, `YUK.fizik` (ortak/yuk.ts); yoksa 1 */ kil?: number;
+  /** `YUK.kil`, `YUK.fizik` (ortak/yuk.ts); yoksa 1 */
+  kil?: number;
   fizik?: number;
 }
 export const NITELIK: Nitelik[] = [
@@ -221,7 +266,8 @@ export const NITELIK: Nitelik[] = [
   { olcek: 0.75, adim: 2, uvAra: 2 },
   { olcek: 0.5, adim: 2, uvAra: 2 },
 ];
-/** 0,73 ölçekte ek kazanç: 0,15–0,3 mm gücü portrenin 0,57'sinden 0,81'ine, 0,3–0,6 mm 0,82'sinden 1,03'üne (kartta 0,64 ile ölçülen 0,67 ve 0,91'i bire bir veren hesaptan). */ const INCE = 1.5;
+/** 0,73 ölçekte ek kazanç: 0,15–0,3 mm gücü portrenin 0,57'sinden 0,81'ine, 0,3–0,6 mm 0,82'sinden 1,03'üne (kartta 0,64 ile ölçülen 0,67 ve 0,91'i bire bir veren hesaptan). */
+const INCE = 1.5;
 const DERINLIK: GPUTextureFormat = 'depth32float',
   HDR: GPUTextureFormat = 'rgba16float',
   YUVA = 16,
@@ -230,7 +276,8 @@ const DERINLIK: GPUTextureFormat = 'depth32float',
     GPUTextureUsage.RENDER_ATTACHMENT |
     GPUTextureUsage.COPY_SRC |
     GPUTextureUsage.COPY_DST;
-/** Halton. */ const hal = (i: number, b: number): number => {
+/** Halton. */
+const hal = (i: number, b: number): number => {
   let f = 1,
     r = 0;
   for (i++; i > 0; i = Math.floor(i / b)) {
@@ -240,7 +287,8 @@ const DERINLIK: GPUTextureFormat = 'depth32float',
   return r;
 };
 
-/** Aralık aralık: o yaşlar çizilebilir. */ export type YasHazirlik = Record<
+/** Aralık aralık: o yaşlar çizilebilir. */
+export type YasHazirlik = Record<
   'O' | 'G' | 'Y',
   Promise<void>
 >;
@@ -266,9 +314,11 @@ export function aletli(ad: string, kod: string, L: [string, string][]): string {
   }
   return kod;
 }
-/** Fener metni yokken (yalnız ter): sönük fener, bağ istemez. */ const FENER_YOK =
+/** Fener metni yokken (yalnız ter): sönük fener, bağ istemez. */
+const FENER_YOK =
   'struct Fener { yer: vec3f, acik: f32 } const fenerU = Fener(vec3f(0.0, 0.0, 1.0), 0.0); fn fenerE(P: vec3f) -> vec3f { return vec3f(0.0); } fn fenerGolge(P: vec3f, N: vec3f, n: u32) -> vec2f { return vec2f(1.0, 0.0); } fn fenerFon(Q: vec3f, k: vec3f, n: u32) -> f32 { return 1.0; }\n';
-/** Deri dokusu kurulmamış başta (sınama) göz tabloları yok. */ const FENERGOZ_YOK =
+/** Deri dokusu kurulmamış başta (sınama) göz tabloları yok. */
+const FENERGOZ_YOK =
   'fn fenerGozAc(d: ptr<function, Deri>, uv: vec2f, P: vec3f, N: vec3f, tohum: u32) {}\n';
 /** Deriyi okuyan geçişin aletli metni: fener bir kez, ışık döngüsünün dışında; ter pürüzden sonra; fonda aynı koni. */
 export const deriAlet = (ana: string, fener = FENER_YOK): string =>
@@ -331,18 +381,21 @@ export const kiltaaAlet = (kod: string): string =>
 export class Cizici {
   /** Aletler (sayfa, `?alet=1`): fener ya da ter açıkken deri aletli hatla çizilir (`aletHatKur` bitince). `oynar`: fenerin yeri, yönü ya da gücü bu karede değişti; verilmezse fener açıkken hep oynuyor sayılır (kuyruk yok, durunca biraz daha taneli). */
   alet: { fener: boolean; ter: boolean; oynar?: boolean } = { fener: false, ter: false };
-  /** Sınama: aynı kare hangi hatlarla çizilsin ('genel' açılışınkiler, 'alet' aletliler, boş: her zamanki seçim). */ hatSec:
+  /** Sınama: aynı kare hangi hatlarla çizilsin ('genel' açılışınkiler, 'alet' aletliler, boş: her zamanki seçim). */
+  hatSec:
     '' | 'genel' | 'alet' = '';
   get hatVar(): string[] {
     return [...Object.keys(this.c), ...Object.keys(this.h)].filter((k) =>
       /^(deri|isinim|cikis)/.test(k),
     );
   }
-  /** Işık atlasına ek çizim (fön, bardak): `i` görünüm, viewport kurulu; kendi hattını bağlar. */ golgeEk:
+  /** Işık atlasına ek çizim (fön, bardak): `i` görünüm, viewport kurulu; kendi hattını bağlar. */
+  golgeEk:
     ((p: GPURenderPassEncoder, i: number, karo: [number, number, number]) => void) | null = null;
   private aletKur!: (m: AletMetin) => Promise<void>;
   private aletP: Promise<void> | null = null;
-  /** aletli deri hattının bağladığı dokular */ aletDoku: string[] = [];
+  /** aletli deri hattının bağladığı dokular */
+  aletDoku: string[] = [];
   /** Aletli hatları arkada kurar (genel yaş; öteki yaş hatları gibi). Eski hatlar ve metinler değişmez, hazır olana dek onlar çizer. Kart yetmezse reddeder: fener ve ter kapalı kalır. */
   aletHatKur(m: AletMetin): Promise<void> {
     return (this.aletP ??= this.aletKur(m).catch((e) => {
@@ -350,7 +403,8 @@ export class Cizici {
       throw e;
     }));
   }
-  /** O yaşın aletli deri hattı: genel ya da yaş aralığınınki. */ private get aletC():
+  /** O yaşın aletli deri hattı: genel ya da yaş aralığınınki. */
+  private get aletC():
     Cizim | undefined {
     return this.c.deriA ?? this.c[`deriA${this.sinif}`];
   }
@@ -372,15 +426,20 @@ export class Cizici {
   private nv = 0;
   private uvN = 0;
   private eN = 0;
-  /** UV geçmişinde kaç kare var */ private uvAg = 0;
+  /** UV geçmişinde kaç kare var */
+  private uvAg = 0;
   private sayac = 0;
   private gecis: Ek[] = [];
   readonly sahneT: GPUBuffer;
-  /** Titremesiz kayıt: TAA'dan sonra çizenler (kıl) için. */ private sahneDuz: GPUBuffer;
-  /** ışık kaç karedir aynı */ private durgun = 0;
+  /** Titremesiz kayıt: TAA'dan sonra çizenler (kıl) için. */
+  private sahneDuz: GPUBuffer;
+  /** ışık kaç karedir aynı */
+  private durgun = 0;
   private isikSon = '';
-  /** UV haritalarının ısındığı ışık ve duruş (portre) */ private isinan = '';
-  /** kamera kaç karedir aynı */ private kam = 0;
+  /** UV haritalarının ısındığı ışık ve duruş (portre) */
+  private isinan = '';
+  /** kamera kaç karedir aynı */
+  private kam = 0;
   private kamSon = '';
   private f = new Float32Array(760);
   private constructor(
@@ -456,7 +515,8 @@ export class Cizici {
     kom.set(say.map((x) => x + n + 1));
     for (let i = 0; i < ucgen.length; i++) kom[n + 1 + yer[asil[ucgen[i]]]++] = (i / 3) | 0;
     await kareAra();
-    /* tek parçada 0,3–0,4 sn sürüyordu: arada kare çizilsin */ this.konumCpu = K.konum.slice();
+    /* tek parçada 0,3–0,4 sn sürüyordu: arada kare çizilsin */
+    this.konumCpu = K.konum.slice();
     if (a.ekler?.dinlenme) this.konumCpu.set(a.ekler.dinlenme);
     const ku = a.ekler?.kumas;
     this.deriN = ku?.ilk ?? nd;
@@ -493,12 +553,14 @@ export class Cizici {
         o.set(v);
         return o;
       };
-    /* kapak yamasının köşeleri ve üçgenleri sonda durur */ k.uvler = g.tampon(uzun(uv, 2 * yk[0]));
+    /* kapak yamasının köşeleri ve üçgenleri sonda durur */
+    k.uvler = g.tampon(uzun(uv, 2 * yk[0]));
     k.yamaA = g.duzgun(32);
     k.yamaS = g.tampon(yk[0] ? 4 * Math.ceil(K.ucgen.length / 96) : 16);
     this.yamaIlk = [n, ucgen.length / 3, 0, 0, 0];
     const pay = (this.pay = ku ? null : ucPayi(K, n));
-    /* kumaş varken derinin ucu onun altında */ k.asil = g.tampon(
+    /* kumaş varken derinin ucu onun altında */
+    k.asil = g.tampon(
       asil.map((q, i) => (q | (Math.round(1023 * (pay ? pay[i] : 1)) << 22)) >>> 0),
     );
     k.komsu = g.tampon(kom);
@@ -532,7 +594,8 @@ export class Cizici {
             ? -0.75
             : -1
           : 0;
-      /* kanadın dışı −0,75: deliğin içindeki derin kızıl oraya vurmasın (gorus.wgsl) */ ten.set(
+      /* kanadın dışı −0,75: deliğin içindeki derin kızıl oraya vurmasın (gorus.wgsl) */
+      ten.set(
         [
           Math.log(t.ten[0] * or),
           Math.log(t.ten[1] * ok),
@@ -562,7 +625,8 @@ export class Cizici {
       (await adimla(kulakInceAdim(K))).forEach((d, i) => {
         if (d > 0 && ten[8 * i + 3] < -0.8) ten[8 * i + 3] -= d;
       });
-    /* −1'in altı: kepçenin ışık geçiren inceliği, 1 − duvar / 12 mm */ k.ten = g.tampon(ten);
+    /* −1'in altı: kepçenin ışık geçiren inceliği, 1 − duvar / 12 mm */
+    k.ten = g.tampon(ten);
     await kareAra();
     k.inceK = g.duzgun(16);
     k.gozler = g.duzgun(64);
@@ -617,7 +681,8 @@ export class Cizici {
     k.tenH = g.doku(U, HDR, { usage: T() });
     k.yagH = g.doku(U, HDR, { usage: T() });
     k.isinimH = hu(a.uv);
-    /* kalıcı: arkaya bakan yer birkaç karede bir yenilenir (`beklesin`), arada eski değeri durur */ k.yayD =
+    /* kalıcı: arkaya bakan yer birkaç karede bir yenilenir (`beklesin`), arada eski değeri durur */
+    k.yayD =
       hu(a.uv / 4);
     if (a.sekme !== a.uv / 2)
       k.yayB = hu(
@@ -671,7 +736,8 @@ export class Cizici {
     };
   }
   private uvT!: GPUTexture;
-  /** Ölçüm: son karenin UV haritası (rgba16f). */ async uvOku(
+  /** Ölçüm: son karenin UV haritası (rgba16f). */
+  async uvOku(
     ad: 'V' | 'G' | 'yay05',
   ): Promise<Float16Array> {
     const b = 4 * this.a.uv ** 2,
@@ -711,11 +777,13 @@ export class Cizici {
   }
   private ekranT: GPUTexture[] = [];
   private toplamT: GPUBuffer | null = null;
-  /** kademe değişti: önceki boyun zaman geçmişi, yeni boyun ilk karesi ondan sürer */ private gecmisE: {
+  /** kademe değişti: önceki boyun zaman geçmişi, yeni boyun ilk karesi ondan sürer */
+  private gecmisE: {
     T: GPUTexture;
     K?: GPUTexture;
   } | null = null;
-  /** gönderilince silinecekler */ private cop: GPUTexture[] = [];
+  /** gönderilince silinecekler */
+  private cop: GPUTexture[] = [];
   /** İç çözünürlüğün ve ekranın dokuları; boy ya da nitelik değişince yeniden. */
   private ekranKur(tasi = false): void {
     const { g, k, a } = this,
@@ -739,7 +807,8 @@ export class Cizici {
     ]);
     for (const ad of ['ham', 'gecT', 'gecBos', ...(a.birik ? ['net'] : [])]) dk(ad, [W, H], HDR, S);
     if (!a.birik) k.net = k.ham;
-    /* odak yazarken `ham`ın işi bitmiştir (T ya da K okunur): ayrı doku 1440p'de 29 MB */ dk(
+    /* odak yazarken `ham`ın işi bitmiştir (T ya da K okunur): ayrı doku 1440p'de 29 MB */
+    dk(
       'hareketH',
       [W, H],
       'rg16float',
@@ -749,7 +818,8 @@ export class Cizici {
     delete k.yariHar;
     dk('derinlikH', [W, H], DERINLIK, T());
     dk('ucgenH', [W, H], 'r32uint', S);
-    /* kıl kendi derinliğini de buraya yazar (kil/ek.ts): o sırada boştur */ if (
+    /* kıl kendi derinliğini de buraya yazar (kil/ek.ts): o sırada boştur */
+    if (
       this.gecis.some((x) => x.sirasi === 'ust')
     ) {
       dk('gecK', [W, H], HDR, S);
@@ -781,7 +851,8 @@ export class Cizici {
     if (!tasi) this.sayac = 0;
   }
   /** Damalı çizim hedefin sol yarısına yapılır: renk, o sırada boş duran geçmiş dokusuna; hareketin dokusu ilk yakın karede ayrılır (1440p'de 15 MB), 600 kare uzakta kalınınca ya da ekran dokularıyla birlikte silinir. */
-  /** son karenin deri hattı: parçalıdan başkasına geçilince ara dokuları silinir */ private deriSon: Cizim | null =
+  /** son karenin deri hattı: parçalıdan başkasına geçilince ara dokuları silinir */
+  private deriSon: Cizim | null =
     null;
   private damaSon = 0;
   private damaKur(): void {
@@ -803,9 +874,11 @@ export class Cizici {
     this.ekranT.push(t);
     k.toplam = this.toplamT = this.g.tampon(16 * W * H);
   }
-  /** Çizilen iç boy (nitelik ölçeğiyle). */ ic: [number, number] = [8, 8];
+  /** Çizilen iç boy (nitelik ölçeğiyle). */
+  ic: [number, number] = [8, 8];
   private nt: Nitelik = NITELIK[0];
-  /** Ekran boyu değişti (pencere). `tasi`: görünen kare aynı, yalnız çözünürlük (kademe gibi): geçen karelerin birikimi sürer, görüntü zıplamaz. */ boyut(
+  /** Ekran boyu değişti (pencere). `tasi`: görünen kare aynı, yalnız çözünürlük (kademe gibi): geçen karelerin birikimi sürer, görüntü zıplamaz. */
+  boyut(
     boy: [number, number],
     tasi = false,
   ): void {
@@ -825,11 +898,14 @@ export class Cizici {
   private konumCpu = new Float32Array(0);
   private kureCpu = new Float32Array(0);
   private konumKendi!: GPUBuffer;
-  /** dışarıdan gelen, kendi tamponumuza kopyalanan konum (kumaşlı başta ya da kısa tamponda) */ private konumDis: GPUBuffer | null =
+  /** dışarıdan gelen, kendi tamponumuza kopyalanan konum (kumaşlı başta ya da kısa tamponda) */
+  private konumDis: GPUBuffer | null =
     null;
-  /** deri köşesi sayısı (kumaş vekilinden önce) */ private deriN = 0;
+  /** deri köşesi sayısı (kumaş vekilinden önce) */
+  private deriN = 0;
   private inceN = 0;
-  /** `koseOnce` şu anki köşelerle aynı: duran yüzde yeniden yazılmaz */ private onceEsit = false;
+  /** `koseOnce` şu anki köşelerle aynı: duran yüzde yeniden yazılmaz */
+  private onceEsit = false;
   oks0 = 0.75;
   private ucgenCpu = new Uint32Array(0);
   private vekil = new Uint32Array(0);
@@ -840,7 +916,8 @@ export class Cizici {
   // YAŞ HATLARI: kart, hiç çalışmayan yaş kollarının yazmaç payını da öder (58'de 1,2 ms). Sıfır olduğu bilinen ağırlıklar metne yazılır, kol derlemeye girmez; sonuç aynı sayı.
   private yas = 58;
   private tamKur!: () => Promise<void>;
-  /** Arkadan gelecek hatların metinlerini işçiye önceden ister (yalnız `Ayar.metin` varsa): 'ev' 58'in tam üçlüsü ile 24–58, 'yas' öbür iki aralık, 'genel' her yaşı çizenler, 'yakin' `yakinHatlar`ınkiler. */ metinHazirla: (
+  /** Arkadan gelecek hatların metinlerini işçiye önceden ister (yalnız `Ayar.metin` varsa): 'ev' 58'in tam üçlüsü ile 24–58, 'yas' öbür iki aralık, 'genel' her yaşı çizenler, 'yakin' `yakinHatlar`ınkiler. */
+  metinHazirla: (
     kume: 'ev' | 'yas' | 'genel' | 'yakin',
   ) => void = () => {};
   private ilkKur!: (adim: () => void, sonra: Promise<unknown>) => YasHazirlik;
@@ -849,15 +926,19 @@ export class Cizici {
   private yakinP: Promise<void> | null = null;
   private tam: Promise<void> | null = null;
   private uzakP: Promise<void> | null = null;
-  /** `genelOnce`: özel hatlar istenebilir (ışık yandı) */ private ozel = false;
-  /** bütün kare uzakta (piksel > 0,23 mm) */ private uzak = false;
-  /** Derinin o anki yaşı: deri kaydı yazılırken (`DeriVeri.yasla`) aynı anda. Yalnız `Ayar.yas` verildiyse gerekir. */ yasla(
+  /** `genelOnce`: özel hatlar istenebilir (ışık yandı) */
+  private ozel = false;
+  /** bütün kare uzakta (piksel > 0,23 mm) */
+  private uzak = false;
+  /** Derinin o anki yaşı: deri kaydı yazılırken (`DeriVeri.yasla`) aynı anda. Yalnız `Ayar.yas` verildiyse gerekir. */
+  yasla(
     yas: number,
   ): void {
     this.yas = yas;
     if (yas !== 58) this.tamHatlar().catch(() => {});
   }
-  /** Işıktan sonra, sessizce: önce 58'in üçlüsü, sonra uzağın üç aralığı (`yakin`: yakınınkiler de). Birer birer; gelen hemen yerine geçer, görüntü değişmez. */ async ozelHatlar(
+  /** Işıktan sonra, sessizce: önce 58'in üçlüsü, sonra uzağın üç aralığı (`yakin`: yakınınkiler de). Birer birer; gelen hemen yerine geçer, görüntü değişmez. */
+  async ozelHatlar(
     yakin: boolean,
   ): Promise<void> {
     this.ozel = true;
@@ -868,7 +949,8 @@ export class Cizici {
     if (yakin) await this.yakinHatlar();
   }
   /** KAYDIRICIYI AÇAN HATLAR (ilk ziyaret), yaş aralığı başına: derinin uzak hattı (ev kadrajı zaten bununla çizilir; yakının hücreleri ve öbür aralıkların kolları metinde yok) ile ışınım. Genel üçlü 3–4 kat uzun derlenir, arkadan gelir (`tamHatlar`, bundan SONRA çağrılır); o ana dek sıçrayan ışık 58'in, çok yaklaşılırsa deri aralığın hattıyla. 24–58 (O) en hafifi: ışınımının da kendi hattı var, kaydırıcı önce orada açılır; öbürleri onun ardından başlar (birlikte başlayınca dolu makinede O en son bitti). `adim`: O'nun iki hattından biri geldi. */
-  /** `sonra`: öbür iki aralık ve genel üçlü bunu da bekler (58'in tam hatları). */ ilkHatlar(
+  /** `sonra`: öbür iki aralık ve genel üçlü bunu da bekler (58'in tam hatları). */
+  ilkHatlar(
     adim: () => void = () => {},
     sonra: Promise<unknown> = Promise.resolve(),
   ): YasHazirlik {
@@ -918,16 +1000,20 @@ export class Cizici {
               for (const q of ['G', 'Y', 'O'] as const) await bir(q);
             }));
   }
-  /** Her yaşı, her yakınlığı ve açık aleti çizen genel deri hattı (`Ayar.genelOnce`); o gelene dek yalnız 58 çizilir. */ herYas: Promise<void> =
+  /** Her yaşı, her yakınlığı ve açık aleti çizen genel deri hattı (`Ayar.genelOnce`); o gelene dek yalnız 58 çizilir. */
+  herYas: Promise<void> =
     Promise.resolve();
-  /** 58'in üç hattı hafif eşleriyle mi (ilk görüntü). */ private hafif = false;
+  /** 58'in üç hattı hafif eşleriyle mi (ilk görüntü). */
+  private hafif = false;
   private evIstek!: () => void;
-  /** 58'in tam hatları derleyicinin sırasına girdi. */ readonly evIstendi = new Promise<void>(
+  /** 58'in tam hatları derleyicinin sırasına girdi. */
+  readonly evIstendi = new Promise<void>(
     (r) => {
       this.evIstek = r;
     },
   );
-  /** Arkadan gelen ağır hattı sırasına koyar (`Ayar.sirali`; yoksa hemen). */ sirala<T>(
+  /** Arkadan gelen ağır hattı sırasına koyar (`Ayar.sirali`; yoksa hemen). */
+  sirala<T>(
     f: () => Promise<T>,
   ): Promise<T> {
     if (!this.a.sirali) {
@@ -948,7 +1034,9 @@ export class Cizici {
   private sonHat: Promise<void> = Promise.resolve();
   private evKur: ((ek?: Promise<() => void>) => Promise<void>) | null = null;
   private ev?: Promise<void>;
-  /** Yüz göründükten sonra 58'in tam hatları: gelince üçü birden yerine geçer. Derlenmezse hafifler kalır, genel hatlar gelince onlar çizer. */ /** `ek`: başkasının hazırladığı değişim (göz), aynı karede. */ tamEv(
+  /** Yüz göründükten sonra 58'in tam hatları: gelince üçü birden yerine geçer. Derlenmezse hafifler kalır, genel hatlar gelince onlar çizer. */
+  /** `ek`: başkasının hazırladığı değişim (göz), aynı karede. */
+  tamEv(
     ek?: Promise<() => void>,
   ): Promise<void> {
     if (!this.evKur) this.evIstek();
@@ -966,7 +1054,8 @@ export class Cizici {
       c[`deri${this.sinif}`] ||
       al; /* açılışın hattı: fener ve ter kapalıyken aynı resim */
     if (yas === 58) return (this.hafif && c.deri) || c.deri58 || ilk!;
-    /* 58'in uzak hattı denendi: %6 hızlı ama ev karesinde 7100 piksel oynuyor (kubbe 0,24 mm'de de yer yer açık) */ const q =
+    /* 58'in uzak hattı denendi: %6 hızlı ama ev karesinde 7100 piksel oynuyor (kubbe 0,24 mm'de de yer yer açık) */
+    const q =
         yas <= 24 ? (yas === 24 && !c.deriGu ? 'O' : 'G') : yas < 58 ? 'O' : 'Y',
       u = c[`deri${q}u`];
     return (this.uzak && u) || c[`deri${q}`] || ilk || u || c.deri58;
@@ -1015,7 +1104,8 @@ export class Cizici {
         g.d.queue.writeBuffer(u, 0, new Float32Array([i, 0, 0, 0]));
       }
     }
-    /* deriyi okuyan üç ağır hat, bir yaş sınıfına sabit ('' genel) */ const deriKur = (
+    /* deriyi okuyan üç ağır hat, bir yaş sınıfına sabit ('' genel) */
+    const deriKur = (
         kod: string,
       ) =>
         Cizim.kur(
@@ -1046,7 +1136,8 @@ export class Cizici {
       yer: depo.yer,
       boy: depo.boy,
     });
-    /* metinler işçide, önceden (`metinHazirla`); gelmezse burada, kare çizilebilsin diye adım adım */ const soluk =
+    /* metinler işçide, önceden (`metinHazirla`); gelmezse burada, kare çizilebilsin diye adım adım */
+    const soluk =
         (): Promise<void> => new Promise((r) => setTimeout(r, 0)),
       onde = new Map<string, Promise<string>>(),
       iste = async (v: MetinIs, acele = false): Promise<string> => {
@@ -1099,7 +1190,8 @@ export class Cizici {
         if (!a.genelOnce) onden(false, ['deri', '']);
       } else onden(false, ['deri', 'G'], ['deri', 'Y'], ['deri', 'O']);
     };
-    /* `hemen`: açılışın bekleyen hatları, metin burada ve o an */ const hat = async (
+    /* `hemen`: açılışın bekleyen hatları, metin burada ve o an */
+    const hat = async (
       tur: Tur,
       q: YasSinif,
       uzak = false,
@@ -1115,7 +1207,8 @@ export class Cizici {
         };
       return hemen ? kur() : this.sirala(kur);
     };
-    /* üçü birden yerine konur: iki kare arasında, ya hepsi hafif ya hepsi tam */ const uclu =
+    /* üçü birden yerine konur: iki kare arasında, ya hepsi hafif ya hepsi tam */
+    const uclu =
       async (
         kur: () => Promise<[Cizim, Hesap, Hesap]>,
         ek?: Promise<() => void>,
@@ -1126,7 +1219,8 @@ export class Cizici {
           }),
           [d, i, c] = await kur().catch(async (e) => {
             (await ekP)?.();
-            /* göz bunları beklemez */ throw e;
+            /* göz bunları beklemez */
+            throw e;
           });
         const f = await ekP;
         f?.();
@@ -1166,7 +1260,9 @@ export class Cizici {
         await tamUc();
       }
     };
-    /* aletin iki ağır hattı: en uzunu deri; ötekileri beklemeden, sayfada yüzün genel hatlarıyla birlikte istenir */ /** ışınımınki; açılışta yüzün ışınımı da budur (fener sönükken aynı harita): bir ağır derleme eksilir */ let aletIsin: Promise<Hesap> | null =
+    /* aletin iki ağır hattı: en uzunu deri; ötekileri beklemeden, sayfada yüzün genel hatlarıyla birlikte istenir */
+    /** ışınımınki; açılışta yüzün ışınımı da budur (fener sönükken aynı harita): bir ağır derleme eksilir */
+    let aletIsin: Promise<Hesap> | null =
       null;
     const isinIste = (m: AletMetin): Promise<Hesap> => {
       const kur = (k: string | null): Promise<Hesap> => {
@@ -1187,9 +1283,11 @@ export class Cizici {
       };
       return (aletIsin ??= onMetin ? onMetin.uv.then(kur) : kur(null));
     };
-    /* aletli derinin yaş sınıfları: çok çekirdekte üç aralık yan yana (en uzunu genelin ~%80'i), yoksa hepsini çizen tek hat */ let aletL: readonly YasSinif[] =
+    /* aletli derinin yaş sınıfları: çok çekirdekte üç aralık yan yana (en uzunu genelin ~%80'i), yoksa hepsini çizen tek hat */
+    let aletL: readonly YasSinif[] =
       a.genelOnce && a.cokCekirdek ? ['Y', 'G', 'O'] : [''];
-    /* HER YAŞIN DERİSİ PARÇA PARÇA (parcala.ts): dört küçük hat yan yana derlenir, art arda çizilir; en uzunu tek hattın üçte birinden kısa, her biri tarayıcının önbelleğine sığar. Metin bölünemezse ya da kart ara dokuları taşımıyorsa eski yol. */ const deriSab =
+    /* HER YAŞIN DERİSİ PARÇA PARÇA (parcala.ts): dört küçük hat yan yana derlenir, art arda çizilir; en uzunu tek hattın üçte birinden kısa, her biri tarayıcının önbelleğine sığar. Metin bölünemezse ya da kart ara dokuları taşımıyorsa eski yol. */
+    const deriSab =
         { ...sabit, TEL: a.ekler?.kilK ? 1 : 0 },
       parcaBol = (kod: string, /** işçiden geldi */ hazir?: Parcalar | null): Parcalar | null => {
         if (!a.genelOnce || a.tekHat) return null;
@@ -1218,7 +1316,8 @@ export class Cizici {
     const aletIste = (m: AletMetin): Promise<[Cizim[], Hesap | null]> =>
       (aletAgir ??= (async () => {
         await soluk();
-        /* bölmek ~0,3 sn: ışınımın metniyle tek parça olmasın, bekleyen adamın karesi araya girsin */ const tam =
+        /* bölmek ~0,3 sn: ışınımın metniyle tek parça olmasın, bekleyen adamın karesi araya girsin */
+        const tam =
             deriAlet(ana, m.fener),
           P = parcaBol(tam, await onMetin?.parca),
           kod = P ? '' : sb(yasSabit(tam, aletL[0])),
@@ -1261,7 +1360,8 @@ export class Cizici {
         ]);
       })());
     if (a.genelOnce) this.evKur = tamUc;
-    /** aletli hattın bağladıkları: alet açılana dek sönük fener, kuru deri */ const aletKaynak =
+    /** aletli hattın bağladıkları: alet açılana dek sönük fener, kuru deri */
+    const aletKaynak =
       (): void => {
         const { k } = this;
         k.fenerU ??= g.duzgun(112);
@@ -1343,7 +1443,8 @@ export class Cizici {
       return { O, G: son('G', 1), Y: son('Y', 2) };
     };
     if (a.genelOnce) {
-      /* aşağıdakilerin hemen ardından istenir; kart aletlisini taşımıyorsa düzü */ const duz =
+      /* aşağıdakilerin hemen ardından istenir; kart aletlisini taşımıyorsa düzü */
+      const duz =
         async (): Promise<void> => {
           const P = parcaBol(ana);
           if (P)
@@ -1372,7 +1473,8 @@ export class Cizici {
       this.herYas.catch(() => {});
     }
     await Promise.all([
-      /* yüzü bekleten ağır hatlar kuyrukta önce */ ...(a.hafifIlk && ilk
+      /* yüzü bekleten ağır hatlar kuyrukta önce */
+      ...(a.hafifIlk && ilk
         ? [hafifUc()]
         : [
             a.genelOnce && a.aletMetin?.fener
@@ -1664,10 +1766,12 @@ export class Cizici {
       g.d.queue.writeBuffer(k.kaymaD as GPUBuffer, 0, v);
     }
   }
-  /** ilk köşe, ilk üçgen, köşe, üçgen, kapaktaki kaba köşe (0: takılmadı) */ private yamaIlk = [
+  /** ilk köşe, ilk üçgen, köşe, üçgen, kapaktaki kaba köşe (0: takılmadı) */
+  private yamaIlk = [
     0, 0, 0, 0, 0,
   ];
-  /** 0 uzak (yama çizilmez), 1 yakın (tam eğri) */ private yamaE = 0;
+  /** 0 uzak (yama çizilmez), 1 yakın (tam eğri) */
+  private yamaE = 0;
   private yamaSon = -1;
   /** KAPAK YAMASI takılır (goz/yama.ts; sayfada açılıştan sonra). Köşeleri `kose`nin, üçgenleri `ucgen`in sonuna yazılır: deri onları kendi üçgeni gibi boyar. */
   yamaTak(Y: Yama): void {
@@ -1794,7 +1898,8 @@ export class Cizici {
       );
     if (!ilk) {
       if (this.yamaE > 0 && this.yamaSon <= 0) this.yamaIs(e, false);
-      /* yama yeni açıldı: önceki karenin yamada karşılığı yoktu, hareket vektörü boşa bakmasın */ if (
+      /* yama yeni açıldı: önceki karenin yamada karşılığı yoktu, hareket vektörü boşa bakmasın */
+      if (
         !this.onceEsit
       )
         once();
@@ -1815,7 +1920,8 @@ export class Cizici {
           this.a.uv / 16,
         ));
   }
-  /** Dinlenme biçimi değişti (yaş): kaba ağın köprü payı sıradaki karede yeniden bulunur. */ kopruTaze = false;
+  /** Dinlenme biçimi değişti (yaş): kaba ağın köprü payı sıradaki karede yeniden bulunur. */
+  kopruTaze = false;
   private kuruldu = false;
   private aralik: GPUBuffer[] = [];
   private sigdir(e: GPUCommandEncoder): void {
@@ -1865,7 +1971,8 @@ export class Cizici {
     this.uzak =
       (2000 * iz.tan * (Math.hypot(iz.goz[0], iz.goz[1] + 0.01, iz.goz[2] - 0.05) - 0.13)) / H >=
       0.23;
-    /* yüzün kameraya en yakın yeri, HEDEF'ten 13 cm öne dek */ if (!this.sayac) f.set(iz.vp, 16);
+    /* yüzün kameraya en yakın yeri, HEDEF'ten 13 cm öne dek */
+    if (!this.sayac) f.set(iz.vp, 16);
     else f.copyWithin(16, 0, 16);
     f.set(iz.vp, 0);
     f.set(
@@ -1933,7 +2040,8 @@ export class Cizici {
         (typeof this.nt.dama === 'number' ? this.nt.dama : this.nt.dama === false ? 0 : 0.12)
         ? 1 + ((i + (i >> 4)) & 1)
         : 0;
-    /* eş 16 karede bir döner: titreme de 16'lı */ {
+    /* eş 16 karede bir döner: titreme de 16'lı */
+    {
       const q = JSON.stringify(s.kamera);
       this.kam = q === this.kamSon && !(this.fenerOynar && !portre) ? this.kam + 1 : 0;
       this.kamSon = q;
@@ -1956,7 +2064,8 @@ export class Cizici {
       );
       for (let y = 0; y < ny; y++)
         for (let x = 0; x < nx; x++, g++) {
-          /* Işığın noktaları her karede oynar ama satır satır çeyrek adım kayık (Kensler 2013): hepsi aynı anda inip çıkınca üst dudağın gölgesi alt dişte ve dudakta üç karede bir topluca oynuyordu (26.12) */ const p =
+          /* Işığın noktaları her karede oynar ama satır satır çeyrek adım kayık (Kensler 2013): hepsi aynı anda inip çıkınca üst dudağın gölgesi alt dişte ve dudakta üç karede bir topluca oynuyordu (26.12) */
+          const p =
               (2 * (x + ((hal(i, 2) + y / ny) % 1))) / nx - 1,
             q = (2 * (y + ((hal(i, 3) + x / nx) % 1))) / ny - 1,
             P = top(top(I.m, I.u, p), I.v, q),
@@ -2020,7 +2129,8 @@ export class Cizici {
   }
 
   /** Işık görünümleri + (uv ise) UV geçişleri. */
-  /** İnce gölge ağı (kumaşlı başta): yalnız ölçü araçlarının `inceGolge`si ister, ilk istenişte kurulur (4,5 MB) */ private inceKur?: () => GPUBuffer;
+  /** İnce gölge ağı (kumaşlı başta): yalnız ölçü araçlarının `inceGolge`si ister, ilk istenişte kurulur (4,5 MB) */
+  private inceKur?: () => GPUBuffer;
   private isikla(e: GPUCommandEncoder, uv = true, ince = false): void {
     if (ince && !this.k.inceU) this.k.inceU = this.inceKur!();
     const { k, h, a } = this,
@@ -2047,7 +2157,8 @@ export class Cizici {
         p.setViewport(q[0], q[1], q[2], q[2], 0, 1);
         this.golgeEk(p, i, q);
       }
-    /* ayrı döngü: kendi hattını bağlar */ p.end();
+    /* ayrı döngü: kendi hattını bağlar */
+    p.end();
     if (!uv) return;
     const c = this.uvN & 1,
       d = 1 - c,
@@ -2067,7 +2178,8 @@ export class Cizici {
     );
     const donus = this.f[759] % 1 > 0,
       tek = c === 1;
-    /* gerçek zamanda bir kare sekme, bir kare saçılma: ikisi de 33 ms'de bir, gölge her kare (24.12'ye dek yalnız çok yakında; −0,5 ms) */ if (
+    /* gerçek zamanda bir kare sekme, bir kare saçılma: ikisi de 33 ms'de bir, gölge her kare (24.12'ye dek yalnız çok yakında; −0,5 ms) */
+    if (
       !donus ||
       tek
     ) {
@@ -2086,7 +2198,8 @@ export class Cizici {
       return;
     }
     if (h.isinim instanceof UvBolum) h.isinim.elli8 = !!a.yas && this.yas === 58;
-    /* aynı nesne çıkışta ve fenerde de */ u(
+    /* aynı nesne çıkışta ve fenerde de */
+    u(
       this.fenerli && h.isinimA ? 'isinimA' : this.uvHat('isinim'),
       { yaz: k.isinimH, uvIs: k.uvIs0 },
       U,
@@ -2095,7 +2208,8 @@ export class Cizici {
       u(`${ad}0`, { gir, yaz: ara }, n);
       u(`${ad}1`, { gir: ara, yaz: cik }, m);
     };
-    /* ara dokular boştaki geçmişler: G'nin eskisi (görüş geçişi bitti), sekmeninki */ const B =
+    /* ara dokular boştaki geçmişler: G'nin eskisi (görüş geçişi bitti), sekmeninki */
+    const B =
       k.yayB ?? (k.sekmeH === k.E0 ? k.E1 : k.E0);
     y('y05', k.isinimH, k[`G${c}`], k.yay05, U);
     y('y1', k.yay05, B, k.yay1, U / 2);
@@ -2187,7 +2301,8 @@ export class Cizici {
     }
     this.ekle(e, 'opak');
   }
-  /** Bu karenin 'ust' eklerinden (kıl) hemen önce bir kez: `ucgenH` o ana dek pikselde görünen üçgeni taşır, kıl sonra kendi derinliğini oraya yazar (`kil/ek.ts`). İşaretçinin ve elin altı burada okunur; sonra okununca sakallı, tüylü deri tutulmuyordu. */ ustOnce:
+  /** Bu karenin 'ust' eklerinden (kıl) hemen önce bir kez: `ucgenH` o ana dek pikselde görünen üçgeni taşır, kıl sonra kendi derinliğini oraya yazar (`kil/ek.ts`). İşaretçinin ve elin altı burada okunur; sonra okununca sakallı, tüylü deri tutulmuyordu. */
+  ustOnce:
     ((e: GPUCommandEncoder) => void) | null = null;
   private ekle(e: GPUCommandEncoder, s: Ek['sirasi'], sahne = this.sahneT): void {
     if (s === 'ust' && this.ustOnce) {
@@ -2198,7 +2313,8 @@ export class Cizici {
     for (const x of this.gecis)
       if (x.sirasi === s) {
         const t = SAAT.ara(e, `${x.ad ?? s}*`);
-        /* yıldızlı ad: ekin bütün geçişleri */ x.ciz(
+        /* yıldızlı ad: ekin bütün geçişleri */
+        x.ciz(
           e,
           {
             renk: this.g2('ham'),
@@ -2256,7 +2372,8 @@ export class Cizici {
       isin = Math.max(isin, 16);
       this.isinan = im;
     }
-    /* lambalar kamerayla döner: `isin` 0 verilse de başka ışığın haritası (görünürlük, kulaktan geçen kızıl, sekme) yeni bakışa karışmaz */ if (
+    /* lambalar kamerayla döner: `isin` 0 verilse de başka ışığın haritası (görünürlük, kulaktan geçen kızıl, sekme) yeni bakışa karışmaz */
+    if (
       isin
     )
       this.uvAg = 0;
@@ -2297,9 +2414,12 @@ export class Cizici {
     this.goster = this.k.ort; // aynı sahne sürerse `kare` birikmeye buradan devam eder
   }
   private son = '';
-  /** kaç karedir hiçbir şey kıpırdamadı */ private duranN = 0;
-  /** birikmiş portre karesi */ private birikN = 0;
-  /** son gösterilen, birikme ya da ondan dönüş sürerken */ private goster: Bag | null = null;
+  /** kaç karedir hiçbir şey kıpırdamadı */
+  private duranN = 0;
+  /** birikmiş portre karesi */
+  private birikN = 0;
+  /** son gösterilen, birikme ya da ondan dönüş sürerken */
+  private goster: Bag | null = null;
   private donus = 0;
   private sakli: (() => void) | null = null;
   /** Gerçek zamanın karşılaştırdığı kayıt (önceki kare): portre kareleri kendi kaydırmasını yazar, dönüşte bu geri konur. */
@@ -2313,10 +2433,12 @@ export class Cizici {
       this.sayac = n;
     };
   }
-  /** Durağan yüzde kaç kare birikti (0: gerçek zaman). */ get birikim(): number {
+  /** Durağan yüzde kaç kare birikti (0: gerçek zaman). */
+  get birikim(): number {
     return this.birikN;
   }
-  /** Sayfanın sayaç dışı bir değişikliği (göz dönmesi gibi, kapaksız): birikme baştan. */ kipirdadi(): void {
+  /** Sayfanın sayaç dışı bir değişikliği (göz dönmesi gibi, kapaksız): birikme baştan. */
+  kipirdadi(): void {
     this.kirli = true;
   }
   private gecir(e: GPUCommandEncoder, yeni: Bag, eskiPay: number, tasi: boolean): Bag {
@@ -2378,7 +2500,8 @@ export class Cizici {
     this.sakli ??= this.sakla();
     if (!n) {
       this.uvAg = this.durgun < 60 ? 0 : Math.min(this.uvAg, 40);
-      /* ışık yeni durduysa haritalar baştan: eskisi birikmiş karede kalıyordu */ this.donus = 0;
+      /* ışık yeni durduysa haritalar baştan: eskisi birikmiş karede kalıyordu */
+      this.donus = 0;
     }
     this.yaz(s, 16 + n + (n < 256 ? 0 : this.duranN), true);
     if (n < 256) {
@@ -2394,7 +2517,8 @@ export class Cizici {
       n < 48 ? this.gecir(e, k.ort, 1 - ((n + 1) / 48) ** 2, false) : (this.goster = k.ort),
     );
   }
-  /** KESKİNLİK, iç ölçek 1'den küçükken: piksel süzgeci 0,15–0,3 mm'lik deri dokusunu 0,73 ölçekte portrenin 0,58'ine indiriyor; `incele` kazancı ölçekle artar. 58'de 0: eski görüntü. Kaydırıcıda yaşın ağırlığıyla girer. `inceKat`: yalnız ölçü (0: eski). */ inceKat = 1;
+  /** KESKİNLİK, iç ölçek 1'den küçükken: piksel süzgeci 0,15–0,3 mm'lik deri dokusunu 0,73 ölçekte portrenin 0,58'ine indiriyor; `incele` kazancı ölçekle artar. 58'de 0: eski görüntü. Kaydırıcıda yaşın ağırlığıyla girer. `inceKat`: yalnız ölçü (0: eski). */
+  inceKat = 1;
   private inceSon = 0;
   private inceYaz(): void {
     const o = this.nt.olcek,
@@ -2420,7 +2544,8 @@ export class Cizici {
     }
     this.yaz(s, this.sayac, false);
     this.isikla(e, this.uvAg <= 16 || this.fenerOynar || this.sayac % (this.nt.uvAra ?? 1) === 0);
-    /* `uvAra` yalnız UV haritalarını seyreltir; gölge atlası her karede çizilir: bir kare eskisine sorulunca, çekilen yüzle giden baş (karede 1–2 mm) kendi eski yüzeyinin ardında kalıyor, saç ve şakak bir kare kararıp bir kare açılıyordu */ this
+    /* `uvAra` yalnız UV haritalarını seyreltir; gölge atlası her karede çizilir: bir kare eskisine sorulunca, çekilen yüzle giden baş (karede 1–2 mm) kendi eski yüzeyinin ardında kalıyor, saç ve şakak bir kare kararıp bir kare açılıyordu */
+    this
       .sayac++;
     this.ciz(e);
     /* Zaman geçmişi ÜÇ dokuda döner (1440p'de tanesi 29 MB): TAA boştakine yazar; kendi eski geçmişinin işi biter, orası önce kılın ara çıktısı, sonra kılın yeni geçmişi olur; kılın eski geçmişi boşa çıkar. */
@@ -2444,9 +2569,11 @@ export class Cizici {
       d.set(izdusum(s.kamera, W / H).vp, 0);
       g.d.queue.writeBuffer(this.sahneDuz, 0, d);
       this.ucgenCiz(e, { ...k, S: this.sahneDuz }, 'ucgenGozD');
-      /* kıl titreşimsiz çizilir: derinliği de titreşimsiz olmalı, yoksa siluette bir görünür bir kaybolur; göz küresi de derinlik yazar, yoksa kirpik gözün üstünde kopuk kopuk */ k.kilAra =
+      /* kıl titreşimsiz çizilir: derinliği de titreşimsiz olmalı, yoksa siluette bir görünür bir kaybolur; göz küresi de derinlik yazar, yoksa kirpik gözün üstünde kopuk kopuk */
+      k.kilAra =
         eski;
-      /* kılın ara çıktısı: birazdan üstüne yazılacak doku */ this.ekle(e, 'ust', this.sahneDuz);
+      /* kılın ara çıktısı: birazdan üstüne yazılacak doku */
+      this.ekle(e, 'ust', this.sahneDuz);
       (h.kiltaaE && !this.fenerli && this.gecis.some((x) => x.eser?.())
         ? h.kiltaaE
         : h[
@@ -2499,11 +2626,13 @@ export class Cizici {
 }
 
 /** `uzakta`yı okumayan derinin koduna bildirimi eklenir. */
-/** Derinin bütün metni; `D`: derinin yer kodu (`genis`) ile ten. */ const anaMetin = (
+/** Derinin bütün metni; `D`: derinin yer kodu (`genis`) ile ten. */
+const anaMetin = (
     D: string,
   ): string => TEMEL + GOLGE + YEREL + D + YUZEY + KULAKW + BOYUNW + CIZIM,
   uvAna = (D: string, kod: string): string => TEMEL + UV + D + kod;
-/** Işınımın aletli hattının metin işi. */ const uvIs = (
+/** Işınımın aletli hattının metin işi. */
+const uvIs = (
   D: string,
   fener: string,
   { yer, boy }: SabitYer,
@@ -2518,7 +2647,8 @@ export class Cizici {
   yer,
   boy,
 });
-/** AÇILIŞIN İKİ AĞIR METNİ, çizici kurulmadan (sayfa: adam belirirken hesap işçileri kurar; `Ayar.onMetin`). Yerinde kurulunca çizen işçi tek parçada ~0,6 sn duruyordu. Aynı işlevler, aynı girdiler: çizicinin kendi kurduğuyla harfi harfine aynı. `deri`: `ekler.deri`. */ export const onMetinIs =
+/** AÇILIŞIN İKİ AĞIR METNİ, çizici kurulmadan (sayfa: adam belirirken hesap işçileri kurar; `Ayar.onMetin`). Yerinde kurulunca çizen işçi tek parçada ~0,6 sn duruyordu. Aynı işlevler, aynı girdiler: çizicinin kendi kurduğuyla harfi harfine aynı. `deri`: `ekler.deri`. */
+export const onMetinIs =
   (m: AletMetin, deri: string): { D: string; uv: MetinIs; parca: SabitYer & { kod: string } } => {
     const D = genis(deri) + TENW,
       ana = anaMetin(D),

@@ -30,33 +30,43 @@ import { zarMetni } from './mucosa.ts';
 
 export interface AgizEk extends Ek {
   agiz: Agiz;
-  /** diş, dil ve iç yüz çizilir oldu */ ic: Promise<void>;
-  /** 58'in temas gölgesinin gücü, 0–1: canlı yüze sonradan gelen ek solarak girer. */ belir(
+  /** diş, dil ve iç yüz çizilir oldu */
+  ic: Promise<void>;
+  /** 58'in temas gölgesinin gücü, 0–1: canlı yüze sonradan gelen ek solarak girer. */
+  belir(
     p: number,
   ): void;
-  /** Çiziciye sonradan takılan ağız (sayfa: `takildi` çağrılmaz) kıyının halkasını ve kesitin sırasını bağlar; yaşın dinlenen ağzı kapatan kayması (`dkE`) yalnız `takildi`de. */ sirala(
+  /** Çiziciye sonradan takılan ağız (sayfa: `takildi` çağrılmaz) kıyının halkasını ve kesitin sırasını bağlar; yaşın dinlenen ağzı kapatan kayması (`dkE`) yalnız `takildi`de. */
+  sirala(
     z: unknown,
   ): void;
-  /** Oturtma için: dudağın kazanç tablosunu elle yazar (dudak_renk.ts düzeni). */ kazanc(
+  /** Oturtma için: dudağın kazanç tablosunu elle yazar (dudak_renk.ts düzeni). */
+  kazanc(
     v: ArrayLike<number>,
   ): void;
-  /** Yaş: 58'in ağız içi → o yaş (3 × 4, satır satır, m) ve köşenin o yaşta kayması (m; çenenin üç köşesi okunur). */ yasla(
+  /** Yaş: 58'in ağız içi → o yaş (3 × 4, satır satır, m) ve köşenin o yaşta kayması (m; çenenin üç köşesi okunur). */
+  yasla(
     E: readonly number[],
     kay: (kose: number, eksen: number) => number,
     yas: number,
   ): void;
   dil(d: Partial<DilHal>): void;
-  /** 1 renk, 2 normal, 3 örtme, 4 görünürlük, 5 parlaklık, 6 [tür + 1, diş no + 1, 1], 7 [boy payı, en payı, dişin ön yüzü]; atla: piksel, karede ışık görünümlerinin 1/atla'sını örnekler (4) */ goster(
+  /** 1 renk, 2 normal, 3 örtme, 4 görünürlük, 5 parlaklık, 6 [tür + 1, diş no + 1, 1], 7 [boy payı, en payı, dişin ön yüzü]; atla: piksel, karede ışık görünümlerinin 1/atla'sını örnekler (4) */
+  goster(
     k: number,
     atla?: number,
-    /** deneme sayısı (agG.z) */ p?: number,
+    /** deneme sayısı (agG.z) */
+    p?: number,
   ): void;
-  /** AgizVeri tamponu (ortak.wgsl; başka geçişler okuyabilir) */ veri: GPUBuffer;
-  /** dolaylı çizim sayıları (kapalıyken 0) */ say: GPUBuffer;
+  /** AgizVeri tamponu (ortak.wgsl; başka geçişler okuyabilir) */
+  veri: GPUBuffer;
+  /** dolaylı çizim sayıları (kapalıyken 0) */
+  say: GPUBuffer;
 }
 const ZF: GPUTextureFormat = 'depth32float';
 type Sira = <T>(f: () => Promise<T>) => Promise<T>;
-/** KAPALI AĞZI KURAN KÜÇÜK HATLAR (açıklığın ölçüsü, dudağın kıyısı, iki dudağın temas gölgesi): dinlenen yüzde her karede çizilir. Metinleri sabit, ağız hesabını beklemeden istenir. */ export interface AgizKapali {
+/** KAPALI AĞZI KURAN KÜÇÜK HATLAR (açıklığın ölçüsü, dudağın kıyısı, iki dudağın temas gölgesi): dinlenen yüzde her karede çizilir. Metinleri sabit, ağız hesabını beklemeden istenir. */
+export interface AgizKapali {
   hz: Promise<Hesap>;
   dudak: Promise<Hesap[]>;
   temas: Promise<Cizim>;
@@ -88,7 +98,8 @@ export function agizKapali(g: Gpu, TEMEL: string, sira: Sira = (f) => f()): Agiz
     dudak: tut(Promise.all(dkL.map((q, i) => sira(() => Hesap.kur(g, `dudak${i}`, dkO + q))))),
   };
 }
-/** Canlı sayfa: `on` işçide yapılmış hesap. `sonra` verilirse ek kapalı ağızla döner; içinin ağır hatları (diş, dil, zar) o söz gelince `sira`dan istenir, `ic` gelince çizilir. */ export interface AgizCanli {
+/** Canlı sayfa: `on` işçide yapılmış hesap. `sonra` verilirse ek kapalı ağızla döner; içinin ağır hatları (diş, dil, zar) o söz gelince `sira`dan istenir, `ic` gelince çizilir. */
+export interface AgizCanli {
   on?: AgizOn;
   kapali?: AgizKapali;
   sonra?: Promise<unknown>;
@@ -191,7 +202,8 @@ export async function agizEki(
       depthCompare,
       depthWriteEnabled: true,
     });
-  /* iç yüzün gölgelendiricisi aynı metin, diş / et / dil dalları derlenmeden (zar.ts) */ const zarP =
+  /* iç yüzün gölgelendiricisi aynı metin, diş / et / dil dalları derlenmeden (zar.ts) */
+  const zarP =
       zarMetni(`${kod.replace(/\/\/ BUYUT_BAS[\s\S]*?\/\/ BUYUT_SON\n/, '')}\nconst ZAR = true;\n`),
     tamKod = `${kod.replace(/\/\/ ZAR_BAS[\s\S]*?\/\/ ZAR_SON\n/, '')}\nconst ZAR = false;\n`,
     BUYUT = /\/\/ BUYUT_BAS[\s\S]*?\/\/ BUYUT_SON\n/,
@@ -282,13 +294,15 @@ export async function agizEki(
     Yd: GPUTexture | null = null,
     Yh: GPUTexture | null = null /* yarım boyun atılan hareketi: hattın iki hedefi var */,
     kendi = false; /* Yr bizim mi */
-  /* ağız ekranda genişken yarım boy renk + derinlik */ let siraP = 0 /* kesit sırasının payı: 8 ve 90 */,
+  /* ağız ekranda genişken yarım boy renk + derinlik */
+  let siraP = 0 /* kesit sırasının payı: 8 ve 90 */,
     ustP = 0; /* üst dudağın sınırı, mm: 8 ve 24 */
   let M: GPUTexture | null = null,
     simdi = 0,
     yeni = false; // dilin iki tamponu: bu kare, önceki kare (hareket vektörü)
   let kapali = false;
-  /** dudağın kıyısı: halka → deri izler → üst dudağın sınırı → kesitin sırası (dudak.wgsl) */ const sar =
+  /** dudağın kıyısı: halka → deri izler → üst dudağın sınırı → kesitin sırası (dudak.wgsl) */
+  const sar =
     (z: unknown): void => {
       const y = (z as { h: Record<string, Hesap> }).h.yerles;
       if (!y) throw new Error('ağız: çizicide `yerles` geçişi yok');
@@ -312,7 +326,8 @@ export async function agizEki(
     belir(p) {
       g.d.queue.writeBuffer(dbB.dbA as GPUBuffer, 172, new Float32Array([1 - p]));
     },
-    /* `Ek`te konumdan önceki geçiş için kapı yok: çizicinin `yerles`i sarılır */ takildi(z) {
+    /* `Ek`te konumdan önceki geçiş için kapı yok: çizicinin `yerles`i sarılır */
+    takildi(z) {
       kapali = true;
       sar(z);
     },
@@ -383,7 +398,8 @@ export async function agizEki(
           kaynak.in1.format === 'rgba16float'
             ? kaynak.in1
             : null;
-        /* çizicinin parlama zinciri: kare bitince yeniden yazılır, burada boştur (1440p'de 7 MB) */ if (
+        /* çizicinin parlama zinciri: kare bitince yeniden yazılır, burada boştur (1440p'de 7 MB) */
+        if (
           bos
         ) {
           if (Yr !== bos && kendi) Yr?.destroy();
@@ -465,7 +481,8 @@ export async function agizEki(
             })),
             depthStencilAttachment: D,
           });
-      /* önce sırt silinir, sonra yanak: sırtın örttüğü yanak boş kalmasın */ p = renkli('agizSil');
+      /* önce sırt silinir, sonra yanak: sırtın örttüğü yanak boş kalmasın */
+      p = renkli('agizSil');
       sil.kullan(p, k);
       p.setIndexBuffer(sirtU, 'uint32');
       p.drawIndexedIndirect(say, 40);
@@ -485,7 +502,8 @@ export async function agizEki(
       p.setIndexBuffer(dilU, 'uint32');
       p.drawIndexedIndirect(say, 100);
       p.end();
-      /* yarım boy: derinlik iner, diş + et + dil boyanır (ağız genişken; değilse bütün sayılar 0) */ {
+      /* yarım boy: derinlik iner, diş + et + dil boyanır (ağız genişken; değilse bütün sayılar 0) */
+      {
         const rr = Yr!.createView(),
           dd = Yd!.createView();
         p = e.beginRenderPass({

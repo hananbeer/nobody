@@ -29,9 +29,12 @@ struct GzVeri {
 @group(GOZ) @binding(7) var gzKirpik: texture_2d<f32>;
 @group(GOZ) @binding(8) var gzDamar2: texture_2d_array<f32>; // orta, derin damar, sarılık: 512², yumuşak
 const GZ_YERI = vec2f(-0.55, 0.13);
-/* yansımada kutunun parlak göbeği: yukarıda ve küçük (hedef portrede iris yarıçapının ~yarısı) */ const GZ_YATIK = 0.24;
-/** iris aydınlığında ana ışığın öne dönüşü: izleyici açısının payı */ const GZ_ONE = 0.6;
-/* ana ışık kutusunun gözdeki yansıması hedef portrede ~14° yatık */ const GZ_DIS = 0.72;
+/* yansımada kutunun parlak göbeği: yukarıda ve küçük (hedef portrede iris yarıçapının ~yarısı) */
+const GZ_YATIK = 0.24;
+/** iris aydınlığında ana ışığın öne dönüşü: izleyici açısının payı */
+const GZ_ONE = 0.6;
+/* ana ışık kutusunun gözdeki yansıması hedef portrede ~14° yatık */
+const GZ_DIS = 0.72;
 const GZ_R = 11.6;
 const GZ_RK = 7.8;
 const GZ_Q = -0.2;
@@ -210,7 +213,8 @@ fn gzAcik(p: vec3f, no: i32, l: vec3f, kirpik: bool) -> vec3f {
   var u = vec2f(-1e9);
   var kir = 0.0;
   let ad = select(3, 1, no == 0);
-  /* ana ışık dört, ötekiler iki örnek (köşegen) */ for (var i = 0; i < 4; i += ad) {
+  /* ana ışık dört, ötekiler iki örnek (köşegen) */
+  for (var i = 0; i < 4; i += ad) {
     let s = vec2f(f32(i & 1) - 0.5, f32(i >> 1) - 0.5);
     let d = normalize(L.merkez.xyz + L.a.xyz * s.x + L.b.xyz * s.y - p);
     let q = gzAralik(p, d);
@@ -289,7 +293,8 @@ fn gzOrtam(d: vec3f) -> vec3f {
 fn gzYansi(p: vec3f, r: vec3f, alfa: f32, genis: bool) -> vec3f {
   return gzYansiL(p, r, alfa, clamp(log2(1.0 + alfa * 60.0), 0.0, 6.0), genis);
 }
-/** lod: kirpik haritasının basamağı; pürüzü derlerken belli olmayan çağıran hazır sayıyı verir (kartın log2'si sabitinkinden son bitte ayrılabilir). */ fn gzYansiL(p: vec3f, r: vec3f, alfa: f32, lod: f32, genis: bool) -> vec3f {
+/** lod: kirpik haritasının basamağı; pürüzü derlerken belli olmayan çağıran hazır sayıyı verir (kartın log2'si sabitinkinden son bitte ayrılabilir). */
+fn gzYansiL(p: vec3f, r: vec3f, alfa: f32, lod: f32, genis: bool) -> vec3f {
   // Göz ışığı: yalnız yansımada, ana lamba izleyici onun yanına geçtikçe öbür yana kayar (stüdyodaki küçük göz lambası gibi); yandan bakınca da göz bebeğinin yanında parıltı kalır, göz donuk durmaz.
   let ly = sign(gz.isik[0].merkez.x);
   let kya = atan2(gz.kamera.x, max(gz.kamera.z, 1.0)) * ly;
@@ -297,25 +302,29 @@ fn gzYansi(p: vec3f, r: vec3f, alfa: f32, genis: bool) -> vec3f {
   let yG = gz.yas.w;
   let uz_ = clamp(-(kya + 0.122), 0.0, 0.26);
   let kay = (ky + mix(0.67 * (kya + 0.122) + 0.55 * uz_, mix(-0.35, 1.7, smoothstep(0.70, 1.05, -kya)) * uz_, yG * select(0.0, 1.0, kya < -0.122)) /* 58 dışı: kamera lambanın öbür yanına geçince yansıma irisin kenarına kaçmaz, bebeğin yanında kalır (hedef portreler: 30°'de bebeğin sol üstünde, −0,2R) */) * ly;
-  /* ikinci terim stüdyonun dönüşünü (studyo.ts DONUS) geri alır: yansıma başa göre yerinde kalır; 0,122: portrede baş 7° dönük */ let r0 = normalize(vec3f(r.x * cos(kay) + r.z * sin(kay), r.y + 0.30 * min(1.0, ky) + mix(0.10, 0.20, yG) * smoothstep(0.0, 0.17, uz_), r.z * cos(kay) - r.x * sin(kay)));
+  /* ikinci terim stüdyonun dönüşünü (studyo.ts DONUS) geri alır: yansıma başa göre yerinde kalır; 0,122: portrede baş 7° dönük */
+  let r0 = normalize(vec3f(r.x * cos(kay) + r.z * sin(kay), r.y + 0.30 * min(1.0, ky) + mix(0.10, 0.20, yG) * smoothstep(0.0, 0.17, uz_), r.z * cos(kay) - r.x * sin(kay)));
   var q = gzAralik(p, r);
   let yN = gz.yas.w;
   let W = gzW();
   let solda = gz.c.y > 0.0;
   q.x += 0.90 * gz.yas.y + select(0.0, select(dot(W, vec4f(0.4, 0.2, 0.0, 0.0)), dot(W, vec4f(1.6, 0.8, 0.3, 0.0)), solda), genis);
-  /* sol gözde kapak pencereyi hedeften çok kesiyordu */ var pu = vec2f(9.0);
+  /* sol gözde kapak pencereyi hedeften çok kesiyordu */
+  var pu = vec2f(9.0);
   let w = select(0.03, 0.07, genis) + alfa * max(q.z, 0.4);
   if (genis) {
     q.x += 0.45 * (0.26 * gzGur(p.xy * 1.3 + 61.0) + 0.13 * gzGur(p.xy * 3.7 + 17.0));
   }
-  /* üst kapağın yansıyan kenarı kirpik dipleriyle kırıktır: cetvelle kesilmiş gibi durmasın */ let ac = smoothstep(-w, w, q.x) * smoothstep(-w, w, q.y);
+  /* üst kapağın yansıyan kenarı kirpik dipleriyle kırıktır: cetvelle kesilmiş gibi durmasın */
+  let ac = smoothstep(-w, w, q.x) * smoothstep(-w, w, q.y);
   var c = vec3f(0.0);
   var g = vec3f(0.0);
   let ssY = smoothstep(0.02, 0.20, uz_);
   let kb = (1.0 + 0.10 * gzAraY().z) * mix(select(dot(W, vec4f(1.18, 1.16, 1.0, 1.0)), dot(W, vec4f(1.18, 1.06, 1.12, 1.06)), solda), select(dot(W, vec4f(1.2, 1.1, 1.6, 1.0)), dot(W, vec4f(1.02, 1.25, 1.04, 0.85)), solda), ssY);
   let KB = vec2f(kb, 1.0 + 0.5 * (kb - 1.0));
   let kY = GZ_YERI / KB + vec2f(select(0.0, 0.17 - 0.12 * W.y, solda) * (1.0 - ssY), -0.46 * gz.yas.y) /* 90: kapak alçak, pencerenin üstü kapağın altına giriyordu */;
-  /* KUTUNUN YANSIMADAKİ BOYU: 8, 24, 58, 90; önden | 30'da, sağ | sol göz. Bebeğe göre yeri aynı kalır */ for (var i = 0; i < i32(gz.c.x); i++) {
+  /* KUTUNUN YANSIMADAKİ BOYU: 8, 24, 58, 90; önden | 30'da, sağ | sol göz. Bebeğe göre yeri aynı kalır */
+  for (var i = 0; i < i32(gz.c.x); i++) {
     let L = gz.isik[i];
     let n = cross(L.a.xyz, L.b.xyz);
     let ri = select(r, r0, i == 0);
@@ -490,7 +499,9 @@ fn gzAO(p: vec3f) -> f32 {
 const GZ_KISV = 0.60;
 const GZ_KISI = vec2f(0.35, 0.55);
 const GZ_KISA = vec2f(0.55, 0.46);
-/* ana ışığın tabanı (iris), gölge çarpımının tabanı (kapak dibinde, 2,5 mm altında), akta: ışık, çarpım */ /** Kısılan gözün payı (58): kapak açıklığı 6,6 → 5,2 mm; açık gözde 0. */ fn gzGul58() -> f32 {
+/* ana ışığın tabanı (iris), gölge çarpımının tabanı (kapak dibinde, 2,5 mm altında), akta: ışık, çarpım */
+/** Kısılan gözün payı (58): kapak açıklığı 6,6 → 5,2 mm; açık gözde 0. */
+fn gzGul58() -> f32 {
   let W = gzW();
   if (W.z <= 0.0) {
     return 0.0;
@@ -555,7 +566,8 @@ fn gzKapakGolge(p: vec3f, b: vec2f) -> vec3f {
     if (W[i] > 0.002) {
       let k = select(GZ_KGOLGE[i].xy, GZ_KGOLGE[i].zw, s);
       let ek = select(0.0, b.y, i == 0u);
-      /* +35°'de çocuğun irisi en açık: kuşak genişler */ f += W[i] * min(0.85, k.x * (1.0 + 0.35 * ek)) * exp(-gzKare(d / (k.y * (1.0 + select(1.2, 0.3, s) * ek))));
+      /* +35°'de çocuğun irisi en açık: kuşak genişler */
+      f += W[i] * min(0.85, k.x * (1.0 + 0.35 * ek)) * exp(-gzKare(d / (k.y * (1.0 + select(1.2, 0.3, s) * ek))));
     }
   }
   return 1.0 - b.x * f * vec3f(0.97, 1.01, 1.03);
@@ -601,7 +613,8 @@ fn gzIris(p: vec3f, n: vec3f, d: vec3f, fp: f32) -> GzIris {
   var c: GzIris;
   let ince = fp < 0.08;
   let adim = select(2, 8 + i32(10.0 * clamp(1.0 + dot(n, d) - 0.15, 0.0, 0.7)), ince);
-  /* eğik bakışta sık: bebeğin kenarında kara kesik kalmasın */ // göz < ~150 pikselse kabartı yürüyüşü ve iç gölge yok
+  /* eğik bakışta sık: bebeğin kenarında kara kesik kalmasın */
+  // göz < ~150 pikselse kabartı yürüyüşü ve iç gölge yok
   // Kabartının üstünden başla, 8 adım + 4 ikiye bölme.
   let t0 = (GZ_T - 2.86 - p.z) / e.z;
   let t1 = (GZ_T - 3.48 - p.z) / e.z;
@@ -630,7 +643,8 @@ fn gzIris(p: vec3f, n: vec3f, d: vec3f, fp: f32) -> GzIris {
   // göz bebeğinden geçen ışın irisin altına kaçamaz
   if (!bul && uv.y < 0.0) {
     c.renk = vec3f(0.0058, 0.0052, 0.0050) * gz.c.z * (1.0 - 0.5 * ks) /* bebek hep irisin en koyusunun altında */;
-    /* yaşlı merceğin saçtığı ışık: bebek tam siyah değil */ c.nokta = p + e * t1;
+    /* yaşlı merceğin saçtığı ışık: bebek tam siyah değil */
+    c.nokta = p + e * t1;
     c.yol = t1;
     c.bebek = 1.0;
     return c;
@@ -735,30 +749,36 @@ fn gzIris(p: vec3f, n: vec3f, d: vec3f, fp: f32) -> GzIris {
   let ir = mix(vec3f(dot(s.rgb, vec3f(0.2126, 0.7152, 0.0722))), s.rgb, gz.irisTon.w) * gz.irisTon.rgb * (1.0 + 0.40 * gzW().z * gzW().w) /* 75 dolayı mat duruyordu */ * (1.0 - gz.limbus.x * (1.0 + 0.22 * (gzW().z + gzW().w)) * (1.0 - 0.28 * clamp((gz.yas.x - 0.6 * (gz.yas.w - gz.yas.y)) / 0.4, 0.0, 1.0)) * vec3f(0.92, 1.0, 1.06) * smoothstep(4.2, 5.45, uv.z - 0.18 * clamp((gz.yas.w - gz.yas.y - gz.yas.x) / 0.4, 0.0, 1.0)));
   var irY = ir;
   if (gz.yas.w > 0.0) {
-    /* yakın hedef: lif ile kript arası daha açık koyu, orta bölgede kehribar benek, dışta gri-mavi */ let o = textureSampleGrad(gzIrisRenk, gzSar, uv.xy, kat_, max(gx, vec2f(0.045, 0.0)), max(gy, vec2f(0.0, 0.16))).rgb;
+    /* yakın hedef: lif ile kript arası daha açık koyu, orta bölgede kehribar benek, dışta gri-mavi */
+    let o = textureSampleGrad(gzIrisRenk, gzSar, uv.xy, kat_, max(gx, vec2f(0.045, 0.0)), max(gy, vec2f(0.0, 0.16))).rgb;
     let gr = vec3f(0.2126, 0.7152, 0.0722);
     irY = ir * mix(vec3f(1.0), (o / max(dot(o, gr), 1e-3)) / (max(s.rgb, vec3f(1e-3)) / max(dot(s.rgb, gr), 1e-3)), 0.20 + 0.45 * gzUzak(fp)) /* uzakta turuncu topak seçilmez */ * pow(clamp(dot(s.rgb, gr) / max(dot(o, gr), 1e-3), 0.45, 2.0), 0.10) * (1.0 + 0.16 * gzGur(ur * 3.0 + vec2f(0.5 * uv.z, 31.0)));
     let bn = gzGur(ur * 4.6 + vec2f(0.45 * uv.z, 7.0)) + 0.6 * gzGur(ur * 11.0 + vec2f(3.0, 0.8 * uv.z));
     let be = smoothstep(0.25, 0.75, bn) * smoothstep(0.08, 0.30, uv.y) * smoothstep(0.85, 0.50, uv.y);
     let kr = smoothstep(0.42, 0.72, gzGur(ur * 8.5 + vec2f(20.0, 1.1 * uv.z)) - 0.25 * bn) * smoothstep(0.12, 0.28, uv.y) * smoothstep(0.80, 0.55, uv.y);
     irY *= mix(vec3f(1.0), vec3f(1.22, 1.10, 0.86), 0.34 * be * (1.0 - 0.45 * gz.yas.x)) * (1.0 - 0.30 * kr) * mix(vec3f(1.0), mix(vec3f(1.04, 1.06, 1.05), vec3f(1.02, 1.05, 0.94), gz.yas.y), smoothstep(0.45, 0.80, uv.y)) * mix(vec3f(0.90, 0.93, 1.04), vec3f(1.0), smoothstep(0.08, 0.42, uv.y));
-    /* portrede iç halka 3 b* fazla sarı, dış halka 2–3 b* fazla maviydi: güneş deseni */ {
+    /* portrede iç halka 3 b* fazla sarı, dış halka 2–3 b* fazla maviydi: güneş deseni */
+    {
       let sg = gz.yas.w - gz.yas.y;
       let w8 = clamp((gz.yas.x - 0.6 * sg) / 0.4, 0.0, 1.0);
       let so = gz.c.y > 0.0;
       irY *= 1.0 + w8 * select(-0.10, 0.45, so) + (sg - w8) * select(0.14, 0.20, so) + gz.yas.y * select(0.12, -0.09, so);
-      /* hedef: iki gözün irisi arasındaki aydınlık farkı hedefte küçük */ irY *= mix(vec3f(1.0), vec3f(0.62, 0.42, 0.34), gz.yas.y * smoothstep(0.60, 0.88, uv.y + 0.03 * gzGur(ur * 2.0 + 77.0)));
-      /* 90: koyu halka geniş, kahve ve bulanık */ irY *= 1.0 - 0.24 * (sg - w8) * smoothstep(4.4, 5.4, uv.z);
+      /* hedef: iki gözün irisi arasındaki aydınlık farkı hedefte küçük */
+      irY *= mix(vec3f(1.0), vec3f(0.62, 0.42, 0.34), gz.yas.y * smoothstep(0.60, 0.88, uv.y + 0.03 * gzGur(ur * 2.0 + 77.0)));
+      /* 90: koyu halka geniş, kahve ve bulanık */
+      irY *= 1.0 - 0.24 * (sg - w8) * smoothstep(4.4, 5.4, uv.z);
       /* 24: evden bakışta halka hedeften 12–17 L* açıktı */
     }
     {
       let hk = gzIrisHalka(length(p.xy) / (5.9 * (1.0 + gz.yas.z)));
       irY *= mix(vec3f(dot(hk, vec3f(0.2126, 0.7152, 0.0722))), hk, 0.45 + 0.55 * gzUzak(fp));
     }
-    /* hedef yakınlar portreden renkli */ irY = mix(ir, irY, gz.yas.w);
+    /* hedef yakınlar portreden renkli */
+    irY = mix(ir, irY, gz.yas.w);
   }
   irY *= 1.0 + dot(gzW(), select(GZ_KENAR_SAG, GZ_KENAR_SOL, gz.c.y > 0.0)) * (0.35 + 0.65 * gzUzak(fp)) * smoothstep(5.10, 5.60, length(p.xy) / (1.0 + gz.yas.z));
-  /* halka tam sınırda ince ve sert koyuydu ("cam göz"): en koyu yer içe kayar, dışı yumuşar */ let l0 = normalize(gzGoz(normalize(gz.isik[0].merkez.xyz)).xy + vec2f(1e-5, 0.0));
+  /* halka tam sınırda ince ve sert koyuydu ("cam göz"): en koyu yer içe kayar, dışı yumuşar */
+  let l0 = normalize(gzGoz(normalize(gz.isik[0].merkez.xyz)).xy + vec2f(1e-5, 0.0));
   let hl = smoothstep(3.0, 4.4, uv.z) * smoothstep(5.5, 4.6, uv.z) * smoothstep(0.35, 1.0, -dot(ur, l0)) * (0.8 + 0.5 * gzGur(q.xy * 1.5 + 8.0));
   let yq = gzYuva(q);
   let su = pow(gzUst(yq), vec3f(1.0 - 0.45 * (gz.yas.w - gz.yas.y)));
@@ -778,7 +798,8 @@ fn gzIris(p: vec3f, n: vec3f, d: vec3f, fp: f32) -> GzIris {
   }
   return c;
 }
-/** Sınırın açılması (8, 24, 58, 90): irisin son 0,6 mm'si; akın dibindeki gri (0,52 üstüne). Ev karesi ile hedef portrenin yarıçap kesitinden. Gölgedeki (adamın sol) gözünde fazlası. */ const GZ_KENAR_SAG = vec4f(0.28, 0.72, 0.55, 0.0);
+/** Sınırın açılması (8, 24, 58, 90): irisin son 0,6 mm'si; akın dibindeki gri (0,52 üstüne). Ev karesi ile hedef portrenin yarıçap kesitinden. Gölgedeki (adamın sol) gözünde fazlası. */
+const GZ_KENAR_SAG = vec4f(0.28, 0.72, 0.55, 0.0);
 const GZ_KENAR_SOL = vec4f(0.70, 0.70, 0.60, 0.0);
 const GZ_AKDIP_SAG = vec4f(0.06, 0.12, 0.0, 0.0);
 const GZ_AKDIP_SOL = vec4f(0.42, 0.34, 0.10, 0.0);
@@ -789,7 +810,8 @@ fn gzAkRenk(p: vec3f, fp: f32) -> vec4f {
   let k = clamp(fp / 36.0, 1e-5, 0.1);
   let s = vec4f(textureSampleGrad(gzDamar, gzKen, y / 36.0 + 0.5, i32(gz.a.w), vec2f(k, 0.0), vec2f(0.0, k)).r, textureSampleGrad(gzDamar2, gzKen, y / 36.0 + 0.5, i32(gz.a.w), vec2f(k, 0.0), vec2f(0.0, k)).rgb);
   let kose = smoothstep(7.5, 14.5, length(vec2f(y.x, y.y * 0.8))) * mix(1.0, 0.72, smoothstep(-2.0, 4.0, y.x * gz.c.y));
-  /* şakak yanında ak daha beyaz */ var c = mix(gz.ak.rgb, gz.akKose.rgb, clamp(kose + 0.95 * (s.a - 0.28), 0.0, 1.0));
+  /* şakak yanında ak daha beyaz */
+  var c = mix(gz.ak.rgb, gz.akKose.rgb, clamp(kose + 0.95 * (s.a - 0.28), 0.0, 1.0));
   c *= 0.885 + 0.40 * (s.a - 0.28);
   c = mix(c * (vec3f(0.52, 0.52, 0.53) + dot(gzW(), select(GZ_AKDIP_SAG, GZ_AKDIP_SOL, gz.c.y > 0.0)) * (0.35 + 0.65 * gzUzak(fp))), c, smoothstep(5.5, mix(7.6, 8.8, smoothstep(2.0, -4.0, y.x * gz.c.y) * (1.0 - gz.yas.w)), yay)); // limbusta gri; 58'de burun yanında geniş
   let yl = gzW().z + gzW().w;
@@ -875,8 +897,10 @@ fn gzYandan() -> f32 {
 }
 /** Akın (A) yandan vuran fenerdeki ışıması. x: ışık alan yan; öbür yana ışık kürenin etinden dağılarak, sönerek ulaşır. */
 const GZ_FYAN = vec4f(0.70, 0.34, 0.27, 0.24);
-/* pay; kapak kenarından sızan en az görünürlük */ const GZ_FSAC = vec4f(0.034, 0.020, 0.017, 9.0);
-/* etten dağılan, sönüş boyu mm */ fn gzAkFener(p: vec3f, A: vec3f, e: f32, u: vec3f, yl: f32) -> vec3f {
+/* pay; kapak kenarından sızan en az görünürlük */
+const GZ_FSAC = vec4f(0.034, 0.020, 0.017, 9.0);
+/* etten dağılan, sönüş boyu mm */
+fn gzAkFener(p: vec3f, A: vec3f, e: f32, u: vec3f, yl: f32) -> vec3f {
   let L = gz.isik[3];
   let l = normalize(L.merkez.xyz);
   let yn = sign(l.x);
@@ -886,7 +910,8 @@ const GZ_FYAN = vec4f(0.70, 0.34, 0.27, 0.24);
   let ku = pow(u, vec3f(0.85));
   let v = max(gzAcik(p, 3, vec3f(1.3, 1.0, 0.85), false) /* kirpik perdesi yok: yalayan ışında eşiği akı cetvelle ikiye bölüyordu; gölgesi ku içinde */, GZ_FYAN.yzw * gzDis(p, 3));
   let ko = smoothstep(3.2, 0.6, gzDisK(p.x) + 0.35 * gzGur(p.xy * 1.6 + 7.0));
-  /* dış köşenin dibi zarın pembesine döner */ return A * ku * mix(vec3f(1.0), vec3f(0.80, 0.52, 0.47), ko) * G / GZ_PI * (GZ_FYAN.x * (1.0 + 0.40 * gzW().x + 0.12 * gzW().w) * e * v + yl * GZ_FSAC.xyz * gzE(p, l, L) * dl * (0.30 + 0.70 * exp(-max(0.0, 10.0 - p.x * yn) / GZ_FSAC.w)));
+  /* dış köşenin dibi zarın pembesine döner */
+  return A * ku * mix(vec3f(1.0), vec3f(0.80, 0.52, 0.47), ko) * G / GZ_PI * (GZ_FYAN.x * (1.0 + 0.40 * gzW().x + 0.12 * gzW().w) * e * v + yl * GZ_FSAC.xyz * gzE(p, l, L) * dl * (0.30 + 0.70 * exp(-max(0.0, 10.0 - p.x * yn) / GZ_FSAC.w)));
 }
 /// Akın (ve pınara dek uzanan zarın) ışığı. Pınarın yanında ışık etin içinden de gelir; şakak yanında sarkan kapağın ve dış köşenin loşluğu (hedef portrede iç yanın ~0,6'sı).
 fn gzAkIsik(p: vec3f, n: vec3f, A0: vec3f, ao0: f32) -> GzAkS {
@@ -913,36 +938,44 @@ fn gzAkIsik(p: vec3f, n: vec3f, A0: vec3f, ao0: f32) -> GzAkS {
   }
   let dg = dot(gz.deri.rgb, vec3f(0.2126, 0.7152, 0.0722));
   let ort = (gzOrtam(n) + mix(vec3f(dg), gz.deri.rgb, 0.25) * (0.35 + 0.75 * smoothstep(3.2, -0.6, gzDisK(p.x)))) * GZ_PI;
-  /* dış köşenin dibi: ışık komşu deriden, kahverengi */ let A = mix(A0, vec3f(0.262, 0.086, 0.070), mix(0.92, mix(0.90, 0.70, gz.yas.x), gz.yas.w) * smoothstep(mix(6.6, mix(mix(4.6, 5.5, gz.yas.x), 6.6, gz.yas.y) + 1.8 * gzW().y, gz.yas.w), mix(3.4, mix(mix(2.4, 3.2, gz.yas.x), 3.0, gz.yas.y), gz.yas.w), gzIc(p.x) + 1.7 * gzSolYasli() + 0.5 * gzGur(p.xy * 0.9 + 15.0)));
-  /* hedef portrede köşeden 6 mm'de koyu kan kırmızısı; 58 ve 90'ın sol gözünde 4 mm'de */ let sek = ao / (1.0 - A * 0.55 * (1.0 - ao));
+  /* dış köşenin dibi: ışık komşu deriden, kahverengi */
+  let A = mix(A0, vec3f(0.262, 0.086, 0.070), mix(0.92, mix(0.90, 0.70, gz.yas.x), gz.yas.w) * smoothstep(mix(6.6, mix(mix(4.6, 5.5, gz.yas.x), 6.6, gz.yas.y) + 1.8 * gzW().y, gz.yas.w), mix(3.4, mix(mix(2.4, 3.2, gz.yas.x), 3.0, gz.yas.y), gz.yas.w), gzIc(p.x) + 1.7 * gzSolYasli() + 0.5 * gzGur(p.xy * 0.9 + 15.0)));
+  /* hedef portrede köşeden 6 mm'de koyu kan kırmızısı; 58 ve 90'ın sol gözünde 4 mm'de */
+  let sek = ao / (1.0 - A * 0.55 * (1.0 - ao));
   let sk = (1.0 - 0.6 * gz.yas.w) * smoothstep(8.3, 4.3, gzDisK(p.x));
   let u = gzUst(p);
   c.sk = A * u * mix(vec3f(1.0), u, 0.8 * sk) * (mix(1.0, GZ_DIS, sk) * c.E * 0.94 * mix(vec3f(1.0), sek, 0.35) + mix(1.0, 0.66, sk) * ort * 1.6 * sek) / GZ_PI;
-  /* şakak yanında kapak daha sarkık: gölgesi iki kat, ortam ışığı yerinde */ c.sk *= mix(vec3f(1.0), vec3f(0.99, 1.05, 1.06), gz.yas.w) * gzAkYan(p.x * gz.c.y) * gzAkYas(p.x * gz.c.y);
+  /* şakak yanında kapak daha sarkık: gölgesi iki kat, ortam ışığı yerinde */
+  c.sk *= mix(vec3f(1.0), vec3f(0.99, 1.05, 1.06), gz.yas.w) * gzAkYan(p.x * gz.c.y) * gzAkYas(p.x * gz.c.y);
   {
     let sg = gz.yas.w - gz.yas.y;
     let w8 = clamp((gz.yas.x - 0.6 * sg) / 0.4, 0.0, 1.0);
     c.sk *= mix(vec3f(1.0), w8 * vec3f(1.00, 0.985, 0.93) + (sg - w8) * vec3f(1.00, 0.995, 0.97) + (1.0 - gz.yas.w) * mix(vec3f(1.02, 0.955, 0.945), vec3f(0.96, 1.0, 1.03), smoothstep(4.0, 8.0, p.x * gz.c.y)) + gz.yas.y * mix(mix(vec3f(1.02, 0.93, 0.93), vec3f(1.22, 0.96, 0.95), smoothstep(-8.0, -11.5, p.x * gz.c.y)) /* iç uç kara kama değil, koyu pembe et */, vec3f(0.92, 0.99, 1.06), smoothstep(4.0, 8.0, p.x * gz.c.y)), 0.55 + 0.75 * smoothstep(6.5, 11.0, abs(p.x))) * mix(vec3f(1.0), select(vec3f(1.24, 0.98, 0.90), vec3f(1.0), gz.c.y > 0.0) * w8 + select(vec3f(1.05, 0.98, 0.90), vec3f(0.89, 1.02, 1.26), gz.c.y > 0.0) * (sg - w8) + (1.0 - sg) * vec3f(1.0), smoothstep(4.5, 9.0, -p.x * gz.c.y)) /* burun yanı: ışık alan (sağ) gözde sıcak pembe, gölgedekinde boz-bej */ * (1.0 - (vec3f(0.33, 0.37, 0.39) * w8 + 0.16 * gz.yas.y) * exp(-gzKare(max(0.0, gzEgriY(p.x).y - p.y) / 1.5)));
   }
-  /* ak köşelere doğru ısınır: ortada temiz, kenarda pembe-sarı */ {
+  /* ak köşelere doğru ısınır: ortada temiz, kenarda pembe-sarı */
+  {
     let q = gzSolYasli() * smoothstep(8.2, 10.8, -p.x);
     if (q > 0.0) {
       c.sk *= mix(vec3f(1.0), mix(vec3f(1.05, 1.42, 1.62), vec3f(1.05, 2.05, 3.10), gz.yas.y), q);
     }
   }
-  /* burnun gölgesinde deriden geçen ışık akın iç ucunu turuncu yapıyordu */ if (gz.yas.y > 0.0) {
+  /* burnun gölgesinde deriden geçen ışık akın iç ucunu turuncu yapıyordu */
+  if (gz.yas.y > 0.0) {
     let q = gz.yas.y * smoothstep(4.8, 7.0, -p.x * gz.c.y) * smoothstep(12.5, 9.5, -p.x * gz.c.y);
     c.sk *= mix(vec3f(1.0), select(vec3f(0.98, 1.10, 1.16), vec3f(0.97, 1.34, 1.52), gz.c.y > 0.0), q);
   }
   if (gz.yas.x > 0.0 && gz.c.y > 0.0) {
     c.sk *= 1.0 - 0.42 * gzW().x * smoothstep(3.0, 6.0, -p.x * gz.c.y);
   }
-  /* 8: gölgedeki gözün akı parlıyordu (gülerken L* 77, hedef 63–70) */ /* 90: burun yanındaki üçte bir hastalıklı turuncuydu (R/G 1,67–1,77; hedef 1,24–1,33) */ {
+  /* 8: gölgedeki gözün akı parlıyordu (gülerken L* 77, hedef 63–70) */
+  /* 90: burun yanındaki üçte bir hastalıklı turuncuydu (R/G 1,67–1,77; hedef 1,24–1,33) */
+  {
     let q = gzAkIc(gzIc(p.x));
     let y = dot(c.sk, vec3f(0.2126, 0.7152, 0.0722));
     c.sk = mix(y * vec3f(1.32, 0.94, 0.80), c.sk, clamp(1.4 / q - 0.4, 0.30, 1.0)) * q;
   }
-  /* açılan pay etten dağılan ışık: rengi soluk pembe */ let ag = gzAkGolge(p);
+  /* açılan pay etten dağılan ışık: rengi soluk pembe */
+  let ag = gzAkGolge(p);
   c.sk *= ag;
   var ab = vec3f(1.0);
   if (gz.yas.w > 0.0) {
@@ -1017,14 +1050,17 @@ fn gzGolge(o: vec3f, d: vec3f) -> GzSonuc {
     let db = vec2f(gzGur(u * 2.6 + 7.0) + 0.5 * gzGur(u * 6.1), gzGur(u * 2.6 + 31.0) + 0.5 * gzGur(u * 6.1 + 50.0));
     nr = normalize(n + gzYuva(vec3f(db * 0.020 * ak, 0.0)));
     alfa = mix(0.018, 0.08, ak * ak);
-    /* zar pürüzlü: kutunun kenarı akta çizgi bırakmaz */ let eg = u + 0.16 * vec2f(gzGur(u * 4.7 + 13.0), gzGur(u * 4.7 + 57.0));
+    /* zar pürüzlü: kutunun kenarı akta çizgi bırakmaz */
+    let eg = u + 0.16 * vec2f(gzGur(u * 4.7 + 13.0), gzGur(u * 4.7 + 57.0));
     kir = mix(1.0, mix(0.42, 0.16, smoothstep(0.05, 0.20, fp)) + mix(0.7, 1.8, smoothstep(0.05, 0.20, fp)) * smoothstep(0.05, 0.95, gzGur(eg * 2.7 + 3.0) + 0.6 * gzGur(eg * 6.3 + 80.0)), ak);
-    /* yakında yumuşak, uzakta ufak parıltı */ let I = gzAkIsik(p, n, a.rgb, ao);
+    /* yakında yumuşak, uzakta ufak parıltı */
+    let I = gzAkIsik(p, n, a.rgb, ao);
     sk = I.sk;
     ir = mix(ir, vec3f(0.42, 0.43, 0.42) * I.E / GZ_PI, yay);
   }
   if (ak < 1.0) {
-    /* GÖZYAŞI FİLMİ: pencere yansımasının kenarı cetvelle çizilmiş gibi durmasın; ~1 mm'lik ağır dalga, üstünde ince kırışık, yer yer daha bulanık, yer yer film incelir */ let q = pg.xy * vec2f(1.15, 0.90) + 0.30 * gzGur(pg.xy * 0.7 + 5.0);
+    /* GÖZYAŞI FİLMİ: pencere yansımasının kenarı cetvelle çizilmiş gibi durmasın; ~1 mm'lik ağır dalga, üstünde ince kırışık, yer yer daha bulanık, yer yer film incelir */
+    let q = pg.xy * vec2f(1.15, 0.90) + 0.30 * gzGur(pg.xy * 0.7 + 5.0);
     let k = 1.0 - ak;
     let dl = 0.026 * vec2f(gzGur(q * 0.95 + 11.0), gzGur(q * 0.95 + 47.0)) + 0.011 * vec2f(gzGur(q * 2.7 + 3.0), gzGur(q * 2.7 + 71.0)) + 0.004 * vec2f(gzGur(q * 7.5 + 19.0), gzGur(q * 7.5 + 53.0));
     nr = normalize(nr + gzYuva(vec3f(dl * k * mix(1.0, 0.62, gz.yas.w), 0.0)));
@@ -1033,9 +1069,11 @@ fn gzGolge(o: vec3f, d: vec3f) -> GzSonuc {
   }
   let r = reflect(d, nr);
   kir *= 1.0 - 0.70 * ak * gz.yas.w;
-  /* 8, 24, 90: pencere akın üstüne bulut gibi taşmaz */ var ys = gzYansi(p, r, alfa, true);
+  /* 8, 24, 90: pencere akın üstüne bulut gibi taşmaz */
+  var ys = gzYansi(p, r, alfa, true);
   c.renk = mix(ir, sk, ak) * (1.0 - F * min(1.0, kir)) + ys * F * kir;
-  /* kısılan yansımanın payı dokuda kalır: sıyırarak bakınca siyah hat olmaz */ if (ak > 0.9 && gz.c.w < 0.5) {
+  /* kısılan yansımanın payı dokuda kalır: sıyırarak bakınca siyah hat olmaz */
+  if (ak > 0.9 && gz.c.w < 0.5) {
     c.renk += gzDisParilti(p, d);
   }
   {
@@ -1049,7 +1087,8 @@ fn gzGolge(o: vec3f, d: vec3f) -> GzSonuc {
       c.renk = max(c.renk, gz.deri.rgb * vec3f(0.115, 0.070, 0.057) * ks * g * exp(-us * us));
     }
   }
-  /* 58 gülerken alt kapak irise makasla kesilmiş gibi oturuyordu: kenarın dibinde yumuşak, kızıl-kahve gölge; üst kapağın altı simsiyah değil, koyu kahve */ if (gz.c.w > 1.5) {
+  /* 58 gülerken alt kapak irise makasla kesilmiş gibi oturuyordu: kenarın dibinde yumuşak, kızıl-kahve gölge; üst kapağın altı simsiyah değil, koyu kahve */
+  if (gz.c.w > 1.5) {
     c.renk = gzAkRenk(pg, fp / max(mu, 0.3)).rgb;
   } else if (gz.c.w > 0.5) {
     c.renk = vec3f(1.0 - bebek, ak, 0.0);
@@ -1109,7 +1148,8 @@ fn gzHareket(simdi: vec3f, once: vec3f) -> vec2f {
   if (min(on.x, on.y) < -1.2) {
     discard;
   }
-  /* kapağın arkası: derinlik parçada yazıldığından kart kendisi eleyemez */ let s = gzGolge(gz.kamera.xyz, d);
+  /* kapağın arkası: derinlik parçada yazıldığından kart kendisi eleyemez */
+  let s = gzGolge(gz.kamera.xyz, d);
   if (s.ort == 0.0) {
     discard;
   }
@@ -1140,8 +1180,10 @@ fn gzHareket(simdi: vec3f, once: vec3f) -> vec2f {
   let ko = mix(smoothstep(3.4, 0.4, gzIc(p0.x)), smoothstep(3.2, 1.9, gzIc(p0.x)), w8) * smoothstep(1.0, 0.0, ek.x) * (1.0 - k);
   let kv = gzEgri(p0.x, 0u);
   let p = p0 + q + ko * vec3f(0.0, 0.94 * (0.55 * kv.w + 0.45 * kv.y - p0.y) + mix(-0.05, 0.05, ek.y) * (1.0 - 2.4 * w8) /* 8'de iki örtü biner: arada koyu çizgi kalmaz */, 0.15);
-  /* açık gözde kapakların iç sırası son 3 mm'de ortada buluşur; derinin kenarı da buluştuğundan (kapak.wgsl KOSE) öne çıkmaz */ var c: GzAra;
-  /* Deri örgüsü (sık yama) ön dudakta 0,3–0,9 mm şişer: örtü ışın boyunca kameraya çekilir, ekrandaki yeri değişmez. İç köşede pay söner: örtü köşenin dışındaki derinin üstünde saydam kutu gibi görünüyordu. */ let one = mix(smoothstep(0.4, 2.6, gzIc(p0.x)) * (0.36 + 0.75 * ek.y * smoothstep(3.0, 8.0, gzIc(p0.x))), 0.8, k) + 0.55 * smoothstep(3.0, 0.8, gzDisK(p0.x)) * smoothstep(1.3, 0.9, ek.x) /* dış köşede derinin içe katlanan yüzü kızıl kırıntı bırakmaz */ + 0.25 * w8 * (1.0 - k) * smoothstep(3.0, 1.6, gzIc(p0.x)) /* 8: ten renkli uç derinin katlanan cebinin önünde */ + 1.35 * gzW().z * (1.0 - ek.y) * (1.0 - k) * smoothstep(5.6, 4.2, e.x - e.z) * smoothstep(0.6, 1.6, e.x - e.z) * smoothstep(0.4, 2.6, gzIc(p0.x)) /* 58 gülünce kısılan gözde alt kapağın derisi 0,36 mm'den çok kabarır: örtü ardında kalıyor, kesişimleri irisin önünde nokta nokta tırtık oluyordu. Açık gözde 0 */;
+  /* açık gözde kapakların iç sırası son 3 mm'de ortada buluşur; derinin kenarı da buluştuğundan (kapak.wgsl KOSE) öne çıkmaz */
+  var c: GzAra;
+  /* Deri örgüsü (sık yama) ön dudakta 0,3–0,9 mm şişer: örtü ışın boyunca kameraya çekilir, ekrandaki yeri değişmez. İç köşede pay söner: örtü köşenin dışındaki derinin üstünde saydam kutu gibi görünüyordu. */
+  let one = mix(smoothstep(0.4, 2.6, gzIc(p0.x)) * (0.36 + 0.75 * ek.y * smoothstep(3.0, 8.0, gzIc(p0.x))), 0.8, k) + 0.55 * smoothstep(3.0, 0.8, gzDisK(p0.x)) * smoothstep(1.3, 0.9, ek.x) /* dış köşede derinin içe katlanan yüzü kızıl kırıntı bırakmaz */ + 0.25 * w8 * (1.0 - k) * smoothstep(3.0, 1.6, gzIc(p0.x)) /* 8: ten renkli uç derinin katlanan cebinin önünde */ + 1.35 * gzW().z * (1.0 - ek.y) * (1.0 - k) * smoothstep(5.6, 4.2, e.x - e.z) * smoothstep(0.6, 1.6, e.x - e.z) * smoothstep(0.4, 2.6, gzIc(p0.x)) /* 58 gülünce kısılan gözde alt kapağın derisi 0,36 mm'den çok kabarır: örtü ardında kalıyor, kesişimleri irisin önünde nokta nokta tırtık oluyordu. Açık gözde 0 */;
   c.yer = gz.gor * vec4f(p + normalize(gz.kamera.xyz - p) * one, 1.0);
   c.p = p;
   c.n = n;
@@ -1159,9 +1201,11 @@ fn gzSuCizgi(p: vec3f, w0: f32, fp: f32) -> f32 {
   let s0 = 0.017 * (1.0 + 0.45 * a + 0.40 * b) + 0.004;
   let s = sqrt(s0 * s0 + 0.16 * fp * fp);
   let kir = 1.0 - mix(0.94, 0.62, gz.yas.w) * smoothstep(-0.38, 0.40, c + 0.25 * b);
-  /* kirpik diplerinde kesilir */ let cp = gzCocuk();
+  /* kirpik diplerinde kesilir */
+  let cp = gzCocuk();
   let kr = select(mix(1.0 - 0.30 * smoothstep(-0.1, 0.6, b), kir, cp), kir, cp >= 1.0);
-  /* çocuk dışında ince ve sürekli: 0,3–0,8 mm'de bir kesilip tarak gibi duruyordu */ let yon = mix(0.12, 1.10, smoothstep(-6.0, 4.0, dot(p.xy, normalize(gz.isik[0].merkez.xy))));
+  /* çocuk dışında ince ve sürekli: 0,3–0,8 mm'de bir kesilip tarak gibi duruyordu */
+  let yon = mix(0.12, 1.10, smoothstep(-6.0, 4.0, dot(p.xy, normalize(gz.isik[0].merkez.xy))));
   return s0 / s * kr * yon * (0.04 + 0.96 * smoothstep(-0.12 - 0.35 * gz.yas.w, 0.55 - 0.3 * gz.yas.w, a + 0.5 * b)) * (exp(-gzKare(w / s)) + 0.14 * exp(-gzKare(w / (3.2 * s)))) * smoothstep(1.2, 4.5, gzDisK(p.x));
 }
 /// YAŞ YAYI: alt kapakla küre arasındaki içbükey yaş, pencereyi ışık alan yanda kesintisiz ak bir çizgi olarak gösterir (yakın hedef portreler: izleyicinin solunda, göz bebeğinin altında biter; 8'de 0,1, 90'da 0,4 mm). Yerini kenarın yönü verir: kenar boyunca teğet, lamba ile göz arasındaki açıortaya dikken parlar.
@@ -1177,18 +1221,22 @@ fn gzYasYay(p: vec3f, dk: f32, hv: vec3f, fp: f32) -> f32 {
   let g2 = gzGur(vec2f(p.x * 1.9 + 5.0, 7.0 + gz.c.y));
   let g3 = gzGur(vec2f(p.x * 4.6, 3.0 + gz.c.y));
   let ty = t + 0.15 * W.w;
-  /* 90: çizgi göz bebeğinin altına dek sürer */ let k = smoothstep(-0.24, -0.04, ty + 0.05 * g) * smoothstep(0.85, 0.45, t);
+  /* 90: çizgi göz bebeğinin altına dek sürer */
+  let k = smoothstep(-0.24, -0.04, ty + 0.05 * g) * smoothstep(0.85, 0.45, t);
   let m = smoothstep(-0.12, 0.16, ty + 0.06 * g);
-  /* lambaya bakan yanda geniş ve parlak, ortada ince ve sönük */ let ay = gzAraY();
+  /* lambaya bakan yanda geniş ve parlak, ortada ince ve sönük */
+  let ay = gzAraY();
   let ara = dot(ay, vec3f(0.1 /* 17: sağ gözde 3,2 iken kapağın kenarında tebeşir gibi ak çizgi (0,29 mm) */, 0.20, 0.55));
   let h = (1.0 + ara) * dot(W, vec4f(0.020, 0.044, 0.066, 0.135)) * (0.15 + 0.85 * k) * mix(0.62, 1.0, m) * max(0.0, 1.0 + 0.50 * g + 0.45 * g2 + 0.10 * g3);
   let ust = h * (1.0 + 0.30 * g2 + 0.10 * g3);
   let e = max(0.5 * fp, 0.050);
   let u = -dk - dot(W, vec4f(0.10, 0.12, 0.18, 0.26));
-  /* üst sınırı girintili, altı kenara yaslı; e: pikselin yarısı, örtülen pay: uzakta ışığı aynı kalır */ return clamp((min(ust, u + e) - max(-h, u - e)) / (2.0 * e), 0.0, 1.0) * smoothstep(0.0, 0.45, k) * mix(0.42, 1.0, m) * clamp(0.80 + 0.40 * g2 + (0.22 - 0.18 * W.w) * g3, 0.22, 1.0) * mix(1.0, smoothstep(-0.30, 0.25, g2 + 0.6 * g3), 0.70 * (gz.yas.w - gz.yas.y) * 1.0) /* 8, 24 ve arası: çizgi kesik kesik */ * mix(1.0, smoothstep(-0.36, 0.14, g2 + 0.6 * g3), max(0.62 * W.z + 0.12 * W.w - 0.05 * ay.z, 0.0)) * (1.0 + 0.30 * ay.z) * (1.0 - W.w * (mix(0.60, 0.14, smoothstep(-0.25, 0.20, t)) /* lambaya bakan yarıda parlak, ötede sönük */ + 0.32 * smoothstep(-0.30, 0.50, gzGur(vec2f(p.x * 0.95 + 13.0, 9.0 + gz.c.y)) - 0.4 * g2))) /* 58: nem yer yer kopar; 90: kopmaz, eni ve parlaklığı oynar (düz ak şerit diş macunu gibi duruyordu) */;
+  /* üst sınırı girintili, altı kenara yaslı; e: pikselin yarısı, örtülen pay: uzakta ışığı aynı kalır */
+  return clamp((min(ust, u + e) - max(-h, u - e)) / (2.0 * e), 0.0, 1.0) * smoothstep(0.0, 0.45, k) * mix(0.42, 1.0, m) * clamp(0.80 + 0.40 * g2 + (0.22 - 0.18 * W.w) * g3, 0.22, 1.0) * mix(1.0, smoothstep(-0.30, 0.25, g2 + 0.6 * g3), 0.70 * (gz.yas.w - gz.yas.y) * 1.0) /* 8, 24 ve arası: çizgi kesik kesik */ * mix(1.0, smoothstep(-0.36, 0.14, g2 + 0.6 * g3), max(0.62 * W.z + 0.12 * W.w - 0.05 * ay.z, 0.0)) * (1.0 + 0.30 * ay.z) * (1.0 - W.w * (mix(0.60, 0.14, smoothstep(-0.25, 0.20, t)) /* lambaya bakan yarıda parlak, ötede sönük */ + 0.32 * smoothstep(-0.30, 0.50, gzGur(vec2f(p.x * 0.95 + 13.0, 9.0 + gz.c.y)) - 0.4 * g2))) /* 58: nem yer yer kopar; 90: kopmaz, eni ve parlaklığı oynar (düz ak şerit diş macunu gibi duruyordu) */;
 }
 /// Yaşın ışığı: lambaya dönük ıslak yüzeyin aydınlığı (1 = beyaz kâğıt).
-/** Islak yüzeye düşen ışık, gölgede en az 0,45'i (a) ve 0,80'i (b); ikisi tek gezişte. Fener (3) sayılmayınca ıslak çizgi aydınlık akın üstünde gri tire gibi kalıyordu. */ struct GzSu2 {
+/** Islak yüzeye düşen ışık, gölgede en az 0,45'i (a) ve 0,80'i (b); ikisi tek gezişte. Fener (3) sayılmayınca ıslak çizgi aydınlık akın üstünde gri tire gibi kalıyordu. */
+struct GzSu2 {
   a: vec3f, b: vec3f
 }
 fn gzSuIsik2(p: vec3f) -> GzSu2 {
@@ -1237,7 +1285,8 @@ fn gzDisParilti(p: vec3f, d: vec3f) -> vec3f {
   let F = gzFresnel(-dot(n, d));
   let r = reflect(d, n);
   let ic = mix(smoothstep(7.6, 11.5, gzIc(v.p.x)), smoothstep(2.8, 4.6, gzIc(v.p.x)), gz.yas.w);
-  /* yarım ayın önünde çizgi yok: orada kapağın büküldüğü yer köşe gibi parlıyordu */ let uc = smoothstep(0.0, 0.12, v.ek.x) * smoothstep(1.0, 0.85, v.ek.x) * v.ek.w * ic;
+  /* yarım ayın önünde çizgi yok: orada kapağın büküldüğü yer köşe gibi parlıyordu */
+  let uc = smoothstep(0.0, 0.12, v.ek.x) * smoothstep(1.0, 0.85, v.ek.x) * v.ek.w * ic;
   let alt = 1.0 - v.ek.z;
   let fp = distance(v.p, gz.kamera.xyz) * gz.kamera.w;
   var c: GzCikS;
@@ -1256,7 +1305,8 @@ fn gzDisParilti(p: vec3f, d: vec3f) -> vec3f {
   return c;
 }
 /// PINAR: iç köşede yuvarlak, ıslak, açık pembe et beneği (ek.x), önünde yarım ay kıvrımı (ek.y), sonra akın zarı. Dış köşede (dis) akın uzantısı. Sınırı kapak derisinin kendisi çizer (derinlik); maske yalnız kapak kapanınca örter.
-/** Pınarın iki yüzü (iç köşe: et, dış köşe: ak) aynı işlevi ayrı sayılarla çağırırdı; her çağrı ayrı derleniyordu. Sayı önce seçilir, çağrı bir tane. Pürüz 0,12 ve 0,05'in kirpik basamağı: */ const GZ_LOD = vec2f(log2(1.0f + 0.12f * 60.0f), log2(1.0f + 0.05f * 60.0f));
+/** Pınarın iki yüzü (iç köşe: et, dış köşe: ak) aynı işlevi ayrı sayılarla çağırırdı; her çağrı ayrı derleniyordu. Sayı önce seçilir, çağrı bir tane. Pürüz 0,12 ve 0,05'in kirpik basamağı: */
+const GZ_LOD = vec2f(log2(1.0f + 0.12f * 60.0f), log2(1.0f + 0.05f * 60.0f));
 @fragment fn pinarParca(v: GzAra) -> GzCikS {
   let x = gzIc(v.p.x);
   let dis = v.p.x * gz.c.y > 0.0;
@@ -1264,19 +1314,23 @@ fn gzDisParilti(p: vec3f, d: vec3f) -> vec3f {
   let kw = smoothstep(1.2, 3.6, x);
   let kd = smoothstep(4.2, 2.6, x);
   let tas = max(v.p.y - mix(mix(kc.x, kc.y, kw), min(kc.x, kc.y), kd), mix(mix(kc.z, kc.w, kw), max(kc.z, kc.w), kd) - v.p.y) + 0.30 * kd;
-  /* köşede et yalnız iki ıslak kenarın arasında: derinin üstüne taşan ucu kama gibi duruyordu */ let kapk = smoothstep(0.15, 0.9, kc.x - kc.z) * smoothstep(-0.3, 0.4, x) * smoothstep(0.40, 0.18, tas);
+  /* köşede et yalnız iki ıslak kenarın arasında: derinin üstüne taşan ucu kama gibi duruyordu */
+  let kapk = smoothstep(0.15, 0.9, kc.x - kc.z) * smoothstep(-0.3, 0.4, x) * smoothstep(0.40, 0.18, tas);
   let ek0 = gzEgri(0.0, 0u);
   let kpl = smoothstep(1.2, 0.2, ek0.x - ek0.z) * smoothstep(1.8, 0.9, x);
-  /* kapalı gözde deri ağının köşedeki aralığını deri renginde doldurur */ if (v.ek.w < 0.01 || (!dis && max(kapk, kpl) < 0.02)) {
+  /* kapalı gözde deri ağının köşedeki aralığını deri renginde doldurur */
+  if (v.ek.w < 0.01 || (!dis && max(kapk, kpl) < 0.02)) {
     discard;
   }
   let d = normalize(v.p - gz.kamera.xyz);
   let u = v.p.xy;
   let ka = smoothstep(0.0, 0.45, v.ek.w);
   let pk = v.p * min(1.0, 11.62 / length(v.p));
-  /* ışık küredeki izdüşümünden: zar küreden önde durur, ek yerinde gölge atlamasın */ let fp = distance(v.p, gz.kamera.xyz) * gz.kamera.w;
+  /* ışık küredeki izdüşümünden: zar küreden önde durur, ek yerinde gölge atlamasın */
+  let fp = distance(v.p, gz.kamera.xyz) * gz.kamera.w;
   let yum_ = v.ek.x;
-  /* zar küreden dışa uzanır: hep aynı küre noktasına düşünce damarlar yatay çekiliyordu. Öteki yaşlarda küreden taşan boy kadar buruna döner: ak pınara dek kendi dokusuyla sürer */ let da_ = -gz.c.y * max(0.0, length(v.p) - 11.62) / 11.62;
+  /* zar küreden dışa uzanır: hep aynı küre noktasına düşünce damarlar yatay çekiliyordu. Öteki yaşlarda küreden taşan boy kadar buruna döner: ak pınara dek kendi dokusuyla sürer */
+  let da_ = -gz.c.y * max(0.0, length(v.p) - 11.62) / 11.62;
   let pE = vec3f(pk.x * cos(da_) + pk.z * sin(da_), pk.y, pk.z * cos(da_) - pk.x * sin(da_));
   let e = max(0.03, fp);
   var h3_ = vec3f(0.0);
@@ -1299,33 +1353,43 @@ fn gzDisParilti(p: vec3f, d: vec3f) -> vec3f {
   if (dis) {
     A = mix(vec3f(0.440, 0.290, 0.240), mix(vec3f(0.270, 0.115, 0.095), vec3f(0.420, 0.270, 0.230), gz.yas.w), smoothstep(0.3, 1.0, ka)) * (1.0 + 0.10 * g);
     A *= mix(vec3f(0.55, 0.36, 0.38), vec3f(0.80, 0.70, 0.70), gz.yas.w);
-    /* kapakların buluştuğu yer koyu bordo; açık kırmızı leke kalıyordu */ /* zar köşeye doğru koyu kızıla iner */
+    /* kapakların buluştuğu yer koyu bordo; açık kırmızı leke kalıyordu */
+    /* zar köşeye doğru koyu kızıla iner */
   } else {
     A = mix(vec3f(0.545, 0.320, 0.275), vec3f(0.565, 0.262, 0.222), smoothstep(0.08, 0.45, yum_));
     A *= 1.0 - vec3f(0.10, 0.22, 0.22) * smoothstep(0.02, -0.06, h0) * smoothstep(0.1, 0.6, yum_);
-    /* tanelerin arası koyu */ A = mix(A, vec3f(0.625, 0.385, 0.315), 0.65 * smoothstep(0.62, 1.0, yum_ + 0.14 * g));
-    /* tepesi soluk, hafif sarımsı */ A = mix(A, vec3f(0.600, 0.385, 0.340), 0.55 * v.ek.y);
+    /* tanelerin arası koyu */
+    A = mix(A, vec3f(0.625, 0.385, 0.315), 0.65 * smoothstep(0.62, 1.0, yum_ + 0.14 * g));
+    /* tepesi soluk, hafif sarımsı */
+    A = mix(A, vec3f(0.600, 0.385, 0.340), 0.55 * v.ek.y);
     A *= (1.0 + 0.06 * g + 0.05 * g2) * (1.0 - vec3f(0.14, 0.32, 0.32) * smoothstep(0.01, 0.10, yum_) * smoothstep(0.42, 0.16, yum_)) * (1.0 - 0.28 * smoothstep(0.01, 0.08, yum_) * smoothstep(0.30, 0.10, yum_));
-    /* beneğin eteği: ince, koyu pembe oluk */ A *= 1.0 - vec3f(0.10, 0.24, 0.24) * smoothstep(2.0, 0.2, x);
-    /* köşenin dibi */ A = mix(A, vec3f(0.600, 0.390, 0.340), 0.5 * gz.yas.x);
+    /* beneğin eteği: ince, koyu pembe oluk */
+    A *= 1.0 - vec3f(0.10, 0.24, 0.24) * smoothstep(2.0, 0.2, x);
+    /* köşenin dibi */
+    A = mix(A, vec3f(0.600, 0.390, 0.340), 0.5 * gz.yas.x);
     A *= mix(vec3f(0.56, 0.34, 0.36), vec3f(1.0), gz.yas.w);
     /* 58: etli köşe portrede koyu vişne, bizde bej-pembe duruyordu */
   }
   let c8 = clamp((gz.yas.x - 0.6 * (gz.yas.w - gz.yas.y)) / 0.4, 0.0, 1.0);
   let yN = select(gz.yas.w, 0.0, dis);
   A = mix(A, mix(mix(vec3f(0.430, 0.190, 0.155), vec3f(0.500, 0.300, 0.255), c8), mix(vec3f(0.320, 0.072, 0.062) + gz.yas.w * gzW().y * vec3f(-0.030, 0.038, 0.034), vec3f(0.480, 0.205, 0.175), c8) /* çocukta küçük, soluk pembe */, smoothstep(mix(7.0, 5.0, c8), mix(5.0, 3.2, c8), x + 0.35 * g)) * (1.0 + 0.10 * g + 0.10 * g2) * (1.0 - 0.35 * (1.0 - c8) * smoothstep(1.4, 0.0, x)) * (1.0 + c8 * vec3f(0.12, 0.05, 0.08)), yN);
-  /* hedef: pınar küçük, koyu kızıl ve ıslak; yarım aydan sonra akın pembesi */ if (!dis) {
+  /* hedef: pınar küçük, koyu kızıl ve ıslak; yarım aydan sonra akın pembesi */
+  if (!dis) {
     A *= dot(gzW(), select(vec4f(0.50, 1.0, 0.65, 0.5), vec4f(0.52, 1.5, 0.60, 1.3), gz.c.y > 0.0));
   }
-  /* etin aydınlığı hedef yakınlarla: sıra 8, 24, 58, 90 */ if (!dis && gzW().x > 0.0) {
+  /* etin aydınlığı hedef yakınlarla: sıra 8, 24, 58, 90 */
+  if (!dis && gzW().x > 0.0) {
     A *= mix(vec3f(1.0), vec3f(1.65, 1.85, 1.80), gzW().x * smoothstep(0.15, 0.45, abs(atan2(gz.kamera.x, max(gz.kamera.z, 1.0)))));
   }
-  /* çocukta yandan kara-kızıl kama gibi duruyordu: yumuşak pembe et; önden aynı */ if (!dis) {
+  /* çocukta yandan kara-kızıl kama gibi duruyordu: yumuşak pembe et; önden aynı */
+  if (!dis) {
     let yw = gzW();
     A *= mix(vec3f(1.0), vec3f(1.16, 0.66, 0.70), yw.w /* 58 olduğu gibi kalır */);
   }
-  /* yaşlıda kızıl: a* 16 | 24 */ A *= exp(-vec3f(0.10, 0.75, 0.70) * (smoothstep(0.88, 0.99, dm) + 0.7 * smoothstep(0.90, 0.99, dm2)) * (1.0 - 0.75 * yum_) * select(0.7, 0.45, dis));
-  /* ince damar */ let pa = v.p * 1.04 + select(vec3f(-1.6 * sign(v.p.x), 0.0, 0.8), vec3f(-0.5 * sign(v.p.x), 0.0, 0.2), dis); // köşe çukuru: ışık açıklıktan gelir, ıslak dokuda dağılır
+  /* yaşlıda kızıl: a* 16 | 24 */
+  A *= exp(-vec3f(0.10, 0.75, 0.70) * (smoothstep(0.88, 0.99, dm) + 0.7 * smoothstep(0.90, 0.99, dm2)) * (1.0 - 0.75 * yum_) * select(0.7, 0.45, dis));
+  /* ince damar */
+  let pa = v.p * 1.04 + select(vec3f(-1.6 * sign(v.p.x), 0.0, 0.8), vec3f(-0.5 * sign(v.p.x), 0.0, 0.2), dis); // köşe çukuru: ışık açıklıktan gelir, ıslak dokuda dağılır
   var E = vec3f(0.0);
   let ao = gzAO(v.p) * 0.9;
   for (var i = 0; i < i32(gz.c.x); i++) {
@@ -1336,7 +1400,8 @@ fn gzDisParilti(p: vec3f, d: vec3f) -> vec3f {
       E += L.renk.rgb * 0.76 * q * select(max(ac, vec3f(0.74, 0.66, 0.63) * gzDis(v.p, i)), max(vec3f(dot(ac, vec3f(0.3333))), vec3f(0.30 * gzDis(v.p, i))), dis);
     }
   }
-  /* ışık etin ve kapağın içinden de gelir */ var sk = A * (E + (gzOrtam(n) + gz.deri.rgb * 0.8) * GZ_PI * max(ao, select(0.60, 0.45, dis))) / GZ_PI;
+  /* ışık etin ve kapağın içinden de gelir */
+  var sk = A * (E + (gzOrtam(n) + gz.deri.rgb * 0.8) * GZ_PI * max(ao, select(0.60, 0.45, dis))) / GZ_PI;
   if (!dis) {
     sk *= mix(vec3f(1.0), vec3f(1.02, 0.80, 0.98), gzSolYasli());
   }
@@ -1369,8 +1434,10 @@ fn gzDisParilti(p: vec3f, d: vec3f) -> vec3f {
   let r = reflect(d, np);
   let F = gzFresnel(-dot(np, d));
   let isl = (1.0 - kpl) * (1.0 - zr) * smoothstep(0.2, 1.4, x);
-  /* ıslak et: lambanın yansıması tümseklerde küçük, yumuşak parıltılar */ let isi = select(mix(0.48, 1.0, smoothstep(0.0, 0.30, gzDis(v.p, 0))), 1.0, dis);
-  /* burnun gölgesindeki pınar: lamba ışıktaki köşenin 0,25'ine, gölgedekinin 0–0,06'sına ulaşıyor; ikisi de 0,80 sayılıyordu, gölgede saf ak nokta kalıyordu. Nem sönmez, loşlaşır */ let yn_ = gzYansiL(v.p + n * 0.05, r, select(0.12, 0.05, dis), select(GZ_LOD.x, GZ_LOD.y, dis), false);
+  /* ıslak et: lambanın yansıması tümseklerde küçük, yumuşak parıltılar */
+  let isi = select(mix(0.48, 1.0, smoothstep(0.0, 0.30, gzDis(v.p, 0))), 1.0, dis);
+  /* burnun gölgesindeki pınar: lamba ışıktaki köşenin 0,25'ine, gölgedekinin 0–0,06'sına ulaşıyor; ikisi de 0,80 sayılıyordu, gölgede saf ak nokta kalıyordu. Nem sönmez, loşlaşır */
+  let yn_ = gzYansiL(v.p + n * 0.05, r, select(0.12, 0.05, dis), select(GZ_LOD.x, GZ_LOD.y, dis), false);
   var c: GzCikS;
   c.renk = vec4f(sk * (1.0 - select(min(3.6 * F, 0.40) * (1.0 - zr), min(F, 0.10), dis)) + select((yn_ + 0.8 * gzParilti(v.p, r, 0.14)) * isi * min(3.2 * F, 0.36) * isl * mix(0.45, 1.0, smoothstep(-0.2, 0.5, gzGur(u * vec2f(1.25, 1.8) + 62.0))) * (1.0 - 0.4 * gz.yas.x) * mix(0.06, 1.0, smoothstep(0.05, 0.45, -d.z)) /* tam yandan sıyırma parıltısı pınarda beyaz leke oluyordu */, yn_ * min(F, 0.10), dis) * smoothstep(0.15, 0.7, ka) + select(mix(0.85, select(dot(gzW(), vec4f(0.40, 0.27, 0.40, 0.34)), dot(gzW(), vec4f(0.42, 0.30, 0.50, 0.40)), gz.c.y > 0.0), gzUzak(fp)), 0.0, dis) * su2.b * isi * gzPinarIsil(u, x, kc.w, fp) * (1.0 - kpl), 1.0);
   if (!dis) {
@@ -1385,7 +1452,8 @@ const GZP24 = array<vec4f, 8>(vec4f(3.75, 0.42, 0.20, 0.17), vec4f(2.45, 0.48, 0
 fn gzPinar24(u: vec2f, x: f32, y0: f32, fp: f32) -> f32 {
   let k = select(0u, 4u, gz.c.y > 0.0);
   let e = max(0.085, 0.6 * fp);
-  /* 0,025 mm en dip yakınlıkta kesilmiş kâğıt gibi duruyordu */ let w = vec2f(gzGur(u * 4.3 + 5.0), gzGur(u * 4.3 + 44.0)) + 0.5 * vec2f(gzGur(u * 11.0 + 90.0), gzGur(u * 11.0 + 33.0));
+  /* 0,025 mm en dip yakınlıkta kesilmiş kâğıt gibi duruyordu */
+  let w = vec2f(gzGur(u * 4.3 + 5.0), gzGur(u * 4.3 + 44.0)) + 0.5 * vec2f(gzGur(u * 11.0 + 90.0), gzGur(u * 11.0 + 33.0));
   var o = 0.0;
   for (var i = 0u; i < 4u; i++) {
     let P = GZP24[k + i];
@@ -1401,7 +1469,8 @@ fn gzPinar24(u: vec2f, x: f32, y0: f32, fp: f32) -> f32 {
   /* yansıma ekran beyazını kat kat aşar: doğrusal sönen kenar yine doyuyor, kâğıt gibi kesiliyordu; üs yavaş başlatır */
 }
 /// Pınarın ıslak parıltıları: etin alt yanında, yaş gölcüğünün üstünde dört beş küçük, köşeli, keskin nokta; x: iç köşeden mm, y0: alt kapağın kenarı.
-/** Çocuğun payı (8'de 1, ~17'den sonra 0). */ fn gzCocuk() -> f32 {
+/** Çocuğun payı (8'de 1, ~17'den sonra 0). */
+fn gzCocuk() -> f32 {
   return clamp((gz.yas.x - 0.6 * (gz.yas.w - gz.yas.y)) / 0.4, 0.0, 1.0);
 }
 /** PINARIN ISLAK PARILTISI (çocuk dışında): bir uzun, bir orta, bir küçük, kenarları düzensiz; altı eş yuvarlak nokta boncuk gibi diziliyordu. */
@@ -1427,7 +1496,8 @@ fn gzPinarUc(u: vec2f, x: f32, y0: f32, fp: f32) -> f32 {
 fn gzPinarIsil(u: vec2f, x: f32, y0: f32, fp: f32) -> f32 {
   let cp = gzCocuk();
   let w24 = gzW().y;
-  /* 24'te hedefin yakınından ölçülmüş dört parıltı */ var m0 = 0.0;
+  /* 24'te hedefin yakınından ölçülmüş dört parıltı */
+  var m0 = 0.0;
   if (cp < 1.0) {
     var a = 0.0;
     var b = 0.0;
@@ -1446,7 +1516,8 @@ fn gzPinarIsil(u: vec2f, x: f32, y0: f32, fp: f32) -> f32 {
   let w = vec2f(gzGur(u * 3.1 + 5.0), gzGur(u * 3.1 + 44.0));
   let e = fp / 0.09;
   let c8 = clamp((gz.yas.x - 0.6 * (gz.yas.w - gz.yas.y)) / 0.4, 0.0, 1.0);
-  /* çocukta tek ıslak nokta */ for (var i = 0; i < 6; i++) {
+  /* çocukta tek ıslak nokta */
+  for (var i = 0; i < 6; i++) {
     let a = f32(i);
     let r = vec4f(gzRas(vec2f(a, 211.0)), gzRas(vec2f(a, 212.0)), gzRas(vec2f(a, 213.0)), gzRas(vec2f(a, 214.0)));
     let bx = 2.3 + 0.64 * a + 0.5 * (r.x - 0.5);
@@ -1459,7 +1530,8 @@ fn gzPinarIsil(u: vec2f, x: f32, y0: f32, fp: f32) -> f32 {
     o += mix(0.25 + 0.75 * r.w, select(0.0, 0.85, i < 3), c8) * smoothstep(1.0 + e, 0.55 - 0.3 * min(e, 1.0), length(q)) / (1.0 + 0.8 * e);
   }
   let es = 1.1 * min(o, 1.0) * mix(smoothstep(-0.55, 0.25, gzGur(u * vec2f(9.0, 5.0) + 71.0) + 0.5 * gzGur(u * 4.0 + 19.0)), 0.75, smoothstep(0.03, 0.12, fp));
-  /* yakında kirpik ve pürüzle bölünür */ return select(mix(m0, es, cp), es, cp >= 1.0);
+  /* yakında kirpik ve pürüzle bölünür */
+  return select(mix(m0, es, cp), es, cp >= 1.0);
 }
 fn gzPinarYuk(u: vec2f) -> f32 {
   return 0.085 * gzGur(u * 1.35 + 11.0) + 0.058 * gzGur(u * 3.0 + 5.0) + 0.020 * gzGur(u * 7.5) + 0.006 * gzGur(u * 17.0 + 9.0);
@@ -1475,9 +1547,12 @@ fn gzRafYuk(q: vec2f) -> f32 {
   return 0.030 * gzGur(q * vec2f(1.1, 2.6) + 23.0) + 0.016 * gzGur(q * vec2f(3.2, 5.5) + 7.0) + 0.006 * gzGur(q * vec2f(8.0, 11.0) + 3.0);
 }
 /// Kapağın ıslak kenarı (raf): ağın üstünde ince örtü. ek: x küreden deriye 0–1, y üst 1, z boyunca mm, w köşede sönme.
-/** 8 yaş: ıslak kenar örtüsünün renk çarpanı, [göz (0: adamın sağı)][üst, alt][pınardan dış köşeye 12 göz]; üretilmiş tablodur. */ const RF8 = array<vec3f, 48>(vec3f(2.41, 2.46, 2.44), vec3f(2.04, 2.33, 2.15), vec3f(1.69, 1.37, 1.14), vec3f(1.55, 1.44, 1.11), vec3f(1.54, 1.45, 1.15), vec3f(1.43, 1.32, 1.18), vec3f(1.21, 1.12, 1.03), vec3f(1.06, 1.05, 1.00), vec3f(0.93, 0.99, 0.98), vec3f(0.78, 0.87, 0.82), vec3f(0.50, 0.51, 0.48), vec3f(0.47, 0.47, 0.44), vec3f(2.44, 2.45, 2.45), vec3f(2.21, 2.31, 2.30), vec3f(1.35, 1.29, 1.24), vec3f(0.86, 0.86, 0.86), vec3f(0.65, 0.74, 0.78), vec3f(0.67, 0.85, 1.00), vec3f(0.90, 1.05, 1.14), vec3f(0.86, 0.87, 0.92), vec3f(0.80, 0.82, 0.87), vec3f(0.81, 0.77, 0.80), vec3f(1.02, 0.97, 0.98), vec3f(1.05, 1.00, 1.00), vec3f(0.95, 0.49, 0.35), vec3f(0.93, 0.52, 0.37), vec3f(1.03, 0.63, 0.46), vec3f(0.99, 0.70, 0.55), vec3f(1.21, 1.06, 0.97), vec3f(0.49, 0.48, 0.46), vec3f(0.36, 0.36, 0.36), vec3f(0.35, 0.35, 0.35), vec3f(0.37, 0.37, 0.36), vec3f(0.48, 0.46, 0.39), vec3f(0.38, 0.37, 0.36), vec3f(0.35, 0.35, 0.35), vec3f(1.83, 1.94, 1.94), vec3f(1.67, 1.89, 2.03), vec3f(1.80, 1.95, 2.03), vec3f(1.57, 1.67, 1.71), vec3f(1.49, 1.60, 1.63), vec3f(1.25, 1.37, 1.36), vec3f(1.05, 1.12, 1.06), vec3f(0.85, 0.81, 0.76), vec3f(0.71, 0.66, 0.64), vec3f(0.51, 0.46, 0.43), vec3f(0.45, 0.37, 0.36), vec3f(0.44, 0.36, 0.35));
-/** 90 yaş: aynısı; üretilmiş tablodur. */ const RF90 = array<vec3f, 48>(vec3f(0.70, 0.36, 0.36), vec3f(0.83, 0.39, 0.38), vec3f(1.24, 0.52, 0.50), vec3f(0.99, 0.54, 0.50), vec3f(1.67, 1.35, 1.17), vec3f(1.86, 1.48, 1.40), vec3f(2.12, 1.83, 1.80), vec3f(1.88, 1.62, 1.60), vec3f(2.36, 2.33, 2.33), vec3f(2.04, 2.21, 2.21), vec3f(1.06, 0.99, 1.02), vec3f(0.70, 0.55, 0.57), vec3f(2.18, 2.31, 2.30), vec3f(1.41, 1.57, 1.51), vec3f(1.40, 1.71, 1.53), vec3f(1.15, 1.54, 1.42), vec3f(1.01, 1.39, 1.26), vec3f(1.04, 1.27, 1.22), vec3f(1.03, 1.11, 1.16), vec3f(1.08, 0.95, 1.10), vec3f(1.00, 0.90, 0.95), vec3f(0.95, 0.82, 0.90), vec3f(0.47, 0.39, 0.41), vec3f(0.41, 0.36, 0.38), vec3f(0.79, 0.52, 0.54), vec3f(0.51, 0.38, 0.39), vec3f(1.04, 0.46, 0.45), vec3f(1.94, 1.02, 0.94), vec3f(0.89, 0.50, 0.45), vec3f(0.40, 0.36, 0.36), vec3f(0.36, 0.36, 0.36), vec3f(0.39, 0.38, 0.36), vec3f(0.58, 0.51, 0.47), vec3f(1.71, 1.26, 1.10), vec3f(1.56, 0.99, 0.86), vec3f(0.90, 0.45, 0.43), vec3f(0.91, 0.88, 1.00), vec3f(1.19, 1.12, 1.29), vec3f(1.84, 2.10, 2.26), vec3f(1.94, 2.39, 2.41), vec3f(1.67, 2.04, 2.08), vec3f(1.36, 1.58, 1.66), vec3f(1.21, 1.48, 1.52), vec3f(1.19, 1.43, 1.42), vec3f(1.28, 1.69, 1.55), vec3f(1.17, 1.48, 1.36), vec3f(1.17, 1.42, 1.37), vec3f(1.17, 1.41, 1.38));
-/** Kapanan gözde ıslak kenar ve gözyaşı çizgisi söner: kapakların arasında tek ince koyu çizgi kalır (8 ve 24'te pembe-ak şerit, kirpiğin dibini de örtüyordu). Açık gözde (açıklık 3 mm'den çok) 1. */ fn gzAcikPay(x: f32) -> f32 {
+/** 8 yaş: ıslak kenar örtüsünün renk çarpanı, [göz (0: adamın sağı)][üst, alt][pınardan dış köşeye 12 göz]; üretilmiş tablodur. */
+const RF8 = array<vec3f, 48>(vec3f(2.41, 2.46, 2.44), vec3f(2.04, 2.33, 2.15), vec3f(1.69, 1.37, 1.14), vec3f(1.55, 1.44, 1.11), vec3f(1.54, 1.45, 1.15), vec3f(1.43, 1.32, 1.18), vec3f(1.21, 1.12, 1.03), vec3f(1.06, 1.05, 1.00), vec3f(0.93, 0.99, 0.98), vec3f(0.78, 0.87, 0.82), vec3f(0.50, 0.51, 0.48), vec3f(0.47, 0.47, 0.44), vec3f(2.44, 2.45, 2.45), vec3f(2.21, 2.31, 2.30), vec3f(1.35, 1.29, 1.24), vec3f(0.86, 0.86, 0.86), vec3f(0.65, 0.74, 0.78), vec3f(0.67, 0.85, 1.00), vec3f(0.90, 1.05, 1.14), vec3f(0.86, 0.87, 0.92), vec3f(0.80, 0.82, 0.87), vec3f(0.81, 0.77, 0.80), vec3f(1.02, 0.97, 0.98), vec3f(1.05, 1.00, 1.00), vec3f(0.95, 0.49, 0.35), vec3f(0.93, 0.52, 0.37), vec3f(1.03, 0.63, 0.46), vec3f(0.99, 0.70, 0.55), vec3f(1.21, 1.06, 0.97), vec3f(0.49, 0.48, 0.46), vec3f(0.36, 0.36, 0.36), vec3f(0.35, 0.35, 0.35), vec3f(0.37, 0.37, 0.36), vec3f(0.48, 0.46, 0.39), vec3f(0.38, 0.37, 0.36), vec3f(0.35, 0.35, 0.35), vec3f(1.83, 1.94, 1.94), vec3f(1.67, 1.89, 2.03), vec3f(1.80, 1.95, 2.03), vec3f(1.57, 1.67, 1.71), vec3f(1.49, 1.60, 1.63), vec3f(1.25, 1.37, 1.36), vec3f(1.05, 1.12, 1.06), vec3f(0.85, 0.81, 0.76), vec3f(0.71, 0.66, 0.64), vec3f(0.51, 0.46, 0.43), vec3f(0.45, 0.37, 0.36), vec3f(0.44, 0.36, 0.35));
+/** 90 yaş: aynısı; üretilmiş tablodur. */
+const RF90 = array<vec3f, 48>(vec3f(0.70, 0.36, 0.36), vec3f(0.83, 0.39, 0.38), vec3f(1.24, 0.52, 0.50), vec3f(0.99, 0.54, 0.50), vec3f(1.67, 1.35, 1.17), vec3f(1.86, 1.48, 1.40), vec3f(2.12, 1.83, 1.80), vec3f(1.88, 1.62, 1.60), vec3f(2.36, 2.33, 2.33), vec3f(2.04, 2.21, 2.21), vec3f(1.06, 0.99, 1.02), vec3f(0.70, 0.55, 0.57), vec3f(2.18, 2.31, 2.30), vec3f(1.41, 1.57, 1.51), vec3f(1.40, 1.71, 1.53), vec3f(1.15, 1.54, 1.42), vec3f(1.01, 1.39, 1.26), vec3f(1.04, 1.27, 1.22), vec3f(1.03, 1.11, 1.16), vec3f(1.08, 0.95, 1.10), vec3f(1.00, 0.90, 0.95), vec3f(0.95, 0.82, 0.90), vec3f(0.47, 0.39, 0.41), vec3f(0.41, 0.36, 0.38), vec3f(0.79, 0.52, 0.54), vec3f(0.51, 0.38, 0.39), vec3f(1.04, 0.46, 0.45), vec3f(1.94, 1.02, 0.94), vec3f(0.89, 0.50, 0.45), vec3f(0.40, 0.36, 0.36), vec3f(0.36, 0.36, 0.36), vec3f(0.39, 0.38, 0.36), vec3f(0.58, 0.51, 0.47), vec3f(1.71, 1.26, 1.10), vec3f(1.56, 0.99, 0.86), vec3f(0.90, 0.45, 0.43), vec3f(0.91, 0.88, 1.00), vec3f(1.19, 1.12, 1.29), vec3f(1.84, 2.10, 2.26), vec3f(1.94, 2.39, 2.41), vec3f(1.67, 2.04, 2.08), vec3f(1.36, 1.58, 1.66), vec3f(1.21, 1.48, 1.52), vec3f(1.19, 1.43, 1.42), vec3f(1.28, 1.69, 1.55), vec3f(1.17, 1.48, 1.36), vec3f(1.17, 1.42, 1.37), vec3f(1.17, 1.41, 1.38));
+/** Kapanan gözde ıslak kenar ve gözyaşı çizgisi söner: kapakların arasında tek ince koyu çizgi kalır (8 ve 24'te pembe-ak şerit, kirpiğin dibini de örtüyordu). Açık gözde (açıklık 3 mm'den çok) 1. */
+fn gzAcikPay(x: f32) -> f32 {
   let o = gzEgri(0.0, 0u);
   let g = 1.0 - smoothstep(0.4, 3.0, o.x - o.z);
   if (g <= 0.0) {
@@ -1495,7 +1570,8 @@ fn gzRafYuk(q: vec2f) -> f32 {
   let ke = gzEgri(v.p.x, 0u);
   let gen = clamp(mix(abs(ke.z - ke.w), abs(ke.x - ke.y), v.ek.y), 1.0, 3.5);
   let en = (min(v.ek.x, 1.0) * gen + max(v.ek.x - 1.0, 0.0)) * (1.0 - 0.52 * gz.yas.y * (1.0 - v.ek.y));
-  /* arka kenardan mm: kenar pınara doğru 1 → 2,5 mm genişler, beneği enine uzamasın */ let g = gzGur(vec2f(v.ek.z * 1.7, en * 2.0 + 9.0 * v.ek.y));
+  /* arka kenardan mm: kenar pınara doğru 1 → 2,5 mm genişler, beneği enine uzamasın */
+  let g = gzGur(vec2f(v.ek.z * 1.7, en * 2.0 + 9.0 * v.ek.y));
   let g2 = gzGur(vec2f(v.ek.z * 5.0 + 40.0, en * 5.0));
   {
     let q0 = vec2f(v.ek.z, en);
@@ -1508,20 +1584,28 @@ fn gzRafYuk(q: vec2f) -> f32 {
       n = normalize(n - d * (dot(n, d) + 0.02));
     }
   }
-  /* ıslak kenarın ince pürüzü: düz plastik bant gibi duruyordu */ let ek0 = gzEgri(0.0, 0u);
+  /* ıslak kenarın ince pürüzü: düz plastik bant gibi duruyordu */
+  let ek0 = gzEgri(0.0, 0u);
   let kpl = smoothstep(1.2, 0.2, ek0.x - ek0.z) * smoothstep(4.5, 2.0, gzIc(v.p.x));
-  /* kapalı gözde iç köşenin aralığını deri renginde örter */ let kos = smoothstep(4.0, 8.5, gzIc(v.p.x));
-  /* iç köşede örtü dar: kuytuda koyu birikinti olmaz */ let don = 2.5 * gz.yas.y * (1.0 - v.ek.y) * (1.0 - kpl) * smoothstep(9.0, 17.0, gzIc(v.p.x) + 1.2 * g) * smoothstep(0.5, 3.0, gzDisK(v.p.x));
+  /* kapalı gözde iç köşenin aralığını deri renginde örter */
+  let kos = smoothstep(4.0, 8.5, gzIc(v.p.x));
+  /* iç köşede örtü dar: kuytuda koyu birikinti olmaz */
+  let don = 2.5 * gz.yas.y * (1.0 - v.ek.y) * (1.0 - kpl) * smoothstep(9.0, 17.0, gzIc(v.p.x) + 1.2 * g) * smoothstep(0.5, 3.0, gzDisK(v.p.x));
   let ex = min(v.ek.x, max(1.0, v.ek.x - don));
-  /* 90: alt kapak dışa doğru sarkıp dönmüş, ıslak kızıl iç yüzü deriye doğru genişler */ let ko = smoothstep(3.0, 0.8, gzIc(v.p.x)) * smoothstep(1.3, 0.5, v.ek.x) * (1.0 - kpl);
+  /* 90: alt kapak dışa doğru sarkıp dönmüş, ıslak kızıl iç yüzü deriye doğru genişler */
+  let ko = smoothstep(3.0, 0.8, gzIc(v.p.x)) * smoothstep(1.3, 0.5, v.ek.x) * (1.0 - kpl);
   let dk = smoothstep(5.0, 2.5, gzDisK(v.p.x)) * (1.0 - gz.yas.w);
   let ka = mix(max(ko, smoothstep(mix(1.0, 1.7, dk), mix(0.15, 0.6, dk), en + 0.30 * g + 0.12 * g2)), smoothstep(1.9, 1.05, ex + 0.12 * g), v.ek.y) /* alt kapakta yalnız göze değen ~1 mm: ötesi derinin kendi dokusu, sınır görünmez */ * v.ek.w * max(ko * smoothstep(-0.6, 0.2, gzIc(v.p.x)) /* kapalı köşede örtü yok: deri kendisi birleşir (kapak.wgsl kolon) */, smoothstep(0.0, 0.8, gzIc(v.p.x)) * mix(1.0, smoothstep(2.0, 0.8, en + 0.25 * g), smoothstep(1.05, 1.7, gen)) * mix(1.0, smoothstep(5.5, 11.0, gzIc(v.p.x) + 0.8 * g), v.ek.y));
-  /* ön kenarı da kaplar, deriye yumuşak karışır; geniş yerde yalnız göze değen 1 mm ıslak, üst kapağın iç üçte birinde deri göze kadar iner */ let dm = (v.ek.x - 1.0) * 0.93 + 0.22 * g;
+  /* ön kenarı da kaplar, deriye yumuşak karışır; geniş yerde yalnız göze değen 1 mm ıslak, üst kapağın iç üçte birinde deri göze kadar iner */
+  let dm = (v.ek.x - 1.0) * 0.93 + 0.22 * g;
   var kt = ka * mix(1.0, smoothstep(0.85, 0.30, en + 0.10 * g + 0.08 * g2) /* sınır düz: gürültü burada deride mor benek gibi duruyordu */, (1.0 - v.ek.y) * (1.0 - kpl) * (1.0 - ko) * smoothstep(11.5, 8.0, gzIc(v.p.x))) * mix(1.0, smoothstep(1.5, 0.6, en + 0.30 * g), 0.85 * gz.yas.x * (1.0 - v.ek.y) * (1.0 - kpl) * (1.0 - ko)) /* çocukta ıslak kenar ince */;
-  /* alt kapağın iç yarısı: düz pembe şerit değil, göze değen dar ıslak çizgi; ötesi derinin kendi hücreleri */ /* kirpik sırasının altındaki renk derinin kendi haritasında (cevre.wgsl): ayrı boya şeridi örtünün bittiği yerde dikiş gibi duruyordu */ let rf_ = gz.yas.w * (1.0 - v.ek.y) * (1.0 - kpl) * (1.0 - ko) * v.ek.w * smoothstep(0.6, 2.0, gzIc(v.p.x));
+  /* alt kapağın iç yarısı: düz pembe şerit değil, göze değen dar ıslak çizgi; ötesi derinin kendi hücreleri */
+  /* kirpik sırasının altındaki renk derinin kendi haritasında (cevre.wgsl): ayrı boya şeridi örtünün bittiği yerde dikiş gibi duruyordu */
+  let rf_ = gz.yas.w * (1.0 - v.ek.y) * (1.0 - kpl) * (1.0 - ko) * v.ek.w * smoothstep(0.6, 2.0, gzIc(v.p.x));
   let ry_ = rf_ * (1.0 - gz.yas.y);
   kt = max(kt, max(ry_ * smoothstep(0.92, 0.45, v.ek.x + 0.10 * g + 0.05 * g2), rf_ * gz.yas.y * smoothstep(1.25, 0.85, v.ek.x + 0.10 * g)));
-  /* öteki yaşlarda raf derinin düz rengiyle kâğıt gibi duruyordu: göze yakın yarısı örtünün, dış yarısı derinin; 90'da bütünü ıslak et */ let W = gzW();
+  /* öteki yaşlarda raf derinin düz rengiyle kâğıt gibi duruyordu: göze yakın yarısı örtünün, dış yarısı derinin; 90'da bütünü ıslak et */
+  let W = gzW();
   let du = gzAltUz(v.p);
   let dK = gzDisK(v.p.x);
   let yk = (1.0 - v.ek.y) * (1.0 - kpl) * smoothstep(0.8, 2.6, gzIc(v.p.x)) * smoothstep(0.2, 1.6, dK);
@@ -1529,17 +1613,22 @@ fn gzRafYuk(q: vec2f) -> f32 {
   kt = mix(kt, smoothstep(-0.12, 0.05, du + 0.02 * g) * smoothstep(on_ + 0.55, on_ - 0.10, du + (0.12 * g + 0.05 * g2) * (1.0 - 0.75 * W.x)), yk);
   let aks = smoothstep(4.2, 3.2, dK) * smoothstep(-0.1, 0.3, dK) * smoothstep(1.1, 0.9, v.ek.x) * smoothstep(0.08, -0.05, select(du, v.p.y - gzEgriY(v.p.x).y, v.ek.y > 0.5)) * (1.0 - kpl);
   kt = max(kt, aks);
-  /* dış köşede kürenin varmadığı açıklık: akın kendi rengi ve ışığı */ let ten = (W.x + 0.85 * (W.y + W.z) + 0.7 * W.w) * (1.0 - kpl) * smoothstep(2.7, 1.5, gzIc(v.p.x) + 0.3 * g);
+  /* dış köşede kürenin varmadığı açıklık: akın kendi rengi ve ışığı */
+  let ten = (W.x + 0.85 * (W.y + W.z) + 0.7 * W.w) * (1.0 - kpl) * smoothstep(2.7, 1.5, gzIc(v.p.x) + 0.3 * g);
   kt = max(kt * mix(smoothstep(1.3, 2.6, gzIc(v.p.x) + 1.2 * W.w + 0.15 * g) * mix(1.0, smoothstep(2.4, 6.0, gzIc(v.p.x) + 0.4 * g), (W.x + W.y) * (1.0 - v.ek.y) * smoothstep(0.15, 0.55, du)), 1.0, kpl), ten * smoothstep(1.15, 0.45, v.ek.x) * smoothstep(mix(0.2, 0.0, W.x), mix(1.0, 0.6, W.x), gzIc(v.p.x))) /* 8: düz ten yaması pınarın son 1–2 mm'sini örtüyor, köşede basamak gibi duruyordu; hedefte orası koyu, ıslak */;
-  /* kapakların buluştuğu son ~2 mm derinindir: örtünün ucu köşenin dışında kanca gibi kızıl yarık çiziyordu (25.12) */ kt *= gzAcikPay(v.p.x);
+  /* kapakların buluştuğu son ~2 mm derinindir: örtünün ucu köşenin dışında kanca gibi kızıl yarık çiziyordu (25.12) */
+  kt *= gzAcikPay(v.p.x);
   if (kt < 0.004) {
     discard;
   }
   var A = mix(vec3f(0.42, 0.205, 0.165), vec3f(0.445, 0.265, 0.207), smoothstep(0.1, 1.0, v.ek.x)) * (1.0 + 0.10 * g + 0.05 * g2);
-  /* mukozada koyu pembe, deriye doğru açılır */ A = mix(A, vec3f(0.485, 0.330, 0.280), 0.65 * (1.0 - v.ek.y) * (1.0 - kpl) * smoothstep(0.75, 0.05, v.ek.x)); // alt kapağın göze değen kenarı soluk: ince kırmızı kontur gibi duruyordu
+  /* mukozada koyu pembe, deriye doğru açılır */
+  A = mix(A, vec3f(0.485, 0.330, 0.280), 0.65 * (1.0 - v.ek.y) * (1.0 - kpl) * smoothstep(0.75, 0.05, v.ek.x)); // alt kapağın göze değen kenarı soluk: ince kırmızı kontur gibi duruyordu
   A *= mix(vec3f(1.0), vec3f(0.70, 0.60, 0.53), W.x * v.ek.y * (1.0 - kpl) * smoothstep(1.5, 5.0, gzIc(v.p.x)));
-  /* 8: üst kapağın kenarı kirpik kökleriyle koyu kızıl-kahve; şeftali rengi şerit gibi duruyordu */ A *= mix(vec3f(1.0), vec3f(0.52, 0.42, 0.40), W.y * v.ek.y * (1.0 - kpl) * smoothstep(12.0, 20.0, gzIc(v.p.x)));
-  /* 24: dış yarıda somon rengi sert çizgi */ A *= 1.0 - 0.22 * v.ek.y * smoothstep(0.2, 0.9, v.ek.x) * smoothstep(2.0, 1.2, v.ek.x); // üst kenar: kirpik dipleri sık, aşağı bakar
+  /* 8: üst kapağın kenarı kirpik kökleriyle koyu kızıl-kahve; şeftali rengi şerit gibi duruyordu */
+  A *= mix(vec3f(1.0), vec3f(0.52, 0.42, 0.40), W.y * v.ek.y * (1.0 - kpl) * smoothstep(12.0, 20.0, gzIc(v.p.x)));
+  /* 24: dış yarıda somon rengi sert çizgi */
+  A *= 1.0 - 0.22 * v.ek.y * smoothstep(0.2, 0.9, v.ek.x) * smoothstep(2.0, 1.2, v.ek.x); // üst kenar: kirpik dipleri sık, aşağı bakar
   A *= mix(mix(vec3f(0.92, 0.80, 0.74), vec3f(0.78, 0.65, 0.63), kos) * (1.0 + 0.10 * g + 0.16 * g2), mix(vec3f(0.60, 0.60, 0.60), vec3f(0.82, 1.08, 1.20), kos) * (1.0 + 0.22 * g + 0.12 * g2) * (1.0 - 0.24 * smoothstep(-0.1, 0.7, gzGur(vec2f(v.ek.z * 2.6 + 9.0, 3.0 + v.ek.x)))), v.ek.y) * mix(1.0, 0.86, smoothstep(0.9, 1.5, v.ek.x)); // alt kenar ışığa bakar: çevre deriden parlak durmasın
   let mei = smoothstep(0.35, 0.0, abs(fract(v.ek.z / 0.85 + 0.45 * gzGur(vec2f(v.ek.z * 0.9, 77.0))) - 0.5) * 2.0) * smoothstep(0.42, 0.55, v.ek.x) * smoothstep(0.80, 0.66, v.ek.x);
   A = mix(A, vec3f(0.52, 0.35, 0.27), 0.35 * (0.35 + 0.65 * gzRas(vec2f(floor(v.ek.z / 0.85), 5.0))) * mei);
@@ -1548,10 +1637,12 @@ fn gzRafYuk(q: vec2f) -> f32 {
   A *= mix(vec3f(1.0), vec3f(1.0) + vec3f(0.12, 0.20, 0.19) * (gzGur(vec2f(v.ek.z * 0.62 + 3.0, 2.0 * v.ek.x)) + 0.6 * gzGur(vec2f(v.ek.z * 1.9 + 31.0, 1.5 * en))), gz.yas.w * (1.0 - v.ek.y) * (1.0 - kpl)); // hedef: ıslak alt kenar tek düze pembe şerit değil, yer yer soluk ve kızıl
   A *= mix(1.0, 0.82, (1.0 - v.ek.y) * (1.0 - kpl) * smoothstep(0.7, 1.1, v.ek.x)); // alt ön kenar ışığa döner: deriden açık bir hat olmasın
   A *= mix(vec3f(1.0), mix(mix(vec3f(0.34, 0.34, 0.35), vec3f(0.39, 0.45, 0.49), clamp(v.ek.x / 1.9, 0.0, 1.0)), vec3f(0.70, 0.68, 0.67), 0.75 * smoothstep(12.0, 6.5, gzIc(v.p.x)) * smoothstep(0.05, 0.6, v.ek.x)) /* iç üçte birde kapağın altı geniş görünür: koyu kama gibi durmasın */, v.ek.y * (1.0 - 0.25 * (1.0 - kos)) * (1.0 - kpl) * (1.0 - 0.62 * gz.yas.x * smoothstep(0.35, 1.0, v.ek.x)) /* gençte kapağın kenarı kirli gri değil, pembe */);
-  /* üst kenar: deriden göze tek yönlü koyulaşan rampa. Yeri mm değil, kenar payı (0 göz, 1 ön kenar, 2 deri): kapak incelince kaymaz. Deri karışımından SONRA: önce uygulanınca ön kenarda siliniyor, turuncu şerit kalıyordu */ {
+  /* üst kenar: deriden göze tek yönlü koyulaşan rampa. Yeri mm değil, kenar payı (0 göz, 1 ön kenar, 2 deri): kapak incelince kaymaz. Deri karışımından SONRA: önce uygulanınca ön kenarda siliniyor, turuncu şerit kalıyordu */
+  {
     let aa = (1.0 - v.ek.y) * (1.0 - kpl);
     A = mix(A, vec3f(0.485, 0.325, 0.285), 0.60 * gz.yas.x * aa);
-    /* çocuk: soluk, pembesi az kenar */ A = mix(A, mix(vec3f(0.505, 0.235, 0.205), mix(vec3f(0.470, 0.130, 0.115), vec3f(0.420, 0.085, 0.080), clamp(don, 0.0, 1.0)), select(0.45, 0.30, gz.c.y > 0.0) /* kızarıklık iki gözde aynı değil: adamın sağ gözünde dış yarı; 1,0 iken yara gibi kan kırmızısı bant (a* 40, öbür göz 25) */ * smoothstep(9.0, 16.0, gzIc(v.p.x) + 1.5 * g)) * (1.0 + 0.10 * g + 0.06 * g2), 0.93 * gz.yas.y * aa * smoothstep(3.0, 8.0, gzIc(v.p.x)) * smoothstep(0.5, 3.5, gzDisK(v.p.x)) * clamp(0.92 + 0.25 * gzGur(vec2f(v.p.x * 0.6 + 21.0, 5.0)), 0.3, 1.0) /* dışa doğru artar, yer yer solar: tekdüze olunca boru gibi duruyordu */ * smoothstep(2.0, 1.2, ex + 0.2 * g));
+    /* çocuk: soluk, pembesi az kenar */
+    A = mix(A, mix(vec3f(0.505, 0.235, 0.205), mix(vec3f(0.470, 0.130, 0.115), vec3f(0.420, 0.085, 0.080), clamp(don, 0.0, 1.0)), select(0.45, 0.30, gz.c.y > 0.0) /* kızarıklık iki gözde aynı değil: adamın sağ gözünde dış yarı; 1,0 iken yara gibi kan kırmızısı bant (a* 40, öbür göz 25) */ * smoothstep(9.0, 16.0, gzIc(v.p.x) + 1.5 * g)) * (1.0 + 0.10 * g + 0.06 * g2), 0.93 * gz.yas.y * aa * smoothstep(3.0, 8.0, gzIc(v.p.x)) * smoothstep(0.5, 3.5, gzDisK(v.p.x)) * clamp(0.92 + 0.25 * gzGur(vec2f(v.p.x * 0.6 + 21.0, 5.0)), 0.3, 1.0) /* dışa doğru artar, yer yer solar: tekdüze olunca boru gibi duruyordu */ * smoothstep(2.0, 1.2, ex + 0.2 * g));
     /* 90: sarkan alt kapağın içi hafif kızarık */
   }
   A = mix(A, mix(vec3f(0.290, 0.150, 0.122), mix(vec3f(0.095, 0.056, 0.047), vec3f(0.230, 0.125, 0.100), gz.yas.w * smoothstep(10.0, 5.0, dK)), smoothstep(8.0, 14.0, gzIc(v.p.x))), 0.80 * v.ek.y * (1.0 - kpl) * smoothstep(1.1, 0.3, v.ek.x) * smoothstep(1.5, 4.0, gzIc(v.p.x))); // üst kapağın aşağı bakan ıslak yüzü gölgede: irisin üstünde kızıl şerit olmasın
@@ -1559,7 +1650,8 @@ fn gzRafYuk(q: vec2f) -> f32 {
   A = mix(A, vec3f(0.255, 0.168, 0.140) * (1.0 + 0.10 * g), (1.0 - kpl) * smoothstep(0.17, 0.0, v.ek.x) * smoothstep(2.6, 1.5, gzDisK(v.p.x))); // dış köşede kapakların arasındaki zar akın renginde başlar: sert kırmızı üçgen olmasın
   A = mix(A, mix(vec3f(0.150, 0.066, 0.055), vec3f(0.330, 0.190, 0.160), gz.yas.w) * (1.0 + 0.10 * g), 0.9 * (1.0 - kpl) * smoothstep(5.8, 2.2, gzDisK(v.p.x) + 0.5 * g) * smoothstep(1.7, 0.7, v.ek.x)); // dış köşe: ıslak et turuncu üçgen gibi parlıyordu
   A = mix(A, vec3f(0.330, 0.205, 0.178) * (1.0 + 0.08 * g), 0.85 * gz.yas.x * (1.0 - kpl) * smoothstep(7.8, 5.0, gzDisK(v.p.x)) * smoothstep(1.0, 0.0, v.ek.x + 0.15 * g));
-  /* gençte dış köşe geniş: ak, zarın pembesine yumuşak geçer; iki örtünün buluştuğu yer köşeli kesik gibi duruyordu */ A *= mix(1.0, 0.38, v.ek.y * (1.0 - kpl) * smoothstep(8.4, 6.0, ek0.x - ek0.z) * smoothstep(1.35, 0.95, v.ek.x)); // kapanırken üst kenar yandan görünür: altında turuncu çizgi kalıyordu
+  /* gençte dış köşe geniş: ak, zarın pembesine yumuşak geçer; iki örtünün buluştuğu yer köşeli kesik gibi duruyordu */
+  A *= mix(1.0, 0.38, v.ek.y * (1.0 - kpl) * smoothstep(8.4, 6.0, ek0.x - ek0.z) * smoothstep(1.35, 0.95, v.ek.x)); // kapanırken üst kenar yandan görünür: altında turuncu çizgi kalıyordu
   let ky = gzEgri(v.p.x, 0u);
   A *= 1.0 - 0.50 * (1.0 - v.ek.y) * smoothstep(1.6, 0.3, ky.x - ky.z) * smoothstep(1.2, 0.2, dm); // kapanırken üst kapağın gölgesi: ek yerinde açık hat kalmaz
   A *= mix(vec3f(1.0), vec3f(0.80, 0.70, 0.66), gz.yas.w * v.ek.y * (1.0 - kpl) * smoothstep(1.95, 1.25, v.ek.x) * smoothstep(3.0, 6.0, gzIc(v.p.x))); // üst kapağın kenarı kirpik dibinin gölgesinde: irisin üstünde açık şerit kalmaz
@@ -1569,22 +1661,30 @@ fn gzRafYuk(q: vec2f) -> f32 {
     let aa = (1.0 - v.ek.y) * (1.0 - kpl) * (1.0 - ko);
     let uza = smoothstep(0.12, 0.55, distance(v.p, gz.kamera.xyz) * gz.kamera.w);
     A *= (1.0 - 0.24 * aa * gz.yas.w * uza) * (1.0 - 0.55 * aa * gz.yas.w * smoothstep(3.0, 8.0, v.p.x) * select(0.0, 1.0, gz.c.y > 0.0)) /* gölgedeki gözün dış yarısı */;
-    /* yakın hedeflerde alt kenar: 8 65/11/8, 24 64/15/10, 90 52/20/13 (L*a*b*); bizde turuncu-pembe şeritti */ A *= mix(vec3f(1.0), vec3f(0.70, 0.80, 0.90), w8 * aa) * mix(vec3f(1.0), vec3f(0.98, 1.10, 1.24), (sg - w8) * aa) * mix(vec3f(1.0), mix(vec3f(0.98, 0.72, 0.80), vec3f(0.60, 0.66, 0.64), smoothstep(5.0, 10.0, gzIc(v.p.x))), gz.yas.y * aa);
+    /* yakın hedeflerde alt kenar: 8 65/11/8, 24 64/15/10, 90 52/20/13 (L*a*b*); bizde turuncu-pembe şeritti */
+    A *= mix(vec3f(1.0), vec3f(0.70, 0.80, 0.90), w8 * aa) * mix(vec3f(1.0), vec3f(0.98, 1.10, 1.24), (sg - w8) * aa) * mix(vec3f(1.0), mix(vec3f(0.98, 0.72, 0.80), vec3f(0.60, 0.66, 0.64), smoothstep(5.0, 10.0, gzIc(v.p.x))), gz.yas.y * aa);
     A *= mix(1.0, 0.55, gz.yas.w * v.ek.y * (1.0 - kpl) * smoothstep(7.5, 3.5, gzDisK(v.p.x)));
     A = mix(A, vec3f(0.400, 0.262, 0.222) * (1.0 + 0.08 * g), 0.80 * sg * (1.0 - kpl) * smoothstep(6.5, 3.5, gzDisK(v.p.x)) * smoothstep(1.9, 1.2, v.ek.x));
-    /* 24'ün dış köşesinde koyu kızıl kırıntı: soluk pembe zar */ /* dış köşede üst kapağın altı kirpiklerin gölgesinde */
+    /* 24'ün dış köşesinde koyu kızıl kırıntı: soluk pembe zar */
+    /* dış köşede üst kapağın altı kirpiklerin gölgesinde */
   }
   A *= vec3f(1.0) - vec3f(0.52, 0.58, 0.58) * (1.0 - 0.55 * smoothstep(2.0, -5.0, v.p.x * gz.c.y)) /* iç yarıda kara çizgi gibi duruyordu */ * ry_ * smoothstep(0.62, 0.0, v.ek.x + 0.06 * g);
-  /* küreye değdiği yer: temas gölgesi */ A *= mix(vec3f(1.0), vec3f(0.52, 0.41, 0.37), (W.x + W.y) * v.ek.y * (1.0 - kpl) * mix(0.70, 1.0, smoothstep(12.0, 7.0, dK)) * smoothstep(2.5, 5.0, gzIc(v.p.x)));
-  /* 8 ve 24: üst kenarın altı kirpiğin gölgesinde, pembe çizgi kalmaz */ A = mix(A, select(mix(vec3f(0.330, 0.200, 0.160), vec3f(0.440, 0.310, 0.280), W.y), mix(vec3f(0.150, 0.098, 0.084), vec3f(0.400, 0.275, 0.248), W.y), gz.c.y > 0.0) * (1.0 + 0.08 * g), 0.85 * (W.x + W.y) * (1.0 - kpl) * smoothstep(7.0, 4.5, dK) * smoothstep(2.4, 1.4, v.ek.x));
-  /* dış köşenin zarı kızıl üçgen değil: akın sönük pembesi, gölgedeki gözde koyu */ if (yk > 0.0) {
+  /* küreye değdiği yer: temas gölgesi */
+  A *= mix(vec3f(1.0), vec3f(0.52, 0.41, 0.37), (W.x + W.y) * v.ek.y * (1.0 - kpl) * mix(0.70, 1.0, smoothstep(12.0, 7.0, dK)) * smoothstep(2.5, 5.0, gzIc(v.p.x)));
+  /* 8 ve 24: üst kenarın altı kirpiğin gölgesinde, pembe çizgi kalmaz */
+  A = mix(A, select(mix(vec3f(0.330, 0.200, 0.160), vec3f(0.440, 0.310, 0.280), W.y), mix(vec3f(0.150, 0.098, 0.084), vec3f(0.400, 0.275, 0.248), W.y), gz.c.y > 0.0) * (1.0 + 0.08 * g), 0.85 * (W.x + W.y) * (1.0 - kpl) * smoothstep(7.0, 4.5, dK) * smoothstep(2.4, 1.4, v.ek.x));
+  /* dış köşenin zarı kızıl üçgen değil: akın sönük pembesi, gölgedeki gözde koyu */
+  if (yk > 0.0) {
     let kz = gz.yas.y * select(0.30, 0.25, gz.c.y > 0.0) * smoothstep(1.0, 5.5, v.p.x * gz.c.y + 1.5 * g) * smoothstep(0.05, 0.5, du);
-    /* 90: kızarıklık adamın sağ gözünün dış yarısında */ A = mix(A, mix(gzKenRenk(du, W) * (1.0 - 0.24 * W.y * select(smoothstep(14.0, 8.0, gzIc(v.p.x)), 0.0, gz.c.y > 0.0)) /* 24, sağ göz: kenarın burun yarısı parlıyordu */, vec3f(0.300, 0.075, 0.068), 0.80 * kz) * (vec3f(1.0) + vec3f(0.05, 0.10, 0.09) * (gzGur(vec2f(v.ek.z * 0.62 + 3.0, 2.0 * du)) + 0.7 * gzGur(vec2f(v.ek.z * 2.3 + 31.0, 3.0 * du + 7.0)))) * (1.0 - 0.14 * exp(-gzKare(du / 0.10))), yk);
+    /* 90: kızarıklık adamın sağ gözünün dış yarısında */
+    A = mix(A, mix(gzKenRenk(du, W) * (1.0 - 0.24 * W.y * select(smoothstep(14.0, 8.0, gzIc(v.p.x)), 0.0, gz.c.y > 0.0)) /* 24, sağ göz: kenarın burun yarısı parlıyordu */, vec3f(0.300, 0.075, 0.068), 0.80 * kz) * (vec3f(1.0) + vec3f(0.05, 0.10, 0.09) * (gzGur(vec2f(v.ek.z * 0.62 + 3.0, 2.0 * du)) + 0.7 * gzGur(vec2f(v.ek.z * 2.3 + 31.0, 3.0 * du + 7.0)))) * (1.0 - 0.14 * exp(-gzKare(du / 0.10))), yk);
     let uzy = mix(1.0, 0.25, gzUzak(distance(v.p, gz.kamera.xyz) * gz.kamera.w) * (W.x + W.y));
-    /* portrede benek kırmızı-ak kum gibi duruyordu */ A *= mix(1.0, 0.80, (W.x + W.y) * yk);
+    /* portrede benek kırmızı-ak kum gibi duruyordu */
+    A *= mix(1.0, 0.80, (W.x + W.y) * yk);
     let dl = 1.0 - abs(gzGur(vec2f(v.ek.z * 0.9 + 0.7 * gzGur(vec2f(v.ek.z * 1.6, du * 2.0)), du * 1.5 + 50.0)));
     let be = gzGur(vec2f(v.ek.z * 1.35 + 77.0, 2.2 * du)) + 0.6 * gzGur(vec2f(v.ek.z * 3.4 + 5.0, 4.5 * du));
-    /* düz soluk şerit değil: yer yer kızaran, ince damarlı ıslak et */ A *= mix(vec3f(1.0), (vec3f(1.0) + vec3f(0.13, 0.24, 0.24) * (1.0 - 0.5 * W.w) /* 90: kum gibi taneli durmasın */ * be * uzy) * exp(-vec3f(0.12, 0.55, 0.50) * uzy * smoothstep(0.90, 0.99, dl)), yk * (1.0 - W.z) * (1.0 - 0.75 * W.x) /* 8: düz, soluk pembe; kabuk gibi benekli değil */);
+    /* düz soluk şerit değil: yer yer kızaran, ince damarlı ıslak et */
+    A *= mix(vec3f(1.0), (vec3f(1.0) + vec3f(0.13, 0.24, 0.24) * (1.0 - 0.5 * W.w) /* 90: kum gibi taneli durmasın */ * be * uzy) * exp(-vec3f(0.12, 0.55, 0.50) * uzy * smoothstep(0.90, 0.99, dl)), yk * (1.0 - W.z) * (1.0 - 0.75 * W.x) /* 8: düz, soluk pembe; kabuk gibi benekli değil */);
     A *= mix(vec3f(1.0), W.x * vec3f(1.12, 1.06, 0.98) + W.y * vec3f(1.05, 0.95, 0.89) + (W.z + W.w) * vec3f(1.0), yk);
     A *= mix(vec3f(1.0), select(vec3f(0.86, 0.62, 0.63), vec3f(0.96, 0.74, 0.74), gz.c.y > 0.0), yk * W.w);
   }
@@ -1593,15 +1693,18 @@ fn gzRafYuk(q: vec2f) -> f32 {
     let j = select(0u, 24u, gz.c.y > 0.0) + select(0u, 12u, v.ek.y < 0.5) + u32(q);
     A *= mix(vec3f(1.0), mix(RF8[j], RF8[j + 1u], fract(q)), W.x * (1.0 - kpl));
   }
-  /* 8: örtünün rengi kenar boyunca hedeften ölçülü */ if (W.w > 0.0) {
+  /* 8: örtünün rengi kenar boyunca hedeften ölçülü */
+  if (W.w > 0.0) {
     let q = clamp(gzIc(v.p.x) / max(gzIc(v.p.x) + dK, 1.0), 0.0, 1.0) * 10.999;
     let j = select(0u, 24u, gz.c.y > 0.0) + select(0u, 12u, v.ek.y < 0.5) + u32(q);
     A *= mix(vec3f(1.0), mix(RF90[j], RF90[j + 1u], fract(q)), W.w * (1.0 - kpl));
   }
-  /* 90: aynısı */ let pa = v.p * 1.02 + vec3f(0.0, select(1.2, -1.2, v.ek.y > 0.5), 0.6); // kendi kapağı onu örtmez
+  /* 90: aynısı */
+  let pa = v.p * 1.02 + vec3f(0.0, select(1.2, -1.2, v.ek.y > 0.5), 0.6); // kendi kapağı onu örtmez
   let kk = v.ek.y * (1.0 - kos);
   A *= mix(vec3f(1.0), vec3f(0.88, 0.88, 0.88), kk * smoothstep(0.95, 1.4, v.ek.x) * (1.0 - kpl));
-  /* iç köşede üst kapak pembe ete karışır; ışık karşı kapaktan ve etin içinden de gelir */ var E = vec3f(0.0);
+  /* iç köşede üst kapak pembe ete karışır; ışık karşı kapaktan ve etin içinden de gelir */
+  var E = vec3f(0.0);
   for (var i = 0; i < i32(gz.c.x); i++) {
     let L = gz.isik[i];
     let q = 0.7 * gzE(v.p, n, L) + 0.3 * gzE(v.p, normalize(n + 0.7 * normalize(L.merkez.xyz)), L) + 0.14 * kk * gzE(v.p, normalize(L.merkez.xyz), L);
@@ -1615,8 +1718,10 @@ fn gzRafYuk(q: vec2f) -> f32 {
   // Su çizgisi: alt kenarın ıslak pembe bandı; ışık kirpik dibindeki küçük tümseklerde nokta nokta toplanır.
   let islak_ = (1.0 + 0.1 * gz.yas.y - 0.7 * gz.yas.x) * (1.0 - v.ek.y) * (1.0 - kpl) * v.ek.w * smoothstep(3.0, 7.0, gzIc(v.p.x)) * smoothstep(2.0, 8.0, gzDisK(v.p.x)) * (0.018 * smoothstep(0.1, 0.4, v.ek.x) * smoothstep(1.1, 0.7, v.ek.x) + 0.15 * exp(-gzKare((en - 0.95 - 0.16 * g - 0.08 * g2) / 0.065)) * smoothstep(-0.05, 0.45, gzGur(vec2f(v.ek.z * 0.9 + 60.0, 3.0)) + 0.75 * gzGur(vec2f(v.ek.z * 3.4 + 8.0, 9.0))));
   let isY = (1.0 + 0.9 * W.w) * (1.0 - mix(0.75, 0.92, W.x + W.y) * (1.0 - 0.35 * W.w) * gzUzak(distance(v.p, gz.kamera.xyz) * gz.kamera.w)) * (0.012 + mix(0.20 * exp(-gzKare((du - 0.80 * on_ - 0.16 * g - 0.08 * g2) / 0.12)) * smoothstep(0.10, 0.55, gzGur(vec2f(v.ek.z * 2.2 + 60.0, 3.0)) + 0.6 * gzGur(vec2f(v.ek.z * 5.9 + 8.0, 9.0 + 2.0 * du))), 0.17 * (1.0 - dot(W, vec4f(0.75, 0.70, 0.0, 0.50)) * (1.0 - gzUzak(distance(v.p, gz.kamera.xyz) * gz.kamera.w))) /* yakında ak tane tane değil */ * smoothstep(0.02, 0.18, du) * smoothstep(1.35, 0.75, du / on_) * smoothstep(0.42 - 0.12 * W.w, 0.80 - 0.10 * W.w, gzGur(vec2f(v.ek.z * 2.7 + 60.0, 5.5 * du + 3.0)) + 0.7 * gzGur(vec2f(v.ek.z * 6.7 + 8.0, 9.0 + 11.0 * du))), 1.0 - W.z));
-  /* ön kenarda yağ bezi ağızlarının kopuk, küçük ıslak parıltıları */ let pul = 0.30 + 1.25 * smoothstep(-0.15, 0.50, gzGur(vec2f(v.ek.z * 2.4 + 13.0, en * 3.2)) + 0.5 * gzGur(vec2f(v.ek.z * 6.1, en * 7.0 + 4.0)));
-  /* ıslak yüz bant gibi değil, küçük kopuk parıltılarla parlar */ var c: GzCikS;
+  /* ön kenarda yağ bezi ağızlarının kopuk, küçük ıslak parıltıları */
+  let pul = 0.30 + 1.25 * smoothstep(-0.15, 0.50, gzGur(vec2f(v.ek.z * 2.4 + 13.0, en * 3.2)) + 0.5 * gzGur(vec2f(v.ek.z * 6.1, en * 7.0 + 4.0)));
+  /* ıslak yüz bant gibi değil, küçük kopuk parıltılarla parlar */
+  var c: GzCikS;
   c.renk = vec4f(vec3f(0.95, 0.92, 0.92) * E / GZ_PI * mix(islak_, isY, yk) + A * (E + ort) / GZ_PI * (1.0 - min(1.7 * F, 0.20)) + gzYansi(pa, r, 0.16, false) * pul * min(1.7 * F, 0.20) * mix(0.06, 1.0, smoothstep(0.05, 0.45, -d.z)) /* tam yandan iç köşede beyaz leke */ * (1.0 - 0.6 * v.ek.y) * mix(0.25, 1.0, smoothstep(5.0, 11.0, gzIc(v.p.x))) /* pınara yakın geniş kenar ayna gibi parlamasın */ * mix(0.2, 1.0, smoothstep(3.0, 9.0, gzDisK(v.p.x))) * smoothstep(1.2, 0.3, mix(v.ek.x, 0.8, 0.8 * clamp(don - 0.3, 0.0, 1.0) * smoothstep(2.6, 1.8, v.ek.x))) * (1.0 - 0.45 * yk), 1.0) * kt;
   {
     let ks = gzGul58() * v.ek.y;
@@ -1626,10 +1731,13 @@ fn gzRafYuk(q: vec2f) -> f32 {
   }
   c.renk = vec4f(mix(c.renk.rgb, gz.deri.rgb * vec3f(0.60, 0.47, 0.44) * kt * (1.0 + 0.10 * g), 0.75 * gzKoseDolu(v.p.x) * (1.0 - kpl)), c.renk.a);
   c.renk = vec4f(mix(c.renk.rgb, gz.deri.rgb * 0.7 * kt * (1.0 + 0.12 * g + 0.10 * g2), 0.85 * kpl), c.renk.a);
-  /* kapalı gözde iki kapağın değdiği çizgi koyu kahve: ışık hiç girmeyince siyah yarık gibi duruyordu (58 dışı) */ c.renk = vec4f(mix(c.renk.rgb, max(c.renk.rgb, gz.deri.rgb * vec3f(0.34, 0.24, 0.21) * kt), min(1.0, 5.0 * gz.yas.w) * smoothstep(0.9, 0.3, ky.x - ky.z)), c.renk.a);
+  /* kapalı gözde iki kapağın değdiği çizgi koyu kahve: ışık hiç girmeyince siyah yarık gibi duruyordu (58 dışı) */
+  c.renk = vec4f(mix(c.renk.rgb, max(c.renk.rgb, gz.deri.rgb * vec3f(0.34, 0.24, 0.21) * kt), min(1.0, 5.0 * gz.yas.w) * smoothstep(0.9, 0.3, ky.x - ky.z)), c.renk.a);
   c.renk = vec4f(mix(c.renk.rgb, gz.deri.rgb * select(vec3f(1.36, 1.44, 1.42), vec3f(1.12, 1.10, 1.05), gz.c.y > 0.0) * mix(select(vec3f(0.34, 0.21, 0.20), vec3f(0.50, 0.34, 0.32), gz.c.y > 0.0), select(vec3f(0.30, 0.085, 0.065), vec3f(0.22, 0.062, 0.048), gz.c.y > 0.0) * (1.0 + 0.25 * g2) + vec3f(0.24, 0.42, 0.55) * smoothstep(0.42, 0.85, gzGur(v.p.xy * 7.0 + 3.0) + 0.5 * gzGur(v.p.xy * 2.6 + 17.0)) * smoothstep(1.0, 0.4, v.ek.x) /* 8: pınarın ucu koyu, ıslak et; üstünde tek tük parıltı (ölçü: y8 yakınları) */, W.x) * (1.0 + 0.09 * g + 0.07 * g2) * kt, min(1.0, 1.25 * ten)), c.renk.a);
-  /* kapakların ucunda derinin içe katlanan cebi: 8'de ten, ötekilerde ıslak ek yeri; kara nokta kalmaz */ let yG_ = smoothstep(0.0, 0.15, W.y);
-  /* 8'de 0; 11'den 50'ye dek 1: cep yalnız 24'te dolmuştu, 11, 17 ve 28'de koyu duruyordu */ let akYok = smoothstep(0.0, 0.5, W.x + W.y) * (1.0 - kpl) * smoothstep(-0.12, -0.48, atan2(gz.kamera.x, max(gz.kamera.z, 1.0)) * gz.c.y) * smoothstep(7.5, 4.0, dK);
+  /* kapakların ucunda derinin içe katlanan cebi: 8'de ten, ötekilerde ıslak ek yeri; kara nokta kalmaz */
+  let yG_ = smoothstep(0.0, 0.15, W.y);
+  /* 8'de 0; 11'den 50'ye dek 1: cep yalnız 24'te dolmuştu, 11, 17 ve 28'de koyu duruyordu */
+  let akYok = smoothstep(0.0, 0.5, W.x + W.y) * (1.0 - kpl) * smoothstep(-0.12, -0.48, atan2(gz.kamera.x, max(gz.kamera.z, 1.0)) * gz.c.y) * smoothstep(7.5, 4.0, dK);
   var akS = vec3f(0.0);
   if (aks > 0.004 || akYok * yG_ > 0.004) {
     let pk = select(v.p * min(1.0, 11.62 / length(v.p)), 11.6 * normalize(vec3f(v.p.x - 4.2 * sign(gz.c.y), v.p.y, max(v.p.z, 3.0))), akYok * yG_ > 0.004) /* 24: köşenin ışığı 4 mm içerideki aktan */;
@@ -1644,6 +1752,8 @@ fn gzRafYuk(q: vec2f) -> f32 {
     c.renk = vec4f(mix(c.renk.rgb, mix(gz.deri.rgb * vec3f(0.33, 0.235, 0.215) * (1.0 + 0.12 * g) * kt, mix(gz.deri.rgb * vec3f(0.80, 0.54, 0.51) * kt, akS * vec3f(1.0, 0.76, 0.73), smoothstep(-0.2, 2.2, dK + 0.35 * g)) * (1.0 + 0.10 * g + 0.10 * g2) /* 24: köşede cam bilye gibi koyu boşluk kalıyordu; ak köşeye dek sürer, uca doğru pembe konjonktivaya döner */, yG_), 0.9 * oy), c.renk.a);
   }
   c.renk = vec4f(mix(c.renk.rgb, max(c.renk.rgb, gz.deri.rgb * vec3f(0.27, 0.165, 0.122) * (1.0 + 0.25 * g2) * kt), (W.x + W.y) * v.ek.y * (1.0 - kpl)), c.renk.a);
-  /* 8 ve 24: kirpik dibi simsiyah değil, koyu kahve */ /* 8 ve 24: burun yanından bakınca dış köşede ak rengi yama boşluk gibi duruyordu; gölgedeki kızıl-kahve et */ c.hareket = gzHareket(v.p, v.once);
+  /* 8 ve 24: kirpik dibi simsiyah değil, koyu kahve */
+  /* 8 ve 24: burun yanından bakınca dış köşede ak rengi yama boşluk gibi duruyordu; gölgedeki kızıl-kahve et */
+  c.hareket = gzHareket(v.p, v.once);
   return c;
 }

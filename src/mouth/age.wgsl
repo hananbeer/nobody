@@ -1,9 +1,11 @@
 // AĞZIN YAŞI (köşe adımı): ağ 58'inki; her diş kendi ekseninde birkaç sayıyla daralır, kısalır, uzar; diş eti iner, çekilir. Sayılar `kur.ts` agizYas'tan.
 struct AgizYas {
-  /** üst dişlerin, alt dişlerin inmesi mm; diş eti çekilmesi mm; 58'den uzaklık (0: hiçbir şey değişmez) */ a: vec4f, /** diş başına: kesici kenarın yeri + en çarpanı (0: henüz çıkmamış) | kök yönü + kenarın köke doğru kayması mm */ dis: array<vec4f, 56>, /** 8, 24, 90 yaşının payı; aralıkta üst kesicinin görünen boyu mm */ b: vec4f, /** orta kesicinin kenarı: üst y, alt y, z (mm, baş uzayı); aralıkta alt kesicinin en çok görünen boyu mm */ c: vec4f, /** diş başına (dörder dörder) kenarın eğimi: kronun yarı eninde köke doğru mm */ eg: array<vec4f, 7>
+  /** üst dişlerin, alt dişlerin inmesi mm; diş eti çekilmesi mm; 58'den uzaklık (0: hiçbir şey değişmez) */
+  a: vec4f, /** diş başına: kesici kenarın yeri + en çarpanı (0: henüz çıkmamış) | kök yönü + kenarın köke doğru kayması mm */ dis: array<vec4f, 56>, /** 8, 24, 90 yaşının payı; aralıkta üst kesicinin görünen boyu mm */ b: vec4f, /** orta kesicinin kenarı: üst y, alt y, z (mm, baş uzayı); aralıkta alt kesicinin en çok görünen boyu mm */ c: vec4f, /** diş başına (dörder dörder) kenarın eğimi: kronun yarı eninde köke doğru mm */ eg: array<vec4f, 7>
 }
 @bag var<uniform> agY: AgizYas;
-/** Diş eti kenarının dalgası, mm (+ köke doğru); x baş uzayında mm. */ fn dalga(x: f32) -> f32 {
+/** Diş eti kenarının dalgası, mm (+ köke doğru); x baş uzayında mm. */
+fn dalga(x: f32) -> f32 {
   return 0.13 * sin(1.9 * x + 0.7) + 0.09 * sin(4.3 * x + 2.0 + sin(0.8 * x));
 }
 /** Kesici kenarın biçimi ve yaşı, mm (+ köke doğru): kesicinin köşesi yuvarlak (uzak köşe daha çok), köpek dişi ve küçük azı tepeli; dişlerin arası altta V açılır (hedefte kenarın hizasında 1,5-2 mm karanlık, bizde düz kesik fayanstı). 8'de yeni sürmüş dişin üç tırtığı, 90'da her dişte başka eğimli aşınma. */
@@ -27,13 +29,15 @@ fn kenari(no: u32, xn: f32, h: f32) -> f32 {
   }
   return ks + b.x * select(0.0, 0.15, i < 2u) * g * sqrt(g) * pow(saturate(1.0 - h / 2.2), 1.5) + b.z * select(0.0, 1.0, i < 3u) * select(0.55, 1.0, no < 14u) * (0.22 * sin(1.5 * xn + 2.3 * c) + 0.07 * sin(4.6 * xn + 1.7 * c) + 0.035 * sin(8.3 * xn + 2.9 * c)) * saturate(1.0 - h / 3.0);
 }
-/** Üst kesicinin görünen boyu, mm (gülüşte 4-8, konuşurken 1-3) ve ondan gülüş payı: `gGulus` 9 mm'den açık konuşan ağzı da gülüyor sayar. */ fn ustBoy() -> f32 {
+/** Üst kesicinin görünen boyu, mm (gülüşte 4-8, konuşurken 1-3) ve ondan gülüş payı: `gGulus` 9 mm'den açık konuşan ağzı da gülüyor sayar. */
+fn ustBoy() -> f32 {
   return 500.0 * (agV.kes[15].x + agV.kes[16].x) - 1000.0 * dot(kesiciUst(), agV.Y.xyz);
 }
 fn gulBoy() -> f32 {
   return smoothstep(agY.b.w + 1.2, agY.b.w + 2.8, ustBoy());
 }
-/** Gerçek gülüş: aralık ağızda (üst diş 2-2,2 mm) tam 0. */ fn gulAc() -> f32 {
+/** Gerçek gülüş: aralık ağızda (üst diş 2-2,2 mm) tam 0. */
+fn gulAc() -> f32 {
   return smoothstep(3.0, 4.2, ustBoy());
 }
 /** 24, gülerken: kemer adamın sağında (x < 0) yanağa doğru 1,2 mm açılır; son diş ile köşe arasındaki kara boşluk 9 mm idi (hedef 6); 2 mm iken yandan köpek dişi ile azı ayrılıyordu. Diş ve eti birlikte. */
@@ -68,18 +72,22 @@ fn yasYer(q0: vec3f, tur: f32, w: f32, e: vec4f, f: vec4f) -> vec3f {
   if (tur > 0.5 && q.y < -60.0) {
     q.y = -60.0 + (q.y + 60.0) * (1.0 - 0.40 * agY.b.x * w);
   }
-  /* çocuğun çenesi kısa: ağzın tabanı sığ */ if (tur > 2.5 && tur < 3.5) {
+  /* çocuğun çenesi kısa: ağzın tabanı sığ */
+  if (tur > 2.5 && tur < 3.5) {
     let g = agY.b.z * smoothstep(0.020, 0.010, agV.Z.w) * smoothstep(0.25, 0.75, e.y);
     q.y -= 2.6 * g;
     q.z -= 3.2 * g;
   }
-  /* 90, aralık ağız: dilin ucu geride ve aşağıda, alttan bakınca üst kesiciyi örtmez */ q.y += mix(agY.a.x + agV.Y.w, agY.a.y + agV.cev.w, w);
+  /* 90, aralık ağız: dilin ucu geride ve aşağıda, alttan bakınca üst kesiciyi örtmez */
+  q.y += mix(agY.a.x + agV.Y.w, agY.a.y + agV.cev.w, w);
   return q;
 }
-/** 58 dışındaki yaş (0–1): 58'in ağız içi olduğu gibi kalır. */ fn baskaYas() -> f32 {
+/** 58 dışındaki yaş (0–1): 58'in ağız içi olduğu gibi kalır. */
+fn baskaYas() -> f32 {
   return smoothstep(0.04, 0.30, abs(agS.b.w - 0.66));
 }
-/** Çene açılınca dilin yükselme payı: 90'da ve çocukta dil ağzı top gibi doldurmasın, alt dişin ardında kalsın. */ fn dilPay() -> f32 {
+/** Çene açılınca dilin yükselme payı: 90'da ve çocukta dil ağzı top gibi doldurmasın, alt dişin ardında kalsın. */
+fn dilPay() -> f32 {
   return agV.gir.w * agS.c.w * (1.0 - 0.94 * smoothstep(0.75, 1.3, agS.b.w) - 0.55 * smoothstep(0.55, -0.2, agS.b.w));
 }
 /** Orta kesicinin kenarı, açıklığın ortasına göre (dünya ekseni, m): üst, alt; aralıktaki kaymayla. */
@@ -89,11 +97,13 @@ fn kesiciUst() -> vec3f {
 fn kesiciAlt() -> vec3f {
   return (agV.alt * vec4f(0.0, agY.c.y + agV.cev.w, agY.c.z, 1.0)).xyz - agV.C.xyz;
 }
-/** Ağız ekranda 380 pikselden genişken renk yarım boyda. Az aralıkken alan küçük: 26 bin pikselin altında tam boy (380 pikselde gülen ağız kadar). */ fn yariBoy() -> bool {
+/** Ağız ekranda 380 pikselden genişken renk yarım boyda. Az aralıkken alan küçük: 26 bin pikselin altında tam boy (380 pikselde gülen ağız kadar). */
+fn yariBoy() -> bool {
   let p = S.ekran.y / (2.0 * S.tan * distance(S.goz, agV.C.xyz));
   return 2.0 * agV.X.w * p > 380.0 && (agV.Z.w > 0.010 || agV.C.w * p * p > 26000.0);
 }
-/** Aralık ağız (3-14 mm) payı: içerisi kara delik değil, dudaktan süzülen loş kızıl. */ fn aralik() -> f32 {
+/** Aralık ağız (3-14 mm) payı: içerisi kara delik değil, dudaktan süzülen loş kızıl. */
+fn aralik() -> f32 {
   return smoothstep(0.018, 0.010, agV.Z.w);
 }
 /** ARALIK AĞIZ (soluk soluğa, 5-14 mm): dudak kalkmadan çene düşünce üst kesici bütünüyle dudağın ardında kalıyor, alt dişler 5-6 mm açıkta çakıl gibi duruyordu. Üst dizi görünen ucu `agY.b.w`, alt dizi en çok `agY.c.w` olacak kadar iner (mm). Dudak kendisi kalkınca (gülüş, kahkaha) ve geniş açılınca 0: gülüşün dizisi oynamaz. */
@@ -124,14 +134,16 @@ fn dilYolu(R: vec3f, T: vec3f, yan: f32, uz: f32) -> DilYol {
   let A = acikta(kesiciAlt() + agV.C.xyz);
   let U = acikta(kesiciUst() + agV.C.xyz);
   let ac = max(min(c.x, U.y - 0.0002) - c.z, 0.0);
-  /* üst dişin önünü örtmez */ let lo = A.y + 0.0007 + 0.0008 * smoothstep(0.1, 0.5, abs(yan));
+  /* üst dişin önünü örtmez */
+  let lo = A.y + 0.0007 + 0.0008 * smoothstep(0.1, 0.5, abs(yan));
   let hi = max(U.y - 0.0004, lo + 0.0016);
   let bd = min(0.5 * (hi - lo) + 0.0015, 0.18 * hw) /* üst kesici 5 mm öndedir: gövde onun ardında dolgun */;
   let bu = clamp(0.50 * ac - 0.0001, 0.075 * hw, 0.19 * hw) /* ucun yarım dairesi aralıkta bütün görünür */;
   let xd = 0.30 * x;
   let D = mix(mix(R, T, 0.6), vec3f(xd, lo + bd, A.z - 45.0 * xd * xd), v);
   let E = mix(T, vec3f(x, c.z + 1.02 * bu, mix(c.w, c.y, 0.45) - 0.10 * hw), v) + vec3f(0.0, 4.0 * v * (1.0 - v) * 0.0035, 0.0);
-  /* uç kalkıp dişi aşar, dudağa iner */ return DilYol(R, 2.0 * D - 0.5 * (R + E), E, vec3f(bd, mix(0.12 * hw, bu, v), 0.23 * hw));
+  /* uç kalkıp dişi aşar, dudağa iner */
+  return DilYol(R, 2.0 * D - 0.5 * (R + E), E, vec3f(bd, mix(0.12 * hw, bu, v), 0.23 * hw));
 }
 fn dilYala(P0: vec3f, N0: vec3f, e: vec4f, uz: f32, R: vec3f, T: vec3f, yan: f32) -> DilP {
   let g = dilGec(uz) * smoothstep(0.22, 0.42, e.y);
@@ -156,8 +168,10 @@ fn dilYala(P0: vec3f, N0: vec3f, e: vec4f, uz: f32, R: vec3f, T: vec3f, yan: f32
   let sn = select(-1.0, 1.0, e.z > 0.5) * sqrt(max(0.0, 1.0 - cs * cs));
   let kv = exp(-((sn + 0.50) / 0.17) * ((sn + 0.50) / 0.17)) * smoothstep(0.35, 0.75, u) * (1.0 - 0.6 * sf) * smoothstep(0.15, 0.60, abs(yan)) /* uç karşıya bakarken yok */;
   let rr = 1.0 - 0.20 * kv;
-  /* alt yüzün iki yanında uca giden kıvrım */ let dr = 0.40 * (sn + 0.50) / 0.0289 * kv * cs;
-  /* d(rr)/dθ */ var q = m + (B * ak * cs + H * bk * sn) * rr * cf + tg * boy * sf;
+  /* alt yüzün iki yanında uca giden kıvrım */
+  let dr = 0.40 * (sn + 0.50) / 0.0289 * kv * cs;
+  /* d(rr)/dθ */
+  var q = m + (B * ak * cs + H * bk * sn) * rr * cf + tg * boy * sf;
   let ne = normalize(B * (cs / ak) + H * (sn / bk));
   var n = normalize((ne - dr * normalize(H * (cs * bk) - B * (sn * ak))) * cf + tg * sf);
   // Dudak: aralıkta kenarın en çok 1,5 mm önü; dudağın hizasında iç yüzünün ardı.
@@ -178,12 +192,14 @@ fn dilYala(P0: vec3f, N0: vec3f, e: vec4f, uz: f32, R: vec3f, T: vec3f, yan: f32
   let du = q.z - U.z + 45.0 * q.x * q.x;
   let wu = smoothstep(-0.0095, -0.0065, du) * smoothstep(0.0085, 0.0065, du);
   let hy = hi - 0.0017 * smoothstep(0.003, 0.007, abs(q.x));
-  /* üst kesici 4-5 mm öndedir: kendi hizasında */ let y2 = hy - 0.5 * (hy - q.y + sqrt((hy - q.y) * (hy - q.y) + k * k));
+  /* üst kesici 4-5 mm öndedir: kendi hizasında */
+  let y2 = hy - 0.5 * (hy - q.y + sqrt((hy - q.y) * (hy - q.y) + k * k));
   q.y = mix(q.y, y2, wu);
   let Q = agV.C.xyz + agV.X.xyz * q.x + agV.Y.xyz * q.y + agV.Z.xyz * q.z;
   return DilP(mix(P0, Q, g), normalize(mix(N0, agV.X.xyz * n.x + agV.Y.xyz * n.y + agV.Z.xyz * n.z, g)));
 }
-/** 8 ve 24, konuşurken: köşede dudaktan içeri 12 mm'de sönen ıslak pembe. */ fn konus() -> f32 {
+/** 8 ve 24, konuşurken: köşede dudaktan içeri 12 mm'de sönen ıslak pembe. */
+fn konus() -> f32 {
   return saturate(agY.b.x + agY.b.y) * smoothstep(0.004, 0.007, agV.Z.w) * smoothstep(agY.b.w + 2.4, agY.b.w + 0.7, 500.0 * (agV.kes[15].x + agV.kes[16].x) - 1000.0 * dot(kesiciUst(), agV.Y.xyz));
 }
 fn kosePem(P: vec3f) -> vec3f {
@@ -204,8 +220,10 @@ fn korP(P: vec3f) -> vec3f {
   let gu = smoothstep(0.006, 0.010, agV.Z.w) * gb /* gülen ağız (`losDis`in tersi) */ * smoothstep(-0.002, -0.008, dot(q - U, agV.Z.xyz) + 25.0 * qx * qx);
   let gul = saturate(agY.b.x + agY.b.y) * gu;
   let gs = gu * smoothstep(0.030, 0.022, agV.Z.w) /* 58 ve 90, kahkaha: boşluk düz siyah değil (L* 5-12); esnemede 0 */;
-  /* yalnız diş kemerinin ardında: dişin önündeki dudağın iç yüzü de bu payı alınca 24'ün üst dudağının altında turuncu şerit parlıyordu */ let kiv = 1.0 + 0.20 * gul * sin(950.0 * q.y + 17000.0 * q.x * q.x + 0.7 * sin(330.0 * q.x));
-  /* damağın enine kıvrımları: düz levha değil */ let xh = abs(dot(q, agV.X.xyz)) / agV.X.w;
+  /* yalnız diş kemerinin ardında: dişin önündeki dudağın iç yüzü de bu payı alınca 24'ün üst dudağının altında turuncu şerit parlıyordu */
+  let kiv = 1.0 + 0.20 * gul * sin(950.0 * q.y + 17000.0 * q.x * q.x + 0.7 * sin(330.0 * q.x));
+  /* damağın enine kıvrımları: düz levha değil */
+  let xh = abs(dot(q, agV.X.xyz)) / agV.X.w;
   let yg = agY.b.x * gb + 0.7 * gs * (1.0 - agY.b.x - agY.b.y);
   let dr = 1.7 * agY.b.y * gb + 1.6 * (agY.b.x + agY.b.y) * (1.0 - gb) /* 24 gülerken, 8 ve 24 konuşurken yanak içi dile doğru açılmaz, geriye kararır: kesik levha gibiydi */;
   let don = smoothstep(mix(0.85, 1.10, yg) - 0.15 * dr, mix(0.30, 0.55, yg) - 0.10 * dr, xh) /* 8'in köşesi simsiyah üçgen değil koyu kızıl */ * mix(0.50, 1.0, smoothstep(0.022, 0.010, agV.Z.w)) * smoothstep(0.002, 0.006, agV.Z.w);
@@ -229,9 +247,11 @@ fn koseIs(P: vec3f) -> vec3f {
   let z = clamp(dot(q, agV.Z.xyz) + 0.020, -0.016, 0.0);
   let y = dot(q, agV.Y.xyz);
   let k = 1.0 + 0.30 * sin(900.0 * z + 420.0 * y + 1.3 * sin(700.0 * z)) + 0.22 * sin(610.0 * x - 380.0 * y + 1.7 * sin(300.0 * y));
-  /* mukozanın kıvrımı: düz renk alanı kalmasın */ return g * gulBoy() * k * (0.14 * smoothstep(0.22, 0.58, xh) + 0.42 * smoothstep(0.58, 1.04, xh)) * exp(z / 0.022) * mix(1.0, 0.62, smoothstep(-0.004, 0.004, -x * clamp(dot(normalize(S.isik[0].m - agV.C.xyz), agV.X.xyz) / 0.15, -1.0, 1.0))) * (1.35 + 0.15 * agY.b.x - 0.24 * agY.b.y) * (agV.gir.r + agV.cev.r) * vec3f(0.0165, 0.0054, 0.0047);
+  /* mukozanın kıvrımı: düz renk alanı kalmasın */
+  return g * gulBoy() * k * (0.14 * smoothstep(0.22, 0.58, xh) + 0.42 * smoothstep(0.58, 1.04, xh)) * exp(z / 0.022) * mix(1.0, 0.62, smoothstep(-0.004, 0.004, -x * clamp(dot(normalize(S.isik[0].m - agV.C.xyz), agV.X.xyz) / 0.15, -1.0, 1.0))) * (1.35 + 0.15 * agY.b.x - 0.24 * agY.b.y) * (agV.gir.r + agV.cev.r) * vec3f(0.0165, 0.0054, 0.0047);
 }
-/** Ağzın yüzeysiz derini: iç yüzün bittiği tırtıklı kenarın ardı. `kara` ile aynı renk; ayrı ve 4 kat koyu olunca köşede siyah ipler gibi seçiliyordu. */ fn derinP(P: vec3f) -> vec3f {
+/** Ağzın yüzeysiz derini: iç yüzün bittiği tırtıklı kenarın ardı. `kara` ile aynı renk; ayrı ve 4 kat koyu olunca köşede siyah ipler gibi seçiliyordu. */
+fn derinP(P: vec3f) -> vec3f {
   let D = P - agV.Z.xyz * max(0.0, dot(P - agV.C.xyz, agV.Z.xyz) + 0.014);
   return vec3f(0.0011, 0.0004, 0.0004) * (agV.gir.r + agV.cev.r) + dipP(D) + korP(D) + koseIs(P);
 }

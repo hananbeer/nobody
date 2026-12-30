@@ -55,9 +55,12 @@ const fnGovde = (kod: string, ad: string): string => {
   throw new Error(`su: ${ad} yok`);
 };
 /** Canlı sayfa ayarı: atış anında 8–13 ms (öntanımlı 20–32 ms), gerçek hızda görüntü farkı seçilmiyor; ağır çekimde taneler iri kalır. */
-/** Bardağın geldiği yer: elin bu kadar altı, m (kadraj dışı) */ const GELIS = 0.2;
-/** Elde bardağın eğilme hızı, rad/sn */ const DOKUS = 0.95,
-  /** su ağza gelene dek (57°) çabuk eğilir; geri dönerken yavaşça doğrulur ki kalan suyu havaya savurmasın */ DOKUS0 = 2.6,
+/** Bardağın geldiği yer: elin bu kadar altı, m (kadraj dışı) */
+const GELIS = 0.2;
+/** Elde bardağın eğilme hızı, rad/sn */
+const DOKUS = 0.95,
+  /** su ağza gelene dek (57°) çabuk eğilir; geri dönerken yavaşça doğrulur ki kalan suyu havaya savurmasın */
+  DOKUS0 = 2.6,
   DOGRUL = 3.0;
 export const SU_CANLI: Partial<SuAyar> = {
   tane: 60000,
@@ -103,23 +106,35 @@ export interface SuOzet {
   ilkDegme: number;
   ilkGoz: number;
   carpan: number;
-  /** BOLGELER sırasıyla çarpan su */ bolge: number[];
+  /** BOLGELER sırasıyla çarpan su */
+  bolge: number[];
   damlayan: number;
   no: number;
 }
 export interface SuAyar {
-  /** bardaktaki su, ml */ ml: number;
-  /** bir bardakta tane */ tane: number;
-  /** en çok canlı tane */ enCok: number;
-  /** iç adım üst sınırı, sn: gerçek hızda, ağır çekimde */ dt: [number, number];
+  /** bardaktaki su, ml */
+  ml: number;
+  /** bir bardakta tane */
+  tane: number;
+  /** en çok canlı tane */
+  enCok: number;
+  /** iç adım üst sınırı, sn: gerçek hızda, ağır çekimde */
+  dt: [number, number];
   tur: number;
-  /** bardakta: bu yoğunluğun altında su çöker */ destek: number;
-  /** bardakta çalkantı sönümü, 1/sn */ sonum: number;
-  /** komşu hızına uyma payı (1/960 sn başına) */ visk: number;
-  /** su katmanı örnek çarpanı (1 gerçek zaman, 2 film) */ ss: number;
-  /** deklanşör, sn */ deklansor: number;
-  /** uçan damlanın parıltısı (flaş payı) */ parilti: number;
-  /** su dokusunun boyu / çıkış boyu */ boyPay: number;
+  /** bardakta: bu yoğunluğun altında su çöker */
+  destek: number;
+  /** bardakta çalkantı sönümü, 1/sn */
+  sonum: number;
+  /** komşu hızına uyma payı (1/960 sn başına) */
+  visk: number;
+  /** su katmanı örnek çarpanı (1 gerçek zaman, 2 film) */
+  ss: number;
+  /** deklanşör, sn */
+  deklansor: number;
+  /** uçan damlanın parıltısı (flaş payı) */
+  parilti: number;
+  /** su dokusunun boyu / çıkış boyu */
+  boyPay: number;
 }
 /** Bölge başına çarpan su (mm³), göze gelen, ilk değme anları (benzetim sn; yoksa −1), kopan damla sayısı. */
 export interface Olay {
@@ -129,8 +144,10 @@ export interface Olay {
   ilkDegme: number;
   ilkGoz: number;
   damlayan: number;
-  /** bunların çene ve çene altından kopanı */ ceneden?: number;
-  /** şu an kayan damla */ kayan?: number;
+  /** bunların çene ve çene altından kopanı */
+  ceneden?: number;
+  /** şu an kayan damla */
+  kayan?: number;
   zaman: number;
 }
 const KOMSU = 64,
@@ -145,7 +162,8 @@ const KOMSU = 64,
   ],
   DURAN: BasYeri = { M: BIRIM, T: [0, 0, 0], Mo: BIRIM, To: [0, 0, 0] };
 
-/** Bunun altı (mm³) artık sayılır. */ const ARTIK = 300;
+/** Bunun altı (mm³) artık sayılır. */
+const ARTIK = 300;
 export class Su {
   readonly k: Kaynaklar = {};
   private h: Record<string, Hesap> = {};
@@ -154,7 +172,8 @@ export class Su {
   private f = new Float32Array(168);
   private u = new Uint32Array(this.f.buffer);
   private kare_ = 0;
-  /** Çiziciye verilen ıslaklık haritası (r: 0–1, g: film mm × 5). */ get islakH(): GPUTexture {
+  /** Çiziciye verilen ıslaklık haritası (r: 0–1, g: film mm × 5). */
+  get islakH(): GPUTexture {
     return this.k.yazI as GPUTexture;
   }
   private nb = 0;
@@ -164,21 +183,27 @@ export class Su {
   private dogan = 0;
   private tohum = 1;
   bardak: { poz: Poz; atis: Atis | null; t: number } | null = null;
-  /** benzetim saati ve henüz işlenmemiş süre */ zaman = 0;
+  /** benzetim saati ve henüz işlenmemiş süre */
+  zaman = 0;
   private borc = 0;
   ek: Ek;
   private boy: [number, number] = [0, 0];
   private olcek = 1;
-  /** Bellek defteri: ad → bayt. */ private yer = new Map<string, number>();
+  /** Bellek defteri: ad → bayt. */
+  private yer = new Map<string, number>();
   kip: 'kapali' | 'deri' | 'tam' = 'kapali';
-  /** kipleri kendisi seçer */ private oto = false;
-  /** hiçbir geçiş yok */ uyku = false;
-  /** 0–1: `cocukPay`; > 0 iken çocuk sınırları işler */ cocuk = 0;
+  /** kipleri kendisi seçer */
+  private oto = false;
+  /** hiçbir geçiş yok */
+  uyku = false;
+  /** 0–1: `cocukPay`; > 0 iken çocuk sınırları işler */
+  cocuk = 0;
   private sil_ = false;
   private adimNo = 0;
   private uyanma = 0;
   private bosSn = 0;
-  /** başka parçaların tamponları (yoksa null) */ dis: {
+  /** başka parçaların tamponları (yoksa null) */
+  dis: {
     suEk: GPUBuffer | null;
     damlaEk: GPUBuffer | null;
     kumasEk: GPUBuffer | null;
@@ -197,7 +222,8 @@ export class Su {
     this.ek = {
       sirasi: 'ust',
       ad: 'su',
-      /** uçan su ve bardak kılın uzun geçmişine girmez: silik belirir, gri iz bırakırdı */ eser: () =>
+      /** uçan su ve bardak kılın uzun geçmişine girmez: silik belirir, gri iz bırakırdı */
+      eser: () =>
         !this.uyku && this.kip === 'tam',
       kare: ({ iz, boy }) => {
         this.gor = { ...iz, oran: boy[0] / boy[1] };
@@ -205,8 +231,10 @@ export class Su {
       ciz: (e, h, s, k) => this.ciz(e, h, s, k),
     };
   }
-  /** `havaOku` metni; derlemeden önce verilir. */ hava: string | null = null;
-  /** yaş: sakal payı */ yas = 58;
+  /** `havaOku` metni; derlemeden önce verilir. */
+  hava: string | null = null;
+  /** yaş: sakal payı */
+  yas = 58;
   private static ayar(q: Partial<SuAyar>): SuAyar {
     return {
       ml: 200,
@@ -357,14 +385,16 @@ export class Su {
       k.dolu = this.al('komsuL', (n <= 65536 ? 2 : 4) * n * KOMSU);
       this.al('qlar', 8 * n);
       k.kovaB = this.al('kovaS', 4 * (KOVA + 256));
-      /* ömürleri çakışmayan geçici diziler aynı tamponda: liste ↔ komsuS, dolu ↔ komsuL (sıralama ↔ komşular), bayrak ↔ kovaN (deri ↔ sıralama) */ this.al(
+      /* ömürleri çakışmayan geçici diziler aynı tamponda: liste ↔ komsuS, dolu ↔ komsuL (sıralama ↔ komşular), bayrak ↔ kovaN (deri ↔ sıralama) */
+      this.al(
         'sutunL',
         4096,
       );
       this.al('kay', 64 * (n + ND));
       k.x0 = k.duvarA;
       k.x1 = k.tahminA;
-      /* sıralamadan sonra boşta: basınç turları bunlarda döner */ this.al('karoN', 16, I);
+      /* sıralamadan sonra boşta: basınç turları bunlarda döner */
+      this.al('karoN', 16, I);
       g.d.queue.writeBuffer(k.karoN as GPUBuffer, 0, new Uint32Array([0, 1, 1, 0]));
       g.d.queue.writeBuffer(k.kafesL as GPUBuffer, 0, this.kafes());
       this.izgaraKur();
@@ -539,7 +569,8 @@ export class Su {
           C.izmi +
           `${fnGovde(C.goren, 'uvP')}\n${fnGovde(C.goren, 'fresnel')}\n` +
           C.iz,
-        /* sahnenin rengi de derinliği de hedef: okuyan işlevler dışarıda */ {
+        /* sahnenin rengi de derinliği de hedef: okuyan işlevler dışarıda */
+        {
           hedef: ['rgba16float'],
           vs: 'izVs',
           fs: 'izFs',
@@ -581,7 +612,8 @@ export class Su {
     await bolgeP;
   }
   doluBoy = 0;
-  /** boru başına hazır olduğu an, ms */ readonly derleme: Record<string, number> = {};
+  /** boru başına hazır olduğu an, ms */
+  readonly derleme: Record<string, number> = {};
   /** Başın ızgara kutusu; `bas` verilecekse baş uzayındaki köşeler (kafa.konum), verilmeyecekse duran başın dünyadaki köşeleri. */
   basKutusu(V: Float32Array): void {
     const a = [9, 9, 9],
@@ -621,7 +653,8 @@ export class Su {
     this.uyan();
     return A.varis;
   }
-  /** Yeni bardak kadrajın altından elle gelir, sn */ private gelis = 1;
+  /** Yeni bardak kadrajın altından elle gelir, sn */
+  private gelis = 1;
   private uyan(): void {
     this.uyanma = this.adimNo + 1;
     this.uyku = false;
@@ -645,7 +678,8 @@ export class Su {
     }
     this.elH = p;
   }
-  /** Bardağın şu anki yeri (yumuşatılmış); yoksa null. */ get bardakPoz(): Poz | null {
+  /** Bardağın şu anki yeri (yumuşatılmış); yoksa null. */
+  get bardakPoz(): Poz | null {
     return this.bardak?.poz ?? null;
   }
   /** El: fare piksel piksel, 60 Hz gelir; iki kat 16 ms'lik yumuşatma ve 5 m/s sınırı olmadan her piksel suya 1 g'lik darbe vurur (ağır çekimde olcek⁻¹ kat fazlası). */
@@ -674,7 +708,8 @@ export class Su {
         Math.acos(Math.max(-1, Math.min(1, 1 - 2 * (q[0] ** 2 + q[2] ** 2)))),
       a0 = eg(this.elde.q),
       a1 = eg(Y.q);
-    /* döküş: bardak birden devrilmez, su 1,5–2 sn dolu bir akışla boşalır; ağız yerinde kalır */ if (
+    /* döküş: bardak birden devrilmez, su 1,5–2 sn dolu bir akışla boşalır; ağız yerinde kalır */
+    if (
       (a1 > a0 && a1 > 0.35) ||
       (a1 < a0 && a0 > 0.6)
     ) {
@@ -736,7 +771,8 @@ export class Su {
 
   // --- SERPİNTİ ve yaş sınırları ---
   private bekleyen: Serpinti | null = null;
-  /** son 10 sn: [an, ml]; süren basış */ private gecmis: [number, number][] = [];
+  /** son 10 sn: [an, ml]; süren basış */
+  private gecmis: [number, number][] = [];
   private basis = { t: -9, ml: 0, son: -9 };
   /** Bu karede ağızdan çıkan su. Çocukta: 0,3 ml / basış, sn'de ≤ 2 basış, 10 sn'de ≤ 3 ml, yüzde + havada ≤ 1,5 ml; göze nişan alna kayar. Verilen ml'yi döndürür. */
   serpinti(q: Serpinti): number {
@@ -790,7 +826,8 @@ export class Su {
     this.cocuk = cocuk;
   }
   private inisT = -9;
-  /** gerçek saat, sn */ private gercek = 0;
+  /** gerçek saat, sn */
+  private gercek = 0;
 
   // --- BAŞ ---
   private b0: { M: number[][]; T: V3 } | null = null;
@@ -874,7 +911,8 @@ export class Su {
     this.g.d.queue.writeBuffer(this.T[i], 0, f);
     return this.T[i];
   }
-  /** İstenen iş var mı (kart uyandırılır). */ private istek(): boolean {
+  /** İstenen iş var mı (kart uyandırılır). */
+  private istek(): boolean {
     return !!this.bardak || this.dogan > 0 || !!this.bekleyen || this.sil_ || this.dis.etkin;
   }
   /** Benzetimi `sn` (gerçek süre) × `olcek` kadar ilerletir. z: çizicinin kaynakları (konumH, normalH, gozler: önceki karenin). bas: başın yeri (yoksa duruyor). kod: verilirse ona yazar, göndermez. */
@@ -890,11 +928,13 @@ export class Su {
     if (o) {
       if (o.carpan - this.carp0 > 1500) this.islandi = this.gercek;
       if (o.carpan - this.carp0 > 60) this.ilikSn = this.yelSn = 0;
-      /* tek damla değil */ this.carp0 = o.carpan;
+      /* tek damla değil */
+      this.carp0 = o.carpan;
     }
     this.ilikSn += sn;
     if (this.yel) this.yelSn += sn;
-    /* ARTIK: alet elden bırakıldı, kalan su gözün seçmeyeceği kadar (ıslaklık payı ≤ 0,025) ve ya fönlendi ya 20 sn'dir yeni su yok → ~4 sn'de çekilir; yoksa saçta asılı iri damla 3–5 dk parçayı (28 MB) açık tutuyordu */ this.artik =
+    /* ARTIK: alet elden bırakıldı, kalan su gözün seçmeyeceği kadar (ıslaklık payı ≤ 0,025) ve ya fönlendi ya 20 sn'dir yeni su yok → ~4 sn'de çekilir; yoksa saçta asılı iri damla 3–5 dk parçayı (28 MB) açık tutuyordu */
+    this.artik =
       this.bos &&
       !this.istek() &&
       taze &&
@@ -906,7 +946,8 @@ export class Su {
       !havada && taze && o.canli === 0 && !(o.kopmak > 0 && !(this.cocuk > 0))
         ? this.bosSn + sn
         : 0;
-    /* ter ve kar (`dis`) uykuyu önler, `deri` kipine dönüşü önlemez */ if (
+    /* ter ve kar (`dis`) uykuyu önler, `deri` kipine dönüşü önlemez */
+    if (
       !this.istek() &&
       taze &&
       o.canli === 0 &&
@@ -1146,20 +1187,23 @@ export class Su {
       { texture: k.islakV as GPUTexture },
       [64, 80, 64],
     );
-    /* yoksa saç uykuda yarı ıslak donuyordu */ e.clearBuffer(k.karoF as GPUBuffer);
+    /* yoksa saç uykuda yarı ıslak donuyordu */
+    e.clearBuffer(k.karoF as GPUBuffer);
     this.haritaSil(e);
     if (!kod) g.d.queue.submit([e.finish()]);
     this.uyku = true;
     if (this.oto && this.kip === 'tam') this.uykudaDeri = true;
   }
   private uykudaDeri = false;
-  /** bardağın son görüldüğü benzetim anı: 0,8 sn sonra yalnız seyrek damla uçar, adım 1/240, iki tur (karar zamandan, geri okumadan değil: aynı tohum aynı sonuç) */ private sonBardak =
+  /** bardağın son görüldüğü benzetim anı: 0,8 sn sonra yalnız seyrek damla uçar, adım 1/240, iki tur (karar zamandan, geri okumadan değil: aynı tohum aynı sonuç) */
+  private sonBardak =
     -9;
   // Özet geri okuma: tek küçük tampon, beklemeden; `kod`la çalışırken eşleme bir sonraki adımda istenir (o kare gönderilmiş olur).
   private okuB: GPUBuffer | null = null;
   private okuDurum: 'bos' | 'yazildi' | 'bekler' = 'bos';
   private okuNo = 0;
-  /** son özet */ son: SuOzet | null = null;
+  /** son özet */
+  son: SuOzet | null = null;
   private oku_(): void {
     if (this.uykudaDeri) {
       this.uykudaDeri = false;
@@ -1201,12 +1245,17 @@ export class Su {
       });
   }
 
-  /** Buharlaşma çarpanı: 1 olağan (film ~90 sn), fön ~8. */ kuru = 1;
-  /** elde alet yok (parça söyler) */ bos = false;
-  /** 0–1: kalan azıcık su çabuk çekilir */ artik = 0;
-  /** son sudan beri: sn, fönlü sn */ private ilikSn = 0;
+  /** Buharlaşma çarpanı: 1 olağan (film ~90 sn), fön ~8. */
+  kuru = 1;
+  /** elde alet yok (parça söyler) */
+  bos = false;
+  /** 0–1: kalan azıcık su çabuk çekilir */
+  artik = 0;
+  /** son sudan beri: sn, fönlü sn */
+  private ilikSn = 0;
   private yelSn = 0;
-  /** fön esiyor (hava alanı açık) */ yel = false;
+  /** fön esiyor (hava alanı açık) */
+  yel = false;
   private bOnce: { M: number[][]; T: V3; sn: number }[] = [];
   private ivmeS = SIFIR16;
   /** Baş yüzeyinin ivme alanı (yere göre doğrusal), `konumH` dünyasında; 30 ms yumuşatılır, 7 cm ötede en çok ~60 m/sn². */
@@ -1238,10 +1287,13 @@ export class Su {
     this.bOnce = [...L.slice(-1), { M: B.M, T: B.T, sn }];
     return this.ivmeS;
   }
-  /** Deri karesinin sırası (`kare_` çözücü adımı sayar: karede 4 ya da 10) */ private derNo = 0;
-  /** Yüze son kez toplu su çarptığı an (gerçek sn) */ private islandi = -99;
+  /** Deri karesinin sırası (`kare_` çözücü adımı sayar: karede 4 ya da 10) */
+  private derNo = 0;
+  /** Yüze son kez toplu su çarptığı an (gerçek sn) */
+  private islandi = -99;
   private carp0 = 0;
-  /** Bardak eğik, su ağır ağır boşalıyor (savurma değil): son an ve pay (bitince 0,8 sn'de söner; çocukta hep 0). Payın sıfır olduğu karede hesap eskisinin aynısıdır. */ private dokT =
+  /** Bardak eğik, su ağır ağır boşalıyor (savurma değil): son an ve pay (bitince 0,8 sn'de söner; çocukta hep 0). Payın sıfır olduğu karede hesap eskisinin aynısıdır. */
+  private dokT =
     -99;
   private dokPay = 0;
   private deriYaz(sn: number, ic: number): void {
@@ -1410,7 +1462,8 @@ export class Su {
     v.fill(0xffffffff, 34, 36);
     this.g.d.queue.writeBuffer(this.k.olay as GPUBuffer, 0, v);
   }
-  /** Son okunan olaylar (1–3 kare geriden); `olayOku` her kare çağrılabilir, beklemez. */ olay: Olay =
+  /** Son okunan olaylar (1–3 kare geriden); `olayOku` her kare çağrılabilir, beklemez. */
+  olay: Olay =
     { bolge: {}, toplam: 0, goz: { L: 0, R: 0 }, ilkDegme: -1, ilkGoz: -1, damlayan: 0, zaman: 0 };
   private okunuyor = false;
   async olayOku(): Promise<Olay> {
@@ -1448,7 +1501,8 @@ export class Su {
     this.dk('dz', B, 'depth16unorm', 2, R);
     this.dk('suR', boy, 'rgba16float', 8, S | R);
     k.hizP = s === 1 ? k.z1 : this.dk('hizB2', boy, 'r32float', 4, S | R);
-    /* süzgecin ara dokusu, süzgeçten sonra ekran hızı */ const K: [number, number] = [
+    /* süzgecin ara dokusu, süzgeçten sonra ekran hızı */
+    const K: [number, number] = [
       Math.ceil(boy[0] / 24),
       Math.ceil(boy[1] / 24),
     ];
@@ -1602,7 +1656,8 @@ export class Su {
       p.drawIndirect(k.cagriY as GPUBuffer, 32);
       p.end();
     }
-    /* izler sahnenin derinliğiyle sınanır, su tabakasınınkiyle değil (tabaka saydamdır); derinlik yazmaz: fonun üstünde net kalırlar */ {
+    /* izler sahnenin derinliğiyle sınanır, su tabakasınınkiyle değil (tabaka saydamdır); derinlik yazmaz: fonun üstünde net kalırlar */
+    {
       const p = e.beginRenderPass({
         label: 'su_iz',
         ...SAAT.yer('su_iz'),
@@ -1677,7 +1732,8 @@ export class Su {
     const A = matris(p0),
       B = matris(p1);
     let yol = 0;
-    /* ekranda en çok yer değiştiren nokta: dönen bardakta ağız dipten çok gider, örnek dibe göre seçilince çizgiler halat gibi yineleniyordu */ for (const y of [
+    /* ekranda en çok yer değiştiren nokta: dönen bardakta ağız dipten çok gider, örnek dibe göre seçilince çizgiler halat gibi yineleniyordu */
+    for (const y of [
       0,
       BARDAK.boy,
     ])
@@ -1787,7 +1843,8 @@ export class Su {
   }
 }
 /** Bölge ve kıl haritası (512², r: bölge/255, g: kıl sıklığı): köşe değerlerinden UV'ye. */
-/** Bölge haritasının pikselleri, baş başına bir kez (~0,5 sn işlemci). `derle` parça parça hazırlar: bardak ilk ele alınınca hesaplanıyor, yüz yarım saniye donuyordu. */ const BOLGE_N = 512,
+/** Bölge haritasının pikselleri, baş başına bir kez (~0,5 sn işlemci). `derle` parça parça hazırlar: bardak ilk ele alınınca hesaplanıyor, yüz yarım saniye donuyordu. */
+const BOLGE_N = 512,
   BOLGE = new WeakMap<Kafa, Uint8Array<ArrayBuffer>>();
 async function bolgeHazirla(K: Kafa): Promise<void> {
   if (BOLGE.has(K)) return;
@@ -1899,7 +1956,8 @@ const TAM = [
   'karoA',
   'karoT',
 ];
-/** Serpinti damlacığının ortalama hacmi, mm³ (çap 0,35 + 1,2·r³ mm). */ const ORT_DAMLA = 0.28378;
+/** Serpinti damlacığının ortalama hacmi, mm³ (çap 0,35 + 1,2·r³ mm). */
+const ORT_DAMLA = 0.28378;
 // Katı dönüşümler: x → M x + T (satır düzeni), WGSL'e sütun düzeninde 4×4.
 const dev = (M: number[][]): number[][] => [0, 1, 2].map((i) => [0, 1, 2].map((j) => M[j][i])),
   kat = (A: number[][], B: number[][]): number[][] =>

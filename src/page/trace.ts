@@ -4,14 +4,19 @@
  * Hiçbir adımı açılışı düşürmez: depo ya da kilit yoksa iz de yoktur.
  */
 export interface Kayit {
-  /** açılışın rastgele adı */ no: string;
-  /** `Date.now()` */ an: number;
-  /** ondan önce art arda yarıda kalan açılış */ kez: number;
-  /** soru ekranında "yine de aç" dendi: bir sonraki açılışta harcanır */ izin?: 1;
+  /** açılışın rastgele adı */
+  no: string;
+  /** `Date.now()` */
+  an: number;
+  /** ondan önce art arda yarıda kalan açılış */
+  kez: number;
+  /** soru ekranında "yine de aç" dendi: bir sonraki açılışta harcanır */
+  izin?: 1;
 }
 export interface Sonuc {
   kez: number;
-  /** art arda iki açılış yarıda kaldı, izin de yok: ağır iş başlamaz, sorulur */ sor: boolean;
+  /** art arda iki açılış yarıda kaldı, izin de yok: ağır iş başlamaz, sorulur */
+  sor: boolean;
 }
 const HAFTA = 7 * 864e5;
 /** Saf: eski kayıt ve sayfası kapatılmış son açılışın adı → bu açılışın kaydı. `yeni` yoksa kayıt olduğu gibi kalır (soru yinelenir). */
@@ -60,13 +65,16 @@ const defter = {
 export class Iz {
   private readonly no = Math.random().toString(36).slice(2);
   private readonly kapandi = defter.oku();
-  /** kayıt bu açılışın ve sayfa sağ */ private sag = false;
-  /** sonuç, depo yanıtlamadan da belli olabilir. 'sil': taşıdı ya da sayılmaz, kayıt kalmaz · 'kalsin': yarıda kaldı */ private son:
+  /** kayıt bu açılışın ve sayfa sağ */
+  private sag = false;
+  /** sonuç, depo yanıtlamadan da belli olabilir. 'sil': taşıdı ya da sayılmaz, kayıt kalmaz · 'kalsin': yarıda kaldı */
+  private son:
     '' | 'sil' | 'kalsin' = '';
   private db: IDBDatabase | null = null;
   private kilitBirak = (): void => {};
   constructor(
-    /** arkadaki telefon sekmesini sistem öldürebilir: çökme değildir */ private readonly telefon: boolean,
+    /** arkadaki telefon sekmesini sistem öldürebilir: çökme değildir */
+    private readonly telefon: boolean,
   ) {
     if (/Apple/.test(navigator.vendor))
       addEventListener('beforeunload', () =>
@@ -86,7 +94,8 @@ export class Iz {
     if (evet) defter.yaz(this.no);
     else defter.sil();
   }
-  /** İki sekme birbirini çökmüş sanmasın: kilit başka sekmedeyse iz okunmaz, yazılmaz. */ private kilit(): Promise<boolean> {
+  /** İki sekme birbirini çökmüş sanmasın: kilit başka sekmedeyse iz okunmaz, yazılmaz. */
+  private kilit(): Promise<boolean> {
     return new Promise((r, h) => {
       navigator.locks
         .request(AD, { ifAvailable: true }, (k) => {
@@ -104,7 +113,8 @@ export class Iz {
     const t = this.db!.transaction(AD, 'readwrite', { durability: 'strict' });
     return { t, o: t.objectStore(AD) };
   }
-  /** Açılış başladı: eski kaydı okur, yenisini aynı işlemde yazar (diske inmesi beklenmez). */ async basla(): Promise<Sonuc> {
+  /** Açılış başladı: eski kaydı okur, yenisini aynı işlemde yazar (diske inmesi beklenmez). */
+  async basla(): Promise<Sonuc> {
     try {
       if (!(await this.kilit())) return { kez: 0, sor: false };
       const q = indexedDB.open(AD, 1);
@@ -131,12 +141,14 @@ export class Iz {
       return { kez: 0, sor: false };
     }
   }
-  /** Ağır iş bitti. Işık ziyaretçi bakınca yanar; o gelmeden arkada ölen sekme (bellek tasarrufu, kapanan Windows) bilgisayarda da çökmüş sayılmaz. */ hazir(): void {
+  /** Ağır iş bitti. Işık ziyaretçi bakınca yanar; o gelmeden arkada ölen sekme (bellek tasarrufu, kapanan Windows) bilgisayarda da çökmüş sayılmaz. */
+  hazir(): void {
     const bak = (): void => this.ayrildi(document.hidden);
     bak();
     document.addEventListener('visibilitychange', bak);
   }
-  /** Işık yandı, bilgisayar taşıdı: iz silinir. */ bitti(): void {
+  /** Işık yandı, bilgisayar taşıdı: iz silinir. */
+  bitti(): void {
     if (this.son) return;
     this.son = 'sil';
     this.sag = false;
@@ -147,7 +159,8 @@ export class Iz {
     }
     this.kilitBirak();
   }
-  /** Sayfa açılamadı. `sayilmaz`: bu tarayıcı onu hiç açamaz, yarıda kalmış değildir. Ötekilerde iz kalır: "Yeniden başlat" usul açılsın. */ olmadi(
+  /** Sayfa açılamadı. `sayilmaz`: bu tarayıcı onu hiç açamaz, yarıda kalmış değildir. Ötekilerde iz kalır: "Yeniden başlat" usul açılsın. */
+  olmadi(
     sayilmaz: boolean,
   ): void {
     if (sayilmaz) this.ayrildi(true);
@@ -155,7 +168,8 @@ export class Iz {
     this.sag = false;
     this.kilitBirak();
   }
-  /** Ziyaretçi düğmeye bastı: sonraki açılış sormaz. Yazılması en çok 1 sn beklenir; yazılamadıysa (disk dolu) `false`: kayda güvenen düğme hep soruya dönerdi. */ async izinVer(): Promise<boolean> {
+  /** Ziyaretçi düğmeye bastı: sonraki açılış sormaz. Yazılması en çok 1 sn beklenir; yazılamadıysa (disk dolu) `false`: kayda güvenen düğme hep soruya dönerdi. */
+  async izinVer(): Promise<boolean> {
     let oldu = true;
     try {
       if (this.db)

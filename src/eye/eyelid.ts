@@ -4,25 +4,31 @@
  */
 import { ara, bir, boy, cik, gurultu2, kat, kis, top, yum, yuzeyR, type V3 } from './measure.ts';
 export const EGRI_N = 96;
-/** Gölgelendiricinin eğri tablosu (goz.wgsl `egri`), x boyunca. */ export const PAKET_N = 48;
+/** Gölgelendiricinin eğri tablosu (goz.wgsl `egri`), x boyunca. */
+export const PAKET_N = 48;
 /** Her eğri iç köşeden dış köşeye EGRI_N nokta. on: deri yanındaki kenar, arka: küreye değen ıslak kenar. */
 export interface Egri {
   ustOn: V3[];
   ustArka: V3[];
   altOn: V3[];
   altArka: V3[];
-  /** Başın ağında: kenarın ~1 mm dışındaki deri. */ ustDis?: V3[];
+  /** Başın ağında: kenarın ~1 mm dışındaki deri. */
+  ustDis?: V3[];
   altDis?: V3[];
 }
 export interface KapakDurum {
-  /** Üst kapağın dinlenme yerinden inişi, mm (kapanınca ~9). */ ust: number;
-  /** Alt kapağın yükselişi, mm. */ alt: number;
-  /** Göz uzayı → yuva dönmesi (3 sütun); saydam tabaka tümseği kapağı iter. */ don?: [V3, V3, V3];
+  /** Üst kapağın dinlenme yerinden inişi, mm (kapanınca ~9). */
+  ust: number;
+  /** Alt kapağın yükselişi, mm. */
+  alt: number;
+  /** Göz uzayı → yuva dönmesi (3 sütun); saydam tabaka tümseği kapağı iter. */
+  don?: [V3, V3, V3];
 }
 export interface Ag {
   konum: Float32Array<ArrayBuffer>;
   normal: Float32Array<ArrayBuffer>;
-  /** Köşe başına 4 serbest değer. */ ek: Float32Array<ArrayBuffer>;
+  /** Köşe başına 4 serbest değer. */
+  ek: Float32Array<ArrayBuffer>;
   ucgen: Uint32Array<ArrayBuffer>;
 }
 
@@ -165,7 +171,8 @@ export function egriPaket(e: Egri): Float32Array<ArrayBuffer> {
   });
   return v;
 }
-/** Üçgen numaraları ızgara biçimine göre bir kez. */ const UCGEN = new Map<
+/** Üçgen numaraları ızgara biçimine göre bir kez. */
+const UCGEN = new Map<
   string,
   Uint32Array<ArrayBuffer>
 >();
@@ -281,8 +288,10 @@ export function siviAg(e: Egri, yuk = 0.25, don?: [V3, V3, V3]): Ag {
     e.ustOn[0][0] < 0,
   );
 }
-/** Raf örtüsünün kürenin üstüne taşan payı, mm (kapak.wgsl'de aynı sayı). */ export const RAF_ALT = 4.3;
-/* alt kapakta 1–2 arası 4 mm'dir: ek.x orada bu kat hızlı artar (kapak.wgsl'de aynı sayı), böylece ek.x − 1 iki kapakta da ~0,92 mm'dir */ export const RAF_KURE =
+/** Raf örtüsünün kürenin üstüne taşan payı, mm (kapak.wgsl'de aynı sayı). */
+export const RAF_ALT = 4.3;
+/* alt kapakta 1–2 arası 4 mm'dir: ek.x orada bu kat hızlı artar (kapak.wgsl'de aynı sayı), böylece ek.x − 1 iki kapakta da ~0,92 mm'dir */
+export const RAF_KURE =
   [
     0.22, 0.3,
   ] as const; /* ikincisi dış köşede eklenen: orada derinin kenarı küreden daha uzakta kalıyor */
@@ -322,7 +331,8 @@ export function rafAg(e: Egri, don?: [V3, V3, V3]): Ag {
           ],
         };
       if (j === 0) {
-        /* ilk sıra kürenin üstünde, açıklığın ortasına doğru: arada kapağın iç duvarı gri-siyah hat gibi görünüyordu */ const dx =
+        /* ilk sıra kürenin üstünde, açıklığın ortasına doğru: arada kapağın iç duvarı gri-siyah hat gibi görünüyordu */
+        const dx =
             -0.4 * A[0],
           dy = 0.5 * (e.ustArka[EGRI_N >> 1][1] + e.altArka[EGRI_N >> 1][1]) - A[1],
           dk = yum(0.78, 0.97, k / (EGRI_N - 1)),
@@ -352,7 +362,8 @@ export function rafAg(e: Egri, don?: [V3, V3, V3]): Ag {
       }
       const p = top(kat(A, 1 - v), kat(F, v));
       const sis = Math.max(0, boy(cik(F, A)) - 1.1) * Math.sin(Math.PI * v);
-      /* geniş kenarda (pınara yakın) derinin yuvarlağı düz örtünün üstüne çıkmasın: kızıl yama gibi duruyordu */ return {
+      /* geniş kenarda (pınara yakın) derinin yuvarlağı düz örtünün üstüne çıkmasın: kızıl yama gibi duruyordu */
+      return {
         p: top(p, [
           0,
           s * (0.05 * (1 - v) + 0.14 * Math.sin(Math.PI * v) + 0.1 * sis),
@@ -365,7 +376,8 @@ export function rafAg(e: Egri, don?: [V3, V3, V3]): Ag {
     e.ustOn[0][0] < 0,
   );
 }
-/** Pınarın yeri iç köşeden: içe (mm), yukarı, ön kenarlardan geriye; sıvı şeridinin ve raf örtüsünün iç köşeye doğru söndüğü x. Kart geçişi de okur. */ export const PINAR_YER =
+/** Pınarın yeri iç köşeden: içe (mm), yukarı, ön kenarlardan geriye; sıvı şeridinin ve raf örtüsünün iç köşeye doğru söndüğü x. Kart geçişi de okur. */
+export const PINAR_YER =
   [2.7, 0.45, 1.1, -11.6, -16.6] as const;
 const PINAR = new Map<number, Float32Array<ArrayBuffer>>();
 /** Köşe gölcüğünün biçimi, bir kez: 80 × 48 × [X, Y, Z (yere göre), yumru, kıvrım, yarım ayın kenarına uzaklık (mm, göze doğru artı)]. İç köşeden göze doğru: etli yumru, düz zar, yarım ay kıvrımı, sonra akın altına iner. `en`: köşe–göz arası (1 = 6,8 mm). */

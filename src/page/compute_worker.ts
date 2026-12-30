@@ -1,7 +1,8 @@
 /** Hesap işçisi: ilk ileti sahne işçisine giden kapıyı getirir; sonra işi alır, sonucu kopyalamadan geri yollar (hesap.ts). */
 import { onbellekli, onbellekTemizle } from '../drawer/cache.ts';
 import { isiYap, tamponlar, type IsIleti, type IsSonuc } from './compute.ts';
-/** Depoya konacak sonuçlar: yüz ekrana geldikten sonra, sayfa boşken, sırayla yazılır (`ana.ts` söyler). */ const bekleyen: (() => Promise<boolean>)[] =
+/** Depoya konacak sonuçlar: yüz ekrana geldikten sonra, sayfa boşken, sırayla yazılır (`ana.ts` söyler). */
+const bekleyen: (() => Promise<boolean>)[] =
   [];
 let surum = '';
 self.onmessage = (k) => {
@@ -44,4 +45,5 @@ self.onmessage = (k) => {
     }
   };
 };
-/** Betik okundu: ötekiler şimdi doğabilir. */ self.postMessage('uyandi');
+/** Betik okundu: ötekiler şimdi doğabilir. */
+self.postMessage('uyandi');

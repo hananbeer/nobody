@@ -7,8 +7,10 @@ export const MB: [number, number, number] = [0, -230, -25],
   NP = 384,
   NT = 192;
 export interface Beden {
-  /** yarıçap, normal xyz */ h: Float32Array;
-  /** göz başına [devamın yarıçapı, derinin payı, en yakın tam deri gözü, onun oynamasından alınan pay]: oynayan deri bununla birleşir (kartta kumas.wgsl `yari`, burada bedenKur'un `dinlen`i) */ devam: Float32Array;
+  /** yarıçap, normal xyz */
+  h: Float32Array;
+  /** göz başına [devamın yarıçapı, derinin payı, en yakın tam deri gözü, onun oynamasından alınan pay]: oynayan deri bununla birleşir (kartta kumas.wgsl `yari`, burada bedenKur'un `dinlen`i) */
+  devam: Float32Array;
 }
 /**
  * Boyun ve gövde üçgenleri (çizim ağı köşeleri), YALNIZ gövdeye bağlı olanlar. Bölge adı yere bakar (`kafes/nitelik.ts`): çenenin en alt ucunda 36 üçgenlik bir ada da 'boyun' adını taşıyor.
@@ -58,7 +60,8 @@ export function bedenUcgen(K: Pick<Kafa, 'konum' | 'ucgen' | 'bolge'>): Uint32Ar
   o.length = n;
   return Uint32Array.from(o);
 }
-/** Koni değil kapsül: a → b, yarıçap r. */ export function kap(
+/** Koni değil kapsül: a → b, yarıçap r. */
+export function kap(
   x: number,
   y: number,
   z: number,
@@ -234,9 +237,12 @@ function birlestir(D: Float32Array, dev: Float32Array): Float32Array {
 export function bedenKur(
   konum: Float32Array,
   F: Uint32Array,
-  /** oynamış deri: devam dinlenmedekinden */ dinlen?: Beden,
-  /** derinin altındaki beden (çocuk: cocuk_dik.ts) */ bicim?: typeof devam,
-  /** yarıçapların son düzeltmesi (normalden önce) */ duzelt?: (h: Float32Array) => void,
+  /** oynamış deri: devam dinlenmedekinden */
+  dinlen?: Beden,
+  /** derinin altındaki beden (çocuk: cocuk_dik.ts) */
+  bicim?: typeof devam,
+  /** yarıçapların son düzeltmesi (normalden önce) */
+  duzelt?: (h: Float32Array) => void,
 ): Beden {
   const D = new Float32Array(NP * NT),
     h = new Float32Array(4 * NP * NT),

@@ -1,13 +1,16 @@
 // AĞIZ İÇİ: diş, diş eti, dil, damak, boğaz. Işık çizicinin (alan ışığı × gölge atlası); dolaylı ışık dudakların arasından girer, içeride kırmızı duvarlardan seker.
 @bag var<storage, read> agV: AgizVeri;
 @bag var<uniform> agS: AgizSabit;
-/** köşe başına 4 × vec4: yer mm + çene payı | normal + tür | e | f */ @bag var<storage, read> agK: array<vec4f>;
-/** önceki karenin köşeleri (dil oynar; ötekilerde aynı tampon) */ @bag var<storage, read> agKO: array<vec4f>;
+/** köşe başına 4 × vec4: yer mm + çene payı | normal + tür | e | f */
+@bag var<storage, read> agK: array<vec4f>;
+/** önceki karenin köşeleri (dil oynar; ötekilerde aynı tampon) */
+@bag var<storage, read> agKO: array<vec4f>;
 @bag var ltcT: texture_2d<f32>;
 fn hareketi(s: vec4f, o: vec4f) -> vec2f {
   return (s.xy / s.w - o.xy / o.w) * vec2f(0.5, -0.5) + (S.titre - S.titreOnce) / S.ekran;
 }
-/** Dil ağının i. halkasının ortası, dünya; önceki karede agKO ile. */ fn dilOrta(i: u32, O: bool) -> vec3f {
+/** Dil ağının i. halkasının ortası, dünya; önceki karede agKO ile. */
+fn dilOrta(i: u32, O: bool) -> vec3f {
   var t = vec3f(0.0);
   for (var k = 0u; k < 2u; k++) {
     let j = 42u * i + 21u * k;
@@ -36,7 +39,8 @@ struct Ara {
     q = dilYer(q.xyz, e, w);
     qo = dilYer(qo.xyz, e, w);
     if (w > 0.0) {
-      /* normal: yükselmenin eğimi (kökten uca 58 mm, yarım en 17 mm) */ let ez = vec3f(0.0, 0.02, 0.0);
+      /* normal: yükselmenin eğimi (kökten uca 58 mm, yarım en 17 mm) */
+      let ez = vec3f(0.0, 0.02, 0.0);
       let ex = vec3f(0.05, 0.0, 0.0);
       let d = dilDolu(e, w);
       bn = vec3f(bn.x / d.x - bn.y * (dilDolu(e + ex, w).y - dilDolu(e - ex, w).y) / (1.7 * d.x), bn.y, bn.z - bn.y * (dilDolu(e + ez, w).y - dilDolu(e - ez, w).y) / 2.32);
@@ -55,7 +59,8 @@ struct Ara {
   let c = S.vp * vec4f(P, 1.0);
   return Ara(geride(c, P), P, N, a.xyz, agK[4u * i + 2u], agK[4u * i + 3u], c, S.vpOnce * vec4f(O, 1.0), vec2f(b.w, a.w), 1.0);
 }
-/** Ana ışık ağzın hangi yanında: ±1; orta düzlemden geçerken yumuşak döner (sert işarette kamera 55° yanı geçince dişlerin parlaklığı tek karede yarıya iniyordu). */ fn isikX() -> f32 {
+/** Ana ışık ağzın hangi yanında: ±1; orta düzlemden geçerken yumuşak döner (sert işarette kamera 55° yanı geçince dişlerin parlaklığı tek karede yarıya iniyordu). */
+fn isikX() -> f32 {
   return clamp(dot(normalize(S.isik[0].m - agV.C.xyz), agV.X.xyz) / 0.15, -1.0, 1.0);
 }
 // ZAR_BAS
@@ -64,7 +69,8 @@ struct Kose {
 }
 @bag var<storage, read> kose: array<Kose>;
 @bag var<storage, read> koseOnce: array<vec4f>;
-/** dudağın ve yanağın iç yüzü: 2 × vec4: dinlenme yeri mm + örtme | deri köşesi no, dudak kenarına uzaklık mm */ @bag var<storage, read> agZ: array<vec4f>;
+/** dudağın ve yanağın iç yüzü: 2 × vec4: dinlenme yeri mm + örtme | deri köşesi no, dudak kenarına uzaklık mm */
+@bag var<storage, read> agZ: array<vec4f>;
 /** 8 ve 24 gülerken dişten üst dudağın altına seken ışık (hedefte dudağın son 1,5 mm'si koyu pembe, L* 26-29; bizde lambadan dönen yüz 9-16, siyah çizgi). Boya çarpanı değil ek ışık: aydınlık dudağı patlatmaz. Aralık ağızda tam 0. */
 const SEK = vec3f(0.0200, 0.0083, 0.0069);
 fn sekAl(p: vec3f) -> f32 {
@@ -91,7 +97,8 @@ struct CikZ {
   @location(0) renk: vec4f, @location(1) har: vec4f
 }
 @fragment fn zarFs(v: Ara) -> CikZ {
-  /* discard yok: erken derinlik elemesini kapatır, yakın planda +1 ms */ let r = boya(v);
+  /* discard yok: erken derinlik elemesini kapatır, yakın planda +1 ms */
+  let r = boya(v);
   return CikZ(vec4f(r.renk.rgb * v.ort + (gPar * v.e.y + SEK * v.f.x * (agV.gir.r + agV.cev.r)) * (1.0 - v.ort), v.ort), vec4f(r.har, 0.0, 1.0));
 }
 // dudağın kendi derisinde yalnız ıslak film parıltısı
@@ -172,9 +179,11 @@ struct Yuzey {
 fn gGulus() -> f32 {
   return 1.0 - losDis();
 }
-/** dişin dört rastgele sayısı (parıltının yeri, boyu, gücü), piksel başına bir kez */ var<private> gR: vec4f;
+/** dişin dört rastgele sayısı (parıltının yeri, boyu, gücü), piksel başına bir kez */
+var<private> gR: vec4f;
 var<private> gGul: f32;
-/** görünen dişin tepesi: üst dudağın kıyısına mm */ var<private> gTepe: f32;
+/** görünen dişin tepesi: üst dudağın kıyısına mm */
+var<private> gTepe: f32;
 fn disi(v: Ara, N: vec3f, fp: f32) -> Yuzey {
   let no = u32(v.e.z + 0.5);
   let ust = no < 14u;
@@ -193,15 +202,18 @@ fn disi(v: Ara, N: vec3f, fp: f32) -> Yuzey {
   var orta = mix(vec3f(0.635, 0.555, 0.435), vec3f(0.560, 0.428, 0.292), sari);
   var boyun = mix(vec3f(0.586, 0.488, 0.351), vec3f(0.500, 0.372, 0.248), sari);
   let genc = saturate(1.0 - 2.5 * sari);
-  /** yıpranma */ let yip = saturate(1.6 * sari - 0.2);
+  /** yıpranma */
+  let yip = saturate(1.6 * sari - 0.2);
   orta += genc * vec3f(0.015, 0.032, 0.060);
   boyun += genc * vec3f(0.012, 0.028, 0.050);
-  /* genç mine: sarısı az */ if (sira == 2u) {
+  /* genç mine: sarısı az */
+  if (sira == 2u) {
     orta = mix(orta, boyun, 0.07);
     boyun *= vec3f(0.98, 0.96, 0.92);
   }
   let gn = saturate(agY.b.x + agY.b.y);
-  /* genç diş (8, 24): baştan başa krem, dibi koyulaşmaz */ let bul = fbm(p * vec3f(0.5, 0.22, 0.5));
+  /* genç diş (8, 24): baştan başa krem, dibi koyulaşmaz */
+  let bul = fbm(p * vec3f(0.5, 0.22, 0.5));
   var A = mix(orta, boyun, smoothstep(select(0.12, 0.25, ust), select(0.80, 1.0, ust), u + 0.35 * bul));
   if (on) {
     A = mix(A, vec3f(0.430, 0.285, 0.150), (1.0 - 0.75 * gn) * select(0.55, 0.46, ust) * smoothstep(0.45, 1.02, u + 0.3 * bul));
@@ -226,7 +238,8 @@ fn disi(v: Ara, N: vec3f, fp: f32) -> Yuzey {
   if (on) {
     A *= 1.0 + select(0.07, -0.07 + (0.07 + 0.09 * gn) * gGul, ust) * smoothstep(1.3, 0.2, h) + 0.05 * exp(-((h - 0.10) / 0.09) * ((h - 0.10) / 0.09)) /* hedef kesit: kenar gövdeden 3-5 L* koyu başlar, yumuşak açılır; ucunda yalnız seçilen ince ip (kalın parlak şerit dişi kesilmiş karton yapıyordu) */ + 0.12 * smoothstep(0.80, 0.93, abs(xn)) * smoothstep(1.0, 0.95, abs(xn)) * smoothstep(0.9, 0.4, u);
   }
-  /* minenin kıvrıldığı ince kenar ışığı tutar */ A = mix(A, boyun * vec3f(0.80, 0.64, 0.46), 0.42 * (1.0 - 0.85 * gGul) * exp(-v.f.w / 0.50) * smoothstep(0.55, 0.9, abs(xn)) * smoothstep(0.3, 1.6, h));
+  /* minenin kıvrıldığı ince kenar ışığı tutar */
+  A = mix(A, boyun * vec3f(0.80, 0.64, 0.46), 0.42 * (1.0 - 0.85 * gGul) * exp(-v.f.w / 0.50) * smoothstep(0.55, 0.9, abs(xn)) * smoothstep(0.3, 1.6, h));
   if (on && ust) {
     A *= 1.0 - mix(0.32, 0.06, gGul) * smoothstep(0.30, 0.95, ic);
   }
@@ -249,7 +262,8 @@ fn disi(v: Ara, N: vec3f, fp: f32) -> Yuzey {
     A *= 1.0 + (0.04 * m1 + 0.05 * cizgi * m1) * (1.0 - 0.6 * gn);
     A = mix(A, vec3f(0.660, 0.610, 0.530), (0.13 - 0.09 * gn) * smoothstep(0.10, 0.40, m1 + 0.4 * bul) * smoothstep(0.85, 0.5, u));
   }
-  /* minede tebeşirimsi bulut ve ince tane: düz porselen değil */ if (on) {
+  /* minede tebeşirimsi bulut ve ince tane: düz porselen değil */
+  if (on) {
     A = mix(A, vec3f(0.430, 0.250, 0.095), 0.52 * (1.0 - 0.75 * gGul) * yip * smoothstep(0.42, 0.95, abs(xn)) * smoothstep(0.42, 0.95, u + 0.25 * bul));
   }
   {
@@ -279,8 +293,10 @@ fn disi(v: Ara, N: vec3f, fp: f32) -> Yuzey {
   /* içine çay işlemiş ince sarı çizgi, bir yanı gölgeli */
   // Azıların oluğu lekeli; bir alt azıda eski gümüş dolgu.
   var al = 0.074;
-  /* tükürük filmi */ var F0 = 0.056;
-  /* mine, n 1,62 */ var n = N;
+  /* tükürük filmi */
+  var F0 = 0.056;
+  /* mine, n 1,62 */
+  var n = N;
   if (!on && ic > 0.05) {
     A = mix(A, vec3f(0.300, 0.185, 0.100), 0.62 * smoothstep(0.66, 1.0, olk + 0.35 * gur(p * 1.9)));
     if (agS.c.y > 0.5 && no == 5u) {
@@ -336,7 +352,8 @@ fn disPar(v: Ara, V: vec3f, L: vec3f, yuz: vec3f) -> f32 {
   let kopek = no % 7 == 2;
   let x0 = clamp(dot(H, sag) / 0.95, -0.55, 0.55) + 0.12 * (r.x - 0.5);
   let u0 = clamp(select(0.36, 0.56, ust) + 0.12 * (r.y - 0.5) + 0.35 * dot(H, yk) * select(-1.0, 1.0, ust), 0.30, 0.72) * (1.0 - gGul) + gGul * select(0.45, clamp(v.e.y + gTepe, 3.0, 9.0) / v.f.y * (0.50 + 0.27 * r.y), ust);
-  /* gülerken: görünen boyun üçte ikisinde */ let b = select(vec2f(0.045 + 0.030 * r.z, 0.040 + 0.045 * r.w), vec2f(0.040, 0.105 + 0.03 * r.w), kopek);
+  /* gülerken: görünen boyun üçte ikisinde */
+  let b = select(vec2f(0.045 + 0.030 * r.z, 0.040 + 0.045 * r.w), vec2f(0.040, 0.105 + 0.03 * r.w), kopek);
   let dy = (u - u0) / b.y;
   /* ıslak minede lamba küçük ve keskin görünür (hedef 0,3-0,6 mm, L* 92+): yuvarlak köşeli dik pencere, yanında ondan ince ve soluk ikinci şerit; köpek dişinde tek uzun çizgi. Kenarı minenin dalgasıyla hafif eğri. */
   let q = vec2f((xs - x0 - 0.012 * gur(v.d * vec3f(0.9, 1.7, 0.9) + 9.0)) / b.x + 0.30 * (r.x - 0.5) * dy, dy);
@@ -388,7 +405,8 @@ fn gulRenk(c: vec3f, ilik: f32, los: f32) -> vec3f {
   H = mix(pow(H, vec3f(1.0 + 0.55 * los)), b58 * vec3f(1.742, 0.830, 0.500) + b.y * vec3f(1.821, 0.808, 0.482) + b.x * vec3f(1.760, 0.820, 0.550) + b.z * vec3f(1.696, 0.847, 0.468), ilik);
   return mix(c, H * dot(c, W) / dot(H, W), 0.88 - 0.20 * b.z - 0.48 * b.y /* 24: sarı değil nötr mine (kör sınav) */);
 }
-/** Işığın karşı yanına uzaklık, mm. */ fn uzx(P: vec3f) -> f32 {
+/** Işığın karşı yanına uzaklık, mm. */
+fn uzx(P: vec3f) -> f32 {
   return -1000.0 * dot(P - agV.C.xyz, agV.X.xyz) * isikX();
 }
 fn eti(v: Ara, N: vec3f, fp: f32) -> Yuzey {
@@ -398,9 +416,11 @@ fn eti(v: Ara, N: vec3f, fp: f32) -> Yuzey {
   let b = fbm(p * 0.35);
   var A = mix(vec3f(0.455, 0.268, 0.236), vec3f(0.392, 0.182, 0.164), smoothstep(0.3, 1.9, d + 0.8 * b));
   A = mix(A, vec3f(0.285, 0.070, 0.064), smoothstep(3.4, 6.4, d + 1.5 * b));
-  /* açık pembe serbest kenar, kızıl dip */ let sirt_ = exp(-v.f.x * v.f.x / 0.55);
+  /* açık pembe serbest kenar, kızıl dip */
+  let sirt_ = exp(-v.f.x * v.f.x / 0.55);
   A *= mix(0.82, 1.0, smoothstep(0.0, 0.55, d)) * mix(0.80, 1.22, sirt_ * smoothstep(4.0, 1.0, d));
-  /* papil: ortası kabarık ve aydınlık, dişe değdiği yer gölgeli */ A = mix(A, vec3f(0.255, 0.048, 0.050), kz * smoothstep(1.3, 0.0, d) * (0.65 + 0.7 * smoothstep(1.6, 0.0, v.f.x)));
+  /* papil: ortası kabarık ve aydınlık, dişe değdiği yer gölgeli */
+  A = mix(A, vec3f(0.255, 0.048, 0.050), kz * smoothstep(1.3, 0.0, d) * (0.65 + 0.7 * smoothstep(1.6, 0.0, v.f.x)));
   A *= 1.0 + 0.22 * b;
   let dm = abs(gur(p * vec3f(0.9, 0.35, 0.9) + 3.0) + 0.12 * b);
   A = mix(A, vec3f(0.215, 0.030, 0.038), 0.45 * smoothstep(0.05, 0.0, dm) * smoothstep(-0.05, 0.25, -b) * smoothstep(3.0, 6.0, d));
@@ -413,7 +433,8 @@ fn eti(v: Ara, N: vec3f, fp: f32) -> Yuzey {
   let M = donusu(v.t.y);
   let bw = (M * vec4f(bg, 0.0)).xyz * 1000.0;
   let ken = max(smoothstep(1.0, 0.15, d), 0.8 * sirt_ * smoothstep(3.0, 1.0, d) * smoothstep(-0.15, 0.2, b));
-  /* serbest kenar ince ve ıslak: parlak bir ip */ return Yuzey(A, normalize(N - (bw - N * dot(bw, N)) + 0.45 * ken * select(-1.0, 1.0, v.t.y > 0.5) * normalize(M[1].xyz)), mix(0.085, 0.060, ken), mix(0.060, 0.150, ken), v.e.w, 0.75, vec3f(0.0));
+  /* serbest kenar ince ve ıslak: parlak bir ip */
+  return Yuzey(A, normalize(N - (bw - N * dot(bw, N)) + 0.45 * ken * select(-1.0, 1.0, v.t.y > 0.5) * normalize(M[1].xyz)), mix(0.085, 0.060, ken), mix(0.060, 0.150, ken), v.e.w, 0.75, vec3f(0.0));
 }
 /** Dilin ıslak noktaları (q: ağ üstünde mm): 1 mm'de bir, 0,3-0,6 mm; üçte biri boş. */
 fn dilNokta(q: vec2f, fp: f32) -> f32 {
@@ -437,7 +458,8 @@ fn dili(v: Ara, N: vec3f, fp: f32) -> Yuzey {
   let q = vec3f(v.f.x, v.f.y, v.e.z * 3.0);
   let t = v.e.y;
   let yala = smoothstep(0.05, 0.35, v.f.w) * smoothstep(0.95, 0.70, v.f.w);
-  /* dudağını yalayan dil: mat, morumsu gül */ let lob = (1.0 - 0.9 * yala) * smoothstep(0.52, 0.90, t) * smoothstep(0.0, 0.5, v.e.z);
+  /* dudağını yalayan dil: mat, morumsu gül */
+  let lob = (1.0 - 0.9 * yala) * smoothstep(0.52, 0.90, t) * smoothstep(0.0, 0.5, v.e.z);
   let xl = v.e.x + 0.02;
   let Nl = normalize(N + lob * (0.35 * agV.Z.xyz + agV.X.xyz * clamp(xl * 7.0, -1.0, 1.0) * 1.6 * (abs(xl) - 0.32)));
   let b = fbm(q * 0.28);
@@ -451,7 +473,8 @@ fn dili(v: Ara, N: vec3f, fp: f32) -> Yuzey {
       A *= vec3f(1.0) + be * g * vec3f(0.22, 0.34, 0.32);
     }
   }
-  /* papil öbekleri: 0,7 mm'lik yumuşak benek, düz plastik değil */ A *= mix(vec3f(1.0), vec3f(0.94, 0.80, 0.84), smoothstep(-0.1, 0.45, fbm(q * 0.13 + 5.0)));
+  /* papil öbekleri: 0,7 mm'lik yumuşak benek, düz plastik değil */
+  A *= mix(vec3f(1.0), vec3f(0.94, 0.80, 0.84), smoothstep(-0.1, 0.45, fbm(q * 0.13 + 5.0)));
   // Pas: arkada ve ortada soluk, uca ve yana doğru kaybolur; oluk koyu kalır.
   let pas = agS.b.x * ust * smoothstep(0.95, 0.40, t + 0.4 * b) * (0.55 + 0.9 * smoothstep(0.75, 0.2, abs(v.e.x) + 0.3 * b));
   A = mix(A, vec3f(0.460, 0.275, 0.265), clamp(0.70 * pas, 0.0, 0.6));
@@ -467,7 +490,8 @@ fn dili(v: Ara, N: vec3f, fp: f32) -> Yuzey {
   var egp = vec2f(0.0);
   if (ust > 0.0) {
     let g = q.xy / vec2f(0.50, 0.44);
-    /* 0,6 ve üstü çilek gibi */ let i0 = vec2i(floor(g));
+    /* 0,6 ve üstü çilek gibi */
+    let i0 = vec2i(floor(g));
     var en = 9.0;
     var kim = 0.0;
     for (var y = select(2, -1, c > 0.0); y <= 1; y++) {
@@ -493,10 +517,12 @@ fn dili(v: Ara, N: vec3f, fp: f32) -> Yuzey {
     A *= 1.0 - 0.24 * c * ust * smoothstep(0.80, 0.20, pap);
     bg += vec3f(egp.x, 0.0, egp.y) * 0.15 * ust * c;
     tepe = mix(0.35, smoothstep(0.40, 0.62, pap + 0.35 * fbm(q * 0.9 + 21.0)), c);
-    /* yamanın ortasında film papilleri birleştirir */ let c1 = ox - 3.2 - 2.4 * sin(11.0 * t);
+    /* yamanın ortasında film papilleri birleştirir */
+    let c1 = ox - 3.2 - 2.4 * sin(11.0 * t);
     let c2 = ox + 5.2 - 0.9 * sin(8.0 * t + 2.0);
     A *= 1.0 - 0.30 * ust * (exp(-c1 * c1 * 9.0) * smoothstep(0.60, 0.65, t) * smoothstep(0.76, 0.70, t) + exp(-c2 * c2 * 9.0) * smoothstep(0.68, 0.73, t) * smoothstep(0.84, 0.79, t));
-    /* orta oluk: ince, dibi koyu; arkada iki yana ayrılan çukur (hedefte Y) */ let kol = abs(abs(ox) - max(0.0, 0.66 - t) * 20.0);
+    /* orta oluk: ince, dibi koyu; arkada iki yana ayrılan çukur (hedefte Y) */
+    let kol = abs(abs(ox) - max(0.0, 0.66 - t) * 20.0);
     let oluk = (1.0 - 0.8 * yala) * max(exp(-ox * ox * 1.3) * (0.20 + 0.24 * saturate(0.5 + b)) /* geniş ve sığ: ince koyu tel bıçak izi gibiydi */ * smoothstep(0.985, 0.90, t) * smoothstep(0.50, 0.66, t), exp(-kol * kol * 1.2) * 0.42 * smoothstep(0.50, 0.58, t) * smoothstep(0.70, 0.64, t));
     A *= vec3f(1.0) - ust * vec3f(0.80, 1.0, 0.96) * max(oluk, 0.26 * exp(-ox * ox * 0.35) * smoothstep(0.96, 0.84, t));
     A *= mix(vec3f(1.0), vec3f(0.80, 0.70, 0.78), smoothstep(0.70, 0.98, abs(v.e.x))) /* kenar kıvrımı mor ve koyu */;
@@ -507,7 +533,9 @@ fn dili(v: Ara, N: vec3f, fp: f32) -> Yuzey {
     let sn = -sqrt(max(0.0, 1.0 - cs * cs));
     A = mix(A, vec3f(0.475, 0.188, 0.182) * (1.0 + 0.22 * b), 0.9 * yala);
     A *= 1.0 - yala * alt_ * (0.30 * smoothstep(0.15, 0.60, v.f.z) * exp(-((sn + 0.50) / 0.13) * ((sn + 0.50) / 0.13)) + 0.06 * smoothstep(-0.45, -0.75, sn));
-    /* alt yüz ve uca giden kıvrım gölgede */ /* parıltı tek leke değil: sırtta 4-8 küçük, kırık benek */ let kir = smoothstep(0.10, 0.34, fbm(vec3f(v.f.x * 0.55, v.f.y * 0.80, 7.0))) * smoothstep(-0.10, 0.25, fbm(vec3f(v.f.x * 1.7, v.f.y * 1.4, 3.0)));
+    /* alt yüz ve uca giden kıvrım gölgede */
+    /* parıltı tek leke değil: sırtta 4-8 küçük, kırık benek */
+    let kir = smoothstep(0.10, 0.34, fbm(vec3f(v.f.x * 0.55, v.f.y * 0.80, 7.0))) * smoothstep(-0.10, 0.25, fbm(vec3f(v.f.x * 1.7, v.f.y * 1.4, 3.0)));
     bolge = mix(bolge, 5.0 * kir * smoothstep(0.45, 0.70, t), yala);
   }
   /* ıslak dil: ucun kıvrımında küçük, ayrı parıltı noktaları (hedef: 0,3-0,6 mm, yan yana dizi); sırtta geniş ak leke yok */
@@ -627,7 +655,8 @@ fn pencere(P: vec3f, l: Isik) -> vec2f {
   let yay = 45.0 * x1 * x1;
   let su = max(dot(U, agV.Z.xyz) - yay - p.z, 0.0);
   let sa = max(dot(A, agV.Z.xyz) - yay - p.z, 0.0);
-  /* dişin yayı yanlarda geri kaçar */ g *= mix(1.0, smoothstep(-1.0, 1.0, (dot(U, agV.Y.xyz) - p.y - e.y * su) / (ry * su + 1.5e-3)), 0.92 * smoothstep(0.001, 0.005, su)) * mix(1.0, smoothstep(-1.0, 1.0, (p.y + e.y * sa - dot(A, agV.Y.xyz)) / (ry * sa + 1.5e-3)), 0.85 * smoothstep(0.001, 0.005, sa));
+  /* dişin yayı yanlarda geri kaçar */
+  g *= mix(1.0, smoothstep(-1.0, 1.0, (dot(U, agV.Y.xyz) - p.y - e.y * su) / (ry * su + 1.5e-3)), 0.92 * smoothstep(0.001, 0.005, su)) * mix(1.0, smoothstep(-1.0, 1.0, (p.y + e.y * sa - dot(A, agV.Y.xyz)) / (ry * sa + 1.5e-3)), 0.85 * smoothstep(0.001, 0.005, sa));
   return vec2f(g, max(max(c.y, c.w) + 0.006 - p.z, 0.004) / dz); // pay; ışının dudağın 6 mm önüne vardığı yer (burnun, bıyığın gölgesi oradan okunur)
 }
 /** EL FENERİ ağzın içinde (yalnız aletli sayfa; kaydın düzeni `src/alet/fener/fener.wgsl`, kapalıyken ve aletsiz sayfada acik 0: hiçbir şey eklenmez). Koni × 1/r²; gölge çözümlü: ışık dudak aralığından ve iki diş sırasının arasından girer. */
@@ -662,7 +691,8 @@ fn fenerIc(P: vec3f, n: vec3f, V: vec3f, m: Yuzey) -> vec3f {
 struct Cik {
   @location(0) renk: vec4f, @location(1) har: vec2f
 }
-/** Tam ve yarım boy aynı hattan: yarım boyda (hazir.wgsl aynı `yariBoy` ile ya onu ya tam boyu çizdirir) alfa yüzeyin kimliğini taşır. */ @fragment fn fs(v: Ara) -> Cik {
+/** Tam ve yarım boy aynı hattan: yarım boyda (hazir.wgsl aynı `yariBoy` ile ya onu ya tam boyu çizdirir) alfa yüzeyin kimliğini taşır. */
+@fragment fn fs(v: Ara) -> Cik {
   let r = boya(v);
   return Cik(vec4f(r.renk.rgb, select(1.0, kimlik(v), yariBoy())), r.har);
 }
@@ -673,7 +703,8 @@ fn dip(v: Ara) -> vec3f {
 fn kor(v: Ara) -> vec3f {
   return korP(v.p);
 }
-/** 58, kahkaha: üst dişin görünen boyu 6,8 mm'den kısaldıkça 0 → 0,9 (esnemede 0). */ fn kisa58() -> f32 {
+/** 58, kahkaha: üst dişin görünen boyu 6,8 mm'den kısaldıkça 0 → 0,9 (esnemede 0). */
+fn kisa58() -> f32 {
   return gulBoy() * (1.0 - losDis()) * (1.0 - agY.b.x - agY.b.y - agY.b.z) * smoothstep(0.030, 0.022, agV.Z.w) * clamp(6.8 / max(ustBoy(), 1.0) - 1.0, 0.0, 0.9);
 }
 /** Yanağın iç yüzünün derini, çene açıkken: ışık oraya varmaz; boyası hesaplanmaz (yakında ağız geçişinin en büyük payı buydu). */
@@ -686,7 +717,8 @@ fn losDis() -> f32 {
   let g = 500.0 * (agV.kes[15].x + agV.kes[16].x) - 1000.0 * dot(U, agV.Y.xyz);
   return smoothstep(0.015, 0.006, agV.Z.w) * smoothstep(agY.b.w + 2.4, agY.b.w + 0.7, g);
 }
-/** 8 ve 24'ün aralık ağzında yeni diş boyası ve köşe karartması yalnız 6–8,5 mm'den geniş açılınca (ya da gülünce) girer: dar aralıkta diş dudağın gölgesinde köşeye dek düz bir dizidir (kör sınav: parlak bej diş ve kara köşe kesik duruyordu). */ fn genisAc() -> f32 {
+/** 8 ve 24'ün aralık ağzında yeni diş boyası ve köşe karartması yalnız 6–8,5 mm'den geniş açılınca (ya da gülünce) girer: dar aralıkta diş dudağın gölgesinde köşeye dek düz bir dizidir (kör sınav: parlak bej diş ve kara köşe kesik duruyordu). */
+fn genisAc() -> f32 {
   return max(smoothstep(0.0058, 0.0085, agV.Z.w), 1.0 - losDis());
 }
 fn genis8() -> f32 {
@@ -731,12 +763,16 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
   var yakin = 9.0;
   var alt = 9.0;
   var film = 0.0;
-  /** tükürük çizgisi */ var su = 0.0;
+  /** tükürük çizgisi */
+  var su = 0.0;
   let dis = !ZAR && v.t.x < 0.5;
   let dil = !ZAR && v.t.x > 2.5 && v.t.x < 3.5;
   let yanda = select(select(0.0, select(smoothstep(13.0, 22.0, abs(v.d.x)), 1.0, v.t.x > 5.5), v.t.x > 1.5 && !dil && (v.t.x < 2.5 || v.t.x > 5.5)), max(smoothstep(4.0, 8.0, v.e.y) * smoothstep(10.0, 18.0, abs(v.d.x)), 0.55 * smoothstep(21.0, 26.0, abs(v.d.x))), v.t.x > 0.5 && v.t.x < 1.5);
-  /* diş etinin dip kıvrımı yanakla aynı ışıkta: birleştikleri yer dikenli görünmesin */ /* yanağın iç yüzü ve azı ardı: karşıdan az, yandan ya da yanak çekilince çok görünür */ var los = 1.0;
-  /** ağız içi ışığının tonu (dişin kendi rengi değil) */ var ton = vec3f(1.0);
+  /* diş etinin dip kıvrımı yanakla aynı ışıkta: birleştikleri yer dikenli görünmesin */
+  /* yanağın iç yüzü ve azı ardı: karşıdan az, yandan ya da yanak çekilince çok görünür */
+  var los = 1.0;
+  /** ağız içi ışığının tonu (dişin kendi rengi değil) */
+  var ton = vec3f(1.0);
   var kiv = 0.0;
   if (dis) {
     kiv = 0.7 * smoothstep(0.65, 1.0, abs(v.e.x));
@@ -763,7 +799,8 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
   let dm = dpdy(N);
   m.alfa = sqrt(m.alfa * m.alfa + min(0.12, 0.4 * (dot(dn, dn) + dot(dm, dm))));
   let ap = acikPay(v.p);
-  /* dudağın değdiği yer: gölge, dudaktan yansıyan kırmızı, tükürük çizgisi (iç bükey film ışığı toplar) */ if (!ZAR && v.t.x < 1.5) {
+  /* dudağın değdiği yer: gölge, dudaktan yansıyan kırmızı, tükürük çizgisi (iç bükey film ışığı toplar) */
+  if (!ZAR && v.t.x < 1.5) {
     var gKen = kenardan(v.p, V);
     if (v.t.y < 0.5) {
       gKen.y *= 1.0 + kisa58();
@@ -775,8 +812,10 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
     {
       let yx = dot(v.p - agV.C.xyz, agV.X.xyz) * 1000.0;
       let ara = select(smoothstep(2.4, 0.6, v.e.y), 0.0, dis);
-      /* diş arasındaki et: iki dişin gölgesinde, kahveye çalar */ if (v.t.y < 0.5) {
-        /* ışığın karşı yanındaki üst dişler yanağın ve dudağın gölgesine girer */ let uz = -yx * isikX();
+      /* diş arasındaki et: iki dişin gölgesinde, kahveye çalar */
+      if (v.t.y < 0.5) {
+        /* ışığın karşı yanındaki üst dişler yanağın ve dudağın gölgesine girer */
+        let uz = -yx * isikX();
         los = 0.70 * mix(mix(0.74, mix(0.50, 0.72, agY.b.x), smoothstep(0.08, 0.13, agV.gir.w)), 1.0, smoothstep(-0.5, 5.2, gKen.y)) * (1.0 - 0.20 * smoothstep(-3.0, 22.0, uz)) * (1.0 + 0.34 * smoothstep(11.0, 15.0, -uz) - 0.16 * smoothstep(18.0, 22.0, -uz));
         if (!dis) {
           los *= 1.12 * mix(0.90, 1.38, ara) * mix(0.76, 1.12, smoothstep(0.40, 0.97, dot(N, agV.Z.xyz)));
@@ -808,9 +847,12 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
         m.A *= mix(vec3f(1.0), vec3f(0.80, 0.60, 0.49), 0.85 * (1.0 - 0.75 * gGul) * smoothstep(0.50, 0.98, abs(v.e.x)) * smoothstep(3.0, 0.3, gKen.y));
         ton *= mix(vec3f(1.16, 0.930, 0.93), vec3f(1.005, 1.000, 1.015), smoothstep(0.25, 0.80, los));
       }
-      /* gölgedeki diş zeytine değil dudağın kızılına kaçar */ /* dişin gövdesi ışığı yanlara doğru yutar: ışığa bakan yanı aydınlık, öteki yanı ve saydam kenarı koyu */
+      /* gölgedeki diş zeytine değil dudağın kızılına kaçar */
+      /* dişin gövdesi ışığı yanlara doğru yutar: ışığa bakan yanı aydınlık, öteki yanı ve saydam kenarı koyu */
     }
-    /* çene azıcık açıkken alt diş üst dişin ve dudağın ardında karanlıktadır (dudak elle çekilince değil) */ /* üst dudağın alt dişe düşen gölgesi uzun */ alt = gKen.x;
+    /* çene azıcık açıkken alt diş üst dişin ve dudağın ardında karanlıktadır (dudak elle çekilince değil) */
+    /* üst dudağın alt dişe düşen gölgesi uzun */
+    alt = gKen.x;
     yakin = min(gKen.x, gKen.y);
     m.A *= mix(mix(vec3f(1.0, 0.965, 0.945), vec3f(1.0, 0.93, 0.92), v.t.y), vec3f(1.0), smoothstep(-0.2, 1.4, yakin));
     let e = smoothstep(vec2f(0.40), vec2f(0.0), gKen);
@@ -838,16 +880,19 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
   let atla = max(1u, u32(agG.y));
   let px = vec2u(v.y.xy) & vec2u(1u);
   let faz = ((px.x * 2u) ^ (px.y * 3u)) + u32(S.kare);
-  /* 2 × 2 komşu dört ayrı dilimi alır, dört karede hepsi: rastgele seçim gölge kıyısında benek bırakıyordu */ // Gölge noktası ışığa doğru ilerler: atlastaki kaba diş sırtı (şablon) gerçek dişi gölgelemesin; ötedeki dudağın gölgesi aynı ışında kalır.
+  /* 2 × 2 komşu dört ayrı dilimi alır, dört karede hepsi: rastgele seçim gölge kıyısında benek bırakıyordu */
+  // Gölge noktası ışığa doğru ilerler: atlastaki kaba diş sırtı (şablon) gerçek dişi gölgelemesin; ötedeki dudağın gölgesi aynı ışında kalır.
   let kiyida = select(0.0, gGul * smoothstep(0.45, 0.85, abs(v.e.x)), dis);
-  /* gülen dişin iki yanı */ let ileri = select(0.0022, 0.0036, v.t.x < 1.5);
+  /* gülen dişin iki yanı */
+  let ileri = select(0.0022, 0.0036, v.t.x < 1.5);
   var E = vec3f(0.0);
   var gec = vec3f(0.0);
   var par = vec3f(0.0);
   var gv = 0.0;
   let der = 0.03 + 0.97 * exp(-pow(max(0.0, -dot(v.p - agV.C.xyz, agV.Z.xyz)) / 0.024, 1.6));
   let siz = select(select(0.0, 0.05 * der, v.t.x > 2.5 && v.t.x < 3.5), (0.60 + 0.30 * kiyida) * der, dis && v.t.y < 0.5);
-  /* üst dişte dudağın gölgesi yumuşak: ışık dudaktan ve mineden süzülür */ let tx = normalize(V - n * dot(V, n) + vec3f(1e-6, 0.0, 0.0));
+  /* üst dişte dudağın gölgesi yumuşak: ışık dudaktan ve mineden süzülür */
+  let tx = normalize(V - n * dot(V, n) + vec3f(1e-6, 0.0, 0.0));
   let cer = transpose(mat3x3f(tx, cross(n, tx), n));
   let lt = (vec2f(sqrt(max(0.0, 1.0 - nv)) * 15.0, clamp(log(m.alfa / 0.05) / log(14.0), 0.0, 1.0) * 7.0) + 0.5) / 16.0;
   var T = vec4f(1.0, 0.0, 0.0, 1.0);
@@ -857,11 +902,13 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
   let B = textureSampleLevel(ltcT, orn, lt + vec2f(0.0, 0.5), 0.0);
   let M = mat3x3f(vec3f(T.x, 0.0, T.z), vec3f(0.0, 1.0, 0.0), vec3f(T.y, 0.0, T.w));
   let Fs = m.F0 * B.x + (1.0 - m.F0) * B.y;
-  /** dişin yaydaki dış yönü (dünya) */ let yz = vec2f(sign(v.d.x) * pow(abs(v.d.x) / 24.6, 1.35) / 24.6, pow(max(v.d.z - 45.5, 0.0) / 43.2, 1.35) / 43.2);
+  /** dişin yaydaki dış yönü (dünya) */
+  let yz = vec2f(sign(v.d.x) * pow(abs(v.d.x) / 24.6, 1.35) / 24.6, pow(max(v.d.z - 45.5, 0.0) / 43.2, 1.35) / 43.2);
   let yay3 = normalize((donusu(v.t.y) * vec4f(normalize(vec3f(yz.x, 0.0, yz.y + 1e-5)), 0.0)).xyz);
   let duzle = select(0.0, (0.62 + 0.32 * kiyida) * (1.0 - smoothstep(0.85, 1.0, v.f.x)), dis);
   let Ng = normalize(mix(N, yay3, 1.3 * duzle));
-  /* dişin kenarı kendi gölgesine düşmez: ışık mineden süzülür, kenar aydınlık kalır */ let kir = 1.0 - smoothstep(0.10, 0.25, fp);
+  /* dişin kenarı kendi gölgesine düşmez: ışık mineden süzülür, kenar aydınlık kalır */
+  let kir = 1.0 - smoothstep(0.10, 0.25, fp);
   var nk = n;
   if (dis && kir > 0.0) {
     nk = normalize(n + (donusu(v.t.y) * vec4f(egimi(v.d * vec3f(1.0, 0.22, 1.0) + 31.0, 3.1) * vec3f(1.0, 0.75, 1.0) * 0.104 * kir, 0.0)).xyz * 1000.0);
@@ -871,7 +918,8 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
   var islakEt = 0.0;
   var etDalga = vec3f(0.0);
   if (!dis && !ZAR && v.t.x < 1.5) {
-    /* etin her tümseği bir yerinde lambayı yansıtır: papilin sırtında ve serbest kenarda küçük, ıslak benekler */ let y = gur(v.d * vec3f(1.3, 0.9, 1.3) + 41.0);
+    /* etin her tümseği bir yerinde lambayı yansıtır: papilin sırtında ve serbest kenarda küçük, ıslak benekler */
+    let y = gur(v.d * vec3f(1.3, 0.9, 1.3) + 41.0);
     islakEt = 1.5 * smoothstep(-0.05, 0.30, y) * smoothstep(5.5, 1.0, v.e.y);
     etDalga = (donusu(v.t.y) * vec4f(egimi(v.d + 13.0, 1.7) * 0.16, 0.0)).xyz * 1000.0;
   }
@@ -906,7 +954,8 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
         let c = max(dot(Ng, L), 0.15);
         w += c;
         let ky = select(select(0.0, 0.0040, dil), 0.0027, dis) * (vec2f(f32((i * 7u) % 16u), f32((i * 11u + 3u) % 16u)) / 7.5 - 1.0);
-        /* ışık dişin ve dilin içinde yayılır: her görünüm biraz kayık, gölgenin kenarı yumuşar (dilde dişin gölgesi cetvelle çizilmiş gibiydi) */ g += c * gorunur(i, v.p + L * ileri + Ng * 3e-4 + ky.x * agV.Y.xyz + ky.y * agV.X.xyz, Ng, saturate(dot(Ng, L)));
+        /* ışık dişin ve dilin içinde yayılır: her görünüm biraz kayık, gölgenin kenarı yumuşar (dilde dişin gölgesi cetvelle çizilmiş gibiydi) */
+        g += c * gorunur(i, v.p + L * ileri + Ng * 3e-4 + ky.x * agV.Y.xyz + ky.y * agV.X.xyz, Ng, saturate(dot(Ng, L)));
       }
     }
     g /= max(w, 1e-4);
@@ -932,7 +981,8 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
     }
     let par1 = I.L * Fs * sp * select(1.0, mix(0.04 + 3.0 * pow(max(dot(nd, normalize(yon + V)), 0.0), 46.0), 0.16 + mix(4.9, 1.1, gGul) * smoothstep(0.963, 0.981, dot(nk, normalize(yon + V))), select(0.0, 1.0, dis)) /* dişte lambanın kenarı seçilir: ıslak mine cam gibidir */ * select(1.0, mix(0.55, 1.0, smoothstep(-0.50, -0.12, v.e.x * sign(dot(yon, agV.X.xyz)))), dil), dis || dil || v.t.x < 1.5) /* lambanın ortası sıcaktır: ıslak yüzeyde küçük, parlak parıltı */ * select(select(g, mix(g0, 1.0, 0.8 * der) * mix(0.12, 1.0, smoothstep(0.006, 0.016, agV.Z.w)) /* az açık ağızda dil üst dudağın gölgesinde: kırağı gibi leke olmasın */, dil), mix(g0, g, 0.8), dis);
     let nE = normalize(mix(mix(n, N, select(0.5 * m.yay, 0.85, dis)), yay3, duzle) + m.yay * 0.25 * yon + kiv * ap.xyz);
-    /* saçılma ışığı kıvrımdan öteye taşır */ if (t == 0u) {
+    /* saçılma ışığı kıvrımdan öteye taşır */
+    if (t == 0u) {
       E = I.L * g * ucuz(I, v.p, nE);
       gec = I.L * g * ucuz(I, v.p, -N);
       par = par1;
@@ -944,20 +994,24 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
   E += 2.0 * Ei + ys.x * dpdxFine(Ei);
   par += 2.0 * pari + ys.x * dpdxFine(pari);
   // Dolaylı: açıklıktan giren dağınık ışık + içeride seken ışık. E/(1 − ρ(1 − E)): derine indikçe kırmızı.
-  /* dudaktan geriye karanlık: 24 mm'de 1/e, sonra daha dik; dipte kor kalır */ let G = ap.w;
+  /* dudaktan geriye karanlık: 24 mm'de 1/e, sonra daha dik; dipte kor kalır */
+  let G = ap.w;
   let yon = 0.30 + 0.70 * saturate((dot(n, ap.xyz) + 0.35) / 1.35);
   let Gy = mix(G, sqrt(G), 0.5);
   let Gk = smoothstep(0.02, 0.42, sqrt(G));
-  /* içeride hiçbir şey kendi ışımaz: süzülen ve seken paylar da açıklığın görünen payıyla söner */ let ic = (agV.gir.rgb + agV.cev.rgb) * ro * Gy * select(1.15 + 0.30 * dot(n, ap.xyz), 1.15 - 1.08 * sqrt(G) * saturate(dot(n, ap.xyz) * 1.15), dis) / (1.0 - ro * (1.0 - Gy));
+  /* içeride hiçbir şey kendi ışımaz: süzülen ve seken paylar da açıklığın görünen payıyla söner */
+  let ic = (agV.gir.rgb + agV.cev.rgb) * ro * Gy * select(1.15 + 0.30 * dot(n, ap.xyz), 1.15 - 1.08 * sqrt(G) * saturate(dot(n, ap.xyz) * 1.15), dis) / (1.0 - ro * (1.0 - Gy));
   let or = m.ort;
   let Ed = E * mix(1.0, or, 0.55) * los * select(1.0, 0.70, dis) /* mineye giren ışığın bir payı yandan, dipten kaçar */ + (agV.cev.rgb * G * yon * der + ic * select(1.3, 1.45, dis) * der + agV.gir.rgb * vec3f(0.215, 0.168, 0.168) * exp(-max(alt, 0.0) / 3.0) + (agV.gir.rgb + agV.cev.rgb) * mix(vec3f(0.110, 0.046, 0.046), vec3f(0.060, 0.045, 0.040), select(0.0, 1.0 - v.t.y, dis)) * der * Gk) * or * select(1.0, mix(v.e.w, max(v.e.w, 0.94), kiyida), dis) * los + select(vec3f(0.0), (agV.gir.rgb + agV.cev.rgb) * vec3f(0.150, 0.062, 0.056) * Gk * mix(0.25, mix(2.0, 0.55, smoothstep(0.004, 0.014, agV.Z.w)), smoothstep(0.4, 0.9, abs(v.e.x))) /* dar aralıkta dilin yanı köşeyi doldurur: siyah kalmaz */ * mix(0.35, 1.0, or) * smoothstep(0.000, 0.010, -dot(v.p - agV.C.xyz, agV.Z.xyz)) * exp(dot(v.p - agV.C.xyz, agV.Z.xyz) / 0.050), dil) + select(vec3f(0.0), (agV.gir.rgb + agV.cev.rgb) * mix(vec3f(0.092, 0.056, 0.048), vec3f(0.092, 0.069, 0.062), smoothstep(0.012, 0.004, agV.Z.w)) * mix(0.6 * v.t.y, 1.9, smoothstep(0.012, 0.004, agV.Z.w)) * mix(Gk, sqrt(Gk), select(0.0, smoothstep(0.012, 0.006, agV.Z.w), dis)) /* dar aralıkta azılar da (üst, alt) yanaktan ışık alır */ * mix(0.3, 1.0, or) * exp(min(0.0, dot(v.p - agV.C.xyz, agV.Z.xyz)) / 0.045), v.t.x < 1.5);
-  /* yanaktan süzülen: ağzın dibi tam siyah değil, loş kırmızı */ // sondan önceki: önündeki aydınlık alt dudağın yansıması; sonuncu: dudaktan ve yanaktan süzülen ışık
+  /* yanaktan süzülen: ağzın dibi tam siyah değil, loş kırmızı */
+  // sondan önceki: önündeki aydınlık alt dudağın yansıması; sonuncu: dudaktan ve yanaktan süzülen ışık
   // Yansıyan ışın açıklığa bakıyorsa oda, bakmıyorsa ağzın içi.
   let R = reflect(-V, n);
   let rz = dot(R, agV.Z.xyz);
   let ay = saturate(rz * 1.6 + 0.2) * smoothstep(0.0, 0.5, G);
   let F = Fs;
-  /* yönlü yansıma payı: pürüzlü yüzeyde sıyırma açısı kararmasın */ par = los * (par * mix(or, 1.0, film) + F * or * mix(ic * 0.12 * der, oda(R) + agV.cev.rgb * 0.05, ay));
+  /* yönlü yansıma payı: pürüzlü yüzeyde sıyırma açısı kararmasın */
+  par = los * (par * mix(or, 1.0, film) + F * or * mix(ic * 0.12 * der, oda(R) + agV.cev.rgb * 0.05, ay));
   if (dis) {
     let I = S.isik[0];
     par += (1.0 - gGul) * los * I.L * (0.062 + 0.030 * agY.b.z) * disPar(v, V, normalize(I.m - v.p), yay3) * mix(1.0, 0.35, v.t.y) * mix(gv, 1.0, 0.20) * (1.0 - smoothstep(0.0, 0.3, v.f.x)) * smoothstep(0.3, 1.8, yakin) * smoothstep(1.15, 0.45, abs(dot(v.p - agV.C.xyz, agV.X.xyz)) / agV.X.w);
@@ -965,28 +1019,35 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
   if (dis && v.t.y < 0.5) {
     los *= 1.0 - 0.22 * baskaYas() * (1.0 - agY.b.x) * smoothstep(0.011, 0.005, agV.Z.w);
   }
-  /* dar aralıkta üst kesicinin yalnız ucu görünür ve üst dudağın gölgesindedir; aydınlık kalınca yırtık beyaz kâğıt gibi duruyordu (58 kendi ölçüsünde) */ if ((v.t.x > 1.5 && !dil) || yanda > 0.0) {
+  /* dar aralıkta üst kesicinin yalnız ucu görünür ve üst dudağın gölgesindedir; aydınlık kalınca yırtık beyaz kâğıt gibi duruyordu (58 kendi ölçüsünde) */
+  if ((v.t.x > 1.5 && !dil) || yanda > 0.0) {
     let z = -dot(v.p - agV.C.xyz, agV.Z.xyz);
     los *= mix(1.0, select(exp(-max(z - 0.010, 0.0) / 0.022), mix(0.22, 1.0, exp(-max(v.e.x - 1.0, 0.0) / (5.0 + 2.0 * baskaYas()))), v.t.x > 5.5), yanda * smoothstep(0.030, 0.045, agV.gir.w)) /* çene açıkken yanağın iç yüzü dudağın ve dişin gölgesinde; çene kapalıyken elle çekilince aydınlık kalır */;
     let kose = 1.0 - mix(0.30, 0.60 - 0.22 * baskaYas(), smoothstep(0.050, 0.062, agV.gir.w)) /* elle çekilince (çene kapalı) kara boşluk kalmasın */ * yanda * smoothstep(0.42, 0.88, abs(dot(v.p - agV.C.xyz, agV.X.xyz)) / agV.X.w) * mix(0.75, 1.0, smoothstep(0.004, 0.009, agV.Z.w));
-    /* ağız köşesinin içi: iki dudağın gölgesi */ los *= kose * select(1.0, mix(1.0, 0.45, smoothstep(0.030, 0.045, agV.gir.w) * smoothstep(1.0, 7.0, v.e.x)), v.t.x > 5.5) /* köşenin iç yüzü keskin sınırlı bordo kama değil, dudaktan içeri söner */;
+    /* ağız köşesinin içi: iki dudağın gölgesi */
+    los *= kose * select(1.0, mix(1.0, 0.45, smoothstep(0.030, 0.045, agV.gir.w) * smoothstep(1.0, 7.0, v.e.x)), v.t.x > 5.5) /* köşenin iç yüzü keskin sınırlı bordo kama değil, dudaktan içeri söner */;
     m.A = mix(m.A, mix(vec3f(0.332, 0.114, 0.109), vec3f(0.402, 0.192, 0.184), step(5.5, v.t.x) * smoothstep(9.0, 1.5, v.e.x)) * mix(vec3f(1.0), vec3f(0.62, 0.74, 0.74), smoothstep(0.75, 1.3, agS.b.w)) /* yaşlıda soluk */, yanda);
     let acik = smoothstep(0.030, 0.045, agV.gir.w);
-    /* çene kapalıyken (elle çekiş, itiş) cep daha derine kadar aydınlık: kara delik kalmaz */ let icer = select(mix(0.62, 0.30 + 0.16 * baskaYas(), acik) * exp(-max(z, 0.0) / mix(0.034, 0.020 + 0.009 * baskaYas(), acik)), mix(0.80, 0.52 - 0.18 * baskaYas(), acik) * exp(-max(v.e.x - 0.5, 0.0) / mix(10.0, 3.4 + 1.2 * baskaYas(), acik)) /* köşenin içi 3-4 mm'de koyu kızıl kahveye iner: keskin kenarlı bordo kama kalıyordu */, v.t.x > 5.5);
-    /* dişin yanındaki koridor: dudaktan başlayıp yumuşakça kararır, düz kızıl levha değil */ par += Gk * (agV.gir.rgb + agV.cev.rgb) * mix(select(select(vec3f(0.0205, 0.0062, 0.0052), vec3f(0.030, 0.0092, 0.0080), v.t.x < 2.5), vec3f(0.0), v.t.x < 1.5), icer * vec3f(0.092, 0.0290, 0.0275) * mix(0.62, 1.0, kose) /* köşe koyu kırmızı kalır, kara değil */ * mix(1.0, mix(0.35, 1.0, smoothstep(1.0, 8.0, v.e.x)), step(5.5, v.t.x)) /* dudağa yakın iç yüz dudaktan parlak olmasın */ * (0.50 + 0.50 * sqrt(G)) * (0.60 + 0.40 * saturate(dot(n, ap.xyz) + 0.3)) * mix(2.6, 1.0, smoothstep(0.003, 0.010, agV.Z.w)) /* dar aralıkta ışığın çoğu dudaktan ve yanaktan süzülür */, yanda) * mix(0.7, 1.0, or) * smoothstep(mix(0.002, 0.000, yanda), mix(0.014, 0.009, yanda), z) * exp(-max(z, 0.0) / mix(0.036, 0.046, yanda));
+    /* çene kapalıyken (elle çekiş, itiş) cep daha derine kadar aydınlık: kara delik kalmaz */
+    let icer = select(mix(0.62, 0.30 + 0.16 * baskaYas(), acik) * exp(-max(z, 0.0) / mix(0.034, 0.020 + 0.009 * baskaYas(), acik)), mix(0.80, 0.52 - 0.18 * baskaYas(), acik) * exp(-max(v.e.x - 0.5, 0.0) / mix(10.0, 3.4 + 1.2 * baskaYas(), acik)) /* köşenin içi 3-4 mm'de koyu kızıl kahveye iner: keskin kenarlı bordo kama kalıyordu */, v.t.x > 5.5);
+    /* dişin yanındaki koridor: dudaktan başlayıp yumuşakça kararır, düz kızıl levha değil */
+    par += Gk * (agV.gir.rgb + agV.cev.rgb) * mix(select(select(vec3f(0.0205, 0.0062, 0.0052), vec3f(0.030, 0.0092, 0.0080), v.t.x < 2.5), vec3f(0.0), v.t.x < 1.5), icer * vec3f(0.092, 0.0290, 0.0275) * mix(0.62, 1.0, kose) /* köşe koyu kırmızı kalır, kara değil */ * mix(1.0, mix(0.35, 1.0, smoothstep(1.0, 8.0, v.e.x)), step(5.5, v.t.x)) /* dudağa yakın iç yüz dudaktan parlak olmasın */ * (0.50 + 0.50 * sqrt(G)) * (0.60 + 0.40 * saturate(dot(n, ap.xyz) + 0.3)) * mix(2.6, 1.0, smoothstep(0.003, 0.010, agV.Z.w)) /* dar aralıkta ışığın çoğu dudaktan ve yanaktan süzülür */, yanda) * mix(0.7, 1.0, or) * smoothstep(mix(0.002, 0.000, yanda), mix(0.014, 0.009, yanda), z) * exp(-max(z, 0.0) / mix(0.036, 0.046, yanda));
   }
   if (yanda > 0.0) {
     par += yanda * (F + 0.02) * (agV.cev.rgb * 0.5 + agV.gir.rgb * 0.12) * smoothstep(0.80, 0.985, dot(R, ap.xyz)) * smoothstep(0.02, 0.25, G) * or;
   }
-  /* ıslak mukozada aydınlık açıklığın yansıması */ if (v.t.x > 5.5) {
+  /* ıslak mukozada aydınlık açıklığın yansıması */
+  if (v.t.x > 5.5) {
     par *= mix(1.0, mix(0.15, 1.0, smoothstep(0.05, 0.40, nv)), smoothstep(7.0, 4.0, v.e.x) * smoothstep(0.80, 0.60, abs(dot(v.p - agV.C.xyz, agV.X.xyz)) / agV.X.w) /* köşenin buruşuk iç yüzünde kara lif yapıyordu */);
   }
-  /* kenarda eğik bakışın parlak çizgisi: dudak kabuk gibi görünüyordu */ if (ZAR && v.t.x > 5.5) {
+  /* kenarda eğik bakışın parlak çizgisi: dudak kabuk gibi görünüyordu */
+  if (ZAR && v.t.x > 5.5) {
     let k = mix(0.22, 1.0, smoothstep(0.0025, 0.0060, agV.Z.w));
     par *= k;
     los *= k;
   }
-  /* birbirine değmeyen dudakların 2-3 mm'lik arası (90'da): mor perde değil gölge */ par += su * (1.0 - 0.9 * gGul * (1.0 - v.t.y)) * (1.0 - saturate(agY.b.x + agY.b.y) * genisAc() * smoothstep(0.50, 0.72, abs(dot(v.p - agV.C.xyz, agV.X.xyz)) / agV.X.w)) /* azının üstünde ak tel */ * smoothstep(0.004, 0.011, agV.Z.w) * (agV.gir.rgb * 0.060 + agV.cev.rgb * 0.034);
+  /* birbirine değmeyen dudakların 2-3 mm'lik arası (90'da): mor perde değil gölge */
+  par += su * (1.0 - 0.9 * gGul * (1.0 - v.t.y)) * (1.0 - saturate(agY.b.x + agY.b.y) * genisAc() * smoothstep(0.50, 0.72, abs(dot(v.p - agV.C.xyz, agV.X.xyz)) / agV.X.w)) /* azının üstünde ak tel */ * smoothstep(0.004, 0.011, agV.Z.w) * (agV.gir.rgb * 0.060 + agV.cev.rgb * 0.034);
   if (dis) {
     let gc = agY.b.x + agY.b.y;
     if (gc > 0.0) {
@@ -996,7 +1057,8 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
       par *= mix(1.0, sn * tav / (sn * tav + pt), gc);
     }
   }
-  /* genç dişte ıslak parıltı minenin yarısını aşmaz: ak nokta değil nemli ışık */ var c = m.A * ton * Ed / PI * (1.0 - 1.1 * F) + m.gec * gec * los / PI + par + select(vec3f(0.0), dip(v), v.t.x > 1.5 && !dil);
+  /* genç dişte ıslak parıltı minenin yarısını aşmaz: ak nokta değil nemli ışık */
+  var c = m.A * ton * Ed / PI * (1.0 - 1.1 * F) + m.gec * gec * los / PI + par + select(vec3f(0.0), dip(v), v.t.x > 1.5 && !dil);
   if (dis) {
     let nk0 = abs(dot(N, V));
     let ey = 0.25 + 0.27 * (agY.b.x + agY.b.y) * gGul /* 8 ve 24 gülerken: ucu karanlığa basamak basamak kesiliyordu */;
@@ -1005,7 +1067,8 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
     c *= kd;
     par *= kd;
     let cz = 1.0 - select(0.48, 0.42, u32(v.e.z + 0.5) % 7u == 0u) * (1.0 - 0.22 * saturate(agY.b.x + agY.b.y)) * gGul * exp(-v.f.w / (0.32 - 0.12 * saturate(1.0 - agY.b.x - agY.b.y - agY.b.z))) * smoothstep(0.4, 1.4, v.e.y);
-    /* hedefte değme yeri komşu dişten 15-25 L* koyu; 0,34 iken 58'de 2-11 idi: dizi tek şerit gibi okunuyordu */ c *= cz * mix(vec3f(1.0), vec3f(1.03, 0.98, 0.90), gGul * exp(-v.f.w / 0.35)) * mix(vec3f(1.0), vec3f(0.94, 0.66, 0.47), gGul * exp(-v.f.w / 0.75) * smoothstep(3.4, 0.8, gTepe) * (1.0 - v.t.y)) /* diş arasının dibi: siyah çizgi değil ılık kızıl kahve üçgen (hedef) */;
+    /* hedefte değme yeri komşu dişten 15-25 L* koyu; 0,34 iken 58'de 2-11 idi: dizi tek şerit gibi okunuyordu */
+    c *= cz * mix(vec3f(1.0), vec3f(1.03, 0.98, 0.90), gGul * exp(-v.f.w / 0.35)) * mix(vec3f(1.0), vec3f(0.94, 0.66, 0.47), gGul * exp(-v.f.w / 0.75) * smoothstep(3.4, 0.8, gTepe) * (1.0 - v.t.y)) /* diş arasının dibi: siyah çizgi değil ılık kızıl kahve üçgen (hedef) */;
     par *= cz;
   }
   if (dis) {
@@ -1022,14 +1085,16 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
       c = mix(c, gulRenk(c, 0.0, 0.4), 0.7 * genis8() * losDis());
     }
   }
-  /* konuşurken köşeye yakın azının ucu karanlıkta tek başına parlamasın; 8'in alt dişi gri değil krem */ if (dis && v.t.y < 0.5 && agY.b.x > 0.0) {
+  /* konuşurken köşeye yakın azının ucu karanlıkta tek başına parlamasın; 8'in alt dişi gri değil krem */
+  if (dis && v.t.y < 0.5 && agY.b.x > 0.0) {
     let xh = abs(dot(v.p - agV.C.xyz, agV.X.xyz)) / agV.X.w;
     let k = genis8() * losDis();
     c *= mix(1.0, mix(mix(1.50 + 0.45 * smoothstep(0.15, 0.40, xh), 0.76, smoothstep(0.0042, 0.0068, agV.Z.w)), 0.92, smoothstep(0.0075, 0.0105, agV.Z.w)), k);
     c = mix(c, gulRenk(c, 0.0, 0.0), 0.75 * k);
     c = max(c, k * smoothstep(0.2, 0.7, v.f.x) * vec3f(0.022, 0.0105, 0.0075) * (agV.gir.r + agV.cev.r));
   }
-  /* 8, aralık ağız: küçük, açık renk çocuk dişi; ısıran yüzü alt dudağın üstünde basamaklı kara çizgi bırakmasın */ if (dis && agY.b.z > 0.0) {
+  /* 8, aralık ağız: küçük, açık renk çocuk dişi; ısıran yüzü alt dudağın üstünde basamaklı kara çizgi bırakmasın */
+  if (dis && agY.b.z > 0.0) {
     let q = dot(v.p - agV.C.xyz, agV.X.xyz);
     let uz = -1000.0 * q * isikX();
     let g = (1.0 - losDis()) * agY.b.z;
@@ -1038,8 +1103,10 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
     let u = 0.90 - 0.20 * exp(-a1 * a1) - 0.16 * exp(-a2 * a2) - 0.18 * smoothstep(-13.0, -17.0, uz) + 0.10 * smoothstep(17.0, 23.0, uz);
     c *= mix(vec3f(1.0), select(vec3f(u), vec3f(1.55, 1.76, 1.80) * mix(1.0, 0.7, smoothstep(6.0, 16.0, uz)), v.t.y > 0.5), g);
   }
-  /* 90, hedef gülüş (ışık yanından): 58 66 62 | 57 42 36; alt diş 62-65 */ if (!ZAR && v.t.x < 1.5) {
-    /* temas gölgesi (hedef kenar kesitleri): üst diş dudağın altından 2 mm'de, ılık bir gölgeyle çıkar; alt dizi üsttekinin gölgesinde loş ve dudağa dek aynı tonda, çene geniş açılınca aydınlanır */ let gk = vec2f(kenardan(v.p, V).x, gTepe);
+  /* 90, hedef gülüş (ışık yanından): 58 66 62 | 57 42 36; alt diş 62-65 */
+  if (!ZAR && v.t.x < 1.5) {
+    /* temas gölgesi (hedef kenar kesitleri): üst diş dudağın altından 2 mm'de, ılık bir gölgeyle çıkar; alt dizi üsttekinin gölgesinde loş ve dudağa dek aynı tonda, çene geniş açılınca aydınlanır */
+    let gk = vec2f(kenardan(v.p, V).x, gTepe);
     let b = agY.b.xyz;
     if (v.t.y < 0.5) {
       c *= (1.0 + 0.10 * kisa58()) * mix(vec3f(1.0), (0.50 + 0.58 * b.x + 0.06 * b.y + 0.10 * b.z) * mix(vec3f(1.06, 0.96, 0.92), vec3f(1.12, 0.93, 0.95), saturate(b.x + b.y)) /* 8 ve 24: dibi kızarır (hedef a* 12-14, ortada 5); 8'de kısa dudağın altı aydınlık (1,2 mm'de L* 57) */, smoothstep(3.3, 0.9, gk.y) * gGul) * (1.0 + gGul * (0.25 * (1.0 - b.x - b.y) * smoothstep(1.0, 0.25, gk.y) - 0.35 * b.x * smoothstep(0.8, 0.1, gk.y)));
@@ -1060,7 +1127,8 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
     let ys = 1000.0 * (dot(q, agV.Y.xyz) - dot(kesiciAlt(), agV.Y.xyz));
     let xi = v.e.x * isikX();
     c = mix(c, (c - par) * mix(mix(0.34, 0.74, smoothstep(0.50, 0.90, v.e.y)), 1.0, gl) * vec3f(0.98, 0.96, 1.02) + par, g58);
-    /* kahkahada (ağız 8-14 mm) dil alt dişlerin ardından kabarır: önü aydınlık pembe, geriye ve yanlara doğru söner; önünde küçük ıslak noktalar */ let ov = g58 * mix(gl, 1.0 - losDis(), agY.b.z) * (1.0 + 0.55 * agY.b.z) * mix(0.30, 1.0, smoothstep(9.0, 1.5, ys)) * mix(1.0, 0.35, smoothstep(0.45, 1.0, abs(v.e.x))) * mix(0.70 - 0.35 * agY.b.z, 1.15, smoothstep(-0.7, 0.6, xi));
+    /* kahkahada (ağız 8-14 mm) dil alt dişlerin ardından kabarır: önü aydınlık pembe, geriye ve yanlara doğru söner; önünde küçük ıslak noktalar */
+    let ov = g58 * mix(gl, 1.0 - losDis(), agY.b.z) * (1.0 + 0.55 * agY.b.z) * mix(0.30, 1.0, smoothstep(9.0, 1.5, ys)) * mix(1.0, 0.35, smoothstep(0.45, 1.0, abs(v.e.x))) * mix(0.70 - 0.35 * agY.b.z, 1.15, smoothstep(-0.7, 0.6, xi));
     c += ov * m.A / PI * (agV.gir.rgb + agV.cev.rgb) * mix(vec3f(0.190, 0.165, 0.170), vec3f(0.215, 0.145, 0.130), agY.b.z) /* 90, hedef: ışık yanı 31/25/10, karşı yan 17/18/8 */;
     let nk2 = dilNokta(vec2f(v.f.x, v.f.y), fp) * (exp(-((ys - 1.7) / 1.0) * ((ys - 1.7) / 1.0)) + 0.30 * exp(-((ys - 4.2) / 1.3) * ((ys - 4.2) / 1.3))) * mix(0.25, 1.0, smoothstep(-0.45, 0.15, xi)) * smoothstep(0.85, 0.55, abs(v.e.x));
     let g5 = 0.5 * agY.b.z /* yalnız 90: 58'de ıslak dil daha gerçek bulundu (kör sınav) */ * gulBoy() * (1.0 - losDis()) * smoothstep(0.032, 0.024, agV.Z.w);
@@ -1069,21 +1137,26 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
       let fr = (yU - dot(q, agV.Y.xyz)) / max(yU - dot(kesiciAlt(), agV.Y.xyz), 0.003);
       c = mix(c, ((c - par) * vec3f(0.97, 1.03, 0.90) + 0.20 * par * smoothstep(3.6, 1.4, ys)) * mix(0.16, 0.77, smoothstep(0.12, 0.88, fr)) * mix(1.20, 1.12, smoothstep(-0.3, 0.4, xi)), g5);
     }
-    /* hedef kahkaha: dil üst dişin hemen altında kapkara, öne doğru koyu et rengi (L* 3 → 45, b* 10-12); parıltı yalnız alt dişin dibinde */ c += g58 * mix(gl * nk2, dilNokta(vec2f(v.f.x, 0.45 * v.f.y), 0.55 * fp) /* uç bakana eğik: noktalar yassılıp gri çizgi oluyordu */ * exp(-((ys - 1.2) / 0.9) * ((ys - 1.2) / 0.9)) * mix(0.30, 1.0, smoothstep(-0.45, 0.15, xi)) * smoothstep(0.85, 0.60, abs(v.e.x)), g5) * S.isik[0].L * mix(vec3f(0.022), vec3f(0.180, 0.155, 0.148), g5);
+    /* hedef kahkaha: dil üst dişin hemen altında kapkara, öne doğru koyu et rengi (L* 3 → 45, b* 10-12); parıltı yalnız alt dişin dibinde */
+    c += g58 * mix(gl * nk2, dilNokta(vec2f(v.f.x, 0.45 * v.f.y), 0.55 * fp) /* uç bakana eğik: noktalar yassılıp gri çizgi oluyordu */ * exp(-((ys - 1.2) / 0.9) * ((ys - 1.2) / 0.9)) * mix(0.30, 1.0, smoothstep(-0.45, 0.15, xi)) * smoothstep(0.85, 0.60, abs(v.e.x)), g5) * S.isik[0].L * mix(vec3f(0.022), vec3f(0.180, 0.155, 0.148), g5);
   }
-  /* hedefte dil loş: ucu L* 35, geriye doğru 15 */ if (dil && v.f.w <= 0.0) {
+  /* hedefte dil loş: ucu L* 35, geriye doğru 15 */
+  if (dil && v.f.w <= 0.0) {
     let xh = abs(dot(v.p - agV.C.xyz, agV.X.xyz)) / agV.X.w;
     c *= 1.0 - (0.80 - 0.25 * saturate(agY.b.x + agY.b.y)) * smoothstep(0.30, 0.66, xh) * smoothstep(0.30, 0.18, agV.gir.w);
     c += 0.7 * (1.0 - saturate(agY.b.x + agY.b.y)) * smoothstep(0.36, 0.66, xh) * dip(v);
   }
-  /* yanda azıların ve yanağın gölgesinde söner: karanlık azıların kestiği dil sivri üçgen gibi bitiyordu */ if (dil && v.f.w > 0.0) {
+  /* yanda azıların ve yanağın gölgesinde söner: karanlık azıların kestiği dil sivri üçgen gibi bitiyordu */
+  if (dil && v.f.w > 0.0) {
     let ya = smoothstep(0.05, 0.35, v.f.w) * smoothstep(0.95, 0.70, v.f.w);
     c += ya * m.A / PI * ((agV.gir.rgb + agV.cev.rgb) * vec3f(0.150, 0.135, 0.135) * mix(0.5, 1.0, or) - 0.18 * Ed);
   }
-  /* yalayan dilin öne bakan yüzü dudaklardan seken ışığı alır: alt yarısı karanlıkta kalınca ince bant gibi okunuyordu */ if (ZAR && v.t.x > 5.5) {
+  /* yalayan dilin öne bakan yüzü dudaklardan seken ışığı alır: alt yarısı karanlıkta kalınca ince bant gibi okunuyordu */
+  if (ZAR && v.t.x > 5.5) {
     let es = 13.0 + 3.0 * baskaYas() /* iç yüz yanlarda 14-15 mm'de biter: orada karanlığa inmiş olur, düz bir ton basamağı kalmaz */;
     let ky90 = agY.b.z * smoothstep(0.55, 0.78, abs(dot(v.p - agV.C.xyz, agV.X.xyz)) / agV.X.w);
-    /* 90: köşedeki pembe pano değil, 2-3 mm'de sönen koyu kızıl (hedef L* 14 → 1) */ let kk = smoothstep(mix(0.25 * es, 0.3, ky90), mix(0.95 * es, 4.0, ky90), v.e.x) * smoothstep(0.030, 0.050, agV.gir.w) * smoothstep(-0.003, -0.011, dot(v.p - agV.C.xyz, agV.Z.xyz));
+    /* 90: köşedeki pembe pano değil, 2-3 mm'de sönen koyu kızıl (hedef L* 14 → 1) */
+    let kk = smoothstep(mix(0.25 * es, 0.3, ky90), mix(0.95 * es, 4.0, ky90), v.e.x) * smoothstep(0.030, 0.050, agV.gir.w) * smoothstep(-0.003, -0.011, dot(v.p - agV.C.xyz, agV.Z.xyz));
     c = mix(c, vec3f(0.0011, 0.0004, 0.0004) * (agV.gir.r + agV.cev.r) + dip(v), kk);
     par *= 1.0 - kk;
     let uc = 1.0 - 0.62 * agY.b.z * smoothstep(0.84, 0.94, abs(dot(v.p - agV.C.xyz, agV.X.xyz)) / agV.X.w) * smoothstep(0.015, 0.009, agV.Z.w);
@@ -1094,11 +1167,13 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
   if (dil || (dis && v.t.y > 0.5)) {
     c = max(c, derinP(v.p - 0.02 * agV.Z.xyz) * smoothstep(0.26, 0.50, abs(dot(v.p - agV.C.xyz, agV.X.xyz)) / agV.X.w) * (1.0 - gulBoy() * saturate(agY.b.x + agY.b.y)));
   }
-  /* dilin yanı ve alt azılar ardındaki boşluktan kara kalınca basamaklı siyah parça gibi kesiliyordu */ let ykar = max(agY.b.z, 0.75 * saturate(agY.b.x + agY.b.y));
+  /* dilin yanı ve alt azılar ardındaki boşluktan kara kalınca basamaklı siyah parça gibi kesiliyordu */
+  let ykar = max(agY.b.z, 0.75 * saturate(agY.b.x + agY.b.y));
   if (!ZAR && ykar > 0.0 && v.t.x > 1.5 && !dil) {
     c = mix(c, vec3f(0.0011, 0.0004, 0.0004) * (agV.gir.r + agV.cev.r) + dip(v), ykar * smoothstep(-0.016, -0.030, dot(v.p - agV.C.xyz, agV.Z.xyz)) * smoothstep(0.030, 0.050, agV.gir.w));
   }
-  /* 90: azıların ardında perdenin aydınlık parçası dişe benzer kızıl bir yama gibi duruyordu */ if (v.t.x > 1.5 && (v.t.x < 2.5 || v.t.x > 5.5)) {
+  /* 90: azıların ardında perdenin aydınlık parçası dişe benzer kızıl bir yama gibi duruyordu */
+  if (v.t.x > 1.5 && (v.t.x < 2.5 || v.t.x > 5.5)) {
     let gc = saturate(agY.b.x + agY.b.y);
     if (gc > 0.0) {
       let q = v.p - agV.C.xyz;
@@ -1119,10 +1194,12 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
   if (v.t.x > 5.5) {
     c *= mix(vec3f(1.0), vec3f(0.48, 0.38, 0.38), gGulus() * (1.0 - saturate(agY.b.x + agY.b.y)) * smoothstep(0.74, 0.94, abs(dot(v.p - agV.C.xyz, agV.X.xyz)) / agV.X.w) * smoothstep(0.006, 0.010, agV.Z.w));
   }
-  /* 58 ve 90, gülerken: köşenin içinde pembe üçgen kalmasın */ if (!ZAR && !dis && v.t.x < 1.5) {
+  /* 58 ve 90, gülerken: köşenin içinde pembe üçgen kalmasın */
+  if (!ZAR && !dis && v.t.x < 1.5) {
     c *= mix(vec3f(1.0), mix(vec3f(0.22, 0.17, 0.17), vec3f(0.80, 0.70, 0.70), agY.b.x) /* 8'in yanağı orada aydınlık: et kararınca siyah tırtık oluyor */, gGul * (1.0 - v.t.y) * mix(0.30, 1.0, smoothstep(0.8, 3.0, v.e.y)) /* iki dişin arasındaki papil kara yarık olmasın */ * smoothstep(0.52, 0.76, abs(dot(v.p - agV.C.xyz, agV.X.xyz)) / agV.X.w));
   }
-  /* gülerken azıların üstündeki et yanağın gölgesinde: yanakla kesiştiği yer dişli kızıl bir kıyı çiziyordu */ {
+  /* gülerken azıların üstündeki et yanağın gölgesinde: yanakla kesiştiği yer dişli kızıl bir kıyı çiziyordu */
+  {
     let gc = saturate(agY.b.x + agY.b.y);
     if (gc > 0.0) {
       let q = v.p - agV.C.xyz;
@@ -1136,16 +1213,21 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
       } /* hedef gülüş: krem (b* 14-16), ışığın karşı yanı L* 49, ışık yanı 70 */ else if (!dis && v.t.x < 1.5) {
         c *= 1.0 - (mix(0.50, 0.10, gGul) * agY.b.y + mix(0.12, 0.48, gGul) * agY.b.x) * (1.0 - v.t.y) * smoothstep(2.6, 0.8, v.e.y);
         c += agY.b.x * (1.0 - v.t.y) * smoothstep(3.4, 1.2, v.e.y) * smoothstep(0.62, 0.30, xh) * (1.0 - losDis()) * (agV.gir.rgb + agV.cev.rgb) * vec3f(0.030, 0.0140, 0.0118);
-        /* 8: dişler dar, araları açık: etin üçgeni ılık */ c *= mix(vec3f(1.0), vec3f(1.36, 1.14, 0.88), gc * gGul * (1.0 - v.t.y) * smoothstep(3.6, 2.2, v.e.y));
-        /* hedef L* 23-37, b* 17-24: pembe değil ılık kahve */ /* dişlerin arasındaki et gölgede: pembe üçgen görünmez */
+        /* 8: dişler dar, araları açık: etin üçgeni ılık */
+        c *= mix(vec3f(1.0), vec3f(1.36, 1.14, 0.88), gc * gGul * (1.0 - v.t.y) * smoothstep(3.6, 2.2, v.e.y));
+        /* hedef L* 23-37, b* 17-24: pembe değil ılık kahve */
+        /* dişlerin arasındaki et gölgede: pembe üçgen görünmez */
       } else if (!dis) {
         if (dil) {
           c *= mix(vec3f(1.0), mix(vec3f(0.80, 0.72, 0.72), vec3f(0.50, 0.44, 0.46), aralik() * (1.0 - gGulus())), gc);
         }
-        /* dil dişlerin gölgesinde */ if (v.t.x > 5.5) {
+        /* dil dişlerin gölgesinde */
+        if (v.t.x > 5.5) {
           let gl = gulBoy();
           c *= mix(vec3f(1.0), vec3f(0.30, 0.22, 0.24), saturate(gc * mix(1.4, 1.0, gl)) * smoothstep(mix(0.42, 0.66, gl), mix(0.68, 0.90, gl), xh) * smoothstep(mix(0.004, 0.006, gl), mix(0.007, 0.010, gl), agV.Z.w));
-          /* konuşurken daha içeriden: köşede kıvrık pembe parça duruyordu */ /* köşenin iç yüzü pembe kanat değil koyu kızıl (hedef L* 11) */ if (agY.b.y > 0.0 && xh < 0.9) {
+          /* konuşurken daha içeriden: köşede kıvrık pembe parça duruyordu */
+          /* köşenin iç yüzü pembe kanat değil koyu kızıl (hedef L* 11) */
+          if (agY.b.y > 0.0 && xh < 0.9) {
             c *= mix(vec3f(1.0), vec3f(0.30, 0.20, 0.20), agY.b.y * smoothstep(2.0, 0.8, kenardan(v.p, V).y) * smoothstep(0.90, 0.65, xh) * smoothstep(0.005, 0.009, agV.Z.w));
           }
           /* 24 gülünce incelen üst dudağın iç yüzü dişin üstünde mercan rengi bir tel gibi parlıyordu */
@@ -1156,17 +1238,21 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
       c += kor(v) * select(1.0, mix(0.30, 0.45, gGulus()), dil) /* dilin arkası dipten koyu halka gibi kesilmesin */ + disArasi(v.p - agV.C.xyz, V) * (agV.gir.r + agV.cev.r) * vec3f(0.034, 0.0165, 0.011);
     }
   }
-  /* dişin göze dik dönen son pikseli karanlığa karışır: ucu merdiven gibi basamaklıydı */ if (!dis) {
+  /* dişin göze dik dönen son pikseli karanlığa karışır: ucu merdiven gibi basamaklıydı */
+  if (!dis) {
     let w0 = c;
     c = koseSon(c, v);
     par *= select(1.0, saturate(dot(c, vec3f(1.0)) / max(dot(w0, vec3f(1.0)), 1e-6)), !dil);
   }
   if (dis && gGul > 0.0) {
     c *= mix(vec3f(1.0), vec3f(1.52, 1.58, 1.50), agY.b.y * gGul * (1.0 - v.t.y));
-    /* 24, gülerken: ön diş L* 61 / 52 idi, hedef 74 / 63 */ let xh = abs(dot(v.p - agV.C.xyz, agV.X.xyz)) / agV.X.w;
+    /* 24, gülerken: ön diş L* 61 / 52 idi, hedef 74 / 63 */
+    let xh = abs(dot(v.p - agV.C.xyz, agV.X.xyz)) / agV.X.w;
     let iw = 0.5 + 0.5 * sign(v.d.x) * isikX();
-    /* 1: ışık yanındaki diş */ {
-      /* Her diş kendi parlaklığında (hedefte dişlerin ortası, ışık yanından: 62 69 75 | 60 48 36): tek düze şerit değil. Sıra: orta kesici, yan kesici, köpek dişi, küçük azılar. */ let no = i32(v.e.z + 0.5);
+    /* 1: ışık yanındaki diş */
+    {
+      /* Her diş kendi parlaklığında (hedefte dişlerin ortası, ışık yanından: 62 69 75 | 60 48 36): tek düze şerit değil. Sıra: orta kesici, yan kesici, köpek dişi, küçük azılar. */
+      let no = i32(v.e.z + 0.5);
       let sira = min(no % 7, 3);
       let b8 = agY.b.x;
       let b24 = agY.b.y;
@@ -1192,10 +1278,12 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
         if (b8 + b24 > 0.0) {
           c *= 1.0 + gulAc() * (b8 + b24) * vec3f(1.10, 0.85, 0.80) * exp(-gTepe * gTepe / 0.03);
         }
-        /* dişin ilk satırı kara çizgi olmasın: dudağın gölgesi L* 25-30'dan başlar */ let il = (1.0 - 0.15 * b8) * max(smoothstep(0.52 - 0.14 * b8, 0.06, gTepe / (gTepe + max(v.e.y, 0.0) + 0.01)), exp(-v.f.w / 0.70) * smoothstep(3.6, 0.8, gTepe));
+        /* dişin ilk satırı kara çizgi olmasın: dudağın gölgesi L* 25-30'dan başlar */
+        let il = (1.0 - 0.15 * b8) * max(smoothstep(0.52 - 0.14 * b8, 0.06, gTepe / (gTepe + max(v.e.y, 0.0) + 0.01)), exp(-v.f.w / 0.70) * smoothstep(3.6, 0.8, gTepe));
         c = mix(c, gulRenk(c, il, max(smoothstep(0.0, 14.0, uzx(v.p)), 0.6 * smoothstep(-9.0, -16.0, uzx(v.p)))), gGul);
         {
-          /* 58 ve 90, gülen üst dizi: her diş ayrı okunur. Işıktan dönen yanı koyu, köpek dişi sarı, dişten dişe küçük ton farkı, değdikleri yerde 0,3 mm'lik koyu çizgi (hedef). */ let ya = (b58 + b90) * gGul * (1.0 - v.t.y);
+          /* 58 ve 90, gülen üst dizi: her diş ayrı okunur. Işıktan dönen yanı koyu, köpek dişi sarı, dişten dişe küçük ton farkı, değdikleri yerde 0,3 mm'lik koyu çizgi (hedef). */
+          let ya = (b58 + b90) * gGul * (1.0 - v.t.y);
           if (ya > 0.0) {
             let r2 = h3(vec3i(no, 83, 5)) - 0.5;
             let r3 = h3(vec3i(no, 19, 61)) - 0.5;
@@ -1207,13 +1295,15 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
         }
         let gu = gulAc() * gGul;
         if (gu > 0.0 && b58 + b8 > 0.0) {
-          /* 58 ve 8, gülerken: hedefte dizi baştan sona krem. Işıktan dönen yan ve dudağın altı fazla karanlıktı, gölge yanının ışığa bakan kıyısı fazla açık. İlk dördü ışık yanı. */ var P58 = array<f32, 8>(1.05, 1.02, 1.16, 1.36, 0.84, 0.89, 0.98, 0.90);
+          /* 58 ve 8, gülerken: hedefte dizi baştan sona krem. Işıktan dönen yan ve dudağın altı fazla karanlıktı, gölge yanının ışığa bakan kıyısı fazla açık. İlk dördü ışık yanı. */
+          var P58 = array<f32, 8>(1.05, 1.02, 1.16, 1.36, 0.84, 0.89, 0.98, 0.90);
           var P8 = array<f32, 8>(1.00, 0.93, 0.98, 1.18, 0.88, 0.96, 1.04, 0.99);
           let don = smoothstep(0.3, -0.8, xw);
           let yu = gTepe / (gTepe + max(v.e.y, 0.0) + 0.01);
           let dik = smoothstep(0.55, 0.12, yu);
           let t = mix(vec3f(1.05, 1.0, 0.94), vec3f(0.97, 1.0, mix(1.09, 1.0, select(0.0, 1.0 - iw, sira > 2))), smoothstep(0.1, 0.9, yu));
-          /* boyunda ılık, uçta gri */ let nr = select(select(0.0, iw, sira == 1), 1.0, sira == 0);
+          /* boyunda ılık, uçta gri */
+          let nr = select(select(0.0, iw, sira == 1), 1.0, sira == 0);
           let u5 = mix(P58[i4], P58[i], iw) * mix(1.0, mix(1.70, 1.15, iw), don) * mix(1.0, mix(1.45, 0.95, iw), dik) * mix(t, mix(select(vec3f(1.0), vec3f(0.96, 1.0, 1.05), sira == 1), vec3f(0.88, 1.0, 1.12), dik), nr) * select(1.0, mix(0.78, 0.88, iw), no % 7 > 4);
           let u8 = mix(P8[i4], P8[i], iw) * mix(1.0, mix(1.38, 1.08, iw), don) * mix(1.0, mix(mix(0.74, 1.05, don), mix(0.95, 0.76, don), iw), dik) * mix(t * vec3f(select(1.0, 1.04, sira > 1), 1.0, 1.0), vec3f(1.0), nr);
           c *= 1.0 + gu * (b58 * (u5 - 1.0) + 0.35 * b8 * (u8 - 1.0)) /* 8: ölçülen pay üçte bire iner, dişin kıyısı parlak camsı çerçeve oluyordu (kör sınav) */;
@@ -1227,7 +1317,8 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
         /* en arkadaki diş gölgede gri (hedef b* 9-11, bizde 16) */
       }
       c = max(c, max(0.32 * b8 * gGul * (1.0 - v.t.y) * dip(v), koseIs(v.p - 0.02 * agV.Z.xyz) * vec3f(1.15, 1.9, 1.6)));
-      /* sönen azı siyah değil: ardındaki karanlıktan bir tık açık */ if (sira > 2 && b8 + b24 > 0.0) {
+      /* sönen azı siyah değil: ardındaki karanlıktan bir tık açık */
+      if (sira > 2 && b8 + b24 > 0.0) {
         c = mix(c, koseIs(v.p - 0.02 * agV.Z.xyz) * vec3f(1.4, 2.0, 1.8) + 0.5 * dip(v), (b8 + b24) * gGul * 0.70 * max(smoothstep(0.74, 0.95, xh), select(0.0, iw, no % 7 > 4)));
       }
       /* en arkadaki azı loşa karışır: yanağın tırtıklı kenarından tel tel seçiliyordu */
@@ -1239,23 +1330,28 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
     c += ek;
     par += ek;
   }
-  /* ıslak minede lambanın yansıması: dişin gölge çarpanlarından sonra, kendi aydınlığının 3 katı */ if (dis) {
+  /* ıslak minede lambanın yansıması: dişin gölge çarpanlarından sonra, kendi aydınlığının 3 katı */
+  if (dis) {
     let la = losDis();
     if (la > 0.0) {
       let gk = kenardan(v.p, V);
       let b8 = la * agY.b.x * (1.0 - v.t.y);
       c *= mix(vec3f(1.0), vec3f(0.94, 1.0, 1.14), la * genis8() * v.t.y);
       let a8 = b8 * smoothstep(0.0058, 0.0085, agV.Z.w);
-      /* dar aralıkta çarpan yok: dudağın gölgesindeki sıcak diş, düzeltilmiş griden gerçek duruyor (kör sınav) */ if (a8 > 0.0) {
-        /* 8, aralık ağız: bej şerit değil çocuk dişi (b* ≤ 12). Dudağın gölgesi yumuşak iner, uç ince gri, diş arası ince koyu çizgi. İlk dördü ışık yanı. */ let no = i32(v.e.z + 0.5);
+      /* dar aralıkta çarpan yok: dudağın gölgesindeki sıcak diş, düzeltilmiş griden gerçek duruyor (kör sınav) */
+      if (a8 > 0.0) {
+        /* 8, aralık ağız: bej şerit değil çocuk dişi (b* ≤ 12). Dudağın gölgesi yumuşak iner, uç ince gri, diş arası ince koyu çizgi. İlk dördü ışık yanı. */
+        let no = i32(v.e.z + 0.5);
         let iw = smoothstep(-0.15, 0.15, dot(normalize(S.isik[0].m - agV.C.xyz), agV.X.xyz) * sign(v.d.x));
-        /* ışık yanı: sert işaretken başı 55° çevirince köpek dişi tek karede iki kat atlıyordu */ var A8 = array<f32, 8>(0.70, 0.82, 1.25, 1.0, 0.68, 0.86, 0.95, 0.9) /* dar: dudağın gölgesinde, tek tonda (kör sınav 27.12: parlak dişin kesik ucu göze batıyordu) */;
+        /* ışık yanı: sert işaretken başı 55° çevirince köpek dişi tek karede iki kat atlıyordu */
+        var A8 = array<f32, 8>(0.70, 0.82, 1.25, 1.0, 0.68, 0.86, 0.95, 0.9) /* dar: dudağın gölgesinde, tek tonda (kör sınav 27.12: parlak dişin kesik ucu göze batıyordu) */;
         var G8 = array<f32, 8>(1.14, 1.75, 2.20, 1.30, 1.10, 1.75, 1.90, 1.1) /* 8 mm ve üstü */;
         let di = min(no % 7, 3);
         let dy = v.f.w / max(0.12, 0.55 * fp);
         c *= mix(vec3f(1.0), vec3f(0.87, 1.0, 1.16) * mix(mix(G8[di + 4], G8[di], iw), mix(A8[di + 4], A8[di], iw), smoothstep(0.0085, 0.0058, agV.Z.w)) * (1.0 + 0.12 * (h3(vec3i(no, 83, 5)) - 0.5)) * (1.03 - 0.07 * smoothstep(0.35, 1.0, abs(v.e.x))) * mix(0.72, 1.05, smoothstep(0.0, 0.8, gk.y)) * mix(vec3f(1.0), vec3f(0.92, 0.96, 1.0), smoothstep(0.45, 0.05, v.e.y)) * (1.0 - mix(0.55, 0.12, smoothstep(0.0085, 0.0058, agV.Z.w)) * exp(-dy * dy)), a8);
       }
-      /* kenar bir pikselde söner: yüz nefesle oynarken zaman süzgeci 4-5 kareye iner, dişin ucu ve dudağa değdiği yer 2 piksellik basamak bırakıyordu */ let uc = max(smoothstep(-0.3, 1.1, v.e.y / fp), v.t.y * smoothstep(0.0, 0.15, v.f.x) /* alt dişin ısıran yüzü (e.y orada hep 0) karanlığa gömülmesin: yukarıdan bakınca diş içi boş kabuk gibiydi */);
+      /* kenar bir pikselde söner: yüz nefesle oynarken zaman süzgeci 4-5 kareye iner, dişin ucu ve dudağa değdiği yer 2 piksellik basamak bırakıyordu */
+      let uc = max(smoothstep(-0.3, 1.1, v.e.y / fp), v.t.y * smoothstep(0.0, 0.15, v.f.x) /* alt dişin ısıran yüzü (e.y orada hep 0) karanlığa gömülmesin: yukarıdan bakınca diş içi boş kabuk gibiydi */);
       let du = smoothstep(-0.3, 1.1, min(gk.x, gk.y) / fp);
       let k = la * (1.0 - saturate(agY.b.x + agY.b.y) * (1.0 - genisAc())) * (1.0 - uc * mix(0.55, 1.0, du));
       c = mix(c, 0.7 * derinP(v.p - 0.02 * agV.Z.xyz), 0.8 * k);
@@ -1285,7 +1381,8 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
   return Cik(vec4f(c, 1.0), hareketi(v.s, v.o));
 }
 // BUYUT_BAS
-/** Yarım boyda boyanmış ağız (rgb + kimlik) ve derinliği. */ @bag var agYr: texture_2d<f32>;
+/** Yarım boyda boyanmış ağız (rgb + kimlik) ve derinliği. */
+@bag var agYr: texture_2d<f32>;
 @bag var agYd: texture_depth_2d;
 /** Aynı ağ tam boyda: renk yalnız AYNI dişin, aynı etin yarım pikselinden okunur, kenar tam çözünürlükte kalır. */
 @fragment fn fsBuyut(v: Ara) -> Cik {
@@ -1316,10 +1413,12 @@ fn koseSon(c0: vec3f, v: Ara) -> vec3f {
       t += vec4f(c.rgb, 1.0) * (exp(-dot(e, e)) * select(0.0, 1.0, abs(c.a - kim) < 0.3));
     }
   }
-  /* dar yerde (köşe, diş arası) aynı yüzey bir texel ötede: komşunun rengi basamak yapıyordu */ let r = select(y, t, t.w > 1e-4);
+  /* dar yerde (köşe, diş arası) aynı yüzey bir texel ötede: komşunun rengi basamak yapıyordu */
+  let r = select(y, t, t.w > 1e-4);
   return Cik(vec4f(r.rgb / r.w, 1.0), hareketi(v.s, v.o));
 }
 // BUYUT_SON
-/** Yüzeyin kimliği: diş no + 1 ya da 40 + tür. */ fn kimlik(v: Ara) -> f32 {
+/** Yüzeyin kimliği: diş no + 1 ya da 40 + tür. */
+fn kimlik(v: Ara) -> f32 {
   return select(40.0 + v.t.x, floor(v.e.z + 1.5), v.t.x < 0.5);
 }

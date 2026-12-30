@@ -5,8 +5,10 @@ import { ANAHTAR, SIRA } from '../age/age.ts';
 import type { IsAdi, IsIleti, Isler, IsSonuc } from './compute.ts';
 
 export interface Istek {
-  /** Bu adlı iş bitmeden başlamaz ve onu yapan işçi boşsa ona gider (başın temeli o işçide saklı); o işçi doluysa beklemez, başkası alır. */ ardindan?: IsAdi;
-  /** İşçiye verildikten bu kadar ms sonra yanıt yoksa iş düşmüş sayılır; o işçi yanıt verene dek dolu kalır. */ sure?: number;
+  /** Bu adlı iş bitmeden başlamaz ve onu yapan işçi boşsa ona gider (başın temeli o işçide saklı); o işçi doluysa beklemez, başkası alır. */
+  ardindan?: IsAdi;
+  /** İşçiye verildikten bu kadar ms sonra yanıt yoksa iş düşmüş sayılır; o işçi yanıt verene dek dolu kalır. */
+  sure?: number;
 }
 
 /** İşçileri sayfa açar, buraya kapıları gelir: işçinin içinden işçi açmak diskten açılan sayfada (file://) yasak. */
@@ -19,18 +21,22 @@ export class Havuz {
     tamam(v: unknown): void;
     olmaz(e: Error): void;
   }[] = [];
-  /** işi son yapan işçi */ private yapan = new Map<IsAdi, MessagePort>();
+  /** işi son yapan işçi */
+  private yapan = new Map<IsAdi, MessagePort>();
   private no = 0;
   readonly sure: Record<string, number> = {};
-  /** işçi sayısı */ readonly adet: number;
+  /** işçi sayısı */
+  readonly adet: number;
   constructor(
     kapilar: readonly MessagePort[],
-    /** her yanıt açılmadan önce beklenir (`kareAra`): sonraki ziyarette hesaplar depodan birden gelir, büyük iletiler art arda açılırken adam 0,4–0,5 sn donuyordu */ private readonly ara?: () => Promise<void>,
+    /** her yanıt açılmadan önce beklenir (`kareAra`): sonraki ziyarette hesaplar depodan birden gelir, büyük iletiler art arda açılırken adam 0,4–0,5 sn donuyordu */
+    private readonly ara?: () => Promise<void>,
   ) {
     this.bos = [...kapilar].reverse();
     this.adet = kapilar.length;
   }
-  /** Aynı anda en çok bu kadar iş (usul açılış, usul.ts); yükselince bekleyenler hemen dağıtılır. */ sinir(
+  /** Aynı anda en çok bu kadar iş (usul açılış, usul.ts); yükselince bekleyenler hemen dağıtılır. */
+  sinir(
     n: number,
   ): void {
     this.enCok = n;
@@ -54,13 +60,16 @@ export class Havuz {
       this.yurut();
     });
   }
-  /** Bütün işler bitti (sırada da yok): işçiler ancak bundan sonra kapatılabilir. */ async bitti(): Promise<void> {
+  /** Bütün işler bitti (sırada da yok): işçiler ancak bundan sonra kapatılabilir. */
+  async bitti(): Promise<void> {
     do await new Promise((r) => setTimeout(r, 200));
     while (this.sira.length || this.bos.length < this.adet);
     this.kapandi = true;
   }
-  /** Sayfa işçileri kapatıyor: sonradan gelen iş hemen geri döner, isteyen kendisi yapar. */ private kapandi = false;
-  /** Yanıtlar tek tek açılır: her biri öncekinden sonra kendi arasını bekler; hepsi aynı kareyi beklerse o karede art arda açılıyorlardı. */ private zincir: Promise<void> =
+  /** Sayfa işçileri kapatıyor: sonradan gelen iş hemen geri döner, isteyen kendisi yapar. */
+  private kapandi = false;
+  /** Yanıtlar tek tek açılır: her biri öncekinden sonra kendi arasını bekler; hepsi aynı kareyi beklerse o karede art arda açılıyorlardı. */
+  private zincir: Promise<void> =
     Promise.resolve();
   private yurut(): void {
     while (this.bos.length && this.adet - this.bos.length < this.enCok) {
@@ -117,7 +126,8 @@ export const uyanik = (sure: number, f: () => void): (() => void) => {
   k = setTimeout(adim, sure / 9);
   return () => clearTimeout(k);
 };
-/** Bölünmüş yaş işinin parçası bundan geç gelirse işçi düşmüş sayılır, ms (sırada bekleme sayılmaz; boş makinede ~1 sn sürer). */ const YAS_SURE = 45_000;
+/** Bölünmüş yaş işinin parçası bundan geç gelirse işçi düşmüş sayılır, ms (sırada bekleme sayılmaz; boş makinede ~1 sn sürer). */
+const YAS_SURE = 45_000;
 export const yasKokIs = (h: Havuz, once = false): Promise<YasKok> =>
   h.is('yasKok', null, once, { ardindan: 'kafa', sure: YAS_SURE });
 /** YAŞ HESABI, BÖLÜNMÜŞ: kök ile 58'in kapak kayıtları gelince göz × yaş altı iş, sonra tek veri. Hepsi gelmeden hiçbir şey dönmez; biri düşer ya da yanıt vermezse bütün hesap tek iş olarak (`yas`) yeniden istenir, o da olmazsa hata onun hatasıdır.

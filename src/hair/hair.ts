@@ -29,7 +29,8 @@ export interface KilKamera {
   ust: V3;
   ileri: V3;
   tan: number;
-  /** izdüşüm merkezinin kayması, ndc (titretme + mercek noktası: `izdusum`daki a·sx + jx) */ kay?: [
+  /** izdüşüm merkezinin kayması, ndc (titretme + mercek noktası: `izdusum`daki a·sx + jx) */
+  kay?: [
     number,
     number,
   ];
@@ -47,7 +48,8 @@ export interface KilHedef {
   derinlik: GPUTexture;
   cikis: GPUTexture;
   derinlikCikis: GPUTexture;
-  /** true: çıkışların yalnız kıl düşen 8×8 karoları yazılır (`karoCiz` ile geri konur); yoksa bütün kare. */ kismi?: boolean;
+  /** true: çıkışların yalnız kıl düşen 8×8 karoları yazılır (`karoCiz` ile geri konur); yoksa bütün kare. */
+  kismi?: boolean;
 }
 /** f32×3, sıkı dizili, `kafa.konum` sırasıyla. */
 export interface KilKonum {
@@ -60,14 +62,17 @@ export interface KilOrtam {
   deri: V3;
 }
 export interface KilSecenek {
-  /** `fn gor(isik: u32, p: vec3f, N: vec3f, w: vec3f) -> f32` + varsa @group(1) bağlamaları: başın gölgesi. */ gor?: {
+  /** `fn gor(isik: u32, p: vec3f, N: vec3f, w: vec3f) -> f32` + varsa @group(1) bağlamaları: başın gölgesi. */
+  gor?: {
     wgsl: string;
     kaynak?: () => Record<number, Bag>;
   };
-  /** Deri derinliği ters izdüşüm derinliğidir (uzak 0) ve doku depth32float: yakın düzlem, m. Yoksa kameradan doğrusal uzaklık (r32float). derinlikCikis: yakın düzlem verildiyse r32uint (derinliğin bitleri), yoksa r32float. */ yakin?: number;
+  /** Deri derinliği ters izdüşüm derinliğidir (uzak 0) ve doku depth32float: yakın düzlem, m. Yoksa kameradan doğrusal uzaklık (r32float). derinlikCikis: yakın düzlem verildiyse r32uint (derinliğin bitleri), yoksa r32float. */
+  yakin?: number;
 }
 const AYVA_SON = 24000,
-  /** katmanda piksel başına sözcük */ KAT = 6; // kil.wgsl ile aynı
+  /** katmanda piksel başına sözcük */
+  KAT = 6; // kil.wgsl ile aynı
 /** Yüzün kenarındaki ayva tüyünün (58'in tablosu) o yaştaki kalınlık payı. Gençlerin kendi ince tüyü ayrıca çizilir (yas.ts GENCAYVA): ikisi üst üste binince 8 yaşta yanağın kulağa dönen kenarında ak-mavi tırtıklı bir şerit oluyordu. 58'de tam 1. */
 const siluetTuyu = (y: number): number => {
   const A = [
@@ -116,9 +121,12 @@ export class Kil {
   private p!: Record<string, GPUComputePipeline>;
   private katman?: GPUBuffer;
   private liste!: GPUBuffer;
-  /** Sınama: birleştirme katmanı silmesin. */ sakla = false;
-  /** Ölçüm karesi ekranın kesitiyse bütün ekranın boyu, piksel (yakın biçimin eşiği görünen yüksekliğe bakar). */ tamBoy = 0;
-  /** Canlı kip: uzakta tel sayısı erken azalır (kalanlar kalınlaşır). */ canli = false;
+  /** Sınama: birleştirme katmanı silmesin. */
+  sakla = false;
+  /** Ölçüm karesi ekranın kesitiyse bütün ekranın boyu, piksel (yakın biçimin eşiği görünen yüksekliğe bakar). */
+  tamBoy = 0;
+  /** Canlı kip: uzakta tel sayısı erken azalır (kalanlar kalınlaşır). */
+  canli = false;
   private tablo!: GPUTexture;
   private album!: GPUTexture;
   private orn!: GPUSampler;
@@ -229,7 +237,8 @@ export class Kil {
   /** GENÇ TELLER SONRADAN (sayfa, ilk ziyaret): 58 onları çizmez, ama hesapları açılışı ~2,5 sn uzatıyordu. Tablolar genç satırlarla yeniden yazılır; geçen karenin yerleri (`nokta`, `renk`, `telKare`) olduğu gibi taşınır: 58'in numaraları değişmediğinden (sayi58) görüntü bit bit aynı kalır. İlk `yasla` ve `yasHazirla`dan önce, kare arasında çağrılır. */
   async gencTak(
     genc: Teller,
-    /** adımların arası: canlı yüzde kare çizilsin */ nefes: () => Promise<void> = async () => {},
+    /** adımların arası: canlı yüzde kare çizilsin */
+    nefes: () => Promise<void> = async () => {},
   ): Promise<void> {
     const { g, b, teller: Z } = this,
       B = sigdir(genc, PARCA_SON - 2 * AYVA_SON - Z.parca.length);
@@ -247,7 +256,8 @@ export class Kil {
       yeni[ad] = g.tampon(boy);
       await nefes();
     }
-    /* buradan sonrası tek parça: iki kare arasında */ Z.genc = B;
+    /* buradan sonrası tek parça: iki kare arasında */
+    Z.genc = B;
     Object.assign(this.tam, { tel: T.tel, sayi: T.sayi, parca: T.parca.length, nokta: n, gs });
     const eski = { ...b },
       e = g.d.createCommandEncoder();
@@ -255,14 +265,16 @@ export class Kil {
       e.copyBufferToBuffer(eski[ad], 0, yeni[ad], 0, eski[ad].size);
     g.d.queue.submit([e.finish()]);
     Object.assign(b, yeni);
-    /* 90 MB açılıp 45 MB aynı karede silinince Windows ekranı 0,8 sn bekletiyordu (27.12 izi) */ for (const ad of Object.keys(
+    /* 90 MB açılıp 45 MB aynı karede silinince Windows ekranı 0,8 sn bekletiyordu (27.12 izi) */
+    for (const ad of Object.keys(
       yeni,
     )) {
       await nefes();
       eski[ad].destroy();
     }
   }
-  /** Kartın her karede yazdığı tablolar, bayt. */ private static kareBoy(
+  /** Kartın her karede yazdığı tablolar, bayt. */
+  private static kareBoy(
     n: number,
     tel: number,
   ): Record<string, number> {
@@ -277,7 +289,8 @@ export class Kil {
       Object.entries(Kil.kareBoy(n, tel)).map(([ad, boy]) => [ad, g.tampon(boy)]),
     );
   }
-  /** Çizilen tel; parça ve nokta tablolarının boyu (numaraların başı buna göre). Genç teller yalnız 58 dışında sayılır. */ sayi!: {
+  /** Çizilen tel; parça ve nokta tablolarının boyu (numaraların başı buna göre). Genç teller yalnız 58 dışında sayılır. */
+  sayi!: {
     tel: number;
     parca: number;
     nokta: number;
@@ -288,7 +301,8 @@ export class Kil {
     sayi: number;
     parca: number;
     nokta: number;
-    /** genç saç teli sayısı */ gs: number;
+    /** genç saç teli sayısı */
+    gs: number;
     uv: Float32Array;
     ucgen: Uint32Array;
     konum: Float32Array;
@@ -304,15 +318,20 @@ export class Kil {
     deri: GPUComputePipeline[];
     ikiz: { tau: GPUTexture; kok: GPUTexture };
   };
-  /** Derinin haritası değişince çağrılır (ek.ts çiziciye tazesini verir). */ deriHaber?: () => void;
-  /** 58'in deri haritaları; `deri` başka yaşta ikizini gösterir. */ private deri58!: {
+  /** Derinin haritası değişince çağrılır (ek.ts çiziciye tazesini verir). */
+  deriHaber?: () => void;
+  /** 58'in deri haritaları; `deri` başka yaşta ikizini gösterir. */
+  private deri58!: {
     tau: GPUTexture;
     kok: GPUTexture;
   };
-  /** Sınama: denenen yaş gölgelendiricisi. */ static YASKOD = YAS_WGSL;
-  /** Sınama: açılıştaki yaş. */ static ILKYAS = YAS58;
+  /** Sınama: denenen yaş gölgelendiricisi. */
+  static YASKOD = YAS_WGSL;
+  /** Sınama: açılıştaki yaş. */
+  static ILKYAS = YAS58;
   yas = YAS58;
-  /** 58'in haritasında ön saçın altı: 0 asıl hâli (gençler ondan türer), 1 pembe deri (tutam.ts). */ private onDeriYaz(
+  /** 58'in haritasında ön saçın altı: 0 asıl hâli (gençler ondan türer), 1 pembe deri (tutam.ts). */
+  private onDeriYaz(
     w: number,
   ): void {
     if (w === this.onW) return;
@@ -378,12 +397,14 @@ export class Kil {
   }
   private asilT?: GPUBuffer;
   private asilS: ReturnType<typeof setTimeout> | undefined;
-  /** İlk `yasla` takılmasın: yaş maskesini kare aralarında hazırlayan adım (`yasMaskeHazirla`). */ yasHazirla(): (
+  /** İlk `yasla` takılmasın: yaş maskesini kare aralarında hazırlayan adım (`yasMaskeHazirla`). */
+  yasHazirla(): (
     ms: number,
   ) => boolean {
     return yasMaskeHazirla(this.teller, this.tam);
   }
-  /** Yaşın üç hattı kaydırıcı açılmadan arkada derlenir; hazır değilse `yasKur` eşzamanlı ister (ilk çekiliş takılırdı). */ async yasDerle(
+  /** Yaşın üç hattı kaydırıcı açılmadan arkada derlenir; hazır değilse `yasKur` eşzamanlı ister (ilk çekiliş takılırdı). */
+  async yasDerle(
     sira: <T>(f: () => Promise<T>) => Promise<T> = (f) => f(),
   ): Promise<void> {
     const g = this.g;
@@ -400,7 +421,8 @@ export class Kil {
       sira(() => g.boru(YASDERI_WGSL, 'tauYas')),
     ]);
   private static yasOn = new WeakMap<GPUDevice, Promise<GPUComputePipeline[]>>();
-  /** Aynı üç hat teller hesaplanırken istenir (açılış): metinleri baştan belli. */ static yasOnden(
+  /** Aynı üç hat teller hesaplanırken istenir (açılış): metinleri baştan belli. */
+  static yasOnden(
     g: Gpu,
   ): void {
     const p = Kil.yasIste(g, (f) => f());
@@ -439,7 +461,8 @@ export class Kil {
       ikiz,
     };
   }
-  /** Yanak tüyünün gençlik payı, 0–255: 24'e dek tam, 46'da 0 (58 ve 90'da 0). */ tuyGenc(): number {
+  /** Yanak tüyünün gençlik payı, 0–255: 24'e dek tam, 46'da 0 (58 ve 90'da 0). */
+  tuyGenc(): number {
     return Math.ceil(
       255 * Math.min(1, Math.max(0, (46 - this.yas) / 22)),
     ); /* yukarı yuvarlanır: 46'nın hemen altında 0 olunca kil.wgsl tabaka kodunu (yas.ts) 58'in ön saç kodu sanıyordu */
@@ -493,7 +516,8 @@ export class Kil {
     k[26] = this.sakla ? 1 : this.yas === YAS58 ? 0 : siluetTuyu(this.yas) - 1;
     k[27] = this.canli ? 1.25 : 1;
     if (isiklar.length < 4) k[91] = this.tuyGenc() / 255;
-    /* dördüncü lambanın boş gözü */ this.g.d.queue.writeBuffer(this.b.kare, 0, k);
+    /* dördüncü lambanın boş gözü */
+    this.g.d.queue.writeBuffer(this.b.kare, 0, k);
     this.gecisler(e, t, d);
   }
   /** Kare tamponu (WGSL `Kare`, 384 bayt) dışarıdan doldurulduysa (ek.ts) yalnız geçişler. */

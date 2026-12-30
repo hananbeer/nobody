@@ -6,7 +6,8 @@ struct Tane {
   a: vec4f, b: vec4f, c: vec4f, n: vec4f, u: vec4f
 }
 struct Kar {
-  /** baş: x → M x + T */ m0: vec4f, m1: vec4f, m2: vec4f, /** w: bütün karın payı (bitince söner) */ T: vec4f, /** xyz: ortalama rüzgâr; w: adım sn */ yel: vec4f, /** saat, uyanık tane sayısı, kare no, kar payı 0–1 */ z: vec4f, /** göz bebekleri, dünya; w yarıçap m */ gozL: vec4f, gozR: vec4f, /** burnun önünden geçen tane: yer, çap mm (0 yok); hızı */ yildiz: vec4f, yildizV: vec4f, /** çocuk payı; derinin dizin sayısı; kumaşın üst sınırı, dünya y; hava esiyor */ e: vec4f, /** x: hava sıcağa geçeli sn (0: soğuk); y, z: konmuş tanenin bu sıcaklıkta en kısa, en uzun erime süresi, sn */ s: vec4f
+  /** baş: x → M x + T */
+  m0: vec4f, m1: vec4f, m2: vec4f, /** w: bütün karın payı (bitince söner) */ T: vec4f, /** xyz: ortalama rüzgâr; w: adım sn */ yel: vec4f, /** saat, uyanık tane sayısı, kare no, kar payı 0–1 */ z: vec4f, /** göz bebekleri, dünya; w yarıçap m */ gozL: vec4f, gozR: vec4f, /** burnun önünden geçen tane: yer, çap mm (0 yok); hızı */ yildiz: vec4f, yildizV: vec4f, /** çocuk payı; derinin dizin sayısı; kumaşın üst sınırı, dünya y; hava esiyor */ e: vec4f, /** x: hava sıcağa geçeli sn (0: soğuk); y, z: konmuş tanenin bu sıcaklıkta en kısa, en uzun erime süresi, sn */ s: vec4f
 }
 @bag var<uniform> karU: Kar;
 fn kr(v: u32) -> f32 {
@@ -112,7 +113,8 @@ fn dogur(k: ptr<function, Tane>, h: u32) {
       let kal = max(1.0 - k.u.y, 1e-4);
       k.u.y += ad;
       k.c.w += (k.n.w - k.c.w) * min(ad / kal * 1.0001, 1.0) - dt;
-      /* aşağıdaki + dt ile: kalan ömür kalan süreye yayılır, boyu zıplamaz */ if (k.u.y >= 1.0) {
+      /* aşağıdaki + dt ile: kalan ömür kalan süreye yayılır, boyu zıplamaz */
+      if (k.u.y >= 1.0) {
         k.c.w = k.n.w;
       }
     }
@@ -171,7 +173,8 @@ fn dogur(k: ptr<function, Tane>, h: u32) {
   var hedef = karU.yel.xyz + vec3f(0.0, -clamp(0.92 * pow(D / 1.7, -0.32) * select(1.0, 0.85, yassi) * mix(0.75, 1.25, kr(i + 9000u)), 0.5, 1.4) /* iri, gevşek küme yavaş; küçük, sıkı olan hızlı */, 0.0);
   if (hal == 1u) {
     hedef += burgac(k.a.xyz, t) + select(0.13, 0.24, yassi) * mix(0.6, 1.5, smoothstep(0.9, 2.6, D)) /* iri olan salınarak iner */ * (0.6 + 0.8 * kr(i + 7000u)) * vec3f(cos(w), 0.35 * cos(2.0 * w), 0.8 * sin(w + TAM * k.u.z));
-    /* sarmal çizerek iner */ if (karU.e.w > 0.5) {
+    /* sarmal çizerek iner */
+    if (karU.e.w > 0.5) {
       hedef += havaOku(k.a.xyz).xyz;
     }
   }
@@ -237,7 +240,8 @@ fn dogur(k: ptr<function, Tane>, h: u32) {
           omur = mix(mix(1.5, mix(20.0, 60.0, r), karU.z.w), 0.4, karU.e.x);
         } else if (hal == 4u) {
           let yat = mix(0.2, 1.0, smoothstep(0.05, 0.55, N.y));
-          /* dik kumaşta tutunmaz, omzun üstünde birikir */ N = normalize(N + 0.4 * (vec3f(r, kr(h + 9u), kr(h + 10u)) - 0.5));
+          /* dik kumaşta tutunmaz, omzun üstünde birikir */
+          N = normalize(N + 0.4 * (vec3f(r, kr(h + 9u), kr(h + 10u)) - 0.5));
           omur = mix(mix(0.6, mix(10.0, 30.0, r) * yat, karU.z.w), 0.35, karU.e.x);
         }
         // deride hemen; soğukta omuzda 10–30, saçta 20–60 sn; çocukta birikmez
@@ -298,7 +302,8 @@ fn dogur(k: ptr<function, Tane>, h: u32) {
 @bag var<storage, read_write> karP: array<Tane>;
 @bag var ucgenH: texture_2d<u32>;
 @bag var derinlikH: texture_depth_2d;
-/** Saçın önünden süzülenin tutunma sıklığı, 1/sn. */ const TUTAR = 6.0;
+/** Saçın önünden süzülenin tutunma sıklığı, 1/sn. */
+const TUTAR = 6.0;
 @compute @workgroup_size(64) fn sac(@builtin(global_invocation_id) id: vec3u) {
   let i = id.x;
   if (i == 0u || i >= NT) {
@@ -341,7 +346,8 @@ fn dogur(k: ptr<function, Tane>, h: u32) {
     }
     let x = clamp(vec2i((q.xy / q.w * vec2f(0.5, -0.5) + 0.5) * vec2f(d)), vec2i(0), d - 1);
     let y = 0.05 / max(textureLoad(derinlikH, x, 0), 1e-4);
-    /* saçın, kaşın 22 cm önünden süzülen de tutunur (bakış doğrusu boyunca: ekranda yeri değişmez), yoksa 10 sn'de seçilecek kar birikmiyor; göz hizası ve altı hariç */ var tutar = false;
+    /* saçın, kaşın 22 cm önünden süzülen de tutunur (bakış doğrusu boyunca: ekranda yeri değişmez), yoksa 10 sn'de seçilecek kar birikmiyor; göz hizası ve altı hariç */
+    var tutar = false;
     if (!deri && s == 4u && karU.e.x <= 0.0 && karU.s.x <= 0.0 && kr(i + 31u * u32(karU.z.z) + 17u) < TUTAR * karU.yel.w && kr(i + 8000u) >= 0.5 /* ciz.wgsl: burada görünmeyen tane saçta birden belirmesin */ && q.w > y - 0.22 && textureLoad(ucgenH, x, 0).r >= 0x10000000u) {
       let h = tersi(S.goz + (p - S.goz) * (y / q.w) - karU.T.xyz);
       tutar = h.y > 0.031 && (h.y > 0.055 || kr(i + 13u * u32(karU.z.z)) < 0.4) /* kaşta daha seyrek */;
@@ -454,7 +460,8 @@ fn bicimi(p: vec2f, i: u32) -> vec2f {
     isik = max(isik, c * (0.65 + 0.35 * br(z + 6u)));
   }
   kap = (1.0 - gec) * (1.0 - smoothstep(0.80, 1.0, length(p) + 0.09 * sin(5.0 * atan2(p.y, p.x) + f32(i))));
-  /* karenin kenarında kesilmesin */ return vec2f(kap, 0.55 + 0.45 * isik);
+  /* karenin kenarında kesilmesin */
+  return vec2f(kap, 0.55 + 0.45 * isik);
 }
 const TAM2 = 6.2831853;
 @compute @workgroup_size(8, 8) fn bicim(@builtin(global_invocation_id) id: vec3u) {

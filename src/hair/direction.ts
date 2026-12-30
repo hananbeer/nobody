@@ -11,10 +11,12 @@ export const OK = 11;
 export const SACAYAR = {
   akS: 0.7,
   akCe: [0.11, 0.045],
-  /** koyu telin tonu: yanda 0,65, tepede 1,3 kat (portre: tepe L 20–32, yan 40–60) */ tepe: [
+  /** koyu telin tonu: yanda 0,65, tepede 1,3 kat (portre: tepe L 20–32, yan 40–60) */
+  tepe: [
     0.34, 0.7,
   ],
-  /** renksiz soğurma aynı yerlerde: tepe kahve değil koyu gri */ tepeN: [0.34, 1.4],
+  /** renksiz soğurma aynı yerlerde: tepe kahve değil koyu gri */
+  tepeN: [0.34, 1.4],
   koyu: [0.5, 0.6],
   notr: [0.5, 0.7],
   ara: 0.4,
@@ -89,14 +91,19 @@ export const solYan = (x: number, y: number): number =>
   Math.min(1, Math.max(0, (y - 14) / 14));
 /** Tel türlerinin boyası [öumelanin alt, aralık, renksiz soğurma alt, aralık]; ak telde yalnız renksiz kayıp (alt, aralık): sakalın ak teli kalın ve parlak, saçınki daha sönük. */
 export const BOYA = {
-  /** üst şakakta eklenen ince, koyu, gri-kahve tel */ sakak: [0.8, 0.7, 0.35, 0.5],
-  /** bıyık: ince, sık, kahve (portre, yakın kesit) */ biyik: [0.65, 0.95, 0, 0.06],
-  /** şakaktaki öncü teller: yarı saydam */ tuy: [0.3, 0.45, 0.1, 0.2],
+  /** üst şakakta eklenen ince, koyu, gri-kahve tel */
+  sakak: [0.8, 0.7, 0.35, 0.5],
+  /** bıyık: ince, sık, kahve (portre, yakın kesit) */
+  biyik: [0.65, 0.95, 0, 0.06],
+  /** şakaktaki öncü teller: yarı saydam */
+  tuy: [0.3, 0.45, 0.1, 0.2],
   sakal: [0.75, 1.5, 0, 0.2],
   sakalInce: [0.3, 0.5, 0.15, 0.3],
-  /** yarı ağarmış sakal teli (koyuların dörtte biri) */ sakalAra: [0.18, 0.2, 0.05, 0.15],
+  /** yarı ağarmış sakal teli (koyuların dörtte biri) */
+  sakalAra: [0.18, 0.2, 0.05, 0.15],
   alin: [0.8, 0.9, 0.2, 0.3],
-  /** saçta artı (sarı): portrede bej, a* 4,7, b* 8 */ akSac: [0.04, 0.08],
+  /** saçta artı (sarı): portrede bej, a* 4,7, b* 8 */
+  akSac: [0.04, 0.08],
   akSakal: [0, 0.02],
 };
 /** Boy, yön, dağılma: hedef portrelerden. Makineyle kesilmiş ama yanlarda 6–7, tepede 8 mm; alın çizgisinde ince, seyrek, uzun tüyler. */
@@ -132,52 +139,71 @@ export const SAKALAYAR = {
   cap: 0.74,
   boy: 1.02,
   sagAk: 0.8,
-  /** ak payı çarpanı (kör bakış 5: akı az ve sönük) */ ak: 1.05,
-  /** yarı ağarmış (saydam kahve) koyu telin payı */ ara: 0.46,
-  /** komşularla ortak yana kıvrım, 1/m */ kivrim: 170,
-  /** ak tel ince, uzun, kıvrık; kalınlığı (parlaklığı) telden tele çok değişir: çap ve σ (log), boy çarpanı, kıvrım çarpanı; koyu telin boy çarpanı (sakal_1450) */ akTel:
+  /** ak payı çarpanı (kör bakış 5: akı az ve sönük) */
+  ak: 1.05,
+  /** yarı ağarmış (saydam kahve) koyu telin payı */
+  ara: 0.46,
+  /** komşularla ortak yana kıvrım, 1/m */
+  kivrim: 170,
+  /** ak tel ince, uzun, kıvrık; kalınlığı (parlaklığı) telden tele çok değişir: çap ve σ (log), boy çarpanı, kıvrım çarpanı; koyu telin boy çarpanı (sakal_1450) */
+  akTel:
     {
       cap: 0.75,
       sap: 0.27,
-      /** çapın üst sınırı */ tavan: 1.05,
-      /** öbek öbek dönüş, rad */ obek: 0.2,
-      /** boyun σ'sı (log) */ boySap: 0.42,
-      /** adamın sol yanağında akışın dışa dönüşü ° (aS30: yön 18 → 33) ve yön dağınıklığı çarpanı */ don: (
+      /** çapın üst sınırı */
+      tavan: 1.05,
+      /** öbek öbek dönüş, rad */
+      obek: 0.2,
+      /** boyun σ'sı (log) */
+      boySap: 0.42,
+      /** adamın sol yanağında akışın dışa dönüşü ° (aS30: yön 18 → 33) ve yön dağınıklığı çarpanı */
+      don: (
         y: number,
       ): number => parca(-y, [30, 4, 52, 4, 72, 6, 84, -4, 100, 8]),
-      /** boyunda çap */ boyun: 1.12,
-      /** yanakta çap */ yanak: 1.1,
-      /** telin deriden kalkışı: ak, koyu */ kalk: [0.65, 0.9],
-      /** çene kenarında çap */ kenar: 0.82,
+      /** boyunda çap */
+      boyun: 1.12,
+      /** yanakta çap */
+      yanak: 1.1,
+      /** telin deriden kalkışı: ak, koyu */
+      kalk: [0.65, 0.9],
+      /** çene kenarında çap */
+      kenar: 0.82,
       dag: 0.38,
       boy: 1.95,
       kivrim: 0.35,
-      /** tek telin kendi kıvrımı (komşusundan ayrı) */ tek: 0.5,
+      /** tek telin kendi kıvrımı (komşusundan ayrı) */
+      tek: 0.5,
     },
   koyuBoy: 1.9,
-  /** silinen koyu tel payı: adamın sağ yanağı (ışık yanı), sol yanağın dışı */ koyuSil: [
+  /** silinen koyu tel payı: adamın sağ yanağı (ışık yanı), sol yanağın dışı */
+  koyuSil: [
     0.34, 0.74,
   ],
-  /** adamın sağında ak ve koyu telin, ağız çevresinde ak telin boy çarpanı */ sagBoy: [
+  /** adamın sağında ak ve koyu telin, ağız çevresinde ak telin boy çarpanı */
+  sagBoy: [
     0.6, 1.12, 0.8,
   ],
-  /** çene altında (aşağı bakan deri) koyu telin boya ve çap çarpanı: üst üste binince kara kıvrım çiziyordu */ altta:
+  /** çene altında (aşağı bakan deri) koyu telin boya ve çap çarpanı: üst üste binince kara kıvrım çiziyordu */
+  altta:
     [0.4, 0.75],
 };
 /** Çene topu (x işaretli: adamın sağına kayık): pembe derinin üstünde kısa ince koyu teller; ak payı bu kadar kısılır. */
 export const CENETOPU = {
-  /** çenenin sol alt köşesi: kısa koyu teller, ak pay bu kadar kısılır */ kose: (
+  /** çenenin sol alt köşesi: kısa koyu teller, ak pay bu kadar kısılır */
+  kose: (
     x: number,
     Y: number,
   ): number => 0.75 * kutup(x - 22, 6) * kutup(42 - x, 8) * kutup(-73 - Y, 6) * kutup(Y + 98, 8),
   yer: (x: number, Y: number): number =>
     kutup(x + 38, 10) * kutup(8 - x, 9) * kutup(-64 - Y, 6) * kutup(Y + 85, 6),
   ak: 0.6,
-  /** çenenin alt kenarı (fırça): kökün ek teli çıkma payı */ firca: (
+  /** çenenin alt kenarı (fırça): kökün ek teli çıkma payı */
+  firca: (
     x: number,
     Y: number,
   ): number => 1 * kutup(44 - Math.abs(x), 8) * kutup(-75 - Y, 7) * kutup(Y + 102, 8),
-  /** silinen tel payı, koyu telin çap çarpanı */ seyrek: 0.18,
+  /** silinen tel payı, koyu telin çap çarpanı */
+  seyrek: 0.18,
   cap: 1,
 };
 /** Yan saç (kör bakış 5: "beyaz, uzun, seyrek"; portrede makineyle kesilmiş, kısa, sık, yatık, gri-bej): tablonun çarpanları; tepede (y > 106, yana doğru 122 mm) 1'e döner. */
@@ -186,11 +212,14 @@ export const YANSAC = {
   cap: 0.75,
   boy: 0.8,
   yatik: 0.72,
-  /** adamın solunda ek [çap, boy, sıklık] çarpanı: ince, uzun, koşut teller */ sol: [
+  /** adamın solunda ek [çap, boy, sıklık] çarpanı: ince, uzun, koşut teller */
+  sol: [
     0.8, 1.22, 0.92,
   ],
-  /** tutama eğilme (yon) ve teller arası sapma çarpanı */ tutam: 0.45,
-  /** üst şakakta tel yönü [y, z]: öne ve aşağı; yalnız öne bakınca önden (a00r) uçtan görünüyor, koyu duruyordu */ on: [
+  /** tutama eğilme (yon) ve teller arası sapma çarpanı */
+  tutam: 0.45,
+  /** üst şakakta tel yönü [y, z]: öne ve aşağı; yalnız öne bakınca önden (a00r) uçtan görünüyor, koyu duruyordu */
+  on: [
     -0.95, 0.3,
   ],
 };
@@ -462,7 +491,8 @@ export const AYVA: number[][] = [
   [96, 12, -25, 0.5, -0.1, -0.9, 40, 260, 18, 1.2, 1],
   [80, -28, 2, 0.4, -0.8, 0, 35, 240, 17, 0.9, 1],
   [60, -170, 0, 0.2, -1, 0.2, 25, 60, 18, 1.4, 1],
-  /* ense ve boynun arkası: silüette ince ışıklı saçak */ [
+  /* ense ve boynun arkası: silüette ince ışıklı saçak */
+  [
     0, -70, -66, 0, -0.9, 0.2, 34, 430, 24, 2.3, 1,
   ],
   [38, -80, -52, 0.1, -0.85, 0.45, 28, 400, 22, 2, 1],
@@ -580,7 +610,8 @@ export const kose = (x: number, y: number): number => {
 /** Favorinin dibi. leke: öğrenilen deri renginde saç altındaki soluk yeşil lekenin karşılığı [x, y, z, σ mm, güç] ve çarpan R, G, B [adamın solu, sağı] (saçsız kareden). alt: saç maskesi y mm'de biter, geçiş mm, kıyı dalgası mm.
  * ak, cap: dipteki açık tellerin payı [adamın solu, sağı] ve kalınlığı. sakalAk: aynı yerde sakalın ak tellerinden çıkarılan pay. */
 export const FAVORI = {
-  /* deri haritası kıl altını artık kendi temizliyor (doku tur 11) */ leke: [] as [
+  /* deri haritası kıl altını artık kendi temizliyor (doku tur 11) */
+  leke: [] as [
     number,
     number,
     number,
@@ -619,7 +650,8 @@ export const KULAKKIL = {
   ],
   sag: 2.5,
   sayi: 110,
-  /** görünen tel: 110'u kanalın ağzında siyah tarak gibiydi; hedefte 2–4 ince, açık tel */ kalan: 3,
+  /** görünen tel: 110'u kanalın ağzında siyah tarak gibiydi; hedefte 2–4 ince, açık tel */
+  kalan: 3,
   boy: [2.4, 2.8],
   cap: 34,
 };
@@ -634,7 +666,8 @@ export const parca = (s: number, d: number[]): number => {
 export const KAS = {
   yukseklik: (s: number): number =>
     parca(s, [0, 9, 0.12, 11.5, 0.3, 13.2, 0.45, 13.8, 0.65, 13.2, 1, 9.5]),
-  /** kaş ekseninin ağdaki eğriden aşağı kayması, mm (kas15 ölçüsü: a00r, aS30 üst ve alt kenar) */ asagi:
+  /** kaş ekseninin ağdaki eğriden aşağı kayması, mm (kas15 ölçüsü: a00r, aS30 üst ve alt kenar) */
+  asagi:
     (s: number): number =>
       parca(s, [0, 1.6, 0.14, 0.5, 0.3, -0.6, 0.6, -0.9, 0.85, -0.7, 1, 0, 1.25, 2]),
 };
@@ -646,9 +679,11 @@ export const BIYIK = {
   cap: 0.9,
   sap: 24,
   tu: 1.05,
-  /** tel ucunun 2,4 mm'lik demete eğilmesi 1/m; sakalda */ tutam: 150,
+  /** tel ucunun 2,4 mm'lik demete eğilmesi 1/m; sakalda */
+  tutam: 150,
   tutamS: 60,
-  /** ak telin payı, boyu, çapı */ ak: [1.3, 0.75, 0.8],
+  /** ak telin payı, boyu, çapı */
+  ak: [1.3, 0.75, 0.8],
 };
 export const biyikAc = (x: number): number => parca(x, BIYIK.ac);
 /** Çenenin önü ve alt kenarı: ak teller tarak gibi aşağı, yanlara doğru dışa açılır; |x| mm → dikeyden dışa açı ° (a00r, y −76…−104 mm). */
@@ -677,11 +712,14 @@ export interface Serp {
   ortak: number;
   teta: number;
   kavis: [number, number];
-  /** ağız köşesinde aşağı dönüş 1/m */ don: number;
+  /** ağız köşesinde aşağı dönüş 1/m */
+  don: number;
   tutam: number;
   obek: number;
-  /** verilirse ak pay ağız köşesine doğru artar (mm) */ akKose?: number;
-  /** telin deriye yatma bükülmesinin çarpanı: dip dik çıkar, uç yatar */ yatis?: number;
+  /** verilirse ak pay ağız köşesine doğru artar (mm) */
+  akKose?: number;
+  /** telin deriye yatma bükülmesinin çarpanı: dip dik çıkar, uç yatar */
+  yatis?: number;
 }
 export const SERP: Serp[] = [
   /* bıyık: sık, ince, bal-kahve örtü + seyrek koyu kahve tel; burun ucunun altı seyrek */
@@ -703,7 +741,8 @@ export const SERP: Serp[] = [
     akKose: 34,
     tur: [
       { sik: 100, d: [32, 14], boy: [1.6, 1.7], koyu: [0.18, 0.3, 0.02, 0.16], ak: 0.12 },
-      /* bal rengi, saydam */ {
+      /* bal rengi, saydam */
+      {
         sik: 120,
         d: [48, 18],
         boy: [1.1, 1.5],
@@ -838,12 +877,14 @@ export const DIPYAY = (x: number, y: number, z: number): number => {
 };
 export const YANLAR = {
   sol: {
-    /** z aralığı, mm: önden görünen şerit; arkası (aS60, aS90) sıcak kahve kalır */ z: [-36, 46],
+    /** z aralığı, mm: önden görünen şerit; arkası (aS60, aS90) sıcak kahve kalır */
+    z: [-36, 46],
     pigment: 0.35,
     sari: 0,
     koyu: 0.2,
     cap: 0.95,
-    /** koyu tel: öumelaninin kalan payı, yerine konan renksiz soğurma [sabit, öumelanin başına]: orta ton bal sarısı değil gri-kahve; ak telinki */ gri: [
+    /** koyu tel: öumelaninin kalan payı, yerine konan renksiz soğurma [sabit, öumelanin başına]: orta ton bal sarısı değil gri-kahve; ak telinki */
+    gri: [
       0.55, 0.1, 0.34, 0.03,
     ],
   },
@@ -862,7 +903,8 @@ export const KOSEAK = {
   cap: [46, 28],
   ak: 0.82,
   sap: 15,
-  /** ak telin kalan pigmenti, renksiz soğurma: krem değil gümüş */ gri: [0.3, 0.05],
+  /** ak telin kalan pigmenti, renksiz soğurma: krem değil gümüş */
+  gri: [0.3, 0.05],
 };
 export const ONCU = { sik: 38, son: 6, boy: [3.5, 5], cap: [24, 16], kavis: 170 };
 /** Adamın sol şakağı (aS60, aS90; tur 13): deri haritası kıl altını temizleyince üstü soluk kaldı, favorinin önü koyuydu. ust: eklenen ince koyu teller, [y0, y1, z0, z1] mm ve kıyının yumuşaması, /cm², çap (alt, aralık), boy çarpanı; alt: aynı kutu biçimi, silinen tel payı. Üstekiler listenin sonunda üretilir, alttakiler zar harcamadan silinir: başka tel oynamaz. */
@@ -873,9 +915,11 @@ export const SAKAK = {
     sik: 60,
     cap: [54, 32],
     boy: 1,
-    /** ak telin payı: önden (aS30) orayı onlar aydınlatır */ ak: 0.24,
+    /** ak telin payı: önden (aS30) orayı onlar aydınlatır */
+    ak: 0.24,
   },
-  /** ön kıyı: saydam tüyün yerine tek tek seçilen ince koyu tel, öne doğru seyrelir */ on: {
+  /** ön kıyı: saydam tüyün yerine tek tek seçilen ince koyu tel, öne doğru seyrelir */
+  on: {
     kutu: [20, 82, 24, 50],
     en: 11,
     sik: 42,
@@ -887,7 +931,8 @@ export const SAKAK = {
     kutu: [16, 76, 20, 58],
     en: 9,
     pay: 0.8,
-    /** kalan telin çap çarpanı: seyrek ama seçilir */ cap: 1.2,
+    /** kalan telin çap çarpanı: seyrek ama seçilir */
+    cap: 1.2,
   },
 };
 /** Kulağın yapıştığı çizgi: buradaki teller yeni kulağın kıkırdağına giriyordu, çizilmez. [yan, |x| alt, y0, y1, z0, z1] m. Denetim: her telin ortası ve ucu en yakın kulak köşesinin içinde mi. */
@@ -904,7 +949,8 @@ export const kutuda = (k: number[], en: number, y: number, z: number): number =>
 };
 /** Kirpik telinin boyası [öumelanin alt, aralık, renksiz alt, aralık]; boy, çap, adet `kirpik_olcu`da (tek yer). */
 export const KIRPIKBOYA = [0.7, 0.55, 0.03, 0.08];
-/** Kulak kılı (eskiden kirpiğinkiyle ortaktı). */ export const KULAKBOYA = [0.3, 0.15, 0.1, 0.05];
+/** Kulak kılı (eskiden kirpiğinkiyle ortaktı). */
+export const KULAKBOYA = [0.3, 0.15, 0.1, 0.05];
 /** Saç sınırı (portrede sınıra dik kesit): alnın üstünde kısa koyu teller 16 mm'de sıklaşır; şakakta tel sayısı sınırın 15 mm önünde de içerideki kadardır, yalnız ince ve saydamdır (karşıtlık 3,5; içeride 5).
  * alin: öne kayma, geçiş (z, mm); tuy: öndeki sıklık payı, bittiği yer, geçiş (mm); ince: en öndeki telin kalınlık çarpanı; ak: oradaki ek ak payı (öncü teller saydam, koşut, ışığı tutar). */
 export const SINIR = { alin: [4, 16], tuy: [0.85, 22, 14], ince: 0.6, ak: 0.35 };
@@ -913,7 +959,8 @@ export const olgun = (x: number, y: number, z: number): number => {
   if (z < 12 || y < 20) return 1;
   const w =
     Math.min(1, Math.max(0, (Math.abs(x) - 34) / 12)) * Math.min(1, Math.max(0, (104 - y) / 14));
-  /* alında ve üst şakakta kısa koyu teller deride tek tek seçilir: boya daha geride başlar */ return Math.min(
+  /* alında ve üst şakakta kısa koyu teller deride tek tek seçilir: boya daha geride başlar */
+  return Math.min(
     1,
     Math.max(
       0,

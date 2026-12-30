@@ -5,18 +5,22 @@ struct DerT {
   sn: f32, V0: f32, n: u32, nd: u32, zaman: f32, kuru: f32, tohum: u32, kare: u32, d0: f32, /** damlanın en irisi, mm³ (çocukta 2) */ dmax: f32, /** filmin en kalını, mm (0: sınırsız) */ fmax: f32, /** `kay`da damlaların başı */ kayO: u32, /** `konumH`ın karesi → şimdiki baş; yüzeyin dünya hızı; `konumH`ın karesi → baş uzayı */ bS: mat4x4f, bV: mat4x4f, bG: mat4x4f, /** çocuk (1 iniş sürüyor, 2 oturdu: sınır kesin), damla kopabilir mi (tane kipi), fazlanın çekilme hızı 1/sn, sönme payı */ ek: vec4f, /** `konumH` dünyasındaki yer → derinin ivmesi (silkinme) */ bI: mat4x4f, /** sakalın yaşa payı, bütün karolar, hava var mı, deri karesinin sırası */ ek2: vec4f, /** x: yüzdeki suyun tazeliği 0–1 (son çarpmadan sonra τ 3,5 sn söner), y: tepeden dökülüyor 0–1 */ ek3: vec4f
 }
 @bag var<uniform> D: DerT;
-/** Kıl sıklığı: saç ve kaş (g) + yaşla gelen sakal (b). */ fn kl(B: vec4f) -> f32 {
+/** Kıl sıklığı: saç ve kaş (g) + yaşla gelen sakal (b). */
+fn kl(B: vec4f) -> f32 {
   return max(B.g, B.b * D.ek2.x);
 }
-/** Deriyle dönen gözün duyduğu çekim: g − a(X). */ fn cekim(X: vec3f) -> vec3f {
+/** Deriyle dönen gözün duyduğu çekim: g − a(X). */
+fn cekim(X: vec3f) -> vec3f {
   return vec3f(0.0, -9.81, 0.0) - (D.bI * vec4f(X, 1.0)).xyz;
 }
 const FB = 1e5; // film birimi: 1e-5 mm³
-/** Akan yolun başındaki iri damla mı (dogum işaretler)? */ fn dereBasi(kim: u32) -> bool {
+/** Akan yolun başındaki iri damla mı (dogum işaretler)? */
+fn dereBasi(kim: u32) -> bool {
   return (kim & 255u) == 255u;
 }
 const IPLIK = 0.10;
-/* derenin bir parçası, mm³ */ const TACI = 1.136; // V = TACI·r³ (65°)
+/* derenin bir parçası, mm³ */
+const TACI = 1.136; // V = TACI·r³ (65°)
 fn capi(V: f32) -> f32 {
   return pow(max(V, 0.0) / TACI, 0.33333);
 }
@@ -35,7 +39,8 @@ fn siga(kil: f32) -> f32 {
   let s = 0.014 + 0.17 * kil;
   return select(s, min(s, 0.85 * D.fmax), D.fmax > 0.0);
 }
-/** Üstünden su geçince ardında kalan tabaka, mm: sınır tabakası √(νt), 20 ms'de 0,14; fazlası süzülür (akis). */ fn kalan() -> f32 {
+/** Üstünden su geçince ardında kalan tabaka, mm: sınır tabakası √(νt), 20 ms'de 0,14; fazlası süzülür (akis). */
+fn kalan() -> f32 {
   return select(mix(0.14, 0.35, D.ek3.y), 0.0, D.fmax > 0.0);
 }
 //# cevir
@@ -77,7 +82,8 @@ fn siga(kil: f32) -> f32 {
     }
     return;
   }
-  /* deriye değmeden havada duran tane (çene ile boyun arası): asılı inci gibi kalmaz */ let tur = E.w >> 30u;
+  /* deriye değmeden havada duran tane (çene ile boyun arası): asılı inci gibi kalmaz */
+  let tur = E.w >> 30u;
   let uv = unpack2x16unorm(E.z);
   let V = K.w * D.V0;
   let ilk = (E.w & 0x20000000u) == 0u;
@@ -87,7 +93,8 @@ fn siga(kil: f32) -> f32 {
     konumA[i].w = 0.0;
     return;
   }
-  /* çocuk: gözün 4 mm önünde silinir, göze su değmez */ if (tur == 2u) {
+  /* çocuk: gözün 4 mm önünde silinir, göze su değmez */
+  if (tur == 2u) {
     let g = u32(uv.x > 0.5);
     if (ilk) {
       atomicAdd(&olay[32u + g], u32(V * 1e3));
@@ -150,7 +157,8 @@ fn siga(kil: f32) -> f32 {
   }
   let hz = length(hizA[i].xyz);
   let psi = ivme[i].w;
-  /* dökülürken alından inen tabaka erken damlalara bölünmez */ let dk = D.ek3.y > 0.0;
+  /* dökülürken alından inen tabaka erken damlalara bölünmez */
+  let dk = D.ek3.y > 0.0;
   if (sure > 5.0 || (K.w * D.V0 < select(0.6, 0.12, dk) && sure > 0.004) || (sure > select(0.04, 0.15, dk) && hz < select(0.6, 0.3, dk) && psi < 0.75) || (sure > 0.35 && hz < 0.22) || (sure > 0.12 && hz < 0.7 && (u32(B.r * 255.0 + 0.5) >= 13u && u32(B.r * 255.0 + 0.5) <= 15u))) {
     bayrak[i] = 1u;
   }
@@ -180,7 +188,8 @@ fn siga(kil: f32) -> f32 {
   let a = mix(0.45, 0.93, rst(s));
   let b = (1.0 - a) * mix(0.55, 0.95, rst(s + 1u));
   let h = select(vec3f(a, b, 1.0 - a - b) * V, vec3f(V, 0.0, 0.0), V < select(0.6, 9.0, D.ek.x > 0.5));
-  /* serpintinin damlası bütün kalır */ for (var k = 0u; k < 3u; k++) {
+  /* serpintinin damlası bütün kalır */
+  for (var k = 0u; k < 3u; k++) {
     let u = rst(s + 5u + k) * 6.2832;
     let r = select(mix(1.2, 3.4, rst(s + 9u + k)), 0.0, k == 0u) / 400.0;
     dA[y + k] = vec4f(uv + r * vec2f(cos(u), sin(u)), h[k], 0.35 * h[k]);
@@ -337,7 +346,8 @@ fn alani(p: vec2i) -> f32 {
   let c = select(0.006, 0.05, sac) * al * FB;
   let iri = u32(textureLoad(bolgeT, p / 2, 0).r * 255.0 + 0.5);
   let cok = select(0.02 + 3.8 * pow(zar, 5.0) + select(0.0, 5.0 * zar, (iri == 1u || iri == 13u) && rst(krs(D.kare, 140u + wg.x)) > 0.93), 12.0 + 10.0 * zar, sac) * FB;
-  /* çap 0,5–3 mm, küçüğü çok; kaş arasında ve alt dudağın altında 3–4 mm'lik iri; saçtan inen derenin başı */ var top = 0.0;
+  /* çap 0,5–3 mm, küçüğü çok; kaş arasında ve alt dudağın altında 3–4 mm'lik iri; saçtan inen derenin başı */
+  var top = 0.0;
   var y = 0.0;
   for (var gec = 0; gec < 2; gec++) {
     let pay = min(0.85, cok / max(top, 1.0));
@@ -492,13 +502,15 @@ fn gur(p: vec2f) -> f32 {
     }
     return;
   }
-  /* yutulan, yayılan damla birden kaybolmaz */ var t = A.xy * 1024.0;
+  /* yutulan, yayılan damla birden kaybolmaz */
+  var t = A.xy * 1024.0;
   var T: mat2x3f;
   var X: vec3f;
   var N: vec3f;
   let kim = bitcast<u32>(V.w);
   var atladi = false;
-  /* dikişten geçilen karede film bırakılmaz: o karo daha işaretsiz */ if (!yerel(t, &T, &X, &N)) {
+  /* dikişten geçilen karede film bırakılmaz: o karo daha işaretsiz */
+  if (!yerel(t, &T, &X, &N)) {
     atladi = true; // dikiş: karşı yana geç; ada dışı: düş
     let q = textureLoad(pay, clamp(vec2i(t), vec2i(0), vec2i(1023)), 0).xy;
     let yeni = q * 1024.0;
@@ -514,13 +526,15 @@ fn gur(p: vec2f) -> f32 {
         if (bul) {
           V.z = 200.0;
         }
-        /* gövdenin ağ kenarı: damla orada zıplayıp boncuk dizisi oluyordu */ if (V.z > 140.0) {
+        /* gövdenin ağ kenarı: damla orada zıplayıp boncuk dizisi oluyordu */
+        if (V.z > 140.0) {
           atomicAdd(&olay[38], u32(round(A.z * FB / 100.0)));
           dA[i].z = 0.0;
           return;
         }
         V.z = max(V.z, 100.0) + 1.0;
-        /* 100 üstü: yersiz kalınan kare sayısı (topla bunu koparmaz) */ dV[i] = V;
+        /* 100 üstü: yersiz kalınan kare sayısı (topla bunu koparmaz) */
+        dV[i] = V;
         dX[i] = vec4f(0.0, -9.0, 0.0, 0.0);
         return;
       }
@@ -530,8 +544,10 @@ fn gur(p: vec2f) -> f32 {
   if (V.x < 0.0 && D.ek.y < 0.5) {
     V.x = 0.0;
   }
-  /* çocukta ve `deri` kipinde boyun yarım kalmaz */ let boyun = V.x < 0.0;
-  /* duran damla dört karede bir işlenir (dört katı süreyle); boynu incelen kıpırdamaz */ let seyrek = V.x == 0.0 && A.z < 8.0 && D.ek.x < 0.5 && D.ek2.z < 0.5 && dot(G, G) < 180.0;
+  /* çocukta ve `deri` kipinde boyun yarım kalmaz */
+  let boyun = V.x < 0.0;
+  /* duran damla dört karede bir işlenir (dört katı süreyle); boynu incelen kıpırdamaz */
+  let seyrek = V.x == 0.0 && A.z < 8.0 && D.ek.x < 0.5 && D.ek2.z < 0.5 && dot(G, G) < 180.0;
   if (boyun || (seyrek && ((kim ^ u32(D.ek2.w)) & 3u) != 0u)) {
     if (boyun) {
       V.x -= D.sn;
@@ -556,10 +572,12 @@ fn gur(p: vec2f) -> f32 {
       return;
     }
   }
-  /* dudağın gerisine geçen yutulur */ var asi = 0.0;
+  /* dudağın gerisine geçen yutulur */
+  var asi = 0.0;
   let t0 = t;
   let kp = max(B.g, 0.35 * B.b * D.ek2.x);
-  /* kısa sakal dereyi saç kadar tutmaz: yol çeneye iner */ {
+  /* kısa sakal dereyi saç kadar tutmaz: yol çeneye iner */
+  {
     // altındaki film fazlasını içine çeker: süzülen tabaka damlada toplanır
     let al = length(T[0]) * length(T[1]) * 1e6;
     let R = clamp(capi(A.z) * 1.1e-3 / max(sqrt(al) * 1e-3, 1e-7), 1.5, 9.0);
@@ -568,7 +586,8 @@ fn gur(p: vec2f) -> f32 {
     let oran = 0.55 * (1.0 - exp(-sn * 45.0));
     var al2 = 0.0;
     let ipl = V.y > 5.0 && V.x <= 0.004;
-    /* derenin izi: ardında uzamış, ince parça */ let izin = select(min(max(0.0, D.dmax - A.z), A.z + 6.0) * FB, 0.0, ipl);
+    /* derenin izi: ardında uzamış, ince parça */
+    let izin = select(min(max(0.0, D.dmax - A.z), A.z + 6.0) * FB, 0.0, ipl);
     for (var j = -m; j <= m; j++) {
       for (var q = -m; q <= m; q++) {
         if (f32(j * j + q * q) > R * R) {
@@ -598,27 +617,33 @@ fn gur(p: vec2f) -> f32 {
     } else if (V.z < -0.5) {
       az += max(0.0, A.z - 0.3) * (1.0 - exp(-sn / 0.25));
     } else if (V.z > 0.3 && V.z < 90.0 && A.z < 60.0) {
-      /* 30–45 mm³ arası ne kopuyor ne inceliyordu: burnun ucunda sonsuza dek asılı kalıyordu */ let yk = u32(B.r * 255.0 + 0.5);
+      /* 30–45 mm³ arası ne kopuyor ne inceliyordu: burnun ucunda sonsuza dek asılı kalıyordu */
+      let yk = u32(B.r * 255.0 + 0.5);
       if (!(yk == 5u || yk == 6u || yk == 13u || yk == 14u || yk == 16u || yk == 12u)) {
         az += max(0.0, A.z - 3.0) * (1.0 - exp(-sn / 0.15));
       }
-      /* kaşın, kapağın, burun kanadının altında büyük damla asılı kalmaz: fazlası kıvrım boyunca süzülür */ az += A.z * (1.0 - exp(-sn / select(mix(1.2, select(6.0, 2.4, yk == 5u || yk == 6u) /* burnun ucunda birkaç saniyede ya dolup düşer ya süzülür */, smoothstep(4.0, 11.0, A.z)), select(0.7, 0.25, yk == 12u), yk == 7u || yk == 10u || yk == 12u || yk == 21u)));
+      /* kaşın, kapağın, burun kanadının altında büyük damla asılı kalmaz: fazlası kıvrım boyunca süzülür */
+      az += A.z * (1.0 - exp(-sn / select(mix(1.2, select(6.0, 2.4, yk == 5u || yk == 6u) /* burnun ucunda birkaç saniyede ya dolup düşer ya süzülür */, smoothstep(4.0, 11.0, A.z)), select(0.7, 0.25, yk == 12u), yk == 7u || yk == 10u || yk == 12u || yk == 21u)));
     } /* dudağın kenarında damla asılı kalmaz: açık ağzın önünde donuk inci gibi duruyordu */ else if (A.z > 1.5 && A.z < 30.0 && V.x < 0.004 && (u32(B.r * 255.0 + 0.5) == 3u || u32(B.r * 255.0 + 0.5) == 4u || u32(B.r * 255.0 + 0.5) == 18u || u32(B.r * 255.0 + 0.5) == 19u)) {
       az += (A.z - 1.5) * (1.0 - exp(-sn / 0.5));
     } /* göz çevresi: kırpma iri damlayı dağıtır */ else if (A.z < 9.0 && V.x < 0.004 && (u32(B.r * 255.0 + 0.5) == 14u || u32(B.r * 255.0 + 0.5) == 15u)) {
       az += A.z * (1.0 - exp(-sn / 1.5));
     }
-    /* burunda tek damla: ucunda; kanat altındakiler çabuk çekilir */ /* dolmayan asılı damla 6–10 sn'de incelir: çenede, memede küpe gibi kalmaz */ if (!ipl && !(dereBasi(kim) && V.x > 0.004) && D.ek.x < 0.5 && V.z < 0.12 && A.z > 0.3 && A.z < 9.0 && rst(kim + 21u) > 0.27) {
+    /* burunda tek damla: ucunda; kanat altındakiler çabuk çekilir */
+    /* dolmayan asılı damla 6–10 sn'de incelir: çenede, memede küpe gibi kalmaz */
+    if (!ipl && !(dereBasi(kim) && V.x > 0.004) && D.ek.x < 0.5 && V.z < 0.12 && A.z > 0.3 && A.z < 9.0 && rst(kim + 21u) > 0.27) {
       let v = A.z * (1.0 - exp(-sn / mix(0.35, 1.1, rst(kim + 22u))));
       let b = floor(v * FB / 100.0);
       atomicAdd(&olay[38], u32(b));
       A.z -= b * 100.0 / FB;
     }
-    /* çarpan her tane 5,7 mm³'lük eş boyda damla bırakıyordu (pirinç tanesi gibi): orta boyun çoğu ~1 sn'de zara karışıp akar, yüzde 25–35 damla kalır; ufak boncuk ve iri damla durur */ if (B.g > 0.25 && !ipl) {
+    /* çarpan her tane 5,7 mm³'lük eş boyda damla bırakıyordu (pirinç tanesi gibi): orta boyun çoğu ~1 sn'de zara karışıp akar, yüzde 25–35 damla kalır; ufak boncuk ve iri damla durur */
+    if (B.g > 0.25 && !ipl) {
       az += A.z * (1.0 - exp(-sn * 0.9 * saturate(length(W0) / 10.0)));
     }
     az = min(A.z, az + 0.035 * capi(A.z) * sn * D.kuru * (1.0 + 7.0 * pow(length(W0) / 12.0, 0.7)));
-    /* kuruma çevreyle orantılı: 0,1 mm³ 21 sn, 1 mm³ 1,6 dk (gerçeğin ~3 katı hızı, filmle aynı) */ if (az > 0.0) {
+    /* kuruma çevreyle orantılı: 0,1 mm³ 21 sn, 1 mm³ 1,6 dk (gerçeğin ~3 katı hızı, filmle aynı) */
+    if (az > 0.0) {
       let b = floor(az * FB);
       atomicAdd(&olay[40u + (i & 7u)], u32(b));
       A.z -= b / FB;
@@ -638,7 +663,8 @@ fn gur(p: vec2f) -> f32 {
     let hy = 0.25 * (filmi(t + vec2f(e, 0.0)) + filmi(t - vec2f(e, 0.0)) + filmi(t + vec2f(0.0, e)) + filmi(t - vec2f(0.0, e))) / max(al, 1e-4);
     let yas = smoothstep(0.06, 0.14, hy);
     let yay = yas * select(1.0, 0.0, V.y > 5.0 && V.x <= 0.004) * (1.0 - smoothstep(1.5, 5.0, A.z)) * (1.0 - saturate(V.z * 3.0)) * (1.0 - saturate(V.x / 0.03)) * select(1.0, 0.0, atladi);
-    /* kayan damla (derenin başı) yayılmaz, önündeki filmi toplar */ if (yay > 0.02) {
+    /* kayan damla (derenin başı) yayılmaz, önündeki filmi toplar */
+    if (yay > 0.02) {
       let R = clamp(1.25 * r * mm, 1.5, 9.0);
       let m = i32(ceil(R));
       let don = A.z * (1.0 - exp(-sn * yay / 0.12)) + select(0.0, 0.05, A.z < 0.25);
@@ -683,7 +709,8 @@ fn gur(p: vec2f) -> f32 {
     let gt = G - N * dot(G, N) + Wt * length(Wt) * 0.225 / max(r, 0.3);
     let gl = length(gt);
     asi = saturate((gn - 0.25) / 0.4) * saturate(1.3 - gl / (8.0 * max(1.0, gn))) * max(1.0, gn) * (1.0 + 0.8 * saturate(dot(W0, W0) * 0.0229 / max(r, 0.3))) /* yel sarkan damlayı da koparır */;
-    /* gn > 1: silkinince ince damla da kopar */ let uu = dot(T[0], T[0]);
+    /* gn > 1: silkinince ince damla da kopar */
+    let uu = dot(T[0], T[0]);
     let vv = dot(T[1], T[1]);
     let uv = dot(T[0], T[1]);
     let det = max(uu * vv - uv * uv, 1e-20);
@@ -702,7 +729,8 @@ fn gur(p: vec2f) -> f32 {
     let nem = mix(1.0, 0.5, saturate(fi / 0.008));
     let Fg = 1e-6 * A.z * gl;
     let pin = 0.072 * 2.0 * r * 1e-3 * 0.25 * mix(0.75, 1.35, gur(t / 7.0)) * mix(nem, 0.2, is) * (1.0 + 1.6 * kp) * (1.0 + 1.8 * saturate(asi)) * select(1.0, 0.6, dereBasi(kim)) /* dere başı kırışıkta takılmaz */ * select(1.0, 4.0, D.ek.x > 0.5);
-    /* çocukta 1,5 mm'lik damla düştüğü yerde durur: kayıp kaşın üstünde dizilmez, burun deliğinin altına ve çeneye inmez */ let kay = select(Fg > pin, Fg > 0.6 * pin, V.x > 0.004);
+    /* çocukta 1,5 mm'lik damla düştüğü yerde durur: kayıp kaşın üstünde dizilmez, burun deliğinin altına ve çeneye inmez */
+    let kay = select(Fg > pin, Fg > 0.6 * pin, V.x > 0.004);
     var hed = 0.0;
     if (kay) {
       hed = min(mix(0.16, 0.40, is) * (Fg - 0.6 * pin) / (0.072 * 2.0 * r * 1e-3), 0.5) / (1.0 + 2.5 * kp);
@@ -775,7 +803,8 @@ fn gur(p: vec2f) -> f32 {
   {
     let ys = u32(B.r * 255.0 + 0.5);
     if (asi > 0.1 && V.y <= 5.0 && ys >= 5u && ys <= 7u) {
-      /* BURUN DELİĞİNİN KIYISI: damla asılmaz, içeri süzülür (V.z −1). Önünde karanlık delik, damlada büyüyen kızıl et: kan ya da küpe gibi duruyordu. Burnun ucundaki damla kalır */ for (var k = 0; k < 8; k++) {
+      /* BURUN DELİĞİNİN KIYISI: damla asılmaz, içeri süzülür (V.z −1). Önünde karanlık delik, damlada büyüyen kızıl et: kan ya da küpe gibi duruyordu. Burnun ucundaki damla kalır */
+      for (var k = 0; k < 8; k++) {
         let a = 0.7854 * f32(k);
         if (u32(textureLoad(bolgeT, clamp(vec2i(t * 0.5 + 3.2 * vec2f(cos(a), sin(a))), vec2i(0), vec2i(511)), 0).r * 255.0 + 0.5) == 21u) {
           V.z = -1.0;
@@ -837,13 +866,16 @@ fn gur(p: vec2f) -> f32 {
   let ipl = dV[i].y > 5.0 && dV[i].x <= 0.004;
   let yr = u32(textureLoad(bolgeT, vec2i(dA[i].xy * 512.0), 0).r * 255.0 + 0.5);
   let alti = yr == 14u || yr == 15u;
-  /* çene altı: küçük damlalar tek sıra boncuk gibi dizilmez, birbirine akar */ let asil = alti || (dV[i].z > 0.12 && dV[i].z < 90.0);
+  /* çene altı: küçük damlalar tek sıra boncuk gibi dizilmez, birbirine akar */
+  let asil = alti || (dV[i].z > 0.12 && dV[i].z < 90.0);
   let c = vec2i(dA[i].xy * 128.0);
   var en = dA[i].z;
   var h = 0xffffffffu;
   let burun = yr == 5u || yr == 6u;
-  /* iki deliğin altında eş damla durmaz: burunda tek damla */ let ceneAlti = yr == 13u || yr == 14u || burun;
-  /* çenede sarkan su 18 mm'den birleşir: eş aralı saçak yerine bir iki iri damla */ let gz = select(select(select(2, 4, asil), 6, asil && ceneAlti), 8, asil && burun);
+  /* iki deliğin altında eş damla durmaz: burunda tek damla */
+  let ceneAlti = yr == 13u || yr == 14u || burun;
+  /* çenede sarkan su 18 mm'den birleşir: eş aralı saçak yerine bir iki iri damla */
+  let gz = select(select(select(2, 4, asil), 6, asil && ceneAlti), 8, asil && burun);
   for (var y = -gz; y <= gz; y++) {
     for (var x = -gz; x <= gz; x++) {
       let q = c + vec2i(x, y);
@@ -859,13 +891,15 @@ fn gur(p: vec2f) -> f32 {
         if ((dV[j].y > 5.0 && dV[j].x <= 0.004) || (ipl && dV[j].x < 0.02)) {
           continue;
         }
-        /* derenin izini yalnız üstünden geçen damla toplar */ if (v < en || (v == en && j > i)) {
+        /* derenin izini yalnız üstünden geçen damla toplar */
+        if (v < en || (v == en && j > i)) {
           continue;
         }
         if (v + dA[i].z > D.dmax && !(asil && D.ek.x < 0.5)) {
           continue;
         }
-        /* asılı iki dolu damla da birleşir (fazlası topla'da damlar ya da süzülür): sınır onları çene altında yan yana diziyordu */ let u = length(dX[j].xyz - P.xyz) * 1e3;
+        /* asılı iki dolu damla da birleşir (fazlası topla'da damlar ya da süzülür): sınır onları çene altında yan yana diziyordu */
+        let u = length(dX[j].xyz - P.xyz) * 1e3;
         if (u < max((1.05 + 0.7 * saturate(dV[i].z)) * (P.w + dX[j].w), select(0.0, select(select(10.0, 18.0, ceneAlti), 24.0, burun), asil && (alti || dV[j].z > 0.12) && dV[j].z < 90.0))) {
           en = v;
           h = j;
@@ -925,9 +959,11 @@ fn gur(p: vec2f) -> f32 {
     atomicAdd(&olay[40u + (i & 7u)], u32(b));
     A.z -= b / FB;
   }
-  /* çocuk: aynı karede birkaç damla birden yutulunca da sınır kesin; iniş sürerken (0,7 sn) hiçbir damla büyümez */ let uc_ = u32(textureLoad(bolgeT, vec2i(A.xy * 512.0), 0).r * 255.0 + 0.5);
+  /* çocuk: aynı karede birkaç damla birden yutulunca da sınır kesin; iniş sürerken (0,7 sn) hiçbir damla büyümez */
+  let uc_ = u32(textureLoad(bolgeT, vec2i(A.xy * 512.0), 0).r * 255.0 + 0.5);
   let kop = mix(46.0, 32.0, saturate(dV[i].z * 1.5)) * mix(0.85, 1.2, rst(bitcast<u32>(dV[i].w))) / max(1.0, dV[i].z) * select(1.0, 0.75, uc_ == 5u || uc_ == 6u || uc_ == 7u);
-  /* burnun ucu dardır: damla 24–40 mm³'te kopar */ if (dV[i].z >= 100.0) {
+  /* burnun ucu dardır: damla 24–40 mm³'te kopar */
+  if (dV[i].z >= 100.0) {
     dA[i] = A;
     return;
   }
@@ -952,7 +988,8 @@ fn gur(p: vec2f) -> f32 {
     dV[i].x = 0.0;
     let v = min(0.86 * A.z, 60.0);
     let n = 1u;
-    /* kopan damla tek küredir: 4–48 tane basınçla dağılıp saçma gibi düşüyordu */ bayrak[i] = n;
+    /* kopan damla tek küredir: 4–48 tane basınçla dağılıp saçma gibi düşüyordu */
+    bayrak[i] = n;
     izA[i] = vec4f(v, f32(n), 0.0, 0.0);
     A.z -= v;
     A.w = A.z;
@@ -1056,7 +1093,8 @@ fn gur(p: vec2f) -> f32 {
   if (max(a.w, b.w) == 0.0 || max(d.w, e.w) == 0.0) {
     return;
   }
-  /* ada kenarı: tek yanlı türev (yoksa dikişten gelen su o tekselde hapsolur, 100 mm³ toplanır) */ let Tu = 0.25 * (select(2.0 * K.xyz - b.xyz, a.xyz, a.w > 0.0) - select(2.0 * K.xyz - a.xyz, b.xyz, b.w > 0.0));
+  /* ada kenarı: tek yanlı türev (yoksa dikişten gelen su o tekselde hapsolur, 100 mm³ toplanır) */
+  let Tu = 0.25 * (select(2.0 * K.xyz - b.xyz, a.xyz, a.w > 0.0) - select(2.0 * K.xyz - a.xyz, b.xyz, b.w > 0.0));
   let Tv = 0.25 * (select(2.0 * K.xyz - e.xyz, d.xyz, d.w > 0.0) - select(2.0 * K.xyz - d.xyz, e.xyz, e.w > 0.0));
   let uu = dot(Tu, Tu);
   let vv = dot(Tv, Tv);
@@ -1072,10 +1110,12 @@ fn gur(p: vec2f) -> f32 {
     return;
   }
   let h = min(f / FB / al, 0.6);
-  /* mm */ let G = cekim(K.xyz);
+  /* mm */
+  let G = cekim(K.xyz);
   let Wt = W - N * dot(W, N);
   let gt = G - N * dot(G, N) + Wt * length(Wt) * 0.009 / max(h, 0.02);
-  /* yelin kesmesi τh/2μ, τ = 0,01·½ρU²: film yukarı da yürür */ let q = vec2f(dot(gt, Tu), dot(gt, Tv));
+  /* yelin kesmesi τh/2μ, τ = 0,01·½ρU²: film yukarı da yürür */
+  let q = vec2f(dot(gt, Tu), dot(gt, Tv));
   var y = vec2f(vv * q.x - uv * q.y, uu * q.y - uv * q.x) / det;
   let yl = length(y);
   if (yl < 1e-6) {
@@ -1085,9 +1125,11 @@ fn gur(p: vec2f) -> f32 {
   let mt = 1.0 / max(length(Tu * y.x + Tv * y.y), 1e-6);
   let t = vec2f(p) + 0.5;
   let yol = length(gt) * h * h / 3.0 * D.sn * mt * mix(0.35, 1.65, gur(t / 9.0));
-  /* Nusselt: 0,1 mm 33, 0,2 mm 130 mm/sn; gözenek ve çizgi yer yer tutar, yer yer yol verir */ let kil = kl(textureLoad(bolgeT, p / 2, 0));
+  /* Nusselt: 0,1 mm 33, 0,2 mm 130 mm/sn; gözenek ve çizgi yer yer tutar, yer yer yol verir */
+  let kil = kl(textureLoad(bolgeT, p / 2, 0));
   let sap = mix((gur(t / 13.0 + 31.0) - 0.5) * 1.4, (rst(krs(o + 77u, D.kare)) - 0.5) * 5.0, max(smoothstep(0.15, 0.4, kil), 0.45 * smoothstep(0.12, 0.3, h)));
-  /* saçın ve kaşın telleri suyu yana da çeker: dökülen su ip gibi inmez, alna yayılır, kaşta toplanır */ let yo = normalize(y + vec2f(-y.y, y.x) * sap);
+  /* saçın ve kaşın telleri suyu yana da çeker: dökülen su ip gibi inmez, alna yayılır, kaşta toplanır */
+  let yo = normalize(y + vec2f(-y.y, y.x) * sap);
   let pay2 = min(yol, 0.6);
   let uzak = clamp(yol / 0.6, 1.0, 14.0);
   let s = krs(o, D.kare);
@@ -1105,7 +1147,8 @@ fn gur(p: vec2f) -> f32 {
       }
       return;
     }
-    /* gövdenin alt kenarı: düşer */ g = clamp(vec2i(z * 1024.0), vec2i(0), vec2i(1023));
+    /* gövdenin alt kenarı: düşer */
+    g = clamp(vec2i(z * 1024.0), vec2i(0), vec2i(1023));
     if (textureLoad(konumH, g, 0).w == 0.0) {
       return;
     }
@@ -1125,7 +1168,8 @@ fn gur(p: vec2f) -> f32 {
 // Film: bu karede gelen, yan yana sızma, buharlaşma; ıslaklık haritası.
 @bag var<storage, read_write> film: array<u32>;
 @bag var<storage, read_write> filmEk: array<u32>;
-/** başka parçaların (ter, kar) suyu; kukla sıfırdır */ @bag var<storage, read> suEk: array<u32>;
+/** başka parçaların (ter, kar) suyu; kukla sıfırdır */
+@bag var<storage, read> suEk: array<u32>;
 @bag var<storage, read_write> olay: array<atomic<u32>>;
 @bag var konumH: texture_2d<f32>;
 @bag var normalH: texture_2d<f32>;
@@ -1166,7 +1210,8 @@ fn isle(id: vec3u) {
   }
   if (f == 0u) {
     film[o] = 0u;
-    /* yazılmazsa teksel eski suyunu korur ve her kare yeniden dağıtır */ textureStore(yazI, id.xy, vec4f(0.0));
+    /* yazılmazsa teksel eski suyunu korur ve her kare yeniden dağıtır */
+    textureStore(yazI, id.xy, vec4f(0.0));
     return;
   }
   let K = textureLoad(konumH, id.xy, 0);
@@ -1174,7 +1219,8 @@ fn isle(id: vec3u) {
   let kil = kl(textureLoad(bolgeT, id.xy / 2u, 0));
   let yel = length(havaOku((D.bS * vec4f(K.xyz, 1.0)).xyz).xyz);
   let yelK = (1.0 + 7.0 * pow(yel / 12.0, 0.7)) * (1.0 + 3.0 * kil * saturate(yel / 6.0));
-  /* kılın tuttuğu su derininkinin 4–5 katı yüzeyden uçar; yoksa saç dibi (0,18 mm) fönde 13 sn ıslak kalıp islakB'yi her adım yeniden dolduruyordu */ let cap = D.fmax * max(al, 0.05) * FB;
+  /* kılın tuttuğu su derininkinin 4–5 katı yüzeyden uçar; yoksa saç dibi (0,18 mm) fönde 13 sn ıslak kalıp islakB'yi her adım yeniden dolduruyordu */
+  let cap = D.fmax * max(al, 0.05) * FB;
   var faz = select(0.0, select((f32(f) - 0.95 * cap) * (1.0 - exp(-10.0 * D.sn)), f32(f) - cap + 1.0, D.ek.x > 1.5), D.fmax > 0.0 && f32(f) > cap);
   faz += (f32(f) - faz) * (1.0 - exp(-D.ek.z * D.sn));
   let git = min(f, u32(faz) + u32(siga(kil) * max(al, 0.05) * FB * D.sn * D.kuru * yelK / 90.0 * mix(0.7, 1.3, rst(o)) + rst(krs(o, D.kare))));
@@ -1197,7 +1243,8 @@ fn isle(id: vec3u) {
       by += select(0.0, 0.2, yr == 14u || yr == 15u || yr == 22u);
     }
   }
-  /* boyun çenenin altındadır: film orada şeritler hâlinde, arası nemli; düz örtünce yan ışık kutusu tek ak plaka olarak yansıyordu */ let sr = 1.0 - by * mix(0.96, 0.6, smoothstep(0.35, 0.7, gurF(vec2f(id.xy) / vec2f(9.0, 34.0))));
+  /* boyun çenenin altındadır: film orada şeritler hâlinde, arası nemli; düz örtünce yan ışık kutusu tek ak plaka olarak yansıyordu */
+  let sr = 1.0 - by * mix(0.96, 0.6, smoothstep(0.35, 0.7, gurF(vec2f(id.xy) / vec2f(9.0, 34.0))));
   textureStore(yazI, id.xy, vec4f(smoothstep(0.001, 0.012, t) * sr, t * 5.0 * sr, select(0.0, 1.0, arrayLength(&suEk) > 4096u) /* ter (ya da kar) açık: suEk gerçek, kukla 64 bayttır */, 1.0));
 }
 //# karoSec0
@@ -1254,7 +1301,8 @@ fn gurY(p: vec2f) -> f32 {
   let hm = u32(max(A.z, 0.0) * 1e3);
   atomicAdd(&olay[49], hm);
   atomicAdd(&olay[50], 1u);
-  /* sönenler de sayılır: bitmeden damla geçişleri kapanmasın */ if (A.z > 0.0) {
+  /* sönenler de sayılır: bitmeden damla geçişleri kapanmasın */
+  if (A.z > 0.0) {
     if (dV[i].x > 0.01) {
       atomicAdd(&olay[59], 1u);
     }
@@ -1275,7 +1323,8 @@ fn gurY(p: vec2f) -> f32 {
       return;
     }
   }
-  /* ağzın içinde, gövdede damla çizilmez; saça karışan suyu ıslak tel gösterir, damla seyrek */ let u1 = textureLoad(konumH, p + vec2i(1, 0), 0);
+  /* ağzın içinde, gövdede damla çizilmez; saça karışan suyu ıslak tel gösterir, damla seyrek */
+  let u1 = textureLoad(konumH, p + vec2i(1, 0), 0);
   let v1 = textureLoad(konumH, p + vec2i(0, 1), 0);
   if (min(u1.w, v1.w) == 0.0) {
     return;
@@ -1294,7 +1343,9 @@ fn gurY(p: vec2f) -> f32 {
     }
   }
   A.w = min(A.w, 70.0);
-  /* daha irisi deride damla değil şerittir */ /* çenenin altında 1–2 mm'lik su damla değil, tellerin arasında zardır; iri damlaya akarken yan yana boncuk saçağı gibi görünmez */ let r = capi(max(A.w, 0.004)) * 1e-3;
+  /* daha irisi deride damla değil şerittir */
+  /* çenenin altında 1–2 mm'lik su damla değil, tellerin arasında zardır; iri damlaya akarken yan yana boncuk saçağı gibi görünmez */
+  let r = capi(max(A.w, 0.004)) * 1e-3;
   let Rs = r / 0.9063;
   let kim = bitcast<u32>(V.w);
   let iplik = V.y > 5.0 && V.x <= 0.004;
@@ -1304,12 +1355,15 @@ fn gurY(p: vec2f) -> f32 {
   let y2 = cross(N, y1);
   let W0 = havaOku((D.bS * vec4f(X, 1.0)).xyz).xyz * mat3x3f(D.bS[0].xyz, D.bS[1].xyz, D.bS[2].xyz);
   let gy = normalize(cekim(X) + W0 * length(W0) * 0.225 / max(r * 1e3, 0.5));
-  /* fönde akım yönüne eğilir */ let by = saturate(-V.x / 0.04);
+  /* fönde akım yönüne eğilir */
+  let by = saturate(-V.x / 0.04);
   let sark = saturate(V.z) * step(V.z, 90.0) * smoothstep(3.0, 9.0, A.w) * select(0.0, 1.0, bol == 5u || bol == 6u || bol == 13u || bol == 14u || bol == 16u);
-  /* yalnız burun ucu, çene, kulak memesi: kaşın, kapağın altında damla sarkmaz */ if (bol == 12u && dot(N, vec3f(0.0, -1.0, 0.0)) > 0.35) {
+  /* yalnız burun ucu, çene, kulak memesi: kaşın, kapağın altında damla sarkmaz */
+  if (bol == 12u && dot(N, vec3f(0.0, -1.0, 0.0)) > 0.35) {
     return;
   }
-  /* boyunda damla sarkmaz: armut orada karanlık fonu gösterip koyu leke oluyordu */ var o: Kay;
+  /* boyunda damla sarkmaz: armut orada karanlık fonu gösterip koyu leke oluyordu */
+  var o: Kay;
   if (iplik) {
     // derenin izi: 4,8 mm uzun, ~2,2 mm geniş, 0,28 mm kalın; kurudukça incelir, eni kalır (iki kıyısı parlar, içi saydam)
     let k = saturate(1.6 * A.w / IPLIK);
@@ -1318,11 +1372,13 @@ fn gurY(p: vec2f) -> f32 {
     if (kop <= 0.0) {
       return;
     }
-    /* derenin eni 2–5 mm'de bir değişir, yer yer kopar */ let en = mix(0.5, 1.45, smoothstep(0.28, 0.72, dg)) * mix(0.55, 1.0, kop);
+    /* derenin eni 2–5 mm'de bir değişir, yer yer kopar */
+    let en = mix(0.5, 1.45, smoothstep(0.28, 0.72, dg)) * mix(0.55, 1.0, kop);
     let g = 1.2e-3 * en * mix(0.75, 1.0, sqrt(k));
     o.tur = 2.7;
     o.vx = smoothstep(0.16, 0.42, k);
-    /* yolun görünürlüğü */ o.a = y1 * 2.4e-3 * mix(0.6, 1.0, kop);
+    /* yolun görünürlüğü */
+    o.a = y1 * 2.4e-3 * mix(0.6, 1.0, kop);
     o.b = y2 * g;
     let h = 4.6e-4 * k * mix(0.6, 1.1, en);
     o.n = N * h;
@@ -1365,9 +1421,11 @@ fn gurY(p: vec2f) -> f32 {
       let fr = 0.5 * (a11 - a22);
       let kk = sqrt(fr * fr + a12 * a12);
       let kat = smoothstep(80.0, 230.0, kk - or);
-      /* 1/m: içbükeyliğin en keskin yönü */ let ac = 0.5 * atan2(a12, fr);
+      /* 1/m: içbükeyliğin en keskin yönü */
+      let ac = 0.5 * atan2(a12, fr);
       var uzu = q1 * cos(ac) + q2 * sin(ac);
-      /* en az içbükey yön: kat boyunca */ uzu *= select(-1.0, 1.0, dot(uzu, x) >= 0.0);
+      /* en az içbükey yön: kat boyunca */
+      uzu *= select(-1.0, 1.0, dot(uzu, x) >= 0.0);
       x = normalize(mix(x, uzu, kat));
       x = normalize(x - N * dot(x, N));
       let rm = r * 1e3;
@@ -1664,7 +1722,8 @@ fn em(o: u32, p: vec2i) {
       y = max(y, 0.55 * smoothstep(0.001, 0.008, t) * saturate(4.0 * D.ek2.x));
     }
   }
-  /* TER: 8 µm'lik film saça 0,1 yazıyordu, eşiğin altı; oysa saç dibi terleyen alından sürekli emer: ilk 4–8 mm tutam tutam birleşir. Çocukta yok. */ let v = u32(65535.0 * y);
+  /* TER: 8 µm'lik film saça 0,1 yazıyordu, eşiğin altı; oysa saç dibi terleyen alından sürekli emer: ilk 4–8 mm tutam tutam birleşir. Çocukta yok. */
+  let v = u32(65535.0 * y);
   for (var k = 0; k < 8; k++) {
     let c = q + vec3i(k & 1, (k >> 1u) & 1, k >> 2u);
     if (any(c < vec3i(0)) || any(c >= vec3i(64, 80, 64))) {

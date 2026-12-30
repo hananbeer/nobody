@@ -14,7 +14,8 @@ const AGR: Record<Exclude<YasSinif, ''>, string> = {
 /** BÜYÜK SABİT DİZİLER TAMPONA: metne gömülü ölçü tabloları (boyun, kulak, şakak, ince ağ) değişken sırayla okununca kart onları piksel başına geçici belleğe kopyalıyordu: 90'da `ana`nın %32'si, dört yaşın tablosunu taşıyan genel hatta 6 katı. Sayılar aynı, tek düzgün tampondan (`sabitT`) okunur; kaynak dosyalar değişmez.
  * `sabitDepo(tam)`: bütün tabloları içeren metinden yerler ve sayılar; `sabitCevir`: aynı tabloların bir bölümünü içeren herhangi bir metni çevirir. */
 const TABLO = () => /const (\w+) = array<(u32|vec4u), \d+>\(((?:[^()]|\([^()]*\))*)\);/g;
-/** `yer`: tablonun adı → tampondaki yeri (u32); `boy`: tamponun boyu (vec4). Düz nesne: işçiye iletiyle gider. */ export interface SabitYer {
+/** `yer`: tablonun adı → tampondaki yeri (u32); `boy`: tamponun boyu (vec4). Düz nesne: işçiye iletiyle gider. */
+export interface SabitYer {
   yer: Record<string, number>;
   boy: number;
 }
@@ -51,7 +52,8 @@ export function sabitCevir(k: string, { yer, boy }: SabitYer): string {
     ? `${k}\n@bag var<uniform> sabitT: array<vec4u, ${boy}>;\nfn sabitOku(i: u32) -> u32 { return sabitT[i >> 2u][i & 3u]; }\n`
     : k;
 }
-/** Sınıfta hep aynı kalan sayılar (`buda`). */ const BILINEN: Record<
+/** Sınıfta hep aynı kalan sayılar (`buda`). */
+const BILINEN: Record<
   Exclude<YasSinif, ''>,
   Record<string, number>
 > = {
@@ -61,7 +63,8 @@ export function sabitCevir(k: string, { yer, boy }: SabitYer): string {
     'dA.agr.z': 1,
     'dA.agr.w': 0,
     'dA.yas.x': 0,
-    /* yalnız öbür yaşların yazdığı değişkenler (deri.wgsl) ilk değerinde kalır */ 'yk_.kab': 0,
+    /* yalnız öbür yaşların yazdığı değişkenler (deri.wgsl) ilk değerinde kalır */
+    'yk_.kab': 0,
     yKap: 0,
     yKag: 0,
   },
@@ -69,7 +72,8 @@ export function sabitCevir(k: string, { yer, boy }: SabitYer): string {
   O: { 'dA.agr.x': 0, 'dA.agr.w': 0 },
   Y: { 'dA.agr.x': 0, 'dA.agr.y': 0 },
 };
-/** Yüzün UV haritalarında (ışınım, çıkış) göz kapağının anlık yeri ve ikinci kabartı okuması yoktur: ekran geçişinin yazdığı bu değişkenler ilk değerinde kalır. */ export const UV_BILINEN =
+/** Yüzün UV haritalarında (ışınım, çıkış) göz kapağının anlık yeri ve ikinci kabartı okuması yoktur: ekran geçişinin yazdığı bu değişkenler ilk değerinde kalır. */
+export const UV_BILINEN =
   { kpPay: 0, 'genisPx.x': 0 };
 /** `ek`: o hatta hep aynı kalan başka adlar. */
 export function yasSabit(
@@ -99,8 +103,10 @@ export interface MetinIs extends SabitYer {
   uzak: boolean;
   ek?: Record<string, number>;
   giris: string[];
-  /** çıktıya gitmeyen hesap da atılsın (`sade`): deriyi yalnız rengi için okuyan UV haritaları */ sade?: boolean;
-  /** ardına dört parçası da eklensin (kisalt.ts `uvMetni`) */ bol?: boolean;
+  /** çıktıya gitmeyen hesap da atılsın (`sade`): deriyi yalnız rengi için okuyan UV haritaları */
+  sade?: boolean;
+  /** ardına dört parçası da eklensin (kisalt.ts `uvMetni`) */
+  bol?: boolean;
 }
 const kis = (k: string, v: MetinIs): string =>
   v.sade ? sade(k, v.giris, v.ek) : erisilen(k, v.giris);

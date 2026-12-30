@@ -17,7 +17,8 @@ struct U { /** 8, 24, 90'nın ağırlığı | başın boyu */ w: vec4f, n: vec4u
   for (var k = 0u; k < 3u; k++) { let p = ana[a + k]; cik[a + k] = p + u.w.x * fark[a + k] + u.w.y * fark[b + k] + u.w.z * fark[c + k] + u.w.w * (gir[a + k] - p); }
 }`;
 export class YasKart {
-  /** O yaşın dinlenmedeki derisi (58'de asıl konum). */ dinlen: GPUBuffer;
+  /** O yaşın dinlenmedeki derisi (58'de asıl konum). */
+  dinlen: GPUBuffer;
   w: Agirlik = [0, 0, 1, 0];
   yas = ADAM_YAS;
   private readonly ana: GPUBuffer;

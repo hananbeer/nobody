@@ -7,7 +7,8 @@ import { Kume, type Rasgele } from './grain.ts';
 
 const ara = (r: Rasgele, a: number, b: number): number => a + (b - a) * r(),
   log = (r: Rasgele, a: number, b: number): number => a * (b / a) ** r();
-/** Değdiği yer: deri, saç ya da tişört (boğuk). */ export type Zemin = 'deri' | 'sac' | 'kumas';
+/** Değdiği yer: deri, saç ya da tişört (boğuk). */
+export type Zemin = 'deri' | 'sac' | 'kumas';
 
 /** Bardaktan çıkan suyun havadaki hışırtısı: varana dek büyür, bandı açılır, vuruşa kesintisiz bağlanır. */
 export function savrulus(sr: number, r: Rasgele, varis: number, guc: number, yan: number): Kume {
@@ -45,7 +46,8 @@ export function savrulus(sr: number, r: Rasgele, varis: number, guc: number, yan
       guc: 0.035 * guc * r() * (t / varis),
       yan: ara(r, -0.6, 0.6),
     });
-  /* kopan damlalar */ return K;
+  /* kopan damlalar */
+  return K;
 }
 /** Şlap: 100 ms'ye yayılan su kütlesi yüze oturur. Üst üste binen yüzlerce küçük değme (2–6 kHz), altında kısa, aşağı kayan et. Pat değil: açılışı 4–6 ms, tek tepe yok. */
 export function saplak(sr: number, r: Rasgele, guc: number, zemin: Zemin, yan: number): Kume {
@@ -182,7 +184,8 @@ export function yagmur(
   });
   return K;
 }
-/** Damlanın düştüğü yer; `su`: birikinti. */ export type DamlaYer = Zemin | 'zemin' | 'su';
+/** Damlanın düştüğü yer; `su`: birikinti. */
+export type DamlaYer = Zemin | 'zemin' | 'su';
 /**
  * Tek damla: birkaç ms'ye yayılan 12 minik değme (tek vuruş olunca "tık" duyuluyordu), altında yüzeyin gövdesi, ardından kapanan suyun kabarcıkları. Birikintide değme siliktir, sesi geciken kabarcık verir.
  * Boyu, gücü, yeri, kabarcıkları her seferinde başka.
@@ -328,7 +331,8 @@ export function kar(sr: number, r: Rasgele, sn: number, sik: number): Kume | nul
   }
   return K;
 }
-/** Parmak deriye değdi: duyulur duyulmaz. */ export const dokunus = (
+/** Parmak deriye değdi: duyulur duyulmaz. */
+export const dokunus = (
   sr: number,
   r: Rasgele,
 ): Kume =>
@@ -353,7 +357,8 @@ export function kar(sr: number, r: Rasgele, sn: number, sik: number): Kume | nul
       q: 0.7,
       guc: 0.004,
     });
-/** Bırakılan yanak yerine oturur: tek, yumuşak, etli dokunuş; yavaş açılır, tizi yok. Çok kısık. */ export const et =
+/** Bırakılan yanak yerine oturur: tek, yumuşak, etli dokunuş; yavaş açılır, tizi yok. Çok kısık. */
+export const et =
   (sr: number, r: Rasgele, guc: number): Kume => {
     const v = ara(r, 0.88, 1.12);
     return new Kume(sr, 0.24)

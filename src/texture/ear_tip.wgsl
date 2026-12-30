@@ -19,9 +19,11 @@ fn koDuz(uv: vec2f) -> f32 {
   let s = koS(p);
   return 1.0 - g * smoothstep(-7.0, -3.5, s) * smoothstep(12.0, 7.0, s) * smoothstep(196.0, 206.0, p.y) * smoothstep(266.0, 258.0, p.y);
 }
-/** çizgi: s (v 250'de, 205'te), v'nin üst ve alt ucu */ const KO58 = array<vec4f, 4>(vec4f(0.2, 0.4, 246.0, 204.0), vec4f(1.9, 3.1, 250.0, 200.0), vec4f(3.7, 6.0, 255.0, 197.0), vec4f(5.4, 8.6, 252.0, 210.0));
+/** çizgi: s (v 250'de, 205'te), v'nin üst ve alt ucu */
+const KO58 = array<vec4f, 4>(vec4f(0.2, 0.4, 246.0, 204.0), vec4f(1.9, 3.1, 250.0, 200.0), vec4f(3.7, 6.0, 255.0, 197.0), vec4f(5.4, 8.6, 252.0, 210.0));
 const KO90 = array<vec4f, 3>(vec4f(0.0, 0.5, 248.0, 202.0), vec4f(3.4, 2.7, 259.0, 198.0), vec4f(6.2, 5.2, 260.0, 206.0));
-/** [58, 90]: kesitin yarı eni (mm), karartma (ln), krem (ln), derinlik (mm) */ const KOK58 = vec4f(0.20, 0.42, 0.13, 0.040);
+/** [58, 90]: kesitin yarı eni (mm), karartma (ln), krem (ln), derinlik (mm) */
+const KOK58 = vec4f(0.20, 0.42, 0.13, 0.040);
 const KOK90 = vec4f(0.30, 0.62, 0.14, 0.110);
 /** x: oluk, y: krem kabartı, z: oluğun türevi d/ds. g: çizginin gürültüsü (çizgi başına TEK gur: işlev açılınca derleme süresini gürültü sayısı belirliyor) */
 fn koCiz(c: vec4f, s: f32, v: f32, w: f32, n: f32, g: vec3f) -> vec3f {
@@ -75,6 +77,7 @@ fn koDeri(d: Deri, uv: vec2f, fp: f32) -> Deri {
   o.melanin *= exp(-0.5 * kr);
   o.parlak *= exp(-0.8 * ko);
   let e = (KOK58.w * a.z + KOK90.w * b.z);
-  /* yükseklik −D·e; s, u' ile ters */ o.egim.x += select(-1.0, 1.0, sag) * e;
+  /* yükseklik −D·e; s, u' ile ters */
+  o.egim.x += select(-1.0, 1.0, sag) * e;
   return o;
 }

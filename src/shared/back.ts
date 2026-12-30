@@ -5,15 +5,21 @@
  */
 export type ArkaIs = 'alan' | 'yas';
 export class ArkaSira {
-  /** acele: ekranda yalnız siluet var, iş kartın aldığı kadar hızlı akar · serbest: herkes kendi saatiyle (araçlar, gizli sekme) · dur: açılış, yüz gelene dek beklenir · kare: canlı döngü dağıtır */ kip:
+  /** acele: ekranda yalnız siluet var, iş kartın aldığı kadar hızlı akar · serbest: herkes kendi saatiyle (araçlar, gizli sekme) · dur: açılış, yüz gelene dek beklenir · kare: canlı döngü dağıtır */
+  kip:
     'acele' | 'serbest' | 'dur' | 'kare' = 'serbest';
-  /** Parçalar arasında uyunmaz: sıra kendisi ayarlar. */ get akar(): boolean {
+  /** Parçalar arasında uyunmaz: sıra kendisi ayarlar. */
+  get akar(): boolean {
     return this.kip === 'kare' || this.kip === 'acele';
   }
-  /** Kartta bitmemiş parça. */ yolda = 0;
-  /** Son parçanın kartta bittiği an. */ bitis = 0;
-  /** Bir parçanın kart süresi, ms. */ readonly parca: Record<ArkaIs, number> = { alan: 3, yas: 3 };
-  /** Biten parça sayısı, son bitiş (ölçüm). */ readonly say: Record<ArkaIs, [number, number]> = {
+  /** Kartta bitmemiş parça. */
+  yolda = 0;
+  /** Son parçanın kartta bittiği an. */
+  bitis = 0;
+  /** Bir parçanın kart süresi, ms. */
+  readonly parca: Record<ArkaIs, number> = { alan: 3, yas: 3 };
+  /** Biten parça sayısı, son bitiş (ölçüm). */
+  readonly say: Record<ArkaIs, [number, number]> = {
     alan: [0, 0],
     yas: [0, 0],
   };
@@ -55,17 +61,21 @@ export class ArkaSira {
         this.dagit();
       });
   }
-  /** Arka plan işinin işlemci dilimi şimdi bitti: kartın haberi o sürede okunamadı. */ js(): void {
+  /** Arka plan işinin işlemci dilimi şimdi bitti: kartın haberi o sürede okunamadı. */
+  js(): void {
     this.jsSon = this.saat();
   }
   private jsSon = 0;
-  /** Bitmemiş işler. */ readonly kalan = new Set<ArkaIs>();
-  /** Sırası daha açılmamış işler (`ac` bekler): yaş katmanının ağır hatları 58'in tam hatlarının önüne geçmesin. */ readonly kapali =
+  /** Bitmemiş işler. */
+  readonly kalan = new Set<ArkaIs>();
+  /** Sırası daha açılmamış işler (`ac` bekler): yaş katmanının ağır hatları 58'in tam hatlarının önüne geçmesin. */
+  readonly kapali =
     new Set<ArkaIs>();
   ac(is: ArkaIs): void {
     if (this.kapali.delete(is)) this.dagit();
   }
-  /** İş sürüyor (son parçadan sonraki yarım saniye dahil). */ get surer(): boolean {
+  /** İş sürüyor (son parçadan sonraki yarım saniye dahil). */
+  get surer(): boolean {
     return (
       this.kalan.size > 0 ||
       this.bekleyen.length > 0 ||
@@ -73,7 +83,8 @@ export class ArkaSira {
       (this.bitis > 0 && this.saat() - this.bitis < 500)
     );
   }
-  /** Süren hat derlemesi, sonuncusunun bittiği an (`Gpu` cihazın iki derleme işlevini buraya bağlar). */ private derlenen = 0;
+  /** Süren hat derlemesi, sonuncusunun bittiği an (`Gpu` cihazın iki derleme işlevini buraya bağlar). */
+  private derlenen = 0;
   private derBitis = -1e9;
   derle<T>(p: Promise<T>): Promise<T> {
     this.derlenen++;
@@ -84,14 +95,18 @@ export class ArkaSira {
     p.then(b, b);
     return p;
   }
-  /** Sayfanın hatları derleniyor (son hattan sonraki yarım saniye dahil): kart süreci kareye gecikme ekler, karenin gerçek süresi ölçülerin alt ucundadır (`Kademe.derler`). */ get derler(): boolean {
+  /** Sayfanın hatları derleniyor (son hattan sonraki yarım saniye dahil): kart süreci kareye gecikme ekler, karenin gerçek süresi ölçülerin alt ucundadır (`Kademe.derler`). */
+  get derler(): boolean {
     return this.derlenen > 0 || this.saat() - this.derBitis < 500;
   }
-  /** Son karenin kartta bittiği an, işlemci işinin bittiği an. */ private kareBitis = 0;
+  /** Son karenin kartta bittiği an, işlemci işinin bittiği an. */
+  private kareBitis = 0;
   private kareBas = 0;
   private kareJs = 0;
-  /** Son dokuz temiz karenin kart süresi. */ private temizler: number[] = [];
-  /** Kare başlıyor (işlemci işinden önce çağrılır): önünde arka plan parçası yoksa `true` (temiz). */ temiz(): boolean {
+  /** Son dokuz temiz karenin kart süresi. */
+  private temizler: number[] = [];
+  /** Kare başlıyor (işlemci işinden önce çağrılır): önünde arka plan parçası yoksa `true` (temiz). */
+  temiz(): boolean {
     const n = this.ara;
     this.ara = 0;
     this.basi = this.saat();
@@ -115,7 +130,8 @@ export class ArkaSira {
     }
     return { ms, net, olur };
   }
-  /** Son temiz karelerin ortancası, ms; ölçü yoksa çok büyük. */ get orta(): number {
+  /** Son temiz karelerin ortancası, ms; ölçü yoksa çok büyük. */
+  get orta(): number {
     const n = this.temizler.length;
     return n ? [...this.temizler].sort((a, b) => a - b)[n >> 1] : 1e9;
   }
@@ -137,7 +153,8 @@ export class ArkaSira {
       this.kasa + Math.max(0, 0.95 * aralik - ms),
     ); /* artan kart süresi birikir */
     if (this.no % (acele ? 8 : 4) === 0) return;
-    /* temiz kare */ this.hak =
+    /* temiz kare */
+    this.hak =
       this.kasa >= p
         ? this.kasa >= 2 * p
           ? 2
@@ -158,7 +175,8 @@ export class ArkaSira {
     this.dagit();
     this.kur();
   }
-  /** Döngü 0,4 sn kare vermezse (pencere örtülü, kare çok uzun) iş yine de yürür. */ private bekci: ReturnType<
+  /** Döngü 0,4 sn kare vermezse (pencere örtülü, kare çok uzun) iş yine de yürür. */
+  private bekci: ReturnType<
     typeof setInterval
   > | null = null;
   private sonKare = 0;
@@ -193,7 +211,8 @@ export class ArkaSira {
     const p = Math.max(this.parca.alan, this.parca.yas);
     return Math.min(this.enAcele, p > 30 ? 1 : p > 12 ? 2 : 6);
   }
-  /** Usul açılışın sınırı (src/sayfa/usul.ts). */ enAcele = Infinity;
+  /** Usul açılışın sınırı (src/sayfa/usul.ts). */
+  enAcele = Infinity;
   private dagit(): void {
     while (
       this.bekleyen.length &&

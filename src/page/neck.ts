@@ -3,7 +3,8 @@ import { yum } from './compute_small.ts';
 
 /** Dinlenmedeki baş uzayında bir noktanın gövdeye bağlılığı (0 başla döner, 1 yerinde kalır). Yakanın 4 mm üstünden aşağısı hiç dönmez, yoksa deri kumaşı deler. `P`: dikilmiş tişört (mm). */
 export type GovdePay = ((x: number, y: number, z: number) => number) & {
-  /** Omuz kalkışının daha uzun geçişi (`Govde`). */ genis?: (
+  /** Omuz kalkışının daha uzun geçişi (`Govde`). */
+  genis?: (
     x: number,
     y: number,
     z: number,
@@ -44,7 +45,8 @@ export function govdePay(P: ArrayLike<number>): GovdePay {
   };
   return f;
 }
-/** Tişörtsüz baş. */ export const yakasiz: GovdePay = (_x, y, z) =>
+/** Tişörtsüz baş. */
+export const yakasiz: GovdePay = (_x, y, z) =>
   1 - yum(-0.215, -0.088, y + 0.35 * z);
 /** 8'in tişörtünün üst kenarı: −y, 0,1 mm; 5°'de bir, önden adamın soluna (eksen z = −2 cm). Tişört yeniden pişerse yenilenir. */
 export const YAKA8 = [

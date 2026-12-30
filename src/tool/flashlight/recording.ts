@@ -13,7 +13,8 @@ export const boyu = (a: V3): number => Math.hypot(a[0], a[1], a[2]),
     const b = 1 / Math.max(1e-9, boyu(a));
     return [a[0] * b, a[1] * b, a[2] * b];
   };
-/** Haritanın yarı açısı 34°. */ export const TAN = Math.tan((34 * Math.PI) / 180);
+/** Haritanın yarı açısı 34°. */
+export const TAN = Math.tan((34 * Math.PI) / 180);
 /** Koni payı, açı derece. */
 export const koni = (t: number): number => {
   const ys = (a: number, b: number): number => {
@@ -29,11 +30,15 @@ export const koni = (t: number): number => {
 };
 export interface FenerDurum {
   yer: V3;
-  /** birim, fenerden yüze */ yon: V3;
-  /** 0–1 */ acik: number;
-  /** eksende 0,35 m'de E/π */ guc: number;
+  /** birim, fenerden yüze */
+  yon: V3;
+  /** 0–1 */
+  acik: number;
+  /** eksende 0,35 m'de E/π */
+  guc: number;
   renk: V3;
-  /** başa uzaklık, m: harita aralığı bundan */ uzak: number;
+  /** başa uzaklık, m: harita aralığı bundan */
+  uzak: number;
 }
 export function fenerKayit({
   yer,

@@ -208,7 +208,9 @@ if (W > 0.05) {
   let ag = mix(mix(0.17, 0.11, gyY[2].x), 0.4, smoothstep(f32(YK), f32(YK) + 6.0, j));
   let g0 = W * W / 324.0;
   let g = mix(1.2 * (1.0 - exp(-2.6 * g0)), min(g0, 2.8), gyY[2].x);
-  /* kenarda kalan omuz da oynasın, göğüs balon gibi şişmesin; çocukta doğrudan basınç */ /* koşan kırışık: boyundan göğse ve omuza, 62 ve 41 mm boyunda, saniyede ~7 ve ~11 tepe; yolu sabit (girdaplı `v`den okununca evresi her karede bozuluyordu) */ let yol = 0.6 * abs(d0.x) - d0.y + 0.012 * sin(31.0 * d0.x + 2.3 * ay.zaman);
+  /* kenarda kalan omuz da oynasın, göğüs balon gibi şişmesin; çocukta doğrudan basınç */
+  /* koşan kırışık: boyundan göğse ve omuza, 62 ve 41 mm boyunda, saniyede ~7 ve ~11 tepe; yolu sabit (girdaplı `v`den okununca evresi her karede bozuluyordu) */
+  let yol = 0.6 * abs(d0.x) - d0.y + 0.012 * sin(31.0 * d0.x + 2.3 * ay.zaman);
   let dal = sin(101.0 * yol - 44.0 * ay.zaman) + 0.5 * sin(153.0 * yol + 25.0 * d0.x - 69.0 * ay.zaman);
   p += YG * g * ag * ((v - n * es) * 0.45 + n * (select(0.3, 1.0, es > 0.0) * es + (0.6 + 1.3 * dal) * (1.0 - es * es)));
 }

@@ -2,7 +2,8 @@
 @bag var<storage, read> agV: AgizVeri;
 @bag var<storage, read> agK: array<vec4f>;
 @bag var<uniform> agS: AgizSabit;
-/** Dil ağının i. halkasının ortası, dünya. */ fn dilOrta(i: u32) -> vec3f {
+/** Dil ağının i. halkasının ortası, dünya. */
+fn dilOrta(i: u32) -> vec3f {
   var t = vec3f(0.0);
   for (var k = 0u; k < 2u; k++) {
     let j = 42u * i + 21u * k;

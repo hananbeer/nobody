@@ -1,44 +1,63 @@
 /** Sayfanın bütün sözleri. */
 import type { YukSoz } from './loading.ts';
 export type Dil = 'en' | 'tr' | 'es' | 'zh' | 'ja';
-/** Sayfanın `lang` özniteliği: Çince yazı biçimi (basitleştirilmiş) ve tarayıcının seçeceği font buna bakar. */ export const DIL_KODU: Record<
+/** Sayfanın `lang` özniteliği: Çince yazı biçimi (basitleştirilmiş) ve tarayıcının seçeceği font buna bakar. */
+export const DIL_KODU: Record<
   Dil,
   string
 > = { en: 'en', tr: 'tr', es: 'es', zh: 'zh-Hans', ja: 'ja' };
 export interface Soz {
   baslik: string;
-  /** kart yokken filmin yanında, nedenin ardından (`acilmadi`) */ filmi: string;
+  /** kart yokken filmin yanında, nedenin ardından (`acilmadi`) */
+  filmi: string;
   sahne: string;
-  /** Nasıl yapıldığı; sayılar dört yaşın (8, 24, 58, 90) en az çizenininki, aşağı yuvarlanmış: `index.html` İngilizcesini taşır. Sayfanın tanıtım satırı ve ekran okuyucu okur. */ yapim: string;
-  /** fareyle */ ipucu: string;
-  /** parmakla */ ipucuDokun: string;
-  /** ilk yaklaşmada, bir kez: yüzde gezme */ gez: string;
+  /** Nasıl yapıldığı; sayılar dört yaşın (8, 24, 58, 90) en az çizenininki, aşağı yuvarlanmış: `index.html` İngilizcesini taşır. Sayfanın tanıtım satırı ve ekran okuyucu okur. */
+  yapim: string;
+  /** fareyle */
+  ipucu: string;
+  /** parmakla */
+  ipucuDokun: string;
+  /** ilk yaklaşmada, bir kez: yüzde gezme */
+  gez: string;
   gezDokun: string;
   ses: string;
   cik: string;
-  /** kaydırıcının adı ve okunuşu ({n}: yaş); ekranda yalnız sayı görünür */ yas: string;
+  /** kaydırıcının adı ve okunuşu ({n}: yaş); ekranda yalnız sayı görünür */
+  yas: string;
   yasDeger: string;
-  /** öbür yaşlar hazır olana dek, kaydırıcının üstünde */ yasHazirlanir: string;
-  /** yükleme çizgisinin adı ve o an hazırlanan: yalnız ekran okuyucu */ yukleniyor: string;
+  /** öbür yaşlar hazır olana dek, kaydırıcının üstünde */
+  yasHazirlanir: string;
+  /** yükleme çizgisinin adı ve o an hazırlanan: yalnız ekran okuyucu */
+  yukleniyor: string;
   yuk: Record<YukSoz, string>;
-  /** Beklerken adamın altında, sırayla (`arayuz.ts`). İlk ziyarette, kendiliğinden bulmayana: fareyle · parmakla */ izle: string;
+  /** Beklerken adamın altında, sırayla (`arayuz.ts`). İlk ziyarette, kendiliğinden bulmayana: fareyle · parmakla */
+  izle: string;
   izleDokun: string;
-  /** bekleyişin nedeni: indirmiyor, kuruyor. Bilgisayarda · telefonda ve tablette */ resim: string;
+  /** bekleyişin nedeni: indirmiyor, kuruyor. Bilgisayarda · telefonda ve tablette */
+  resim: string;
   resimDokun: string;
-  /** sayı `sayim.ts`ten */ cizgi: string;
-  /** ilk ziyaret, Chrome, uzun açılış; doğruluğu ölçülür (ikinci ziyaret) */ sonra: string;
-  /** ışığa dek duran son söz */ yaslar: string;
+  /** sayı `sayim.ts`ten */
+  cizgi: string;
+  /** ilk ziyaret, Chrome, uzun açılış; doğruluğu ölçülür (ikinci ziyaret) */
+  sonra: string;
+  /** ışığa dek duran son söz */
+  yaslar: string;
   yok: string;
-  /** telefonda ve tablette: güncel Chrome bile bazı ekran kartlarında WebGPU'yu kapalı tutar, 'Chrome ile görünür' demek yanıltır */ yokDokun: string;
-  /** tarayıcı WebGPU'yu biliyor ama kart vermiyor */ kapali: string;
+  /** telefonda ve tablette: güncel Chrome bile bazı ekran kartlarında WebGPU'yu kapalı tutar, 'Chrome ile görünür' demek yanıltır */
+  yokDokun: string;
+  /** tarayıcı WebGPU'yu biliyor ama kart vermiyor */
+  kapali: string;
   guvensiz: string;
   zayif: string;
-  /** kartla ilgisiz hata */ acilmadi: string;
+  /** kartla ilgisiz hata */
+  acilmadi: string;
   bozuldu: string;
   yeniden: string;
-  /** iki açılış art arda yarıda kaldı (iz.ts): başlamadan sorulur; düğmesi hafif sürüm, zaten hafifse `yeniden` */ yarida: string;
+  /** iki açılış art arda yarıda kaldı (iz.ts): başlamadan sorulur; düğmesi hafif sürüm, zaten hafifse `yeniden` */
+  yarida: string;
   hafifDene: string;
-  /** iki ekran kartlı dizüstü: Windows'ta Chrome ve Edge sayfaya zayıf kartı verir, sayfa bunu değiştiremez */ yavas: string;
+  /** iki ekran kartlı dizüstü: Windows'ta Chrome ve Edge sayfaya zayıf kartı verir, sayfa bunu değiştiremez */
+  yavas: string;
 }
 export const SOZ: Record<Dil, Soz> = {
   en: {
@@ -308,7 +327,8 @@ export function dilSec(arama: string, diller: readonly string[]): Dil {
       continue;
     }
     if (geleneksel && d && /^zh$/i.test(d)) continue;
-    /* geleneksel yazı: sıradaki dil, yoksa İngilizce (site de böyle); tarayıcının onun arkasına eklediği yalın zh de sayılmaz (Tayvan Chrome'u: zh-TW, zh, en-US, en) */ const k =
+    /* geleneksel yazı: sıradaki dil, yoksa İngilizce (site de böyle); tarayıcının onun arkasına eklediği yalın zh de sayılmaz (Tayvan Chrome'u: zh-TW, zh, en-US, en) */
+    const k =
       d?.slice(0, 2).toLowerCase();
     if (k && k in SOZ) return k as Dil;
   }

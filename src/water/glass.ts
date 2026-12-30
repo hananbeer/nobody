@@ -86,8 +86,10 @@ const yum = (t: number): number => {
 export interface Atis {
   ad: 'savur' | 'dok';
   poz(t: number): Poz;
-  /** bardağın görüntüden çıktığı an, sn */ son: number;
-  /** suyun ortasının hedefe vardığı an, sn (denenmiş atışta) */ varis?: number;
+  /** bardağın görüntüden çıktığı an, sn */
+  son: number;
+  /** suyun ortasının hedefe vardığı an, sn (denenmiş atışta) */
+  varis?: number;
 }
 /**
  * savur: kameranın solundan yüze; el 0,2 sn'de hızlanır, birden durur: su tabaka hâlinde ağızdan çıkar.
@@ -184,7 +186,8 @@ export interface Atim {
   varis: number;
   tohum: number;
 }
-/** Savuruş: geri çekilme süresi, hızlanma, duruş. Kol geriden gelip yüzden uzakta durur ki su son 15–20 cm'yi serbest uçsun: havadaki gövde görünür. */ const T0 = 0.18,
+/** Savuruş: geri çekilme süresi, hızlanma, duruş. Kol geriden gelip yüzden uzakta durur ki su son 15–20 cm'yi serbest uçsun: havadaki gövde görünür. */
+const T0 = 0.18,
   HIZ = 0.1,
   DUR = 0.045;
 /** Su bardaktan ayrılıp hedefe varana dek geçen süre, sn (kolun `varis` kestirimi bununla kurulabilir). */
@@ -319,7 +322,8 @@ export function kolYolu(
   p0: Poz,
   q: Atim,
   v0: V3 = [0, 0, 0],
-  /** gerçek hedef: kol ondan uzakta durur */ asil: V3 = q.hedef,
+  /** gerçek hedef: kol ondan uzakta durur */
+  asil: V3 = q.hedef,
 ): Atis {
   const V = Math.min(5.2, Math.max(2.2, q.hiz)),
     d = q.hedef.map((v, i) => v - p0.p[i]) as V3,
@@ -333,7 +337,8 @@ export function kolYolu(
     y = matris(p0).ileri.slice(4, 7),
     egik = Math.atan2(y[0] * (u[0] / yat) + y[2] * (u[2] / yat), y[1]),
     son = 1.69,
-    /* bardağın son eğimi atış yönünü izler; dik atışta yatay bardak suyu aşağı döküyordu */ kat =
+    /* bardağın son eğimi atış yönünü izler; dik atışta yatay bardak suyu aşağı döküyordu */
+    kat =
       Math.max(0.25, (son - Math.asin(Math.max(-0.9, Math.min(0.95, u[1]))) - egik) / son);
   // Yakından atışta kol yüze girmesin: yol, hedefe bir bardak boyu kala biter.
   const yer = Math.max(

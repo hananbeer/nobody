@@ -116,13 +116,15 @@ export class Kaydirici {
     this.ciz();
   }
   private readonly soz: (yas: number) => string;
-  /** Yüklenen pay, 0–1; yüklenmiyorsa null. */ private yuk: number | null = null;
+  /** Yüklenen pay, 0–1; yüklenmiyorsa null. */
+  private yuk: number | null = null;
   private yukYazi = '';
   private yukMetin = '';
   private oz(o: Record<string, string>): void {
     for (const [k, v] of Object.entries(o)) this.e.setAttribute(k, v);
   }
-  /** Yükleme başlar: çizgi boş, topuz küçük, tutulmaz. */ yukle(ad: string): void {
+  /** Yükleme başlar: çizgi boş, topuz küçük, tutulmaz. */
+  yukle(ad: string): void {
     if (this.hazir) return;
     this.yuk = 0;
     this.e.classList.add('yukle');
@@ -136,7 +138,8 @@ export class Kaydirici {
     });
     this.ciz();
   }
-  /** `yazi`: ucun üstündeki yüzde; `metin`: ekran okuyucunun duyduğu. */ ilerle(
+  /** `yazi`: ucun üstündeki yüzde; `metin`: ekran okuyucunun duyduğu. */
+  ilerle(
     pay: number,
     yazi: string,
     metin: string,
@@ -186,7 +189,8 @@ export class Kaydirici {
       };
     dol();
   }
-  /** Yüklemeden kaydırıcıya geçiş; `nereden`: topuzun kayacağı uç. */ private oturt(
+  /** Yüklemeden kaydırıcıya geçiş; `nereden`: topuzun kayacağı uç. */
+  private oturt(
     nereden?: number,
   ): void {
     this.yuk = null;
@@ -204,7 +208,8 @@ export class Kaydirici {
     this.once = performance.now();
     if (!this.raf) this.raf = requestAnimationFrame(this.yuru);
   }
-  /** Topuz yaşına vardı ya da el değdi: sayı görünür. */ private vardi(): void {
+  /** Topuz yaşına vardı ya da el değdi: sayı görünür. */
+  private vardi(): void {
     if (!this.e.classList.contains('yolda')) return;
     this.e.classList.remove('yolda');
     this.ciz();
@@ -216,7 +221,8 @@ export class Kaydirici {
       this.e.remove();
       return;
     }
-    /* yaşlar açılamadı: çizgi söner */ this.yuk = null;
+    /* yaşlar açılamadı: çizgi söner */
+    this.yuk = null;
     this.e.style.opacity = '0';
     setTimeout(() => this.e.remove(), 700);
   }

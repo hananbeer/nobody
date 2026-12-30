@@ -16,7 +16,8 @@ const HARF = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',
     for (let i = 0; i < 64; i++) k[HARF.charCodeAt(i)] = i;
     return k;
   })();
-/** kabartı kesiti σ, yarı boy; renk lekesi σ, boy / σ (mm) */ const EN = /* @__PURE__ */ (() =>
+/** kabartı kesiti σ, yarı boy; renk lekesi σ, boy / σ (mm) */
+const EN = /* @__PURE__ */ (() =>
     OGRENCI.en as number[])(),
   SV = /* @__PURE__ */ EN.slice(0, 4),
   BU = /* @__PURE__ */ EN.slice(4, 8),
@@ -28,7 +29,8 @@ export interface Ogrenci {
   kab: Float32Array<ArrayBuffer>;
   renk: Float32Array<ArrayBuffer>;
   izgara: Float32Array<ArrayBuffer>;
-  /** ızgara değeri (kübik B-eğri) */ oku: (ad: string, u: number, v: number) => number;
+  /** ızgara değeri (kübik B-eğri) */
+  oku: (ad: string, u: number, v: number) => number;
 }
 /** Kulağın ölçülmüş rengi: baş uzayında yer (mm) → [ln melanin, ln kan, oksijen]. Sayılar UV ızgarasında değil 3B noktada durur: kulakta UV yön yön 2–5 kat gerilir, ızgaranın hücresi kıvrım boyunca çizgi çizgi uzuyordu. */
 export function kulakAc(): (p: readonly number[]) => [number, number, number] {
@@ -198,7 +200,8 @@ export function ogrenciAc(): Ogrenci {
       gor = Math.max(izgara[i * 4 + 2], izgara[(G * G + i) * 4]),
       v = (Math.floor(i / G) + 0.5) / G;
     izgara[o + 1] = Math.min(1, Math.max(0, (0.115 - gm) / 0.05)) * Math.min(1, Math.max(0, gor));
-    /* boyunda çapraz kırışık daha derin */ izgara[o + 2] =
+    /* boyunda çapraz kırışık daha derin */
+    izgara[o + 2] =
       1 + 1.2 * Math.min(1, Math.max(0, (0.37 - v) / 0.05));
   }
   for (let y = 0; y < G; y++)
@@ -221,7 +224,8 @@ export function ogrenciAc(): Ogrenci {
         ra = renk ? ((k(p, i) - 31) / 31) * e0 : 0,
         rb = renk ? ((k(q, i) - 31) / 31) * e0 : 0,
         guc = Math.min(1, Math.max(0, (Math.abs(8.4 * ra + 8 * rb) - 2.5) / 4)),
-        /* zayıf, küçük, uzun renk atomu kısılır: eşit serpilmiş kısa tire gibi okunuyordu; belirgin leke ve iri alaca kalır */ sr =
+        /* zayıf, küçük, uzun renk atomu kısılır: eşit serpilmiş kısa tire gibi okunuyordu; belirgin leke ve iri alaca kalır */
+        sr =
           guc + (1 - guc) * [0.45, 0.7, 1.35, 1.5][iv] * (ib > 0 && iv < 2 ? 0.7 : 1);
       o.set(
         [

@@ -9,21 +9,27 @@ import { yum } from './person.ts';
 
 /** Halkanın yumuşaması, Gauss mm: köşede, ağzın ortasında; geçiş (kıyı adımı, köşeden). `dudak.wgsl` halka ile aynı. */
 const HALKA = { kose: 5.5, orta: 1.2, ilk: 14, son: 34 } as const;
-/** derinin izlediği içeri ve dışarı boy, mm; çapanın yeri */ const DUDAK = {
+/** derinin izlediği içeri ve dışarı boy, mm; çapanın yeri */
+const DUDAK = {
   ic: 11,
   capa: 5.5,
 } as const;
 export const KENAR = 129;
-/** Kesitin sırası (`dudak.wgsl` sira): dış yüzün bakılan yerleri, kenardan mm. Açık ağızda 58 dışındaki yaşların alt dudağı köşeye yakın 3 mm'ye inceliyor, kenarı ve iç yüzü dış yüzün önüne geçiyordu: ters dönen şerit çizilmiyor, delik kalıyordu (8 gülüş, 90 kahkaha). */ const SIRA =
+/** Kesitin sırası (`dudak.wgsl` sira): dış yüzün bakılan yerleri, kenardan mm. Açık ağızda 58 dışındaki yaşların alt dudağı köşeye yakın 3 mm'ye inceliyor, kenarı ve iç yüzü dış yüzün önüne geçiyordu: ters dönen şerit çizilmiyor, delik kalıyordu (8 gülüş, 90 kahkaha). */
+const SIRA =
   [2.4, 4.4, 7.4] as const;
 export interface Dudak {
-  /** köşe başına 2 × vec4: köşe no (u32), kenar boyunca yer 0–128 (altta + 256), kenarı izleme payı, 0 | 0, 0, 0, dışarı mm */ T: Float32Array<ArrayBuffer>;
-  /** [yan][k] → bu tablonun satırı: kenar, dış çapa, iç çapa */ K: Uint32Array<ArrayBuffer>;
+  /** köşe başına 2 × vec4: köşe no (u32), kenar boyunca yer 0–128 (altta + 256), kenarı izleme payı, 0 | 0, 0, 0, dışarı mm */
+  T: Float32Array<ArrayBuffer>;
+  /** [yan][k] → bu tablonun satırı: kenar, dış çapa, iç çapa */
+  K: Uint32Array<ArrayBuffer>;
   n: number;
   ms: number;
-  /** yaşın boyası: satır başına 2 × vec4 (köşe no, kenar yeri, dışarı mm, kırmızının payı | dinlenme yeri mm) ve üçgenleri */ BK: Float32Array<ArrayBuffer>;
+  /** yaşın boyası: satır başına 2 × vec4 (köşe no, kenar yeri, dışarı mm, kırmızının payı | dinlenme yeri mm) ve üçgenleri */
+  BK: Float32Array<ArrayBuffer>;
   BU: Uint32Array<ArrayBuffer>;
-  /** 58'in çizdiği dizin sayısı: yaşlının uzak üçgenleri bundan sonra gelir */ BU58: number;
+  /** 58'in çizdiği dizin sayısı: yaşlının uzak üçgenleri bundan sonra gelir */
+  BU58: number;
 }
 type V = [number, number, number];
 export function dudakKur(kafa: Pick<Kafa, 'konum' | 'ucgen' | 'bolge' | 'egri'>): Dudak {
@@ -210,7 +216,8 @@ export function dudakKur(kafa: Pick<Kafa, 'konum' | 'ucgen' | 'bolge' | 'egri'>)
     }
   });
   const sirasi = new Map<number, number>(),
-    /* yaşlının üst dudağı içe döner: çizginin 1 mm üstü kenardan 8 mm uzaktadır, boya 13 mm'ye uzanır; eklenenler sonda, ilk n satır tablonunkiyle aynı */ uzak =
+    /* yaşlının üst dudağı içe döner: çizginin 1 mm üstü kenardan 8 mm uzaktadır, boya 13 mm'ye uzanır; eklenenler sonda, ilk n satır tablonunkiyle aynı */
+    uzak =
       kop.filter(
         ([, i]) => yer[i] >= 0 && yer[i] >> 8 === 0 && !icte[i] && s[i] >= 10 && s[i] < 13.5,
       ),
@@ -242,9 +249,11 @@ export function dudakKur(kafa: Pick<Kafa, 'konum' | 'ucgen' | 'bolge' | 'egri'>)
     BU58: BU.length,
   };
 }
-/** Üst dudağın altının en çok dikliği (derinlik / yükseklik): ağzın ortasında (90'da `dudakDik`), köşede; kenarın en çok öne gelmesi, m. */ const DIK =
+/** Üst dudağın altının en çok dikliği (derinlik / yükseklik): ağzın ortasında (90'da `dudakDik`), köşede; kenarın en çok öne gelmesi, m. */
+const DIK =
   [3.2, 0.3, 1.5e-3] as const;
-/** Köşede üst dudağın alttakinin önünde durabileceği en çok basamak, m. */ export const SACAK = 0.3e-3;
+/** Köşede üst dudağın alttakinin önünde durabileceği en çok basamak, m. */
+export const SACAK = 0.3e-3;
 /** Yaşın dinlenen ağızda bıraktığı aralığı kapatan kayma (m), tablonun satırı başına; `dudak.wgsl` dkE. Dudağın biçimi yaşın sahibinindir: iki dudak yalnız gerçekten aralık kalan yerde (58'in kenarı + kaymalar; dikeyde `bin`, derinde 0,5 mm binecek kadar) yarı yarıya yaklaşır. Köşeye 58'in katlanmasını dayatan ve kenarın dışını ortalamaya çeken eski hâl, yeni biçimlerde raf ve kıymık bırakıyordu (24: 12 mm² katlanma).
  * `kay`: köşenin 58'e göre kayması; `bin`: dudakların en az üst üste binmesi, m. */
 export function dudakKapa(
@@ -456,9 +465,11 @@ export function dudakKapaci(
     return o;
   };
 }
-/** Kapalı ağızda yaşın dudakları en az ne kadar üst üste biner, m (58'de tablo yok: 0). */ export const dudakBin =
+/** Kapalı ağızda yaşın dudakları en az ne kadar üst üste biner, m (58'de tablo yok: 0). */
+export const dudakBin =
   (yas: number): number => karis(agirlik(yas), [0.3e-3, 0.3e-3, 0, 0.6e-3]);
-/** Ağzın ortasında üst dudağın altının en çok dikliği: 90'ın içe dönmüş dudağında kırmızı bant görünsün. */ export const dudakDik =
+/** Ağzın ortasında üst dudağın altının en çok dikliği: 90'ın içe dönmüş dudağında kırmızı bant görünsün. */
+export const dudakDik =
   (yas: number): number => karis(agirlik(yas), [3.2, 3.2, 3.2, 1.4]);
 /** Halkanın farkı (mm): j 0–128 üst dudak, 129–255 alt dudak, geri. */
 export function dudakHalka(L: V[]): V[] {
@@ -469,7 +480,8 @@ export function dudakHalka(L: V[]): V[] {
     for (let i = -14; i <= 14; i += 2) gm = Math.max(gm, ar[Math.max(0, Math.min(128, k + i))]);
     const pay = yum(0.6, 2.5, gm);
     if (pay === 0) return [0, 0, 0];
-    /* dudağın kapalı duran yarısı oynamaz */ const sg =
+    /* dudağın kapalı duran yarısı oynamaz */
+    const sg =
         HALKA.orta +
         (HALKA.kose - HALKA.orta) * yum(HALKA.son, HALKA.ilk, Math.min(j % 128, 128 - (j % 128))),
       S = [1, 0, 0, 0, 0],
@@ -529,7 +541,8 @@ export function dudakUygula(d: Dudak, konum: Float32Array, E?: Float32Array): vo
   }
   if (E) dudakSirala(d, konum);
 }
-/** Kesitin sırası, `dudak.wgsl` sira ile aynı: yalnız alt dudağın kenarı ve iç yüzü, yalnız derine. `pay`: `siraPay`. */ export const siraPay =
+/** Kesitin sırası, `dudak.wgsl` sira ile aynı: yalnız alt dudağın kenarı ve iç yüzü, yalnız derine. `pay`: `siraPay`. */
+export const siraPay =
   (yas: number): number => {
     const w = agirlik(yas);
     return w[0] + w[3];

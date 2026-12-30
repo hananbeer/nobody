@@ -21,7 +21,8 @@ interface Tur58 {
 interface Yer58 {
   koyu: Tur58;
   ak: Tur58;
-  /** kalan tel /cm² (tabakanın öz gölgesi için) */ sik: number;
+  /** kalan tel /cm² (tabakanın öz gölgesi için) */
+  sik: number;
 }
 const T = (
   kal: number,
@@ -40,12 +41,14 @@ export const SAKAL58: Record<'biyik' | 'dudak' | 'ust' | 'uc' | 'yan' | 'yanak' 
     ak: T(0.35, 84, 0.2, [1, 1.7, 1.1], 26, [0.1, 0.6], 0.5, 0.2, 0.05),
     sik: 50,
   },
-  /* dudağın altı: gölgede tek tek parlayan kalın kısa aklar, arada koyu nokta */ dudak: {
+  /* dudağın altı: gölgede tek tek parlayan kalın kısa aklar, arada koyu nokta */
+  dudak: {
     koyu: T(1, 82, 0.18, [0.8, 1.5, 1.1], 40, [0, 0.5], 0.4, 0.2, 0.1),
     ak: T(0.45, 80, 0.2, [0.5, 1.4, 1.25], 36, [0.1, 0.6], 0.4, 0.35, 0.1),
     sik: 40,
   },
-  /* çenenin üstü neredeyse çıplak */ ust: {
+  /* çenenin üstü neredeyse çıplak */
+  ust: {
     koyu: T(0.36, 90, 0.2, [0.9, 2, 1.1], 32, [0.1, 0.5], 0.36, 0.15, 0.08),
     ak: T(0.06, 84, 0.2, [0.9, 1.8, 1.2], 32, [0.2, 0.6], 0.36, 0.1, 0.05),
     sik: 26,
@@ -255,7 +258,8 @@ export function sekil58({ P, U, nor, V, Vh, kB, kS, tohum }: Alan58, n: number):
     for (const [g_, p_] of w) if (g_ === SAKAL58.dudak) p = p_;
     if (p > 0 && !kS[4 * n + 2] && R() < 0.6 * p) kS[4 * n + 2] = 1;
   }
-  /* dudağın altı: yakında çoğu ak */ let cevrik = 1;
+  /* dudağın altı: yakında çoğu ak */
+  let cevrik = 1;
   {
     const p = yum(-5 - (1e3 * y - ceneHat(1e3 * Math.abs(x))), 7);
     if (p > 0 && kS[4 * n + 2] && R() < 0.92 * p) {
@@ -315,7 +319,8 @@ export function sekil58({ P, U, nor, V, Vh, kB, kS, tohum }: Alan58, n: number):
     H = H.map((v) => v / l);
   }
   {
-    /* bıyık: yakında sıra belli; üretilen akış ±20° dağınıktı */ let p = 0;
+    /* bıyık: yakında sıra belli; üretilen akış ±20° dağınıktı */
+    let p = 0;
     for (const [g_, p_] of w) if (g_ === SAKAL58.biyik) p = p_;
     if (p > 0.05) {
       const s_ = x < 0 ? -1 : 1,
@@ -334,7 +339,8 @@ export function sekil58({ P, U, nor, V, Vh, kB, kS, tohum }: Alan58, n: number):
     }
   }
   {
-    /* çene kenarı, altı, boyun: hedefin ölçülen akışı (yas.ts kenarYon) */ const hd =
+    /* çene kenarı, altı, boyun: hedefin ölçülen akışı (yas.ts kenarYon) */
+    const hd =
         1e3 * y - ceneHat(1e3 * Math.abs(x)),
       k = yum(15 - hd, 12) * yum(1e3 * z + 10, 12);
     if (k > 0) {

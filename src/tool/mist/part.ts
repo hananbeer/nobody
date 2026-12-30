@@ -23,7 +23,8 @@ const parca = (kod: string, ad: string): string => {
   if (i < 0) throw new Error(`bölüm yok: ${ad}`);
   return `${kod.slice(kod.indexOf('\n', i), j < 0 ? undefined : j)}\n`;
 };
-/** Doymuş buhar, g/m³ (Magnus). */ const doymus = (T: number): number =>
+/** Doymuş buhar, g/m³ (Magnus). */
+const doymus = (T: number): number =>
   (216.7 * 6.112 * Math.exp((17.62 * T) / (243.12 + T))) / (273.15 + T);
 /** Soluk payı 0–1 (32 girdi) → sis, g/m³. Soluk 34 °C %95, hava C °C %75; yoğuşan su havayı ısıtır. İki uç yumuşatılır: çıkışın sıcak özü ve payı 0,1'in altına inen kenar boştur. */
 export function doygunluk(C: number): number[] {
@@ -42,32 +43,44 @@ export function doygunluk(C: number): number[] {
     return a * yum(0.05, 0.16, p) * (1 - yum(0.7, 0.95, p));
   });
 }
-/** Yüzden kalkan buharın kutusu, m; gözü 12 mm. */ const KUTU: V3 = [0.384, 0.384, 0.48],
+/** Yüzden kalkan buharın kutusu, m; gözü 12 mm. */
+const KUTU: V3 = [0.384, 0.384, 0.48],
   NB: V3 = [32, 32, 40];
-/** Yol başına parça, yeni parça aralığı (sn), parçanın ömrü (sn). */ const HALKA = 20,
+/** Yol başına parça, yeni parça aralığı (sn), parçanın ömrü (sn). */
+const HALKA = 20,
   ARA = 0.072,
   OMUR = 1.4,
   KAYIT = 9 + 3 * HALKA * 6;
-/** Çıkış hızı, m/sn. */ const HIZ = 1.35;
-/** Işık söndürme, m²/g (damla yarıçapı 2–3 µm). */ const KATI = 3.0;
-/** En büyük optik kalınlık. */ const ENKALIN = 0.5;
-/** Çıkıştaki soluk payı; seyrelmenin görünürlüğü kısmaya başladığı yarıçap, m. */ const CIKIS = 0.66,
+/** Çıkış hızı, m/sn. */
+const HIZ = 1.35;
+/** Işık söndürme, m²/g (damla yarıçapı 2–3 µm). */
+const KATI = 3.0;
+/** En büyük optik kalınlık. */
+const ENKALIN = 0.5;
+/** Çıkıştaki soluk payı; seyrelmenin görünürlüğü kısmaya başladığı yarıçap, m. */
+const CIKIS = 0.66,
   SOL = 0.04;
-/** Kıvrım: yarıçap başına ve saniye başına girdap gözü, bir adımda bükme. */ const OB = 0.8,
+/** Kıvrım: yarıçap başına ve saniye başına girdap gözü, bir adımda bükme. */
+const OB = 0.8,
   BOYU = 5,
   BUK = 1.1;
-/** İpliğin sıklığı (göz) ve kalınlığı. */ const SIK = 3.8,
+/** İpliğin sıklığı (göz) ve kalınlığı. */
+const SIK = 3.8,
   INCE = 0.05;
-/** Çok kez saçılan ışığın payı (tek saçılma hesabının üstüne). */ const PARLAK = 2.0;
-/** Sisin payı: arkasında yanak, çene varken; boyun varken; kumaş varken. Tenin önündeki söndürme. */ const ONTEN = 2.0,
+/** Çok kez saçılan ışığın payı (tek saçılma hesabının üstüne). */
+const PARLAK = 2.0;
+/** Sisin payı: arkasında yanak, çene varken; boyun varken; kumaş varken. Tenin önündeki söndürme. */
+const ONTEN = 2.0,
   ONBOYUN = 0.45,
   ONALT = 1.0,
   ONKES = 0.3;
-/** Sınama aynı sayılarla ölçsün. */ export const SAYI = { KATI, ENKALIN, CIKIS, SOL, OMUR, HALKA };
+/** Sınama aynı sayılarla ölçsün. */
+export const SAYI = { KATI, ENKALIN, CIKIS, SOL, OMUR, HALKA };
 const HAVASIZ = '\nfn havaOku(P: vec3f) -> vec4f { return vec4f(0.0); }\n';
 
 export interface Bugu extends Parca {
-  /** sınama: parça kaydı, son ışın dokusu, açılan geçiş sayısı */ ic(): {
+  /** sınama: parça kaydı, son ışın dokusu, açılan geçiş sayısı */
+  ic(): {
     kayit: GPUBuffer | null;
     cey: GPUTexture | null;
     alan: GPUTexture | null;
@@ -157,7 +170,8 @@ export default async function kur(o: Ortam): Promise<Bugu> {
     sec('kafaderisi', 7, (p) => p[1] > 0.07 && p[2] > 0);
   }
   if (no.some((i) => i === undefined)) throw new Error('burun ya da dudak noktası yok');
-  /** Dinlenen başta ağız, m: kutunun yeri. */ const agiz = [0, 1, 2].map(
+  /** Dinlenen başta ağız, m: kutunun yeri. */
+  const agiz = [0, 1, 2].map(
     (a) => (y(no[9])[a] + y(no[12])[a]) / 2,
   ) as V3;
 
@@ -294,7 +308,8 @@ export default async function kur(o: Ortam): Promise<Bugu> {
       if (verir > 0 && once <= 0) {
         const s = kamera ? M.reduce((q, m, i) => q + m[0] * (kamera![i] - T[i]), 0) : 1;
         sap = [(s < 0 ? 1 : -1) * (a ? 0.03 + 0.09 * r() : 0.15 + 0.08 * r()), (r() - 0.5) * 0.1];
-        /* kameradan dışa; ağızda az: çok dönünce çenenin önünden geçmiyor, yanağın arkasından çıkıyor gibiydi */ guc =
+        /* kameradan dışa; ağızda az: çok dönünce çenenin önünden geçmiyor, yanağın arkasından çıkıyor gibiydi */
+        guc =
           0.8 + 0.25 * r();
         dalga = r() * 40;
       }

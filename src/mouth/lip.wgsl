@@ -1,11 +1,14 @@
 // DUDAĞIN KENARI, kartta (işlemcideki eşi `dudak.ts` dudakUygula): fiziğin konumu → iki dudağın kıyısı tek, akıcı halka; köşe yuvarlanır. `yerles`ten hemen önce, konum yerinde değişir.
 // `//#ad` ile ayrılan her parça ortak bölümün arkasına eklenir ve ayrı geçiş olur. Uzunluk mm.
-/** 2 × vec4: köşe no (bit), kenar yeri (altta + 256), kenarı izleme payı, 0 | 0, 0, 0, dışarı mm */ @bag var<storage, read> dkT: array<vec4f>;
+/** 2 × vec4: köşe no (bit), kenar yeri (altta + 256), kenarı izleme payı, 0 | 0, 0, 0, dışarı mm */
+@bag var<storage, read> dkT: array<vec4f>;
 const KN = 129u;
 //#al — başkasının yazdığı yer mi, bizim geçen kare yazdığımız mı? (konum yenilenmeden iki kez eklenmesin)
-/** 2 × vec4: girdi, yazılan */ @bag var<storage, read_write> dkG: array<vec4f>;
+/** 2 × vec4: girdi, yazılan */
+@bag var<storage, read_write> dkG: array<vec4f>;
 @bag var<storage, read> dkP: array<f32>;
-/** yaşın açtığı aralığı kapatan kayma, m (satır başına; 58'de 0): dinlenen ağız her yaşta kapalı dursun */ @bag var<storage, read> dkE: array<vec4f>;
+/** yaşın açtığı aralığı kapatan kayma, m (satır başına; 58'de 0): dinlenen ağız her yaşta kapalı dursun */
+@bag var<storage, read> dkE: array<vec4f>;
 @compute @workgroup_size(64) fn cs(@builtin(global_invocation_id) id: vec3u) {
   let i = id.x;
   if (2u * i >= arrayLength(&dkT)) {
@@ -20,8 +23,10 @@ const KN = 129u;
 }
 //#halka — kıyının 256 noktasında yumuşak yerine fark (mm): yaya göre ağırlıklı 2. derece eğri. Köşenin yanındaki kabarcığı, boğazı ve basamağı siler, bombeyi korur
 @bag var<storage, read> dkG: array<vec4f>;
-/** [yan][k]: kenar, dış çapa, iç çapa (satır) */ @bag var<storage, read> dkK: array<u32>;
-/** xyz: halkanın farkı (0–128 üst, 129–255 alt, geri); w (0–128): üst dudağın fazlası (`ust`) */ @bag var<storage, read_write> dkS: array<vec4f>;
+/** [yan][k]: kenar, dış çapa, iç çapa (satır) */
+@bag var<storage, read> dkK: array<u32>;
+/** xyz: halkanın farkı (0–128 üst, 129–255 alt, geri); w (0–128): üst dudağın fazlası (`ust`) */
+@bag var<storage, read_write> dkS: array<vec4f>;
 fn lp(j: i32) -> vec3f {
   let q = u32((j + 256) % 256);
   return 1000.0 * dkG[2u * dkK[3u * select(KN + 256u - q, q, q < KN)]].xyz;
@@ -37,7 +42,8 @@ fn lp(j: i32) -> vec3f {
     gm = max(gm, lp(k).y - lp(256 - k).y);
   }
   let pay = smoothstep(0.6, 2.5, gm);
-  /* dudağın kapalı duran yarısı oynamaz */ if (pay == 0.0) {
+  /* dudağın kapalı duran yarısı oynamaz */
+  if (pay == 0.0) {
     dkS[j] = vec4f(vec3f(0.0), dkS[j].w);
     return;
   }
@@ -97,7 +103,8 @@ fn lp(j: i32) -> vec3f {
 @bag var<storage, read_write> dkG: array<vec4f>;
 @bag var<storage, read_write> dkP: array<f32>;
 @bag var<storage, read> dkK: array<u32>;
-/** z: 8 ve 90 yaşın payı; w: üst dudağın sınırı, mm (0: yok; `ust`) */ @bag var<uniform> dkA: vec4f;
+/** z: 8 ve 90 yaşın payı; w: üst dudağın sınırı, mm (0: yok; `ust`) */
+@bag var<uniform> dkA: vec4f;
 @bag var<storage, read> dkS: array<vec4f>;
 fn yz(j: u32) -> vec2f {
   let v = 3u * bitcast<u32>(dkT[2u * dkK[j]].x);
@@ -134,7 +141,8 @@ fn dis(k: u32, y: f32) -> f32 {
     let yn = dkP[v + 1u] - 1e-3 * t;
     dkP[v + 1u] = yn;
     dkP[v + 2u] += 2e-4 * t;
-    /* aşağı inerken dişin üstüne biner */ dkG[2u * i].w = yn;
+    /* aşağı inerken dişin üstüne biner */
+    dkG[2u * i].w = yn;
     dkG[2u * i + 1u].y = yn;
     dkG[2u * i + 1u].z = dkP[v + 2u];
     return;
@@ -157,7 +165,8 @@ fn dis(k: u32, y: f32) -> f32 {
   for (var j = -2; j <= 3; j++) {
     en += dis(u32(clamp(i32(k) + j, 0, 128)), y) / 6.0;
   }
-  /* tek sütunun pürüzü nokta bırakıyordu */ en -= 1.3 * smoothstep(2.2, 0.0, o) + 1.2 * smoothstep(0.0, 3.0, -o);
+  /* tek sütunun pürüzü nokta bırakıyordu */
+  en -= 1.3 * smoothstep(2.2, 0.0, o) + 1.2 * smoothstep(0.0, 3.0, -o);
   let s = 1e-3 * (z - max(0.0, z - en) * dkA.z * smoothstep(0.6, 3.0, gm) * smoothstep(2.2, 1.2, o) * smoothstep(-11.0, -8.0, o) * smoothstep(56.0, 44.0, ke) /* ağzın ortası oynamaz */);
   dkP[v + 2u] = s;
   dkG[2u * i].w = s;

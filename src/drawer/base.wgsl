@@ -135,7 +135,8 @@ const FON_S = vec2f(0.74, 0.50);
 const FON_R = vec3f(0.974, 1.0, 1.091);
 const FON_A = 0.0164;
 const FON_B = 0.0309; // 17 karede sapma 0,4 / 255
-/** Yüzden kaçan ışının gördüğü oda: önü renksiz (mavi fon gölgeyi morartıyordu), arkası fon. 6,3 kat (kenar lambası daralınca 5'ten): beyaz stüdyo duvarları; portrelerin gölgesi alttan bir kutuyu değil her yandan gelen ışığı istiyor (dört açıda en küçük kareler). */ const ODA = 6.3;
+/** Yüzden kaçan ışının gördüğü oda: önü renksiz (mavi fon gölgeyi morartıyordu), arkası fon. 6,3 kat (kenar lambası daralınca 5'ten): beyaz stüdyo duvarları; portrelerin gölgesi alttan bir kutuyu değil her yandan gelen ışığı istiyor (dört açıda en küçük kareler). */
+const ODA = 6.3;
 fn oda(d: vec3f) -> vec3f {
   return ODA * S.fon * mix(vec3f(0.0204, 0.0199, 0.0192), vec3f(0.0329, 0.0345, 0.0378), smoothstep(0.0, -1.0, d.z));
 }

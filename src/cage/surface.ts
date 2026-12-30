@@ -62,7 +62,8 @@ export const y3 = (s: string): T =>
 
 export interface Iz {
   p: V3;
-  /** normalin b ekseninden a yönüne açısı (derece; sürekli) */ a: number;
+  /** normalin b ekseninden a yönüne açısı (derece; sürekli) */
+  a: number;
 }
 export function alanda(alan = alanKur()) {
   const f = (x: number, y: number, z: number) => alan(Math.abs(x), y, z),

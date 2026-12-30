@@ -131,13 +131,16 @@ abstract class Boru {
 }
 /** Geçiş süreleri (timestamp-query): `SAAT.ac(g)` … `await SAAT.oku()` → ad → ms toplamı. Kapalıyken bedava. */
 export const SAAT = {
-  /** yalnız bütün kareyi ölç: geçiş işaretleri kartı her geçişte boşaltır, toplamı ~%5 şişirir */ yalniz: false,
+  /** yalnız bütün kareyi ölç: geçiş işaretleri kartı her geçişte boşaltır, toplamı ~%5 şişirir */
+  yalniz: false,
   s: null as GPUQuerySet | null,
   g: null as Gpu | null,
   ad: [] as string[],
-  /** ölçülen TAM kare sayısı: toplamlar buna bölünür (karede 34–38 kayıt var; defter dolunca yeni kare hiç başlamaz) */ n: 0,
+  /** ölçülen TAM kare sayısı: toplamlar buna bölünür (karede 34–38 kayıt var; defter dolunca yeni kare hiç başlamaz) */
+  n: 0,
   dolu: false,
-  /** geçiş → kareler içinde alt %10'luk ms: kart başka işlerle paylaşılırken kesintisiz süreye en yakın değer */ alt: {} as Record<
+  /** geçiş → kareler içinde alt %10'luk ms: kart başka işlerle paylaşılırken kesintisiz süreye en yakın değer */
+  alt: {} as Record<
     string,
     number
   >,
@@ -245,10 +248,12 @@ const hatla = async <T>(
   kod: string,
   ad: string,
   iste: (m: GPUShaderModule) => Promise<T>,
-  /** sıradaki ağırlığı, harf (gpu.ts) */ boy?: number,
+  /** sıradaki ağırlığı, harf (gpu.ts) */
+  boy?: number,
 ): Promise<T> => {
   if (g.modul !== Gpu.prototype.modul) return iste(await g.modul(kod, ad));
-  /* yamalı kart (aletler): kararı onun denetimi verir */ await OKUMA.okut(kod.length, ad);
+  /* yamalı kart (aletler): kararı onun denetimi verir */
+  await OKUMA.okut(kod.length, ad);
   g.d.pushErrorScope('validation');
   const m = g.d.createShaderModule({ code: kod, label: ad, ...(boy ? { boy } : {}) });
   void g.d.popErrorScope().catch(() => null);
@@ -293,7 +298,8 @@ export class Hesap extends Boru {
     p.dispatchWorkgroups(Math.ceil(x), Math.ceil(y), z);
     p.end();
   }
-  /** Açık geçişte bir dağıtım. */ gonder(
+  /** Açık geçişte bir dağıtım. */
+  gonder(
     p: GPUComputePassEncoder,
     k: Kaynaklar,
     x: number,
@@ -317,7 +323,8 @@ export class Hesap extends Boru {
 /** IŞINIM + ÇIKIŞ, DÖRT PARÇA (kisalt.ts `uvBol`): tek hattın (`uvtek`) yerine geçer, aynı çağrılarla. Harita 128 satırlık bantlarla yürür; her bantta uvA, uvB, uvC ara dokulara, uvSon haritaya yazar. Ara dokular üç tane, U × 128, 32 bit (ikincisi tek kanal): tam sürümde 4,7 MB, hafifte 2,4 (256'lık bantta 12,6 idi; 1440p'de su ile ter birlikteyken çizimin boyundan yiyordu). Daha dar bant her karede daha çok bağlama kümesi ister. */
 export class UvBolum extends Hesap {
   static readonly BANT = 128;
-  /** yaş tam 58: uvA öbür yaşların yüz izlerini hesaplar, uvB o yaşta onları okumaz; gönderilmez. Yaşını bildirmeyen araçlarda hep gönderilir. */ elli8 = false;
+  /** yaş tam 58: uvA öbür yaşların yüz izlerini hesaplar, uvB o yaşta onları okumaz; gönderilmez. Yaşını bildirmeyen araçlarda hep gönderilir. */
+  elli8 = false;
   private hat: Hesap[] = [];
   private ara: GPUTexture[] = [];
   private en = 0;
@@ -438,7 +445,8 @@ export class Cizim extends Boru {
     p.setPipeline(this.p);
     this.bagla(p, k);
   }
-  /** Yalnız çok geçişle çizen hatta (parcali.ts `deriParcali`): bütün çizim bu işlevde; `ac` asıl hedefin geçişini açar (`yukle`: öncekinin üstüne, `son`: bir daha açılmayacak). */ ciz?: (
+  /** Yalnız çok geçişle çizen hatta (parcali.ts `deriParcali`): bütün çizim bu işlevde; `ac` asıl hedefin geçişini açar (`yukle`: öncekinin üstüne, `son`: bir daha açılmayacak). */
+  ciz?: (
     e: GPUCommandEncoder,
     k: Kaynaklar,
     boy: readonly [number, number],
@@ -446,5 +454,6 @@ export class Cizim extends Boru {
     ac: (yukle: boolean, son: boolean) => GPURenderPassEncoder,
     damga?: GPURenderPassTimestampWrites,
   ) => void;
-  /** ara dokularını siler; `ciz` yeniden kurar */ birak?: () => void;
+  /** ara dokularını siler; `ciz` yeniden kurar */
+  birak?: () => void;
 }

@@ -45,22 +45,32 @@ fn cevreKat(uv: vec2f, i: u32) -> vec2f {
 }
 /// GÖZ ÇEVRESİNİN YAŞI: anahtar yaşların kendi tablosu (cevre_yas_tablo.ts, portrelerden; 58'de sıfır). Oynak karonun altında 16 × 24 göz: ln melanin, ln kan (58'in yerel ortalamasına göre), ln ışık (kaş altının, kapak dibinin loşluğu; gençte açılır). dYasRenk gibi dört dokunuşla yumuşak.
 const CVY0 = 128.0;
-/* karodaki satırı: yaş boyasının (176 × 124) altı; kıvrım 160'ta */ const CVARA = 1.3;
+/* karodaki satırı: yaş boyasının (176 × 124) altı; kıvrım 160'ta */
+const CVARA = 1.3;
 const CVKIV = vec4f(0.28, 0.25, 0.34, 0.85);
-/* kapak kıvrımının çizgisi: derinlik, σ (mm), dibe düşen ışığın kaybı, dibin kanı (ln) */ const CVAYR = vec4f(0.0, 0.12, 1.0, 0.7);
-/* 58'in kendi lekesinin kalan payı: 8, 24, 58, 90 */ const CVYAS = vec4f(0.52, 0.55, 1.0, 1.0);
-/* yağ */ const CVYAG = vec4f(0.28, 0.70, 1.0, 0.85);
-/* ıslak film ve tepe parıltısı */ const CEVYAS = vec4f(0.18, 0.50, 1.0, 0.62);
-/* çizgi ve plakaların derinliği */ const CVSUS = vec4f(0.10, 0.25, 1.0, 1.0);
+/* kapak kıvrımının çizgisi: derinlik, σ (mm), dibe düşen ışığın kaybı, dibin kanı (ln) */
+const CVAYR = vec4f(0.0, 0.12, 1.0, 0.7);
+/* 58'in kendi lekesinin kalan payı: 8, 24, 58, 90 */
+const CVYAS = vec4f(0.52, 0.55, 1.0, 1.0);
+/* yağ */
+const CVYAG = vec4f(0.28, 0.70, 1.0, 0.85);
+/* ıslak film ve tepe parıltısı */
+const CEVYAS = vec4f(0.18, 0.50, 1.0, 0.62);
+/* çizgi ve plakaların derinliği */
+const CVSUS = vec4f(0.10, 0.25, 1.0, 1.0);
 /* dokunun kendi ince derisinin (mikro çizgi, gözenek) bölgede ne kadar sustuğu: gençte yerini plaka almıyor */
 /// Krebin dibi koyu ve kızıl, sırtı soluk: ln melanin, ln kan / mm; dibe düşen ışık ln / mm.
 const CVR = vec2f(-0.6, -2.6);
 const CVL = 0.6;
-/* parıltı: film, yakında ayna payının artışı, sırtın payı (ln / mm), uzakta (doku pikselden küçükken) ayna payının artışı */ const CVP = vec4f(0.45, 3.0, 16.0, 1.3);
+/* parıltı: film, yakında ayna payının artışı, sırtın payı (ln / mm), uzakta (doku pikselden küçükken) ayna payının artışı */
+const CVP = vec4f(0.45, 3.0, 16.0, 1.3);
 const CVS = 0.032;
-/* parlamanın yayılması: pürüz çarpanı − 1 (küçük keskin nokta 'ıslak plastik' okunuyordu) */ const CVPI = 0.45;
-/* ıslak yerde lob geniş */ const CVPU = 0.30;
-/* bölge ve torbanın dibi (elipsin biraz dışı): yağ filminin ve sıyıran parıltının kalkan payı; göz altı kanının oksijen kaybı (morumsu ton) */ const CVFI = vec3f(0.65, 0.45, 0.32);
+/* parlamanın yayılması: pürüz çarpanı − 1 (küçük keskin nokta 'ıslak plastik' okunuyordu) */
+const CVPI = 0.45;
+/* ıslak yerde lob geniş */
+const CVPU = 0.30;
+/* bölge ve torbanın dibi (elipsin biraz dışı): yağ filminin ve sıyıran parıltının kalkan payı; göz altı kanının oksijen kaybı (morumsu ton) */
+const CVFI = vec3f(0.65, 0.45, 0.32);
 fn cevreYal(uv: vec2f) -> f32 {
   return cevreKen(uv) * (1.0 - smoothstep(1.05, 1.5, cevreQ(uv).x));
 }

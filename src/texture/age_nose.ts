@@ -25,11 +25,13 @@ export const yanAtom = (x: number, y: number, ib: number): boolean => {
   const d = Math.abs(x - 200);
   return !(ib > 0 && y > 246 && y < 276 && d > 14 && d < 42 - Math.max(0, y - 258) * 0.5);
 };
-/** Izgara kutusu (x0, y0, göze mm, en, boy) ve gözenin atomu (σ, mm). */ export const BKUTU = [
+/** Izgara kutusu (x0, y0, göze mm, en, boy) ve gözenin atomu (σ, mm). */
+export const BKUTU = [
     140, 206, 1.5, 80, 40,
   ] as const,
   BSIG = 1.2;
-/** [en büyük |ln|, melanin, kan]: göze başına 1 harf, 31 = 0. */ export type BurunVeri = readonly [
+/** [en büyük |ln|, melanin, kan]: göze başına 1 harf, 31 = 0. */
+export type BurunVeri = readonly [
   number,
   string,
   string,
@@ -100,7 +102,8 @@ export function burunEk(yas: number, o: Float32Array<ArrayBuffer>): Float32Array
   c.set(e, o.length);
   return c;
 }
-/** Boyanın ızgarasından (4,2 mm) katmana giren pay: 8 mm'den genişi (GENIS göze) yaşın tabanındadır (yasboya.ts), iki yerde birden durmaz. B-eğri katsayısı döner. */ const GENIS = 2;
+/** Boyanın ızgarasından (4,2 mm) katmana giren pay: 8 mm'den genişi (GENIS göze) yaşın tabanındadır (yasboya.ts), iki yerde birden durmaz. B-eğri katsayısı döner. */
+const GENIS = 2;
 export function kabaRenk(
   z: [number, number, number, string],
   pay: number,

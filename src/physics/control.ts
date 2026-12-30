@@ -29,7 +29,8 @@ export const KARE = {
   alan: 80 + 4 * KASLAR.length,
   yuk: YUK,
   hava: YUK + D4(ALAN_N),
-  /** itme: tutuş başına [yön, pay] [serbest yol, engelin payı, tümsek, yol] (`ITME`) */ itme:
+  /** itme: tutuş başına [yön, pay] [serbest yol, engelin payı, tümsek, yol] (`ITME`) */
+  itme:
     YUK + D4(ALAN_N) + 12 * HAVA_N,
   boy: YUK + D4(ALAN_N) + 12 * HAVA_N + 16,
 } as const;
@@ -60,10 +61,13 @@ const ACIL = 0.6;
 export const TUT = {
   k: 250,
   R: 0.014,
-  /** tutma gücü merkezden exp(−(d / (en·R))³) ile söner, `dip`te biter: güç etin direncinin (2–6 N/m) altına indikçe çadır kendiliğinden başlar, kenar yoktur */ en: 0.88,
-  /** sönmenin üssü (3'te etek dik iniyor, silüet hedeften 1,60 mm; 2,4'te 1,42) */ us: 2.4,
+  /** tutma gücü merkezden exp(−(d / (en·R))³) ile söner, `dip`te biter: güç etin direncinin (2–6 N/m) altına indikçe çadır kendiliğinden başlar, kenar yoktur */
+  en: 0.88,
+  /** sönmenin üssü (3'te etek dik iniyor, silüet hedeften 1,60 mm; 2,4'te 1,42) */
+  us: 2.4,
   dip: 0.003,
-  /** kat başına tutuş payı. Yağı da tutmak ([1, 0,6, 0,3]) silüeti değiştirmiyor (0,80 → 0,96 mm), sert çekiştirmede patlatıyordu (tohum 10: 42 kaçan köşe; yalnız deride 0) */ derin:
+  /** kat başına tutuş payı. Yağı da tutmak ([1, 0,6, 0,3]) silüeti değiştirmiyor (0,80 → 0,96 mm), sert çekiştirmede patlatıyordu (tohum 10: 42 kaçan köşe; yalnız deride 0) */
+  derin:
     [1, 0, 0],
   basK: 200,
   basS: 0.8,
@@ -91,7 +95,8 @@ const KAT_PAY: Partial<Record<Bolge, number>> = {
 };
 /** Yandaki et tutulunca parmak buraya uzanmaz: dudak, kapak ve burun deliği ancak kendinden tutulunca gider. */
 const ICTE: Set<Bolge> = new Set(['dudak', 'agizici', 'kapak', 'kapakici', 'burunici']),
-  /** tutuş oralardan bu kadar ötede tam, m */ ICTE_PAY = 0.008;
+  /** tutuş oralardan bu kadar ötede tam, m */
+  ICTE_PAY = 0.008;
 /** Gevşek etin katı dikey durur: başparmak önde, işaret parmağı arkada kıstırır (hedef resim: yarı yükseklikte 39 mm uzun; yatay katta 20 mm, önden bıçak gibi). */
 const DIKEY: Set<Bolge> = new Set(['yanak', 'oluk', 'elmacik']);
 /** Çekilen et, çekişin bu kadarı kadar deriden dışarı kalkar. Yanakta 0,35 iken et yüzgeç gibi dikiliyor, altına ışık girmiyordu: keskin, koyu kat çizgisi. */
@@ -111,13 +116,17 @@ export const ZARBAG = { pay: 21, k: 0.12, R: 0.012, yakin: 0.03, uzak: 0.04, son
 /** Kulak kökünden menteşelidir: tutulan yer nereye giderse kıkırdak bütün olarak kök merkezinin çevresinde o kadar döner. Kökten `yakin`–`uzak` m arasında güç 0'dan `pay`a çıkar: oradaki deri gerilir. */
 export const MENTESE = {
   pay: 0.38,
-  /** en büyük dönme (rad) ve en kısa kol (m): kökün dibinden tutulunca kısa kol kulağı 90° çeviriyordu (78 ters parça) */ enCok: 0.6,
+  /** en büyük dönme (rad) ve en kısa kol (m): kökün dibinden tutulunca kısa kol kulağı 90° çeviriyordu (78 ters parça) */
+  enCok: 0.6,
   kol: 0.022,
   yakin: 0.003,
   uzak: 0.01,
-  /** dönmeyle karşılanmayan yolun payı: kıkırdak az uzar, meme tam */ uzama: 0.9,
-  /** memeden çekilince: meme kendi uzar, kulak az gelir */ meme: 0.3,
-  /** kıkırdakta tutuşun genişliği (meme: 1) ve üssü: dar tutuş kepçenin ucunu lastik gibi sivriltiyordu */ genis: 2.1,
+  /** dönmeyle karşılanmayan yolun payı: kıkırdak az uzar, meme tam */
+  uzama: 0.9,
+  /** memeden çekilince: meme kendi uzar, kulak az gelir */
+  meme: 0.3,
+  /** kıkırdakta tutuşun genişliği (meme: 1) ve üssü: dar tutuş kepçenin ucunu lastik gibi sivriltiyordu */
+  genis: 2.1,
   us: 2,
 };
 const SINIR: Partial<Record<Bolge, [number, number]>> = {
@@ -147,15 +156,20 @@ const SINIR: Partial<Record<Bolge, [number, number]>> = {
  */
 export const ITME = {
   sikis: 0.3,
-  /** önü bu kadar açıksa (m) alan tam, bu kadar açıksa olağan çekiş */ tam: 0.06,
+  /** önü bu kadar açıksa (m) alan tam, bu kadar açıksa olağan çekiş */
+  tam: 0.06,
   yok: 0.095,
-  /** yandaki engel bu uzaklıkta (m) iki kat uzak sayılır */ yan: 0.012,
-  /** alanın yana eni (m): yol yana doğru da söner, yoksa kıyısında kat kalır; öndeki yayın gücü (tutma yayına oran) */ en: 0.022,
+  /** yandaki engel bu uzaklıkta (m) iki kat uzak sayılır */
+  yan: 0.012,
+  /** alanın yana eni (m): yol yana doğru da söner, yoksa kıyısında kat kalır; öndeki yayın gücü (tutma yayına oran) */
+  en: 0.022,
   guc: 0.4,
   tumsek: 0.2,
-  /** parmağın eti içeri bastırdığı en çok yol, m */ bas: 0.003,
+  /** parmağın eti içeri bastırdığı en çok yol, m */
+  bas: 0.003,
 };
-/** Engel bölge → çekişin kaçta kaçıyla birlikte gider (ağız köşesi yumuşaktır, burun ve göz yerinde durur). */ const ENGEL: Partial<
+/** Engel bölge → çekişin kaçta kaçıyla birlikte gider (ağız köşesi yumuşaktır, burun ve göz yerinde durur). */
+const ENGEL: Partial<
   Record<Bolge, number>
 > = {
   dudak: 0.5,
@@ -164,7 +178,8 @@ export const ITME = {
   burunsirti: 0.08,
   kapak: 0.12,
   kulak: 0.2,
-  /* kemiğe gergin deri: yukarı itilen yanak elmacığın üstünde katlanıp ters dönüyordu (172°) */ elmacik: 0.5,
+  /* kemiğe gergin deri: yukarı itilen yanak elmacığın üstünde katlanıp ters dönüyordu (172°) */
+  elmacik: 0.5,
   gozalti: 0.35,
   kazayagi: 0.25,
   sakak: 0.2,
@@ -202,15 +217,22 @@ export function gozR(cosf: number): number {
 
 /** Köşe başına değişmez yüz bilgisi. */
 export interface YuzVeri {
-  /** [Δ (rad, kapanınca dönme), k (N/m), göz (0/1), üst > 0 (|w| − 1: kapanınca küreden uzaklaşma payı) / alt −1] */ kapak: Float64Array;
-  /** 1 göz teması L, 2 R, 4 diş, 8 basılabilir deri, 16 ağız içi (basınç), 64 takılınca geri çekilir (`KURTAR`), 128 dudağın bütün kalınlığı: itme alanıyla birlikte gider */ bayrak: Uint32Array;
-  /** göz ya da diş için dinlenmedeki pay (≤ 0), m */ pay: Float64Array;
-  /** Dudak teması: köşe → aday başı, adaylar; dinlenme aralığı. */ dudakB: Uint32Array;
+  /** [Δ (rad, kapanınca dönme), k (N/m), göz (0/1), üst > 0 (|w| − 1: kapanınca küreden uzaklaşma payı) / alt −1] */
+  kapak: Float64Array;
+  /** 1 göz teması L, 2 R, 4 diş, 8 basılabilir deri, 16 ağız içi (basınç), 64 takılınca geri çekilir (`KURTAR`), 128 dudağın bütün kalınlığı: itme alanıyla birlikte gider */
+  bayrak: Uint32Array;
+  /** göz ya da diş için dinlenmedeki pay (≤ 0), m */
+  pay: Float64Array;
+  /** Dudak teması: köşe → aday başı, adaylar; dinlenme aralığı. */
+  dudakB: Uint32Array;
   dudakL: Uint32Array;
-  /** dinlenmede karşı dudağa aralık (m; < 0: iç içe) */ dudakPay: Float64Array;
-  /** +1 üst, −1 alt, 0 yok */ dudakYon: Int8Array;
+  /** dinlenmede karşı dudağa aralık (m; < 0: iç içe) */
+  dudakPay: Float64Array;
+  /** +1 üst, −1 alt, 0 yok */
+  dudakYon: Int8Array;
   goz: V3[];
-  /** ağız köşeleri [sol, sağ], m */ agizKose: V3[];
+  /** ağız köşeleri [sol, sağ], m */
+  agizKose: V3[];
 }
 /** Diş kemeri: ağız torbasının y −45…−60 kesitine elips oturtuldu (yarı eksen 37 × 44,5, merkez z 48 mm); diş yüzü 1 mm içeride. Üst/alt sınırı y −55. */
 export const DIS = { a: 0.036, b: 0.0435, z: 0.048, y: -0.055, ust: -0.034, alt: -0.074 } as const;
@@ -387,31 +409,40 @@ export const dudakW = (d2: number): number => {
 export const CEKIS = { yum: 0.6 };
 /** YAŞA GÖRE YUMUŞAK DOKU, [8, 24, 58, 90]; kaydırıcıyla sürekli geçer (`yas.ts` karis). 58: ölçülmüş hâli. */
 export const YASET = {
-  /** tutulan yerin çevresinde yaşın kendi katlarının (kese, oluk) gerilip açılma payı */ ger: [
+  /** tutulan yerin çevresinde yaşın kendi katlarının (kese, oluk) gerilip açılma payı */
+  ger: [
     0.6, 0.6, 0, 0.9,
   ],
-  /** bırakılan etin yerine süzülme süresi (sn; %5'e ~4,7 katı) ve sönümü (1: sekmez). 58: 0, kendi hızıyla döner. Sönümü artırmak 90'a yetmiyor (6 katı 144 → 115 ms): dönüşü deri zarının yayı sürüyor. */ don: [
+  /** bırakılan etin yerine süzülme süresi (sn; %5'e ~4,7 katı) ve sönümü (1: sekmez). 58: 0, kendi hızıyla döner. Sönümü artırmak 90'a yetmiyor (6 katı 144 → 115 ms): dönüşü deri zarının yayı sürüyor. */
+  don: [
     0.026, 0.028, 0, 0.17,
   ],
   donSonum: [0.62, 1, 1, 0.62] /* 90: geç döner, yerini 1 mm geçip oturur */,
-  /** baş savrulunca etin sallanması (ivmenin katı): gevşek gerdan ve yanak 58'le aynı 0,66 mm sallanıyordu */ sallan:
+  /** baş savrulunca etin sallanması (ivmenin katı): gevşek gerdan ve yanak 58'le aynı 0,66 mm sallanıyordu */
+  sallan:
     [0.85, 1, 1, 2.4],
-  /** dönüşün en çok hızı: sn/m olarak yavaşlık (0: sınırsız). Yalnız yay ilk 0,2 sn'de yolun yarısını bitiriyordu, göze lastik gibi geliyordu */ yavas:
+  /** dönüşün en çok hızı: sn/m olarak yavaşlık (0: sınırsız). Yalnız yay ilk 0,2 sn'de yolun yarısını bitiriyordu, göze lastik gibi geliyordu */
+  yavas:
     [0, 0, 0, 34],
-  /** kıkırdağın dönmeyle karşılanmayan yola en çok uzaması, m */ kulak: [
+  /** kıkırdağın dönmeyle karşılanmayan yola en çok uzaması, m */
+  kulak: [
     0.002, 0.004, 0.0045, 0.0055,
   ],
-  /** kulağın çekilme sınırı (`SINIR`e oran): küçük kulak 16 mm çekilince cin kulağına dönüyordu */ kulakYol:
+  /** kulağın çekilme sınırı (`SINIR`e oran): küçük kulak 16 mm çekilince cin kulağına dönüyordu */
+  kulakYol:
     [0.52, 0.88, 1, 1],
-  /** gerilen ve basılan derinin beyazlaması, kanın geri dolma süresi (58'e oran): ince, kanı az yaşlı deri az solar ama geç dolar, çocuğunki hemen dolar */ beyaz:
+  /** gerilen ve basılan derinin beyazlaması, kanın geri dolma süresi (58'e oran): ince, kanı az yaşlı deri az solar ama geç dolar, çocuğunki hemen dolar */
+  beyaz:
     [1.1, 1, 1, 0.6],
-  /** tutulan yerin genişliği ve yüzeyin yumuşaması: gevşek deri geniş gelir, dar tutuş lastik çadır gibi sivriliyordu */ genis:
+  /** tutulan yerin genişliği ve yüzeyin yumuşaması: gevşek deri geniş gelir, dar tutuş lastik çadır gibi sivriliyordu */
+  genis:
     [1, 1, 1, 1.15],
   yum: [CEKIS.yum, CEKIS.yum, CEKIS.yum, 0.85],
   dolma: [0.65, 0.8, 1, 1.9],
 } as const satisfies Record<string, readonly [number, number, number, number]>;
 interface Tutus {
-  /** köşe başına başlangıç u ve ağırlık */ u0: Float32Array;
+  /** köşe başına başlangıç u ve ağırlık */
+  u0: Float32Array;
   P: V3;
   n: V3;
   eksen: V3;
@@ -419,26 +450,36 @@ interface Tutus {
   hedef: V3;
   yer: V3;
   kapan: number;
-  /** katın sırtı / eni */ boy: number;
-  /** çekmeden önce de kıstırır */ kisa: boolean;
-  /** bırakıldı, yerine süzülüyor */ geri?: boolean;
-  /** süzülmenin hızı, m/sn */ hiz: V3;
+  /** katın sırtı / eni */
+  boy: number;
+  /** çekmeden önce de kıstırır */
+  kisa: boolean;
+  /** bırakıldı, yerine süzülüyor */
+  geri?: boolean;
+  /** süzülmenin hızı, m/sn */
+  hiz: V3;
   kaldir: number;
-  /** kulak: kökün ortası, m */ kok: V3 | null;
-  /** kıvrım: `KIVRIM` payı, dinlenmedeki yer, tohum */ kiv: number;
+  /** kulak: kökün ortası, m */
+  kok: V3 | null;
+  /** kıvrım: `KIVRIM` payı, dinlenmedeki yer, tohum */
+  kiv: number;
   P0: V3;
   tohum: number;
-  /** bölgenin kat payı */ kat: number;
+  /** bölgenin kat payı */
+  kat: number;
   acik: number;
-  /** itme: öndeki engeller [x, y, z, pay] (dinlenmede, tutulan yere göre); şimdiki yön, pay, serbest yol, engelin payı */ engel: Float32Array;
+  /** itme: öndeki engeller [x, y, z, pay] (dinlenmede, tutulan yere göre); şimdiki yön, pay, serbest yol, engelin payı */
+  engel: Float32Array;
   it: { t: number; F: number; c: number };
   itPay: number;
   itF: number;
   itC: number;
-  /** ağız çevresinden tutuluyor: dudak mührü kalkar */ agizda: boolean;
+  /** ağız çevresinden tutuluyor: dudak mührü kalkar */
+  agizda: boolean;
 }
 interface Leke {
-  /** koşan yayların gücü, m */ sirt: number;
+  /** koşan yayların gücü, m */
+  sirt: number;
   yer: V3;
   yon: V3;
   R: number;
@@ -463,12 +504,16 @@ const yasEt = (yas: number): { [K in keyof typeof YASET]: number } => {
     [K in keyof typeof YASET]: number;
   };
 };
-/** İtiş bitince (bırakma, ya da yeni tutuşun eskisinin yerini alması) çenenin serbest kalması, sn. Tek adımda serbest kalınca açık duran ağızda çene bir karede 5,5° atlıyordu (dişlerde 8 mm). */ const ITILEN = 0.07;
+/** İtiş bitince (bırakma, ya da yeni tutuşun eskisinin yerini alması) çenenin serbest kalması, sn. Tek adımda serbest kalınca açık duran ağızda çene bir karede 5,5° atlıyordu (dişlerde 8 mm). */
+const ITILEN = 0.07;
 export class Denetim {
-  /** Yaş: bırakılan etin sönüm çarpanı ve kıvrım derinliği (58: 1; `yas.ts` SAYI.donus). */ donus = 1;
+  /** Yaş: bırakılan etin sönüm çarpanı ve kıvrım derinliği (58: 1; `yas.ts` SAYI.donus). */
+  donus = 1;
   private kivYas = 1;
-  /** Çizgilerin ifadeyle derinleşme payı. */ mimikYas = mimikYas(58);
-  /** `YASET`in bu yaştaki sayıları. */ et = yasEt(58);
+  /** Çizgilerin ifadeyle derinleşme payı. */
+  mimikYas = mimikYas(58);
+  /** `YASET`in bu yaştaki sayıları. */
+  et = yasEt(58);
   yas = 58;
   yasla(yas: number): void {
     const s = yasSayi(yas);
@@ -478,7 +523,8 @@ export class Denetim {
     this.donus = s.donus;
     this.kivYas = 0.4 + 0.6 * s.kirisik;
   }
-  /** Tutuş başına [yer, yükseklik] [yelpazenin yönü, tohum] [normal, çekiş 0–1]: `cikis.wgsl`. */ readonly kivrim =
+  /** Tutuş başına [yer, yükseklik] [yelpazenin yönü, tohum] [normal, çekiş 0–1]: `cikis.wgsl`. */
+  readonly kivrim =
     new Float32Array(24);
   private kulakKok = new Map<number, { kok: number[]; uzak: Float32Array }>();
   /** Kulağın kök düğümleri ve her kulak düğümünün onlara uzaklığı (m; kulak değilse 0). */
@@ -509,7 +555,8 @@ export class Denetim {
     this.kulakKok.set(yan, r);
     return r;
   }
-  /** Fönün koşan yayları (`cikis.wgsl` fonSirt): [vuruş, yükseklik] [hava yönü, 0] [akış yönü, faz]; hava kesilince 0,1 sn'de söner. */ readonly fon =
+  /** Fönün koşan yayları (`cikis.wgsl` fonSirt): [vuruş, yükseklik] [hava yönü, 0] [akış yönü, faz]; hava kesilince 0,1 sn'de söner. */
+  readonly fon =
     new Float32Array(12);
   readonly kare = new Float32Array(KARE.boy);
   readonly tut: (Tutus | null)[] = [null, null];
@@ -520,7 +567,8 @@ export class Denetim {
     [0, 0, 1],
   ];
   ivme: V3 = [0, 0, 0];
-  /** Kod durumu [sol, sağ]: x, hız; hedef = hazır ifade (`mimik`) + doğrudan kod (`au`). */ private kod =
+  /** Kod durumu [sol, sağ]: x, hız; hedef = hazır ifade (`mimik`) + doğrudan kod (`au`). */
+  private kod =
     new Map<
       AuNo,
       {
@@ -531,17 +579,23 @@ export class Denetim {
         hiz: number;
       }
     >();
-  /** Doğrudan kas (deneme, ayar). */ kasEk = new Map<number, number>();
-  /** Kırpma: 0–1. */ kirp: [number, number] = [0, 0];
+  /** Doğrudan kas (deneme, ayar). */
+  kasEk = new Map<number, number>();
+  /** Kırpma: 0–1. */
+  kirp: [number, number] = [0, 0];
   ceneEk = 0;
   ceneYana = 0;
-  /** Ağız içi basınç, Pa (deneme). */ basincEk = 0;
-  /** Yan farkı (±%8). */ yanPay: [number, number] = [1.04, 0.96];
+  /** Ağız içi basınç, Pa (deneme). */
+  basincEk = 0;
+  /** Yan farkı (±%8). */
+  yanPay: [number, number] = [1.04, 0.96];
   private gecik: Float64Array[] = [];
   private pay = new Float64Array(ALAN_N);
-  /** Denge alanının açıklığı: açılışta alanlar oynarken biter (0: daha yok); biten alan tek karede atlamasın, `ACIL` sn'de açılır. */ readonly acik =
+  /** Denge alanının açıklığı: açılışta alanlar oynarken biter (0: daha yok); biten alan tek karede atlamasın, `ACIL` sn'de açılır. */
+  readonly acik =
     new Float64Array(ALAN_N).fill(1);
-  /** Denge alanları: [ALAN_N][n][ALAN_B]; yoksa mimik yalnız çözücüyle, yavaş kurulur. */ alan: Float32Array | null =
+  /** Denge alanları: [ALAN_N][n][ALAN_B]; yoksa mimik yalnız çözücüyle, yavaş kurulur. */
+  alan: Float32Array | null =
     null;
   readonly c = new Float64Array(2 * KASLAR.length);
   readonly ag: YuzAg;
@@ -584,7 +638,8 @@ export class Denetim {
     }
     return q;
   }
-  /** Göz kapama iki yanda tamdır: yan farkı orada uygulanırsa sağ göz 1 mm açık kalıyor. */ private iki(
+  /** Göz kapama iki yanda tamdır: yan farkı orada uygulanırsa sağ göz 1 mm açık kalıyor. */
+  private iki(
     p: number | [number, number],
     no: number,
   ): [number, number] {
@@ -648,7 +703,8 @@ export class Denetim {
         !this.tut[o] &&
         Math.hypot(...eski.P.map((x, i) => x + eski.yer[i] - P[i])) > 0.04
       ) {
-        /* 90'da yanak daha yerine süzülürken kulak tutulunca süzülme kesiliyor, kalan yol bir karede boşalıyordu (6,6 mm): öteki boş yuvada sürer. Yakından yeniden tutulan et yeni elindir */ this.tut[
+        /* 90'da yanak daha yerine süzülürken kulak tutulunca süzülme kesiliyor, kalan yol bir karede boşalıyordu (6,6 mm): öteki boş yuvada sürer. Yakından yeniden tutulan et yeni elindir */
+        this.tut[
           o
         ] = eski;
         const g = [...this.ger[no]],
@@ -671,7 +727,8 @@ export class Denetim {
         Math.hypot(U(i, 0) - P[0], U(i, 1) - P[1], U(i, 2) - P[2]) < 0.035
       )
         icl.push(i);
-    /** Dudağın ve ağız içinin yanında tutuş yumuşak biter: kesilince kenarda deri katlanıyordu. */ const icteUzak =
+    /** Dudağın ve ağız içinin yanında tutuş yumuşak biter: kesilince kenarda deri katlanıyordu. */
+    const icteUzak =
       (i: number): number => {
         if (ICTE.has(BOLGELER[bolge[ag.kok[i]]])) return 0;
         let d = 1;
@@ -714,7 +771,8 @@ export class Denetim {
         const t = ic(e as V3, sirt as V3) * (1 - 1 / KAT.yama);
         return Math.hypot(e[0] - t * sirt[0], e[1] - t * sirt[1], e[2] - t * sirt[2]);
       };
-    /* parmak yastığı katın sırtı boyunca uzun */ const u0 = new Float32Array(4 * n),
+    /* parmak yastığı katın sırtı boyunca uzun */
+    const u0 = new Float32Array(4 * n),
       r =
         b === 'dudak' || b.startsWith('burun')
           ? 0.65 * R
@@ -746,7 +804,8 @@ export class Denetim {
         const kt = ag.kat[i],
           v = kt ? ag.deri[ag.kok[i]] : i,
           py = dikey ? (TUT.derin[kt] ?? 0) : +!kt;
-        /* ağız köşesi ve alında yalnız deri: ince dokuda iki katı birden tutmak dönüşü ağırlaştırıyor */ if (
+        /* ağız köşesi ve alında yalnız deri: ince dokuda iki katı birden tutmak dönüşü ağırlaştırıyor */
+        if (
           !(py > 0) ||
           v < 0 ||
           deriNo[v] < 0 ||
@@ -761,7 +820,8 @@ export class Denetim {
             (Math.exp(-((uzaklik(e) / (TUT.en * r)) ** TUT.us)) - TUT.dip) / (1 - TUT.dip),
           ) * yum(0, 0.5, don);
         if (kt) w = py * w ** 3;
-        /* yalnız katın tepesinin altı: dik yanlarda yağ derinin altında ezilirdi */ if (
+        /* yalnız katın tepesinin altı: dik yanlarda yağ derinin altında ezilirdi */
+        if (
           w > 0 &&
           !ICTE.has(b)
         )
@@ -970,7 +1030,8 @@ export class Denetim {
   }
   /** Yüze kimse dokunmayalı geçen süre, sn: el, parmak, su, hava, tüy ya da baş savrulması 0'lar. Mimik, soluk ve göz kırpma sıfırlamaz: onları denge alanı taşır, çözücüye az iş kalır (`kur.ts` turSakin). */
   sakinSn = 0;
-  /** son dokunmadan sonra kurtarma (`KURTAR`) kurulu */ dokundu = false;
+  /** son dokunmadan sonra kurtarma (`KURTAR`) kurulu */
+  dokundu = false;
   /** Kıvrım çekişle belirir, bırakınca söner. */
   private kivrimAdim(h: number): void {
     const { kivrim: k } = this;
@@ -1078,12 +1139,16 @@ export class Denetim {
       k.set([...g.map((x) => x / L), t.itPay, t.itF, t.itC, ITME.tumsek * L * (1 - t.itC), L], q);
     return t.itPay;
   }
-  /** İtilen yanakta ağzı açan kasların payı: dudaklar bitişik kalır, dar aralıktan kopuk diş parçası görünmez. */ private agizPay = 1;
-  /** Süren itişin payı; bitince ITILEN ile söner. */ private itilen = 0;
-  /** EMNİYET. Kayıtta sonlu olmayan sayı ya da sınırının iki katını aşmış tutuş kaç alt adımda çıktı (0 olmalı). */ bozuk = 0;
+  /** İtilen yanakta ağzı açan kasların payı: dudaklar bitişik kalır, dar aralıktan kopuk diş parçası görünmez. */
+  private agizPay = 1;
+  /** Süren itişin payı; bitince ITILEN ile söner. */
+  private itilen = 0;
+  /** EMNİYET. Kayıtta sonlu olmayan sayı ya da sınırının iki katını aşmış tutuş kaç alt adımda çıktı (0 olmalı). */
+  bozuk = 0;
   private readonly sonKare = new Float32Array(KARE.boy);
   private readonly sonPay = new Float64Array(ALAN_N);
-  /** sınama susturur */ uyar: (m: string) => void = (m) => console.warn(m);
+  /** sınama susturur */
+  uyar: (m: string) => void = (m) => console.warn(m);
   private saglam(): boolean {
     for (const x of this.kare) if (!Number.isFinite(x)) return false;
     return this.tut.every(
@@ -1265,7 +1330,8 @@ export class Denetim {
           (KAT.aci + (KAT.darAci - KAT.aci) * k) *
           Math.max(k, yum(0, 0.8, yl / t.sinir)) *
           (1 - it);
-      /* çekiş büyüdükçe iki yan yaklaşır; itilince yaklaşmaz */ if (t.kok) {
+      /* çekiş büyüdükçe iki yan yaklaşır; itilince yaklaşmaz */
+      if (t.kok) {
         const r = t.P.map((x, q) => x - t.kok![q]) as V3,
           r1 = r.map((x, q) => x + t.yer[q]) as V3,
           c = [
@@ -1326,7 +1392,8 @@ export class Denetim {
         ((this.tut.some(Boolean) || this.bas.some(Boolean) ? 1 : 0.2) - this.agirPay) *
         Math.min(1, h / 0.12);
     if (this.dokundu) kare[KARE.bakis + 3] = (this.donus - 1) * (this.donus > 1 ? this.agirPay : 1);
-    /* bırakılan etin sönümü; el çekilip et yerine süzülünce azalır, yoksa göz kapağı 90'da saniyelerce 1 mm geride kalıyordu */ this.kivrimAdim(
+    /* bırakılan etin sönümü; el çekilip et yerine süzülünce azalır, yoksa göz kapağı 90'da saniyelerce 1 mm geride kalıyordu */
+    this.kivrimAdim(
       h,
     );
     this.gerAdim(h);
@@ -1483,13 +1550,18 @@ export function itmeAlan(
 /** Tutulan etin ucu: yuvarlak tepe; yarıçapı kıstırma yönünde `en`, katın sırtı boyunca `boy`. `aci`ya (rad) dek küre gibi döner, sonra yamaç düz iner: hiçbir yerde köşe yok, deri kıvrılır, büzülmez. 0'da deri düz. */
 export const KAT = {
   en: 0.0108,
-  /** boy / en */ boy: 1.4,
-  /** gevşek ette (`DIKEY`) */ boyDik: 2,
-  /** tutulan yamanın sırt boyunca uzaması (gevşek ette: `DIKEY`) */ yama: 1.7,
+  /** boy / en */
+  boy: 1.4,
+  /** gevşek ette (`DIKEY`) */
+  boyDik: 2,
+  /** tutulan yamanın sırt boyunca uzaması (gevşek ette: `DIKEY`) */
+  yama: 1.7,
   aci: 0.97,
-  /** deri boyunca (dışa değil) çekilince kat açısının çarpanı: et kat olup dikilmez, kayar. 1'de altı dik iner, koyu keskin çizgi olur */ yatik: 0.8,
+  /** deri boyunca (dışa değil) çekilince kat açısının çarpanı: et kat olup dikilmez, kayar. 1'de altı dik iner, koyu keskin çizgi olur */
+  yatik: 0.8,
   kalk: 1,
-  /** iki parmakla çimdik: dar kat */ dar: 0.0071,
+  /** iki parmakla çimdik: dar kat */
+  dar: 0.0071,
   darAci: 1.3,
 } as const;
 /** s: kıstırma ekseninde, t: sırt boyunca uzaklık (m); enBoy: 10 × boy (tam kısım) + en (m, kesir) → [eksen, sırt, normal] kayması. */
@@ -1872,7 +1944,8 @@ export function hazirla(z: Basvuru, ag: YuzAg, y: YuzVeri, d: Denetim, kare: Flo
 }
 /** Deri bu kadar çökünce (m) alttaki diş ve kemik basıncı karşılar. */
 export const HAVA_DIP = 0.009;
-/** Dalgalı lekenin (hava akımı) teğet payı, dalga payı başına: dudak kenarı, burun kanadı akış yönüne kayar (coz.wgsl ile aynı). */ export const HAVA_SUR = 0.45;
+/** Dalgalı lekenin (hava akımı) teğet payı, dalga payı başına: dudak kenarı, burun kanadı akış yönüne kayar (coz.wgsl ile aynı). */
+export const HAVA_SUR = 0.45;
 /** Çöküşle azalır; dibi aşınca (eylemsizlik) geri iter. */
 export const havaDip = (d: number): number => {
   const q = d / HAVA_DIP;

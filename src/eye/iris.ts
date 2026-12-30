@@ -110,7 +110,8 @@ export function irisKur(tohum: number, ek: { lekeli?: boolean; iris?: Iris } = {
   };
   // Alt katman: koyu gri mavi, bulutlu.
   const dolu = 1.1 * (1 - I.lif);
-  /* pigment liflerin arasını doldurur */ const bulut = G(30, 6),
+  /* pigment liflerin arasını doldurur */
+  const bulut = G(30, 6),
     bulut2 = G(120, 18);
   for (let j = 0; j < H; j++)
     for (let i = 0; i < W; i++) {
@@ -311,7 +312,8 @@ export function irisKur(tohum: number, ek: { lekeli?: boolean; iris?: Iris } = {
           dy = (rho - l.p) * (OLCU.iris - rp0),
           uz = Math.hypot(dx, dy) / l.b;
         if (uz > 1.41) continue;
-        /* gürültü en çok 0,25 azaltır: pay 0 */ const d =
+        /* gürültü en çok 0,25 azaltır: pay 0 */
+        const d =
             uz + 0.25 * l.g((Math.atan2(dy, dx) / TAU) * 7 + 7),
           b = 0.75 * (1 - yum(0.6, 1.15, d));
         if (b > 0) {

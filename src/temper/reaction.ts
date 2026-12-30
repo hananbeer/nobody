@@ -32,17 +32,22 @@ export const grupBul = (b: Bolge): Grup => G[b] ?? 'tepe';
 
 type Kaslar = Partial<Record<KasAd, number>>;
 export interface Tutulus {
-  /** Yaklaşık yeri (sol yan, m) ve başın çekişe uyması (derece / (mm·m): çekme × kaldıraç kolu); en çok çekme mm. */ yer: V3;
+  /** Yaklaşık yeri (sol yan, m) ve başın çekişe uyması (derece / (mm·m): çekme × kaldıraç kolu); en çok çekme mm. */
+  yer: V3;
   uy: number;
   enCok: number;
-  /** Tutulan yanın ve öteki yanın kasları, kapakları [üst, alt]; çene (derece). */ ayni: Kaslar;
+  /** Tutulan yanın ve öteki yanın kasları, kapakları [üst, alt]; çene (derece). */
+  ayni: Kaslar;
   oteki: Kaslar;
   kapakA: [number, number];
   kapakO: [number, number];
   cene: number;
-  /** Burun tutulunca ağızdan nefes. */ agizdan?: boolean;
-  /** Refleks kırpma olasılığı. */ kirp: number;
-  /** Tutulurken ara ara yaptıkları; bırakılınca toparlanma zincirleri. */ ara: (IsAd | AnlikAd)[];
+  /** Burun tutulunca ağızdan nefes. */
+  agizdan?: boolean;
+  /** Refleks kırpma olasılığı. */
+  kirp: number;
+  /** Tutulurken ara ara yaptıkları; bırakılınca toparlanma zincirleri. */
+  ara: (IsAd | AnlikAd)[];
   toparla: (ToparlaAd | IsAd)[][];
 }
 export const TUTULUS: Record<Grup, Tutulus> = {

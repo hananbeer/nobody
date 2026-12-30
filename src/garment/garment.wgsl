@@ -1,5 +1,6 @@
 // KUMAŞIN GÖRÜNÜŞÜ. Koordinat düz kumaşta mm: ilmek, dikiş, solma, boncuk hep oradan; pikselin ayak izinden küçük olan ortalamaya ve pürüze döner.
-/** Ev bakışının ayarı (27.12): dikişin payı, kıvrım eğimi, tane, ince tane, tüy, ilmek sütunu ve ton farkı; arkadan yalayan ışığın gücü, tüyün kalınlığı. */ const DIKIS = 0.8;
+/** Ev bakışının ayarı (27.12): dikişin payı, kıvrım eğimi, tane, ince tane, tüy, ilmek sütunu ve ton farkı; arkadan yalayan ışığın gücü, tüyün kalınlığı. */
+const DIKIS = 0.8;
 const KIV = 0.3;
 const TANE = 0.9;
 const TANE2 = 0.8;
@@ -20,10 +21,14 @@ struct Ince {
 /** gövdede parça köşesi (x, y mm), dikiş boyunca yol, dikişten dışa uzaklık (yakada kenardan) */
 @bag var<storage, read> duz: array<vec4f>;
 @bag var<uniform> gy: array<vec4f, 9>;
-/** eteğin uzamasının doku koordinatındaki karşılığı, mm (yuzey.ts uzamaKay); payı gyY[1].w */ @bag var<storage, read> uzama: array<vec2f>;
-/** yaşın bedeni (yuzey.wgsl): iplik ve dikiş gerçek boyunda kalsın, küçülen tişörtle küçülmesin */ @bag var<uniform> gyY: array<vec4f, 3>;
-/** çocuğun kalıbı − ölçeklenmiş 58 kalıbı, mm (tane ve ilmek kendi kumaşında gerçek boyda) */ @bag var<storage, read> cocK: array<vec4f>;
-/* zw: sarkan kolun uzaması (yuzey.ts kolKay), payı gyY[2].y */ @bag var orguA: texture_2d_array<f32>;
+/** eteğin uzamasının doku koordinatındaki karşılığı, mm (yuzey.ts uzamaKay); payı gyY[1].w */
+@bag var<storage, read> uzama: array<vec2f>;
+/** yaşın bedeni (yuzey.wgsl): iplik ve dikiş gerçek boyunda kalsın, küçülen tişörtle küçülmesin */
+@bag var<uniform> gyY: array<vec4f, 3>;
+/** çocuğun kalıbı − ölçeklenmiş 58 kalıbı, mm (tane ve ilmek kendi kumaşında gerçek boyda) */
+@bag var<storage, read> cocK: array<vec4f>;
+/* zw: sarkan kolun uzaması (yuzey.ts kolKay), payı gyY[2].y */
+@bag var orguA: texture_2d_array<f32>;
 @bag var orguB: texture_2d_array<f32>;
 @bag var ornT: sampler;
 @bag var zarT: texture_2d<f32>; // 256² düzgün gürültü: kafes değerleri tek okumada
@@ -204,8 +209,10 @@ fn dikis(s: f32, d: f32, t: u32) -> vec4f {
   let fk = min(length(tx), length(ty));
   let fm = sqrt(fp * fk);
   let yn = 1.0 - smoothstep(0.06, 0.16, fm);
-  /* 1: yakından; 0: ev bakışı ve uzağı. Uzakta kumaşı ince dikey örgü kurar, tane değil. */ let fx = length(vec2f(tx.x, ty.x));
-  /* yalnız enine ayak izi: omuzda kumaş boyuna kısalır, örgü sönmez */ let dk = mix(DIKIS, 1.0, yn);
+  /* 1: yakından; 0: ev bakışı ve uzağı. Uzakta kumaşı ince dikey örgü kurar, tane değil. */
+  let fx = length(vec2f(tx.x, ty.x));
+  /* yalnız enine ayak izi: omuzda kumaş boyuna kısalır, örgü sönmez */
+  let dk = mix(DIKIS, 1.0, yn);
   let O = select(gy[3], gy[4], yaka);
   let per = vec2f(O.x * select(1.0, 2.0, yaka), O.y);
   // Sütunlar cetvelle çizilmiş değil: iki ölçekte kayma.
@@ -257,7 +264,8 @@ fn dikis(s: f32, d: f32, t: u32) -> vec4f {
   var sol = 0.0;
   var S2 = vec2f(0.0);
   var omz = 1.0;
-  /* omuz dikişinden aşağı arkadan gelen ışık söner */ if (!yaka) {
+  /* omuz dikişinden aşağı arkadan gelen ışık söner */
+  if (!yaka) {
     S2 += vec2f(0.0, 1.0) * (-0.55 * dk * exp(-d * d / 0.5) + 0.10 * sin(6.2832 * sz / 2.9) * exp(-d / 6.0));
     ac *= 1.0 - 0.6 * dk * exp(-d * d / 0.35); // çukur ve büzgü
     if (gy[1].z > 0.0) {
@@ -269,7 +277,8 @@ fn dikis(s: f32, d: f32, t: u32) -> vec4f {
       let bs2 = D * exp(-d / 8.0);
       kb += 0.8 * bs2 * bz.x;
       S2 += vec2f(ys * (k.y + bs2 * 0.8 * bz.y / 4.2), k.z);
-      /* dikişin sıktığı basamaklar: yaka dikişiyle ilk sıra arası */ let ba = kes * smoothstep(0.1, 0.7, d) * smoothstep(3.4, 2.5, d);
+      /* dikişin sıktığı basamaklar: yaka dikişiyle ilk sıra arası */
+      let ba = kes * smoothstep(0.1, 0.7, d) * smoothstep(3.4, 2.5, d);
       let f = 6.2832 * sz / 1.9 + 5.0 * bz.x;
       S2.x += ys * 0.7 * dk * ba * cos(f);
       kb += ba * dk * (0.5 * sin(f) - 0.05);
@@ -285,7 +294,8 @@ fn dikis(s: f32, d: f32, t: u32) -> vec4f {
       e = mix(e, vec2f(0.0), o);
       let bk = 6.2832 * (sz + 1.5 * y) / 0.46;
       let ba = smoothstep(0.14, 0.05, fp);
-      /* iğne ipliği: iki kat bükülü */ S2 += o * (vec2f(q.y, q.z) * 0.8 - 0.42 * ba * sin(bk) * vec2f(0.55, 0.83));
+      /* iğne ipliği: iki kat bükülü */
+      S2 += o * (vec2f(q.y, q.z) * 0.8 - 0.42 * ba * sin(bk) * vec2f(0.55, 0.83));
       let il = select(0.0, gur(vec2f((0.83 * sz - 0.55 * y) / 0.3, (0.55 * sz + 0.83 * y) / 0.022), u32(55 + i)).x, cok > 0.0);
       ipk = mix(ipk, (1.0 + 0.9 * cok * il) * (1.0 - ba * (0.34 - 0.34 * cos(bk) + 0.25 * saturate(length(q.yz) - 0.8))), o);
       ort = max(ort, o);
@@ -297,7 +307,8 @@ fn dikis(s: f32, d: f32, t: u32) -> vec4f {
         S2 += 1.6 * de * vec2f(ys * xk, y);
         ac *= 1.0 - 0.45 * de;
       }
-      /* iğne deliği */ ac = mix(ac * (1.0 - 0.45 * exp(-y * y / 0.2)), 0.95, o);
+      /* iğne deliği */
+      ac = mix(ac * (1.0 - 0.45 * exp(-y * y / 0.2)), 0.95, o);
     }
     // dikişe dik yön: satırların gittiği yön ≈ d'nin artışı
     let ey = normalize(vec2f(dot(vec2f(cx.w, cy.w), vec2f(ty.y, -tx.y)), dot(vec2f(cx.w, cy.w), vec2f(-ty.x, tx.x))) * sign(det) + vec2f(0.0, 1e-9));
@@ -310,7 +321,8 @@ fn dikis(s: f32, d: f32, t: u32) -> vec4f {
     let oyn = vec2f(-sign(v.d.x) * se, ce);
     omz = 1.0 - 0.8 * smoothstep(12.0, 34.0, od);
     if (gy[1].z > 0.0) {
-      /* koltuk altından yukarı açılan katlar */ let q = v.d.xy - vec2f(sign(v.d.x) * 158.0, 250.0);
+      /* koltuk altından yukarı açılan katlar */
+      let q = v.d.xy - vec2f(sign(v.d.x) * 158.0, 250.0);
       let r = max(length(q), 20.0);
       let kf = 6.5;
       let N1 = gur(vec2f(kf * atan2(q.x, -q.y) + 9.0 * sign(v.d.x), r / 95.0 + select(3.0, 0.0, on)), 66u);
@@ -343,7 +355,8 @@ fn dikis(s: f32, d: f32, t: u32) -> vec4f {
     let kk = smoothstep(0.0, 1.3, ke);
     e *= mix(0.65, 1.0, kk);
     ac = mix(max(ac, 0.55), ac, kk);
-    /* katlanan kenarda oluk kapanır */ sol += 0.85 * exp(-ke * ke / 2.2) + 0.12;
+    /* katlanan kenarda oluk kapanır */
+    sol += 0.85 * exp(-ke * ke / 2.2) + 0.12;
     let x = oy * gy[5].y - ke;
     ac *= 1.0 - 0.55 * dk * exp(-x * x / 0.3);
     if (ic_) {
@@ -354,7 +367,8 @@ fn dikis(s: f32, d: f32, t: u32) -> vec4f {
   sol += 0.25 * saturate(kb);
   // Kırçıl: boyayı eşit almamış lif, yatay iplik kayması, yüzeye yatmış kısa tüy. Gerçek boyunda (0,4–2,4 mm); piksel büyüyünce söner.
   var kir = exp(clamp(kb * select(0.85, 1.3, kb < 0.0), -1.1, 0.42));
-  /* katın kendi gölgesi, sırtında aşınma */ let kk0 = gy[3 + K].w;
+  /* katın kendi gölgesi, sırtında aşınma */
+  let kk0 = gy[3 + K].w;
   if (kk0 > 0.0) {
     let q1 = gur(t0 / vec2f(1.15, 0.8) + 2.0 * w1, 34u);
     let q2 = gur(vec2f(0.8 * t0.x + 0.6 * t0.y, 0.8 * t0.y - 0.6 * t0.x) / 0.46, 35u);
@@ -368,10 +382,14 @@ fn dikis(s: f32, d: f32, t: u32) -> vec4f {
     let p1 = pay(0.95, f);
     let pf = 1.0 - smoothstep(0.3, 0.75, fx);
     let p3 = 1.0 - smoothstep(0.36, 0.95, mix(fx, fm, yn));
-    /* tane her eğimde aynı söner: omuzda düz, 1,5 cm aşağıda kum oluyordu */ let su2 = vec2f(1.0) - smoothstep(vec2f(0.3), vec2f(0.65), vec2f(length(vec2f(tx.x, ty.x)), length(vec2f(tx.y, ty.y))) / O.xy);
-    /* ilmek sütunu ve sırası */ let sut = gur(vec2f(t.x / O.x, t0.y / 1.7), 40u).x;
-    /* bir ilmek sütunu eninde, birkaç sıra boyunda ton farkı */ let kes2 = gur(vec2f(t.x / (2.0 * O.x), t0.y / 2.6), 42u).x;
-    /* sütun yer yer silinir: kesintisizken fitilli kadife gibi */ kir *= select(1.0, 1.18, yaka) * exp(kk0 * (0.24 * mix(TANE, 1.0, yn) * p3 * q1.x + mix(TANE2 * pf, 1.65 * p2, yn) * q2.x + 0.26 * mix(0.6, 1.0, yn) * p3 * q3.x + 0.08 * p3 * q4.x + mix(TUY * pay(0.4, fx), 3.8 * pay(0.4, f), yn) * (max(l1 - 0.26, 0.0) + max(l2 - 0.26, 0.0)) + (mix(SUTUN * (1.0 + 2.2 * kes2), 0.24, yn) + 0.5 * yn * w1) * su2.x * cos(6.2832 * t.x / O.x) + (1.0 - yn) * SUTUN2 * su2.x * sut + yn * select(0.1, 0.0, yaka) * su2.y * cos(6.2832 * t.y / O.y)));
+    /* tane her eğimde aynı söner: omuzda düz, 1,5 cm aşağıda kum oluyordu */
+    let su2 = vec2f(1.0) - smoothstep(vec2f(0.3), vec2f(0.65), vec2f(length(vec2f(tx.x, ty.x)), length(vec2f(tx.y, ty.y))) / O.xy);
+    /* ilmek sütunu ve sırası */
+    let sut = gur(vec2f(t.x / O.x, t0.y / 1.7), 40u).x;
+    /* bir ilmek sütunu eninde, birkaç sıra boyunda ton farkı */
+    let kes2 = gur(vec2f(t.x / (2.0 * O.x), t0.y / 2.6), 42u).x;
+    /* sütun yer yer silinir: kesintisizken fitilli kadife gibi */
+    kir *= select(1.0, 1.18, yaka) * exp(kk0 * (0.24 * mix(TANE, 1.0, yn) * p3 * q1.x + mix(TANE2 * pf, 1.65 * p2, yn) * q2.x + 0.26 * mix(0.6, 1.0, yn) * p3 * q3.x + 0.08 * p3 * q4.x + mix(TUY * pay(0.4, fx), 3.8 * pay(0.4, f), yn) * (max(l1 - 0.26, 0.0) + max(l2 - 0.26, 0.0)) + (mix(SUTUN * (1.0 + 2.2 * kes2), 0.24, yn) + 0.5 * yn * w1) * su2.x * cos(6.2832 * t.x / O.x) + (1.0 - yn) * SUTUN2 * su2.x * sut + yn * select(0.1, 0.0, yaka) * su2.y * cos(6.2832 * t.y / O.y)));
     e += kk0 * (0.1 * mix(0.5, 1.0, yn) * p1 * q1.yz + 0.1 * yn * p2 * q2.yz);
   }
   // Boncuk: aşınan yerde birkaç küçük top.
@@ -451,7 +469,8 @@ fn dikis(s: f32, d: f32, t: u32) -> vec4f {
     let Lm = normalize(u);
     let E = I.alan * max(dot(-Lm, normalize(cross(I.v, I.u))), 0.0) / dot(u, u);
     let nl = saturate((dot(normalize(mix(N, n0, 0.6)), Lm) + SARMA) / (1.0 + SARMA));
-    /* tüy yüzeyin üstünde durur, ışığı biraz arkadan da alır */ let ne = max(dot(normalize(mix(N, n0, 0.5)), V), 0.12);
+    /* tüy yüzeyin üstünde durur, ışığı biraz arkadan da alır */
+    let ne = max(dot(normalize(mix(N, n0, 0.5)), V), 0.12);
     let us = smoothstep(0.3, 0.8, N.y);
     r += YALA * omz * I.L * E * v.V[2] * nl * nl * (1.0 - ne) * (1.0 - exp(-TUYK / ne)) * smoothstep(0.1, -0.4, dot(Lm, V)) * us * select(1.0, 0.5, yaka) * mix(1.0, 0.3, su) * mix(0.6, 1.0, olu) * mix(vec3f(1.0), rk / max(rk.g, 1e-4), 0.4);
   }
@@ -459,7 +478,8 @@ fn dikis(s: f32, d: f32, t: u32) -> vec4f {
   /* astar: yakanın içini boynun kendisi aydınlatır: ışığın o yandaki boyun derisine düşeni, ten renginde bir kez seker, derine indikçe söner. Yoksa boyunla kumaş arası delik gibi simsiyah kalıyordu. */
   if (v.u.z > 0.5) {
     let nb = normalize(0.5 * normalize(vec3f(v.p.x, 0.0, v.p.z + 0.02)) + vec3f(0.0, 0.2, 0.8));
-    /* boynun önü ağır basar */ var Eb = vec3f(0.0);
+    /* boynun önü ağır basar */
+    var Eb = vec3f(0.0);
     var E0 = vec3f(0.0);
     for (var l = 0u; l < 3u; l++) {
       let I = S.isik[l];
@@ -467,7 +487,8 @@ fn dikis(s: f32, d: f32, t: u32) -> vec4f {
       let u = I.m - v.p;
       E0 += I.L * I.alan * max(dot(normalize(cross(I.v, I.u)), -normalize(u)), 0.0) / dot(u, u);
     }
-    /* E0: ışığa bakan yüzeye düşen; boyunla yaka arasında birkaç kez seken ışık her yandan gelir. Yalnız tek sekme varken iç yüz L* 0,3–0,9 kalıyordu (dışı 5,6): delik gibi. */ let ast = saturate(v.u.z - 1.0);
+    /* E0: ışığa bakan yüzeye düşen; boyunla yaka arasında birkaç kez seken ışık her yandan gelir. Yalnız tek sekme varken iç yüz L* 0,3–0,9 kalıyordu (dışı 5,6): delik gibi. */
+    let ast = saturate(v.u.z - 1.0);
     r = mix(r, 0.25 * r, ast) + A0 / PI * vec3f(1.0, 0.76, 0.66) * (Eb * mix(0.35, mix(1.8, 0.6, smoothstep(0.7, 2.6, v.u.y)), ast) + 0.28 * E0);
   }
   if (S.goster.x > 0.5) {

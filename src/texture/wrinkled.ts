@@ -31,12 +31,18 @@ interface Egri {
   kir?: boolean;
   dal?: number;
   uc?: number;
-  /** noktalar UV karesinde mm */ uv?: boolean;
-  /** çizgi boyunca derinlik payı, t 0–1 */ pay?: (t: number) => number;
-  /** 0–1: çizginin gezinmesi (fotoğraftan okunan çizgi yerinde kalır) */ gez?: number;
-  /** öğretmenden izlenen uzun oluk: kopmaz, ölçülmüş cildin yerine kendisi çizilir */ surek?: boolean;
-  /** göz altı ağı: çevresinde geniş bir şeritte ince pütür söner */ ag?: boolean;
-  /** pişmez, yalnız rastgele sayılarını harcar: öbür çizgiler yerinden oynamasın */ bos?: boolean;
+  /** noktalar UV karesinde mm */
+  uv?: boolean;
+  /** çizgi boyunca derinlik payı, t 0–1 */
+  pay?: (t: number) => number;
+  /** 0–1: çizginin gezinmesi (fotoğraftan okunan çizgi yerinde kalır) */
+  gez?: number;
+  /** öğretmenden izlenen uzun oluk: kopmaz, ölçülmüş cildin yerine kendisi çizilir */
+  surek?: boolean;
+  /** göz altı ağı: çevresinde geniş bir şeritte ince pütür söner */
+  ag?: boolean;
+  /** pişmez, yalnız rastgele sayılarını harcar: öbür çizgiler yerinden oynamasın */
+  bos?: boolean;
 }
 
 /** mulberry32: kurulum rastgelesi. */
@@ -520,7 +526,8 @@ function basEgrileri(k: Kisi, y: BasYuz): Egri[] {
       });
       if (tur === 'alin' && q.length > 9)
         for (const yn of [1, -1]) {
-          /* yanında ince, kısa eşlikçi */ const a = Math.floor(
+          /* yanında ince, kısa eşlikçi */
+          const a = Math.floor(
               q.length * (yn > 0 ? 0.12 + 0.2 * r() : 0.5 + 0.2 * r()),
             ),
             p = q.slice(a, a + 5 + Math.floor(3 * r())),
@@ -578,7 +585,8 @@ function basEgrileri(k: Kisi, y: BasYuz): Egri[] {
         k0 = 0.42 + 0.16 * r(),
         kes = (s: number) =>
           uzun > 50 ? 1 - 0.96 * Math.exp(-((((s - k0) * uzun) / 3.2) ** 2)) : 1;
-      /* uzun oluk bir yerde kopar */ dip.push(...q);
+      /* uzun oluk bir yerde kopar */
+      dip.push(...q);
       ekle(
         q,
         (tur === 'alin' ? 1.2 : /yanak|burun/.test(tur) ? 0.95 : 1.15) * en,
@@ -681,7 +689,8 @@ function basEgrileri(k: Kisi, y: BasYuz): Egri[] {
     }
   for (const v of y.vadi) {
     if (surekli && /^(boyun|cenealti)$/.test(v.bolge)) continue;
-    /* ölçülmüş çizgiler: boyunharita.ts */ if (
+    /* ölçülmüş çizgiler: boyunharita.ts */
+    if (
       hedef &&
       /^(alin|kasarasi|gozalti|kazayagi|sakak)$/.test(v.bolge)
     )
@@ -786,7 +795,8 @@ function basEgrileri(k: Kisi, y: BasYuz): Egri[] {
   // Yön alanı boyunca yürüyen silik çizgi (alın, yanak altı): yön her adımda alandan okunur
   const yuru = (x: number, z: number, l: number, w: number, D0: number, D1: number) => {
     if (Math.abs(x) < 17 && z > 38 && z < 57) return;
-    /* kaş arasında yön alanı dik döner, tek çizgi çizik gibi durur */ let p = uv(x, z),
+    /* kaş arasında yön alanı dik döner, tek çizgi çizik gibi durur */
+    let p = uv(x, z),
       d: N2 = [1, 0];
     if (p[0] < -100) return;
     const q: N2[] = [p];
@@ -909,7 +919,8 @@ function basEgrileri(k: Kisi, y: BasYuz): Egri[] {
           },
           dis = yan > 0 === kp[0][0] > kp[n - 1][0] ? 0 : 1; // dis: göz dış köşesinin ucu
         for (let i = 0; i < 3; i++) {
-          /* aralık, eğim ve derinlik dağınık: eş aralıklı koşut çizgi "solucan" gibi okunuyordu */ const d =
+          /* aralık, eğim ve derinlik dağınık: eş aralıklı koşut çizgi "solucan" gibi okunuyordu */
+          const d =
               2.4 + 12 * ((i + 0.9 * r()) / 3) ** 1.15,
             t0 = 0.03 + 0.42 * r(),
             t1 = Math.min(0.97, t0 + 0.22 + 0.5 * r()),
@@ -954,7 +965,8 @@ function basEgrileri(k: Kisi, y: BasYuz): Egri[] {
           t0 = (hedef ? 0.03 : 0.08) + (hedef ? 0.6 : 0.35) * r(),
           t1 = Math.min(0.97, t0 + (hedef ? 0.16 : 0.25) + 0.4 * r()),
           eg = hedef ? (i % 3 ? 1 : -1) * (2 + 5 * r()) : (r() - 0.5) * 1.6,
-          /* hedefte iki yöne eğik ince ağ */ q = [0, 1, 2, 3, 4].map((j): N2 => {
+          /* hedefte iki yöne eğik ince ağ */
+          q = [0, 1, 2, 3, 4].map((j): N2 => {
             const s = kp[Math.round((t0 + ((t1 - t0) * j) / 4) * (n - 1))],
               h = d + eg * (j / 4 - 0.5) + (r() - 0.5) * 0.3;
             return [s[0] + as[0] * h, s[1] + as[1] * h];
@@ -988,7 +1000,8 @@ function basEgrileri(k: Kisi, y: BasYuz): Egri[] {
           [5, 15, 0.16, -2, 0],
           [8.5, 10, 0.08, -2, 0],
         ]) {
-      /* e: aşağı indikçe öne açılır (yelpaze) */ const q = [0.5, 0.25, 0, -0.25, -0.5].map((t) =>
+      /* e: aşağı indikçe öne açılır (yelpaze) */
+      const q = [0.5, 0.25, 0, -0.25, -0.5].map((t) =>
         y.uv3([
           kt[0] - yan * d * 0.35,
           kt[1] + a + l * t,
@@ -1126,7 +1139,8 @@ function basEgrileri(k: Kisi, y: BasYuz): Egri[] {
     for (const [en, D2, xy] of BURUN_ADAM) {
       const q: N2[] = [],
         ox = xy.filter((_, i) => i % 2 === 0).reduce((s, x) => s + x, 0) / (xy.length / 2),
-        /* ışıklı yanda (u < 0,5) hedefte yalnız ince büzüşme var; tam derinken göz sıkınca üst üste binmiş yaylar gibi duruyordu (26.12, damla yakın çekimi) */ D1 =
+        /* ışıklı yanda (u < 0,5) hedefte yalnız ince büzüşme var; tam derinken göz sıkınca üst üste binmiş yaylar gibi duruyordu (26.12, damla yakın çekimi) */
+        D1 =
           D2 * (ox < 195 ? 0.22 : ox > 207 ? 0.7 : 0.85);
       for (let i = 0; i < xy.length; i += 2) q.push([(xy[i] * m) / 400, (xy[i + 1] * m) / 400]);
       const f = 6.28 * r2();
@@ -1155,7 +1169,8 @@ function basEgrileri(k: Kisi, y: BasYuz): Egri[] {
 /** ax ay bx by Da Db w p id (UV karesinde mm; D: tam kasılma derinliği) */
 export interface Kirisik {
   parca: number[][];
-  /** P2 için: x, y, w, D0, φλ, D1 */ ornek: number[][];
+  /** P2 için: x, y, w, D0, φλ, D1 */
+  ornek: number[][];
 }
 export function kirisikKur(k: Kisi, yuz: Yuz, nokta: Isaret = NOKTA): Kirisik {
   const yc = yasCarpan({ yas: 75 }),
@@ -1270,7 +1285,8 @@ export function kirisikKur(k: Kisi, yuz: Yuz, nokta: Isaret = NOKTA): Kirisik {
             [x1, y1] = yuz.konum(n2[2][0] / yuz.mm, n2[2][1] / yuz.mm);
           if (Math.abs(x0) < 20 && y0 > 40 && Math.abs(y1 - y0) > 0.7 * Math.abs(x1 - x0)) continue;
         }
-        /* alında dikine kopan dal çizik gibi durur */ egri(
+        /* alında dikine kopan dal çizik gibi durur */
+        egri(
           { ...e, w: e.w * 0.7, uc: 4, pay: undefined },
           n2,
           D0 * 0.4,
@@ -1343,7 +1359,8 @@ export function izKur(k: Kisi, yuz: Yuz): number[][] {
         [s, t] = yuz.uv(...b),
         m = yuz.mm;
       if (Math.hypot(u - s, v - t) * m > 2 * Math.hypot(a[0] - b[0], a[1] - b[1]) + 0.3) return;
-      /* önden görünüşte kopuk yer (burun kenarı, kulak) */ if (
+      /* önden görünüşte kopuk yer (burun kenarı, kulak) */
+      if (
         u > -0.2 &&
         u < 1.2 &&
         v > -0.2 &&

@@ -72,7 +72,8 @@ const SOZ =
 interface Etki {
   oku: Set<string>;
   yaz: Set<string>;
-  /** bütünüyle yazılan */ kes: string | null;
+  /** bütünüyle yazılan */
+  kes: string | null;
   bildir: string | null;
   cagri: Set<string>;
 }
@@ -139,7 +140,8 @@ export class Metin {
         }
     });
     if (ad === 'cg90') r.yaz.clear();
-    /* piksel başına önbellek: `yasYeri` aynı uv ile doldurmuştur */ this.oz.set(ad, r);
+    /* piksel başına önbellek: `yasYeri` aynı uv ile doldurmuştur */
+    this.oz.set(ad, r);
     return r;
   }
   private gez(L: string[], f: (e: Etki) => void): void {
@@ -191,13 +193,15 @@ export class Metin {
     return e;
   }
   /** `gerek`teki değişkenlere giden deyimler, sondan başa. Dönüş: kalanlar ve bloğun başında gerekenler. `return` hep kalır. */
-  /** Bu parçanın çıktısına girmeyenler: okuyan biri kalsa da hesabı taşınmaz. */ yok =
+  /** Bu parçanın çıktısına girmeyenler: okuyan biri kalsa da hesabı taşınmaz. */
+  yok =
     new Set<string>();
   dilim(
     L: string[],
     gerek: Set<string>,
     ust = true,
-    /** `break`, `continue` kalsın mı (döngü önce onlarsız sorulur: işi yoksa düşer) */ denet = true,
+    /** `break`, `continue` kalsın mı (döngü önce onlarsız sorulur: işi yoksa düşer) */
+    denet = true,
   ): { L: string[]; g: Set<string>; /** denetim sözünden başka bir şey kaldı mı */ is: boolean } {
     const ad = new Set(
         ust
@@ -274,7 +278,8 @@ export class Metin {
         o.push(s);
         continue;
       }
-      /* döngü: gövdenin sonu başına da bağlı, değişmeyene dek */ const sayac =
+      /* döngü: gövdenin sonu başına da bağlı, değişmeyene dek */
+      const sayac =
           /\bvar\s+(\w+)/.exec(p.bas[0])?.[1],
         dis = sayac !== undefined && g.has(sayac),
         govde = deyimler(p.blok[0]);
@@ -320,9 +325,12 @@ export type ParcaKip =
 /** `deri()`nin bölündüğü yerler: bu işlev, sıradaki parçanın ilk katmanı. 'isik': `deri()` bitti, kalan ışıktır. */
 export type Sinir = 'cocukGoz' | 'gencGoz' | 'yasliGoz' | 'isik';
 export interface Parcalar {
-  /** çizim sırasıyla; sonuncusu `ana` geçişi */ kod: string[];
-  /** bir geçişin piksel başına yazdığı en çok bayt */ bayt: number;
-  /** sonuncudan öncekilerin hedefleri; ara dokuların adı `ara<harf><no>`, harf geçişin sırası (A, B, …) */ hedef: GPUTextureFormat[][];
+  /** çizim sırasıyla; sonuncusu `ana` geçişi */
+  kod: string[];
+  /** bir geçişin piksel başına yazdığı en çok bayt */
+  bayt: number;
+  /** sonuncudan öncekilerin hedefleri; ara dokuların adı `ara<harf><no>`, harf geçişin sırası (A, B, …) */
+  hedef: GPUTextureFormat[][];
 }
 const HARF = 'ABCD',
   bir = (L: string[], ne: string): number => {
@@ -371,13 +379,15 @@ export function parcala(
     araP = 'var<private> araP: vec2i;\n';
   const b32 = 'bitcast<u32>',
     p16 = (a: string, b: string): string => `pack2x16float(vec2f(${a}, ${b}))`;
-  /* ön kayıt: Yz90, yzKr, yaG */ const onYaz = tam
+  /* ön kayıt: Yz90, yzKr, yaG */
+  const onYaz = tam
     ? 'return AraCik(vec4f(y.h, y.eg, y.renk.x), vec4f(y.renk.y, y.parlak, y.puruz, y.oyuk), vec4f(y.cizgi, y.oks, y.kub, k), g);'
     : `return AraCik(bitcast<vec4u>(vec4f(y.eg, y.h, y.kub)), vec4u(pack2x16float(y.renk), ${p16('y.parlak', 'y.puruz')}, ${p16('y.oyuk', 'y.cizgi')}, ${b32}(k)), vec4u(pack2x16float(g.xy), pack2x16float(g.zw), ${b32}(y.oks), 0u));`;
   const onOku = tam
     ? `fn araYz() -> Yz90 { let a = ${al('A0')}; let b = ${al('A1')}; let c = ${al('A2')}; yzKr = c.w; return Yz90(a.x, a.yz, vec2f(a.w, b.x), b.y, b.z, b.w, c.x, c.y, c.z); }\n`
     : `fn araYz() -> Yz90 { let a = bitcast<vec4f>(${al('A0')}); let b = ${al('A1')}; let p = unpack2x16float(b.y); let c = unpack2x16float(b.z); yzKr = bitcast<f32>(b.w); return Yz90(a.z, a.xy, unpack2x16float(b.x), p.x, p.y, c.x, c.y, bitcast<f32>(${al('A2')}.z), a.w); }\n`;
-  /* deri kaydı: Deri ve genisE; `yukseklik` okunmaz. `yaG`yi ön parça bulur, yalnız ışık okur: yarımda kayıttan kayda bit bit geçer (`g`: önceki dokudaki iki sözcük), tamda ön dokudan okunur */ const deYaz =
+  /* deri kaydı: Deri ve genisE; `yukseklik` okunmaz. `yaG`yi ön parça bulur, yalnız ışık okur: yarımda kayıttan kayda bit bit geçer (`g`: önceki dokudaki iki sözcük), tamda ön dokudan okunur */
+  const deYaz =
     (g: string): string =>
       `fn araYaz(o: Deri) -> AraCik { ${tam ? 'return AraCik(vec4f(o.egim, o.oyuk, o.sacil), vec4f(o.puruz, o.yag), vec4f(o.melanin, o.kan, o.oksijen, o.sakal), vec4f(o.parlak, o.film, o.islak.xy), vec4f(o.islak.z, genisE, 0.0));' : `return AraCik(vec4u(${b32}(o.egim.x), ${b32}(o.egim.y), pack2x16float(genisE), ${p16('o.oyuk', 'o.parlak')}), vec4u(pack2x16float(o.puruz.xy), ${p16('o.melanin', 'o.kan')}, pack2x16float(o.islak.xy), ${p16('o.yag', 'o.film')}), vec4u(araUc(vec3f(o.oksijen, 0.5 * o.sacil, o.sakal)), ${p16('o.puruz.z', 'o.islak.z')}, ${g}));`} }\n`;
   const uc = tam
@@ -389,7 +399,8 @@ export function parcala(
       tam
         ? `yaG = ${al('A3')};`
         : `{ let y = ${al(`${h}2`)}; yaG = vec4f(unpack2x16float(y.z), unpack2x16float(y.w)); }`;
-  /** ara geçişin girişi: `deriFs`in `deri()` çağrısına giden bölümü. */ const giris = (
+  /** ara geçişin girişi: `deriFs`in `deri()` çağrısına giden bölümü. */
+  const giris = (
     g: Set<string>,
   ): string => {
     const d = M.dilim(
@@ -512,8 +523,10 @@ export function parcala(
   });
   return o;
 }
-/** Genel deri hattının kaynağından parçalarına (~0,25 sn): açılışta hesap işçisinde (`parca` işi), yoksa çizicide; sonuç harfi harfine aynı. */ export const parcaYap =
+/** Genel deri hattının kaynağından parçalarına (~0,25 sn): açılışta hesap işçisinde (`parca` işi), yoksa çizicide; sonuç harfi harfine aynı. */
+export const parcaYap =
   ({ kod, yer, boy }: SabitYer & { kod: string }): Parcalar =>
     parcala(sabitCevir(erisilen(yasSabit(kod, ''), ['fonVs', 'deriFs']), { yer, boy }));
-/** Aynı pikselde son yanıtı saklayan değişkenler: bilinmiyorsa okuyan yeniden hesaplar, taşınmaz. */ const ONBELLEK =
+/** Aynı pikselde son yanıtı saklayan değişkenler: bilinmiyorsa okuyan yeniden hesaplar, taşınmaz. */
+const ONBELLEK =
   ['yzAy', 'yzKr', 'yzOm', 'yzTp'];

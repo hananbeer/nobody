@@ -13,9 +13,11 @@ export const alinPay = (x: number, y: number): number => {
   const d = Math.abs(x - 200);
   return Math.max(yum(308, 318, y), yum(284, 296, y) * Math.max(yum(14, 9, d), yum(74, 82, d)));
 };
-/** Göz altı: torba ve ince kırışık. */ const gozAlti = (x: number, y: number): number =>
+/** Göz altı: torba ve ince kırışık. */
+const gozAlti = (x: number, y: number): number =>
   Math.exp(-(((Math.abs(x - 200) - 43) / 24) ** 4) - ((y - 264) / 13) ** 4);
-/** Göz altının gençte açılması: ln melanin, ln kan, oksijen (gri-mor torba beş yıl ekliyordu). */ const GOZ_ALTI =
+/** Göz altının gençte açılması: ln melanin, ln kan, oksijen (gri-mor torba beş yıl ekliyordu). */
+const GOZ_ALTI =
   [-0.1, -0.03, 0.07];
 /** 24'ün pişmiş atomunun payı. a: yönü (0…π), ib: boy sırası, koyu: kaç L* koyulttuğu. */
 export const gencAtom = (
@@ -48,18 +50,22 @@ export const gencAtom = (
       : 1 - 0.15 * al;
   return k * (ib ? 1 - 0.8 * al * yat : 1) * (1 - 0.6 * ga);
 };
-/** Alında ince ve kaba tanenin payı (24). */ export const gencTane = (
+/** Alında ince ve kaba tanenin payı (24). */
+export const gencTane = (
   x: number,
   y: number,
 ): number => 1 - 0.5 * alinPay(x, y);
-/** 24'ün 3–8 mm'lik alacasının payı. */ export const gencAlaca = (x: number, y: number): number =>
+/** 24'ün 3–8 mm'lik alacasının payı. */
+export const gencAlaca = (x: number, y: number): number =>
   0.55 - 0.2 * alinPay(x, y);
-/** Şakak cebinin ağırlığı (UV mm). */ export const cepPay = (x: number, y: number): number =>
+/** Şakak cebinin ağırlığı (UV mm). */
+export const cepPay = (x: number, y: number): number =>
   Math.max(
     1 - yum(0.72, 1.12, Math.hypot((x - 121) / 42, (y - 332) / 33)),
     0.75 * (1 - yum(0.6, 1.2, Math.hypot((x - 103) / 20, (y - 308) / 20))),
   );
-/** Cebin boyası [8, 24]: aynı yaşın alnı (ln melanin, ln kan, oksijen). */ const CEP = [
+/** Cebin boyası [8, 24]: aynı yaşın alnı (ln melanin, ln kan, oksijen). */
+const CEP = [
   [-3.33, -3.42, 0.46],
   [-3.45, -3.06, 0.69],
 ] as const;
@@ -140,7 +146,8 @@ export function* gencYay(
         }
     }
 }
-/** Cebin parıltısı [8, 24]: ln ayna, ln sıyıran, ln pürüz. Saçın örttüğü yer mat ölçülmüştü (alından 1–2,5 ln az): aynasız ten doygun, turuncu okunuyordu. */ const CEP_ISIK =
+/** Cebin parıltısı [8, 24]: ln ayna, ln sıyıran, ln pürüz. Saçın örttüğü yer mat ölçülmüştü (alından 1–2,5 ln az): aynasız ten doygun, turuncu okunuyordu. */
+const CEP_ISIK =
   [
     [0.05, 0.5, 0.03],
     [0.25, 0.9, 0.05],

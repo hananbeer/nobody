@@ -47,52 +47,68 @@ import HAV from './draft.wgsl?raw';
 import KUMASW from './fabric.wgsl?raw';
 import TEMAS from './contact.wgsl?raw';
 
-/** En çok tel (kare başına). */ const TEL = 220000;
+/** En çok tel (kare başına). */
+const TEL = 220000;
 export { dik, dikIscide, type Dikilmis } from './sew.ts';
 export interface GiysiEk extends Ek {
   bagla(k: Kaynaklar): void;
-  /** KILDAN ÖNCE tişörtün derinliği. Zaman süzgecinden sonra derinlik yalnız deri ve gözle yeniden çizilir; tişört yokken yakanın altındaki tüy kumaşın önüne çiziliyor, boynun kenarındaki tüyün ardı boş fon sayılıp pikseli netleşiyordu (yakanın içinde kara nokta zinciri). Eklerde kıldan önce durur. */ kilOnu: Ek;
-  /** Kumaşta koyu ıslak leke: damlalar, bölge ya da köşe başına 0–1 (islak.ts). Tene yapışmaz, saydamlaşmaz, benzetimi uyandırmaz. */ islat(
+  /** KILDAN ÖNCE tişörtün derinliği. Zaman süzgecinden sonra derinlik yalnız deri ve gözle yeniden çizilir; tişört yokken yakanın altındaki tüy kumaşın önüne çiziliyor, boynun kenarındaki tüyün ardı boş fon sayılıp pikseli netleşiyordu (yakanın içinde kara nokta zinciri). Eklerde kıldan önce durur. */
+  kilOnu: Ek;
+  /** Kumaşta koyu ıslak leke: damlalar, bölge ya da köşe başına 0–1 (islak.ts). Tene yapışmaz, saydamlaşmaz, benzetimi uyandırmaz. */
+  islat(
     q: IslakGirdi,
   ): void | Promise<void>;
-  /** Karttan su: `kumasEk` listesi (dünya yeri, mm³) her karede okunur, sayacı sıfırlanır; null: bırak. */ islatKart(
+  /** Karttan su: `kumasEk` listesi (dünya yeri, mm³) her karede okunur, sayacı sıfırlanır; null: bırak. */
+  islatKart(
     b: GPUBuffer | null,
   ): void;
-  /** `cocukPay`: > 0 iken leke 0,7 sn'de ≤ 1 ml'ye iner, yaka su almaz. */ cocuk(
+  /** `cocukPay`: > 0 iken leke 0,7 sn'de ≤ 1 ml'ye iner, yaka su almaz. */
+  cocuk(
     pay: number,
   ): void;
-  /** Kuruma çarpanı: oda 1, fön 10–30; `p` ile yalnız o yer. */ kurut(k: KurutGirdi): void;
-  /** Kumaştaki su, mm³ (sınama). */ suHacmi(): Promise<number>;
-  /** Rüzgâr (m/sn, baş uzayı) ve nefes (0–1). Değer değişince ya da deri oynayınca kumaş benzetimi çalışır, durulunca durur. */ duruma(d: {
+  /** Kuruma çarpanı: oda 1, fön 10–30; `p` ile yalnız o yer. */
+  kurut(k: KurutGirdi): void;
+  /** Kumaştaki su, mm³ (sınama). */
+  suHacmi(): Promise<number>;
+  /** Rüzgâr (m/sn, baş uzayı) ve nefes (0–1). Değer değişince ya da deri oynayınca kumaş benzetimi çalışır, durulunca durur. */
+  duruma(d: {
     ruzgar?: [number, number, number];
     nefes?: number;
-    /** `Secenek.yel` takılıyken: esiyor, durulma sayma */ esiyor?: boolean;
-    /** kare arası, sn (leke için; 1/60) */ dt?: number;
+    /** `Secenek.yel` takılıyken: esiyor, durulma sayma */
+    esiyor?: boolean;
+    /** kare arası, sn (leke için; 1/60) */
+    dt?: number;
   }): void;
-  /** Yaşın bedeni: giyilmiş tişört ölçeklenir ve kayar (ölçek x, y, z; kayma m). */ yasla(
+  /** Yaşın bedeni: giyilmiş tişört ölçeklenir ve kayar (ölçek x, y, z; kayma m). */
+  yasla(
     olcek: readonly number[],
     kay: readonly number[],
   ): void;
   dikilmis: Dikilmis;
   kumas: Kumas;
   ic: Kaynaklar;
-  /** açılış, ms: tampon, örgü, borular */ acilis: Record<string, number>;
+  /** açılış, ms: tampon, örgü, borular */
+  acilis: Record<string, number>;
 }
 export interface Secenek {
-  /** Yer → rüzgâr: kumas.wgsl'deki `yel` işlevinin yerine geçecek WGSL (`@bag` satırlarıyla) ve kaynakları. Verilmezse `duruma({ ruzgar })` her yerde. */ yel?: {
+  /** Yer → rüzgâr: kumas.wgsl'deki `yel` işlevinin yerine geçecek WGSL (`@bag` satırlarıyla) ve kaynakları. Verilmezse `duruma({ ruzgar })` her yerde. */
+  yel?: {
     kod: string;
     kaynak: Kaynaklar;
   };
-  /** Aletlerin metni: `fener` verilince kumaş el fenerini de görür (dağınık ışık + gölge). Verilmezse gölgelendirici eskisi. */ alet?: {
+  /** Aletlerin metni: `fener` verilince kumaş el fenerini de görür (dağınık ışık + gölge). Verilmezse gölgelendirici eskisi. */
+  alet?: {
     fener?: string;
   };
   kumas?: Kumas;
   inceVekil?: boolean;
   dikilmis?: Dikilmis;
-  /** önceden başlatılmış hatlar (`giysiHatlar`, aynı kumaş ve metinlerle) */ hatlar?: ReturnType<
+  /** önceden başlatılmış hatlar (`giysiHatlar`, aynı kumaş ve metinlerle) */
+  hatlar?: ReturnType<
     typeof giysiHatlar
   >;
-  /** atölye: sekme yok, düz ortam */ yalniz?: boolean;
+  /** atölye: sekme yok, düz ortam */
+  yalniz?: boolean;
 }
 /** Tişörtün bütün hatları: yalnız kumaşa ve alet metinlerine bağlı, dikişi ve başı beklemez. Sayfa açılışın başında başlatır, `giysiTak`a verir. */
 export function giysiHatlar(
@@ -167,7 +183,8 @@ export function giysiHatlar(
         sbt,
       ),
     ]);
-  /** 1 mm geriye yazılır: kumaşın üstünde duran kar ve damla örtülmesin. */ const s5 = Cizim.kur(
+  /** 1 mm geriye yazılır: kumaşın üstünde duran kar ve damla örtülmesin. */
+  const s5 = Cizim.kur(
     g,
     'giysiDerin',
     TEMEL +
@@ -535,7 +552,8 @@ export async function giysiTak(
       }
       g.d.queue.writeBuffer(b.cocK as GPUBuffer, 0, kay4);
     };
-  /** Bu karede `yasla` yüzeyi çizdi: önceki yer yazılı (yuzey.wgsl gyY[2].w). */ let onceli = false;
+  /** Bu karede `yasla` yüzeyi çizdi: önceki yer yazılı (yuzey.wgsl gyY[2].w). */
+  let onceli = false;
   const onceYaz = (v: boolean) => {
     if (onceli !== v) {
       onceli = v;
@@ -612,7 +630,8 @@ export async function giysiTak(
     yasla(o, y) {
       const uz = (1 - o[1]) * 0.474 + y[1],
         t = Math.max(0, Math.min(1, (uz - 0.032) / 0.025));
-      /* 24 ve üstünde uzama kadrajın altında başlar ve incedir: dokusu olduğu gibi kalır */ if (
+      /* 24 ve üstünde uzama kadrajın altında başlar ve incedir: dokusu olduğu gibi kalır */
+      if (
         t &&
         !uzandi
       ) {
@@ -672,7 +691,8 @@ export async function giysiTak(
       const e = g.d.createCommandEncoder();
       if (isl?.adim(e, hal.dt, !!sec.yel && hal.esiyor, k.durus) && sayi++ % 6 === 0)
         taze = Math.max(taze, 1);
-      /* havın ıslağı altı karede bir */ if (hal.kalan) {
+      /* havın ıslağı altı karede bir */
+      if (hal.kalan) {
         oynat(e);
         hal.kalan -= hal.esiyor || hal.ruzgar.some((x) => x) ? 0 : 1;
         taze = Math.max(taze, 2);
@@ -697,7 +717,8 @@ export async function giysiTak(
           [hS, 'bekleSekme'],
         ] as const)
           (Object.assign(Object.create(H) as object, { ad }) as Hesap).is(e, r, 1);
-      /* yalnız ölçerken: önceki deri geçişinin boşalması ve bariyer bize yazılmasın */ hG.is(
+      /* yalnız ölçerken: önceki deri geçişinin boşalması ve bariyer bize yazılmasın */
+      hG.is(
         e,
         r,
         nf / 64,
@@ -749,8 +770,10 @@ export async function giysiTak(
   };
   return { kafa: yeni, ek };
 }
-/** Esinti itişi (kumas.wgsl esintiYol): 18 m/sn'de adım başına m. */ const YG = '2.4e-3';
-/** Hava alanı takılınca değişen satır. */ const ESKI = /  let ruz = yel\([^\n]*\n/;
+/** Esinti itişi (kumas.wgsl esintiYol): 18 m/sn'de adım başına m. */
+const YG = '2.4e-3';
+/** Hava alanı takılınca değişen satır. */
+const ESKI = /  let ruz = yel\([^\n]*\n/;
 /** El feneri: dağınık ışık, gölge, hav parıltısı, bir de yüzden seken ışık: huzmenin deriye değdiği altı yer (fenerin kendi haritasından) küçük, ten rengi kaynak sayılır. Yoksa boyun aydınlıkken yaka simsiyah kalıyor, baş kesilip konmuş gibi duruyordu.
  * Kumaştan ışık GEÇİRMEZ (tişört hiçbir yaşta saydamlaşmaz). SEK, HAV: siyah kumaşta boyun / yaka oranı 15–25 olacak kadar (gerçek seken ışığın bir büyüklük mertebesi üstü: kameranın eğrisi koyuyu ezer, yoksa ekranda yine 1/255 kalır). */
 const SEK = '5.0',
@@ -761,13 +784,15 @@ const SEK = '5.0',
     for (var i = 0u; i < 6u; i++) { let h = fenerNokta(i, 6.0, 0.7); let s = 0.3 * h * length(h); let w = fenerUzakta(textureLoad(fenerG, vec2i((s * vec2f(0.5, -0.5) + 0.5) * boy), 0), Af); if (w > 0.97 * fenerU.uzak) { continue; } /* boşa giden huzme */
       let y = f + FENER_TAN * FENER_TAN * (s.x * M[0].xyz + s.y * M[1].xyz); let q = fenerU.yer + w * y - v.p; let d2 = dot(q, q); let l = q / sqrt(d2); Es += (0.35 + 0.65 * max(dot(normalize(y), l), 0.0)) * max(dot(n0, l), 0.0) / (d2 + 0.012); }
     r += (A0 * ka + hv) * fenerU.renk * vec3f(1.0, 0.66, 0.54) * (${SEK} * 5e-3 / 6.0 * fenerU.guc * (1.0 + 1.2 * gyY[2].x) /* çocukta fener kısıktır: boynuyla oranı aynı kalsın */ * fenerU.acik * Es); }`;
-/** 8 yaşın biçim payı, ölçekten: 8'de 1, 24 ve üstünde tam 0. */ const cocukPayi = (
+/** 8 yaşın biçim payı, ölçekten: 8'de 1, 24 ve üstünde tam 0. */
+const cocukPayi = (
   o: readonly number[],
 ): number => {
   const [a, b] = [BEDEN.olcek[0][0], BEDEN.olcek[1][0]];
   return Math.max(0, Math.min(1, (b - o[0]) / (b - a)));
 };
-/** kumas.wgsl'deki varsayılan rüzgâr. */ const YEL = /fn yel\(p: vec3f\) -> vec3f \{[\s\S]*?\n\}/;
+/** kumas.wgsl'deki varsayılan rüzgâr. */
+const YEL = /fn yel\(p: vec3f\) -> vec3f \{[\s\S]*?\n\}/;
 const orguHat = (g: Gpu): Promise<GPUComputePipeline[]> => {
   const p = g
     .modul(ORGU, 'örgü')

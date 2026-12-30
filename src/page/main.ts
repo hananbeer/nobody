@@ -16,16 +16,20 @@ import { type Aygit, type Usul, usulSec } from './gentle.ts';
 document.getElementById('betiksiz')?.remove();
 const arama = new URLSearchParams(location.search),
   elle = arama.has('elle'),
-  /** su, fön, fener, sıcaklık (src/alet); yayın derlemesinde kendiliğinden gelir (vite.config.ts `ALET`), `?alet=0` kapatır */ alet =
+  /** su, fön, fener, sıcaklık (src/alet); yayın derlemesinde kendiliğinden gelir (vite.config.ts `ALET`), `?alet=0` kapatır */
+  alet =
     __ALET__ ? arama.get('alet') !== '0' : arama.get('alet') === '1',
-  /** tanıtım çekimi: H arayüzü söndürür, imleç hep görünür, halka yok */ kayit =
+  /** tanıtım çekimi: H arayüzü söndürür, imleç hep görünür, halka yok */
+  kayit =
     arama.get('kayit') === '1',
   telefon = matchMedia('(pointer: coarse)').matches,
-  /** `?yas=24`: o yaşta açılır */ ilkYas = Number(arama.get('yas')) || undefined,
+  /** `?yas=24`: o yaşta açılır */
+  ilkYas = Number(arama.get('yas')) || undefined,
   tuval = document.getElementById('sahne') as HTMLCanvasElement,
   ses = new Ses();
 if (elle) for (const ad of ['on', 'soz']) document.getElementById(ad)?.remove();
-/* araçta bekleme ekranı yok */ const ui = new Arayuz(
+/* araçta bekleme ekranı yok */
+const ui = new Arayuz(
   dilSec(location.search, navigator.languages),
   telefon,
   (a) => ses.ac(a),
@@ -36,18 +40,25 @@ const adres = (kod: string): string =>
 const durum = {
   evre: 'aciliyor' as 'aciliyor' | 'siluet' | 'hazir' | 'isik' | Neden,
   sure: {
-    /** sayfa açılalı beri: ana betik başladı (işçi betikleri açılmış) */ betik: Math.round(
+    /** sayfa açılalı beri: ana betik başladı (işçi betikleri açılmış) */
+    betik: Math.round(
       performance.now(),
     ),
   } as Record<string, number>,
   uzun: [] as number[],
   dokunulur: false,
-  /** açılışın işleri, bitiş anı (sayfa açılalı, ms) */ yuklenen: {} as Record<string, number>,
-  /** kaydırıcı açıldı */ yas: false,
-  /** aletler bu açılışta var mı */ alet,
-  /** depo işi bitti: [yazılan iş, sonuç] */ depo: null as string | null,
-  /** depoya yazma, ms */ yazma: 0,
-  /** açılışın yükü (usul.ts); sahne işçisi kartla kesinleştirir */ usul: null as Usul | null,
+  /** açılışın işleri, bitiş anı (sayfa açılalı, ms) */
+  yuklenen: {} as Record<string, number>,
+  /** kaydırıcı açıldı */
+  yas: false,
+  /** aletler bu açılışta var mı */
+  alet,
+  /** depo işi bitti: [yazılan iş, sonuç] */
+  depo: null as string | null,
+  /** depoya yazma, ms */
+  yazma: 0,
+  /** açılışın yükü (usul.ts); sahne işçisi kartla kesinleştirir */
+  usul: null as Usul | null,
 };
 /** Ana iş parçacığının 50 ms'yi aşan işleri (ölçüm). */
 try {
@@ -57,18 +68,24 @@ try {
 } catch {
   /* tarayıcı bilmiyor */
 }
-/** Tepsi ve sıcaklık kaydırıcısı (src/alet/arayuz.ts); dosyası yoksa yalnız araç kolu. */ const ALET =
+/** Tepsi ve sıcaklık kaydırıcısı (src/alet/arayuz.ts); dosyası yoksa yalnız araç kolu. */
+const ALET =
   Object.values(
     import.meta.glob<{ aletArayuzu(o: ArayuzOrtam): AletArayuzu }>('../tool/ui.ts', {
       eager: true,
     }),
   )[0];
-/** Yüz durunca tepsi ve sesler de gider. */ let kapat = (): void => {};
-/** Söz geldi: ses susar, sahne işçisi durur (1 sn sonra: yoldaki iletiler ve ölçü aracının yanıtı gelsin). Hesap işçileri sonucu depoya yazıyor olabilir, onlara dokunulmaz. */ let sahneIsci: Worker | null =
+/** Yüz durunca tepsi ve sesler de gider. */
+let kapat = (): void => {};
+/** Söz geldi: ses susar, sahne işçisi durur (1 sn sonra: yoldaki iletiler ve ölçü aracının yanıtı gelsin). Hesap işçileri sonucu depoya yazıyor olabilir, onlara dokunulmaz. */
+let sahneIsci: Worker | null =
     null,
-  /** yarıda kalan açılışın izi */ iz: Iz | null = null,
-  /** hafif kipte: adres ve ekran söyler, kart kesinleştirir */ hafif = false;
-/** Düğmenin işi: izin yazılır, sayfa baştan açılır; yazılamadıysa usul açılışı adres söyler (iz okunmaz, sorulmaz). */ const yeniden =
+  /** yarıda kalan açılışın izi */
+  iz: Iz | null = null,
+  /** hafif kipte: adres ve ekran söyler, kart kesinleştirir */
+  hafif = false;
+/** Düğmenin işi: izin yazılır, sayfa baştan açılır; yazılamadıysa usul açılışı adres söyler (iz okunmaz, sorulmaz). */
+const yeniden =
   (hafifle: boolean) => async (): Promise<void> => {
     const yazildi = (await iz?.izinVer()) ?? true,
       u = new URL(location.href);
@@ -94,7 +111,8 @@ const olmadi = (n: Neden, /** kart yeterli, bellek yetmedi */ bellek = false): v
   if (w) setTimeout(() => w.terminate(), 1000);
 };
 
-/* eski tarayıcı: betik metni açılamadı (DecompressionStream) ya da Float16Array yok (Chrome 135 öncesi) */ const eski =
+/* eski tarayıcı: betik metni açılamadı (DecompressionStream) ya da Float16Array yok (Chrome 135 öncesi) */
+const eski =
   !sahneKod || !hesapKod || typeof Float16Array === 'undefined';
 if (!navigator.gpu || eski) olmadi(isSecureContext || eski ? 'yok' : 'guvensiz');
 else {
@@ -110,7 +128,8 @@ else {
           2,
           Math.min(
             Number(arama.get('isci')) ||
-              /* `?isci=` ölçüm; altıdan çoğu hatların derlenmesini yavaşlatıyordu, hesaplar yine onlardan önce biter */ 6,
+              /* `?isci=` ölçüm; altıdan çoğu hatların derlenmesini yavaşlatıyordu, hesaplar yine onlardan önce biter */
+              6,
             (navigator.hardwareConcurrency || 4) - 2,
           ),
         ),
@@ -123,9 +142,11 @@ else {
     el = false;
   const bekleyen = new Map<number, { tamam(v: unknown): void; olmaz(e: Error): void }>();
   let no = 0;
-  /** Sıra: ışık yanarken kaydırıcı ve tepsi (hepsi çalışır); yüz aydınlanınca tut–çek, tekerlek sözü (tek satır, ilk gelene). Tepsi yüz elde tutulurken gelmez, bırakılınca gelir. */ let sozde = false,
+  /** Sıra: ışık yanarken kaydırıcı ve tepsi (hepsi çalışır); yüz aydınlanınca tut–çek, tekerlek sözü (tek satır, ilk gelene). Tepsi yüz elde tutulurken gelmez, bırakılınca gelir. */
+  let sozde = false,
     tepsiSira = false;
-  /** Tepsi yüzle birlikte aydınlanır (arayuz.css), ama ilk andan çalışır: el ya da tuş erken uzanırsa beklemeden görünür. */ const erkenGel =
+  /** Tepsi yüzle birlikte aydınlanır (arayuz.css), ama ilk andan çalışır: el ya da tuş erken uzanırsa beklemeden görünür. */
+  const erkenGel =
     (e: HTMLElement): void => {
       const son = new AbortController(),
         s = { signal: son.signal, passive: true },
@@ -148,15 +169,18 @@ else {
     tepsiSira = true;
     tepsiKur();
   };
-  /** İpucu dokunmayı anlatır: yüz aydınlanmış ve et hazır olunca. */ const ipucu = (): void => {
+  /** İpucu dokunmayı anlatır: yüz aydınlanmış ve et hazır olunca. */
+  const ipucu = (): void => {
       if (elle || sozde || durum.evre !== 'isik' || !(durum.dokunulur || ui.okudu)) return;
       sozde = true;
       ui.ipucu(() => {});
     },
     imlec = (): void =>
       ui.imlec(el ? 'el' : elde ? 'yuz' : basti ? 'cevir' : yuz && durum.dokunulur ? 'yuz' : 'bos');
-  /** Elde alet var mı; arayüz `aletVar` ile, yüz aydınlanınca kurulur. */ let elde = false,
-    /** seçilen; hatları derlenene dek ele gelmez */ istenen: AletAd | null = null,
+  /** Elde alet var mı; arayüz `aletVar` ile, yüz aydınlanınca kurulur. */
+  let elde = false,
+    /** seçilen; hatları derlenene dek ele gelmez */
+    istenen: AletAd | null = null,
     tepsi: AletArayuzu | null = null,
     aletVar: Extract<AletGelen, { t: 'aletVar' }> | null = null,
     sonYas = icYas(ilkYas ?? 58);
@@ -215,7 +239,8 @@ else {
       Math.max(1, k?.blockSize ?? Math.round(tuval.clientHeight * devicePixelRatio)),
     ];
   }; /* 0: kapalı çerçeve; sıfır boylu doku kart hatasıdır */
-  /** Yaşlar hazır: kaydırıcı ancak yüzle birlikte açılır. */ let yuzAcildi = false,
+  /** Yaşlar hazır: kaydırıcı ancak yüzle birlikte açılır. */
+  let yuzAcildi = false,
     yasYok = false,
     yasTakili = false;
   const yasOldu = (): void => {
@@ -364,7 +389,8 @@ else {
     bozuk = (e: ErrorEvent): void => {
       console.error('işçi', e.message ?? 'açılmadı');
       if (durum.evre === 'isik') {
-        /* yüz yaşıyor: tek karelik istisna onu kapatmaz, 2 sn'de 30'dan çoğu kapatır */ const s =
+        /* yüz yaşıyor: tek karelik istisna onu kapatmaz, 2 sn'de 30'dan çoğu kapatır */
+        const s =
           performance.now();
         kazalar.push(s);
         while (kazalar[0] < s - 2000) kazalar.shift();
@@ -423,12 +449,14 @@ else {
     durum.yazma = Math.round(performance.now() - t);
     durum.depo = olmadi_ ? 'olmadı' : n ? `yazıldı:${n}` : 'güncel';
   };
-  /** Bilgisayarın gücü (usul.ts); pil birazdan. */ const N = navigator as Navigator & {
+  /** Bilgisayarın gücü (usul.ts); pil birazdan. */
+  const N = navigator as Navigator & {
       deviceMemory?: number;
       userAgentData?: { brands?: { brand: string; version: string }[] };
       getBattery?(): Promise<{ charging: boolean }>;
     },
-    /** Brave belleği ve çekirdeği bilerek rastgele küçültür: orada yalnız kart, pil ve önceki açılış karar verir */ sakli =
+    /** Brave belleği ve çekirdeği bilerek rastgele küçültür: orada yalnız kart, pil ve önceki açılış karar verir */
+    sakli =
       'brave' in navigator,
     kisa = Math.min(screen.width, screen.height),
     aygit: Aygit = {
@@ -478,12 +506,14 @@ else {
   durum.sure.betikBitti = Math.round(performance.now());
   if (ilkYas) yolla({ t: 'yas', yas: icYas(ilkYas) });
   ses.yas(sonYas);
-  /* Usul kararı: pil en çok 0,2 sn, iz 0,5 sn beklenir (olağanı 10 ms; yavaş diskte depo geç açılır, ama asıl orada gerekli). Apple dizüstüsü pilde de tam hızda ve serin. */ const enCok =
+  /* Usul kararı: pil en çok 0,2 sn, iz 0,5 sn beklenir (olağanı 10 ms; yavaş diskte depo geç açılır, ama asıl orada gerekli). Apple dizüstüsü pilde de tam hızda ve serin. */
+  const enCok =
       <T>(p: Promise<T>, yoksa: T, ms: number): Promise<T> =>
         Promise.race([p.catch(() => yoksa), new Promise<T>((r) => setTimeout(() => r(yoksa), ms))]),
     pil = async (): Promise<boolean> =>
       !/Mac|iP(hone|ad|od)/.test(N.userAgent) && (await N.getBattery?.())?.charging === false;
-  /* art arda iki açılış yarıda kaldı: ağır iş durur, sorulur (depo geç yanıtlasa da) */ void izP.then(
+  /* art arda iki açılış yarıda kaldı: ağır iş durur, sorulur (depo geç yanıtlasa da) */
+  void izP.then(
     ({ sor }) => {
       if (!sor || (durum.evre !== 'aciliyor' && durum.evre !== 'siluet')) return;
       durdu = true;
@@ -502,7 +532,8 @@ else {
   ]).then(([pilde, kez]) => {
     yolla({ t: 'usul', ...usulSec({ ...aygit, pilde, kez }) });
     durum.sure['usul yollandı'] = Math.round(performance.now());
-    /* depo daha geç yanıtlarsa: işçi yolda sınırlar */ if (!kez)
+    /* depo daha geç yanıtlarsa: işçi yolda sınırlar */
+    if (!kez)
       void izP.then((q) => {
         if (q.kez) yolla({ t: 'usul', ...usulSec({ ...aygit, pilde, kez: q.kez }) });
       });
@@ -525,7 +556,8 @@ else {
   try {
     izle.observe(tuval, { box: 'device-pixel-content-box' });
   } catch {
-    /* Safari: CSS boyunu izler, başka ölçekli ekrana geçince o boy değişmez */ izle.observe(tuval);
+    /* Safari: CSS boyunu izler, başka ölçekli ekrana geçince o boy değişmez */
+    izle.observe(tuval);
     const izleOran = (): void =>
       matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener(
         'change',
@@ -560,7 +592,8 @@ else {
   Object.assign(window, {
     nobody: {
       durum,
-      /** Sınama araçları: sahne işçisinin kolu. */ cagri: (ad: string, ...v: unknown[]) =>
+      /** Sınama araçları: sahne işçisinin kolu. */
+      cagri: (ad: string, ...v: unknown[]) =>
         new Promise((tamam, olmaz) => {
           bekleyen.set(no, { tamam, olmaz });
           yolla({ t: 'cagri', no: no++, ad, v });

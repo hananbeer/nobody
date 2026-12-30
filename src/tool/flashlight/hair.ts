@@ -68,5 +68,6 @@ export async function tutamKur(g: Gpu): Promise<(p: GPURenderPassEncoder, k: Kay
     p.draw(6 * PARCA, Math.floor(n / ADIM));
   };
 }
-/** Kaç telden biri; tutamda kaç parça (tutam.wgsl ile aynı). */ const ADIM = 5,
+/** Kaç telden biri; tutamda kaç parça (tutam.wgsl ile aynı). */
+const ADIM = 5,
   PARCA = 4;

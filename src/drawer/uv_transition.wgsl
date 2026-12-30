@@ -20,7 +20,8 @@ fn beklesin(P: vec3f, N: vec3f, id: vec2u, k: u32) -> bool {
   }
   return ((k + (k >> 4u) + (id.x >> 3u) + 2u * (id.y >> 3u)) & 3u) != 0u;
 }
-/** Sonlu mu: derleyici NaN yokmuş gibi sadeleştirebildiğinden bitlere bakılır (fizik/harita.wgsl). Geçmiş kendini besler: bir kez yazılan NaN hiç silinmez, yayılır; o yüzden yazılan değer süzülür. */ fn sonlu4(a: vec4f) -> bool {
+/** Sonlu mu: derleyici NaN yokmuş gibi sadeleştirebildiğinden bitlere bakılır (fizik/harita.wgsl). Geçmiş kendini besler: bir kez yazılan NaN hiç silinmez, yayılır; o yüzden yazılan değer süzülür. */
+fn sonlu4(a: vec4f) -> bool {
   return all((bitcast<vec4u>(a) & vec4u(0x7f800000u)) != vec4u(0x7f800000u));
 }
 /** Dönüşümlü çalışan geçişin kendi kare sayacı. */

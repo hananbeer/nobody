@@ -18,16 +18,24 @@ import { dudakIc } from './lip90.ts';
 import { ANAHTAR, SIRA } from './age.ts';
 
 export interface YasHazir {
-  /** 3 × köşe × xyz, m: 8, 24, 90'nın 58'den farkı */ fark: Float32Array<ArrayBuffer>;
-  /** 8, 24, 90: göz merkezlerinin 58'den farkı, m */ goz: [V3, V3][];
-  /** kapak kayıtlarının 58'den farkı */ kapak: KapakTablo[];
-  /** 58 → yaş, yüzün ortalaması: x' = x + A·x + b (satır satır 12 sayı; fark) */ esleme: number[][];
-  /** aynısı, ağzın içi için (dişler, dil) */ agiz: number[][];
-  /** 8 ve 24'ün yüzey farkı, derinin ince deseni için (hucre/yuzey824.ts) */ yuzey: Uint32Array<ArrayBuffer>;
+  /** 3 × köşe × xyz, m: 8, 24, 90'nın 58'den farkı */
+  fark: Float32Array<ArrayBuffer>;
+  /** 8, 24, 90: göz merkezlerinin 58'den farkı, m */
+  goz: [V3, V3][];
+  /** kapak kayıtlarının 58'den farkı */
+  kapak: KapakTablo[];
+  /** 58 → yaş, yüzün ortalaması: x' = x + A·x + b (satır satır 12 sayı; fark) */
+  esleme: number[][];
+  /** aynısı, ağzın içi için (dişler, dil) */
+  agiz: number[][];
+  /** 8 ve 24'ün yüzey farkı, derinin ince deseni için (hucre/yuzey824.ts) */
+  yuzey: Uint32Array<ArrayBuffer>;
 }
-/** Göz kapaklarından başka her şey; `merkez`: 8, 24, 90'da göz merkezleri (L, R), m. */ export type YasKok =
+/** Göz kapaklarından başka her şey; `merkez`: 8, 24, 90'da göz merkezleri (L, R), m. */
+export type YasKok =
   Omit<YasHazir, 'kapak'> & { merkez: [V3, V3][] };
-/** Bir gözün bir yaştaki kaydı. `fark`: o yaşın köşe farkı; `ana`: 58'in kaydı (`kapak` işi). */ export interface YasGozIs {
+/** Bir gözün bir yaştaki kaydı. `fark`: o yaşın köşe farkı; `ana`: 58'in kaydı (`kapak` işi). */
+export interface YasGozIs {
   kafa: Pick<Kafa, 'konum' | 'ucgen' | 'asil' | 'egri' | 'goz'>;
   fark: Float32Array;
   merkez: V3;
@@ -55,7 +63,8 @@ export function yasKok(): YasKok {
   });
   return { fark, goz, merkez, esleme, agiz, yuzey: yasYuzeyleri(K.uv, K.ucgen, K.konum, fark) };
 }
-/** 58'in başı + o yaşın farkı. */ const yasli = (
+/** 58'in başı + o yaşın farkı. */
+const yasli = (
   K: YasGozIs['kafa'],
   F: Float32Array,
   G: Partial<Record<Yan, V3>>,

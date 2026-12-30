@@ -28,60 +28,86 @@ const DERIN = [
   { kat: 0.85, uvAra: 3, kil: 2.4, fizik: 4, yuk: 0.6 },
   { kat: 0.7, uvAra: 4, kil: 2.8, fizik: 4, yuk: 0.5 },
 ] as const;
-/** Derin kademede yüz en az bu kadar satır (dik ekranda sütun) çizilir. */ const DERIN_AZ = [
+/** Derin kademede yüz en az bu kadar satır (dik ekranda sütun) çizilir. */
+const DERIN_AZ = [
   450, 360,
 ] as const;
-/** Aralık uzamadan önce inilebilecek kademe: 3 (0,81); uzayan aralık bundan (ms) uzunsa 4 (0,73). */ const KESKIN = 3,
+/** Aralık uzamadan önce inilebilecek kademe: 3 (0,81); uzayan aralık bundan (ms) uzunsa 4 (0,73). */
+const KESKIN = 3,
   UZUN_ARALIK = 26;
-/** Çıkarken beklenen süre bütçenin bu payına sığmalı (aralık kısalırken; aynı aralıkta bir kademe), inerken 1. Arası: gidip gelme olmasın. */ const CIK = 0.9,
+/** Çıkarken beklenen süre bütçenin bu payına sığmalı (aralık kısalırken; aynı aralıkta bir kademe), inerken 1. Arası: gidip gelme olmasın. */
+const CIK = 0.9,
   CIK1 = 0.96;
-/** Çıkılan kademe bu kadar pencere içinde tutmazsa deneme tutmamış sayılır. */ const DENEME = 8;
-/** Bütçe: aralığın bu kadarı kartın. */ const PAY = 0.87;
-/** Sakin giderken birden gelen yük bu kadar sürmeden (sn) ikinci kez inilmez. */ const SABIR = 2;
-/** Bu kadar pencere tutan hâl yerleşmiştir. */ const SAKIN = 3,
+/** Çıkılan kademe bu kadar pencere içinde tutmazsa deneme tutmamış sayılır. */
+const DENEME = 8;
+/** Bütçe: aralığın bu kadarı kartın. */
+const PAY = 0.87;
+/** Sakin giderken birden gelen yük bu kadar sürmeden (sn) ikinci kez inilmez. */
+const SABIR = 2;
+/** Bu kadar pencere tutan hâl yerleşmiştir. */
+const SAKIN = 3,
   YERLESIK = 20;
-/** Bütçeyi bu kadar aşan kare ani yüktür; azı kıl payı ağırlık. */ const ANI = 1.3;
-/** Tutmayan dönüşten sonra beklenen pencere; her seferinde iki kat. */ const DON = 8;
-/** Bu kadar pencere üst üste hafifse yükler bitmiştir: katlanan bekleme sürmez. */ const BITTI = 12;
-/** Derlenirken açılışın kısa (8 karelik), tek başına karar veren penceresi. */ const ILK = 4;
-/** Dönmeden önce yükün geçmiş olması gereken süre, sn. */ const DURU = 2.5;
-/** Ölçülmeyen kareler için sayılacak en uzun süre, kare: gizlenip dönen sekmenin arası yük sayılmaz. */ const SEYREK_EN = 8;
+/** Bütçeyi bu kadar aşan kare ani yüktür; azı kıl payı ağırlık. */
+const ANI = 1.3;
+/** Tutmayan dönüşten sonra beklenen pencere; her seferinde iki kat. */
+const DON = 8;
+/** Bu kadar pencere üst üste hafifse yükler bitmiştir: katlanan bekleme sürmez. */
+const BITTI = 12;
+/** Derlenirken açılışın kısa (8 karelik), tek başına karar veren penceresi. */
+const ILK = 4;
+/** Dönmeden önce yükün geçmiş olması gereken süre, sn. */
+const DURU = 2.5;
+/** Ölçülmeyen kareler için sayılacak en uzun süre, kare: gizlenip dönen sekmenin arası yük sayılmaz. */
+const SEYREK_EN = 8;
 
 /** KARE ARALIĞI: hep aynı sayıda ekran tazelemesi. 144 Hz'de 7 ile 14 ms arasında gidip gelen kare, düz 14 ms'den daha takılgan görünür. */
 export class Tempo {
-  /** Ekranın tazeleme aralığı, ms. */ T = 1000 / 60;
-  /** Kaç tazelemede bir kare. */ n = 1;
+  /** Ekranın tazeleme aralığı, ms. */
+  T = 1000 / 60;
+  /** Kaç tazelemede bir kare. */
+  n = 1;
   private d: number[] = [];
   private p: number[] = [];
-  /** Alet eldeyken aralık: baştan sona aynı (0: serbest). */ private kilit = 0;
-  /** Aletin seçtiği aralık: yük yüzünden uzayan buna döner. */ private ilk = 0;
-  /** kısalan aralığın denemesi: kalan pencere; tutmazsa beklenecek pencere */ private dene = 0;
+  /** Alet eldeyken aralık: baştan sona aynı (0: serbest). */
+  private kilit = 0;
+  /** Aletin seçtiği aralık: yük yüzünden uzayan buna döner. */
+  private ilk = 0;
+  /** kısalan aralığın denemesi: kalan pencere; tutmazsa beklenecek pencere */
+  private dene = 0;
   private bekle = 0;
   private ceza = 6;
-  /** Tutmayan kısalmada ölçülen süre, ms: kare bundan belirgin hafifse bekleme biter. */ private agirQ = 0;
-  /** Dipte yetişmediği için olağanından uzun. */ get uzadi(): boolean {
+  /** Tutmayan kısalmada ölçülen süre, ms: kare bundan belirgin hafifse bekleme biter. */
+  private agirQ = 0;
+  /** Dipte yetişmediği için olağanından uzun. */
+  get uzadi(): boolean {
     return this.n > (this.kilit ? this.ilk : this.en);
   }
-  /** 1: aralık keskinlik için bir tazeleme uzadı (`Kademe` seçer) */ ek: 0 | 1 = 0;
-  /** ~60 kare/sn'nin tazeleme sayısı. */ get taban(): number {
+  /** 1: aralık keskinlik için bir tazeleme uzadı (`Kademe` seçer) */
+  ek: 0 | 1 = 0;
+  /** ~60 kare/sn'nin tazeleme sayısı. */
+  get taban(): number {
     return Math.max(1, Math.round(1000 / 60 / this.T));
   }
   private get en(): number {
     return this.taban + this.ek;
   }
-  /** Kademe dipte: yine yetişmiyorsa aralık eşit kalarak uzar (en çok 50 ms); 16 ile 33 ms arasında gidip gelen kare daha takılgandır. */ yavas = false;
+  /** Kademe dipte: yine yetişmiyorsa aralık eşit kalarak uzar (en çok 50 ms); 16 ile 33 ms arasında gidip gelen kare daha takılgandır. */
+  yavas = false;
   private get son(): number {
     return this.yavas ? Math.max(this.en, Math.round(50 / this.T)) : this.en;
   }
-  /** 7,5 ms'den sık çizmenin görünür yararı yok, kartı ısıtır. */ private get az(): number {
+  /** 7,5 ms'den sık çizmenin görünür yararı yok, kartı ısıtır. */
+  private get az(): number {
     return this.ek ? this.en : Math.min(this.en, Math.max(1, Math.ceil(7.5 / this.T - 0.05)));
   }
-  /** Aralık uzarsa (`ek` 1) ya da uzamazsa karenin kartta geçirebileceği süre, ms. */ butce(
+  /** Aralık uzarsa (`ek` 1) ya da uzamazsa karenin kartta geçirebileceği süre, ms. */
+  butce(
     ek: number,
   ): number {
     return PAY * (this.taban + ek) * this.T;
   }
-  /** Şimdiki bütçe. */ get hedef(): number {
+  /** Şimdiki bütçe. */
+  get hedef(): number {
     return PAY * (this.kilit || this.en) * this.T;
   }
   uzat(ek: 0 | 1): void {
@@ -89,7 +115,8 @@ export class Tempo {
     this.ek = ek;
     this.kur(this.en);
   }
-  /** Aralığı `n` tazelemeye getirir (elde alet varsa seçilen aralık da odur). */ kur(
+  /** Aralığı `n` tazelemeye getirir (elde alet varsa seçilen aralık da odur). */
+  kur(
     n: number,
   ): void {
     this.n = Math.min(this.en, Math.max(this.az, n));
@@ -97,7 +124,8 @@ export class Tempo {
     this.p = [];
     this.dene = this.bekle = 0;
   }
-  /** `ms`: alet eldeyken en ağır kare (0: bırakıldı). Aralık onu tutan en kısa n·T: atışta değişmez. */ alet(
+  /** `ms`: alet eldeyken en ağır kare (0: bırakıldı). Aralık onu tutan en kısa n·T: atışta değişmez. */
+  alet(
     ms: number,
   ): void {
     if (!ms) {
@@ -120,10 +148,12 @@ export class Tempo {
     this.d = [];
     if (this.kilit && Math.abs(this.T / o - 1) > 0.25)
       this.kur(Math.max(1, Math.round((this.ilk * o) / this.T)));
-    /* alet eldeyken ekran değişti: aynı süre, yeni tazelemeyle */ if (!this.kilit)
+    /* alet eldeyken ekran değişti: aynı süre, yeni tazelemeyle */
+    if (!this.kilit)
       this.n = Math.min(this.son, Math.max(this.az, this.n));
   }
-  /** Hat derleniyor: karelerin ağır ucu gecikmedir, ortancaya bakılır. */ derleme(
+  /** Hat derleniyor: karelerin ağır ucu gecikmedir, ortancaya bakılır. */
+  derleme(
     v: boolean,
   ): void {
     this.orta = v;
@@ -131,7 +161,8 @@ export class Tempo {
     this.art = 0;
   }
   private orta = false;
-  /** derlenirken aralık ancak art arda iki pencere isteyince uzar: 12 ile 18 ms arasında gidip gelmesin */ private art = 0;
+  /** derlenirken aralık ancak art arda iki pencere isteyince uzar: 12 ile 18 ms arasında gidip gelmesin */
+  private art = 0;
   /** Bir karenin kart süresi. Uzamış aralık, yük geçince olağanına geri kısalır (alet eldeyken de); tutmazsa her seferinde iki kat bekler, ama yük belirgin hafiflerse (yakındaki uzaklaştı) hemen dener. */
   kart(ms: number): void {
     const { n, T, uzadi } = this,
@@ -174,49 +205,66 @@ export class Tempo {
     } else if (1.3 * q < (n - 1) * T) this.n = Math.max(this.az, n - 1);
     this.art = 0;
   }
-  /** Son kareden beri geçen süre yeter mi. */ sira(gecen: number): boolean {
+  /** Son kareden beri geçen süre yeter mi. */
+  sira(gecen: number): boolean {
     return gecen > (this.n - 0.5) * this.T;
   }
 }
 
-/** [kademe, aralığın uzaması] */ type Secim = [number, 0 | 1];
+/** [kademe, aralığın uzaması] */
+type Secim = [number, 0 | 1];
 export class Kademe {
   readonly tempo = new Tempo();
   private i = 0;
   private s: number[] = [];
   private iyi = 0;
-  /** süren deneme: tutmazsa dönülecek hâl, kalan pencere */ private denendi: {
+  /** süren deneme: tutmazsa dönülecek hâl, kalan pencere */
+  private denendi: {
     geri: Secim;
     kalan: number;
-    /** `iz`e dönüş */ don?: boolean;
+    /** `iz`e dönüş */
+    don?: boolean;
   } | null = null;
   private bekle = 0;
   private ceza = 60;
-  /** tutmayan denemede ölçülen yük: belirgin hafiflerse bekleme biter (`erken` pencere kaldıktan sonra) */ private agir = 0;
+  /** tutmayan denemede ölçülen yük: belirgin hafiflerse bekleme biter (`erken` pencere kaldıktan sonra) */
+  private agir = 0;
   private erken = 0;
-  /** Sakin giderken birden düşüldüyse düşmeden önceki hâl: tazeleme sayısı, yükün sürdüğü süre (sn; hafif kare eksiltir), dönmeden beklenecek pencere. */ private iz: {
+  /** Sakin giderken birden düşüldüyse düşmeden önceki hâl: tazeleme sayısı, yükün sürdüğü süre (sn; hafif kare eksiltir), dönmeden beklenecek pencere. */
+  private iz: {
     hal: Secim;
     n: number;
-    /** aletsiz karenin yükten önceki süresi */ bos: number;
-    /** yükten önceki karelerin ağır ucu */ uc: number;
+    /** aletsiz karenin yükten önceki süresi */
+    bos: number;
+    /** yükten önceki karelerin ağır ucu */
+    uc: number;
     sn: number;
     bekle: number;
     ceza: number;
-    /** yük geçeli, sn */ iyi: number;
-    /** dönüş tutmadığında ölçülen süre */ tut: number;
+    /** yük geçeli, sn */
+    iyi: number;
+    /** dönüş tutmadığında ölçülen süre */
+    tut: number;
   } | null = null;
-  /** Bu hâlde art arda tutan pencere; sonuncusunda `bos`. */ private saglam = 0;
+  /** Bu hâlde art arda tutan pencere; sonuncusunda `bos`. */
+  private saglam = 0;
   private sakin = 0;
-  /** Hafif pencerelerde karelerin ağır ucu (0,9), 0. kademede, ms: düzensizliğin kendisi. */ private uc = 0;
+  /** Hafif pencerelerde karelerin ağır ucu (0,9), 0. kademede, ms: düzensizliğin kendisi. */
+  private uc = 0;
   private sinirda = false;
-  /** Kamera ya da et hızlı oynuyor. */ private oynuyor = false;
-  /** Bugünkü dip: inilebilecek en alt olağan kademe. */ private taban = KADEMELER.length - 1;
-  /** Derin kademeler açık (zayıf kart). */ derin = false;
-  /** Hafif kip: derinler baştan açık, kapanmaz. */ private hafif = false;
+  /** Kamera ya da et hızlı oynuyor. */
+  private oynuyor = false;
+  /** Bugünkü dip: inilebilecek en alt olağan kademe. */
+  private taban = KADEMELER.length - 1;
+  /** Derin kademeler açık (zayıf kart). */
+  derin = false;
+  /** Hafif kip: derinler baştan açık, kapanmaz. */
+  private hafif = false;
   hafifKip(): void {
     this.derin = this.hafif = true;
   }
-  /** Dipte bundan uzun süren kare (30 kare/sn'yi tutmaz) derin kademeleri açar, ms. */ readonly uzun = 30;
+  /** Dipte bundan uzun süren kare (30 kare/sn'yi tutmaz) derin kademeleri açar, ms. */
+  readonly uzun = 30;
   private derinler: Basamak[] = [];
   private get alt(): number {
     return this.derin ? this.taban + this.derinler.length : this.taban;
@@ -224,7 +272,8 @@ export class Kademe {
   private at(k: number): Basamak {
     return k > this.taban ? this.derinler[k - this.taban - 1] : KADEMELER[k];
   }
-  /** k. kademede karenin geçirebileceği süre, ms; derin açıkken dip 30, dipten aşağısı 20 kare/sn'ye razı. Sakin yüzde kısa aralıkta (60 Hz: 17 ms) razı olunmaz: sığmayan kare 17 ile 33 ms arasında gidip gelir, düz 33 ms'den takılgandır. */ private sinir(
+  /** k. kademede karenin geçirebileceği süre, ms; derin açıkken dip 30, dipten aşağısı 20 kare/sn'ye razı. Sakin yüzde kısa aralıkta (60 Hz: 17 ms) razı olunmaz: sığmayan kare 17 ile 33 ms arasında gidip gelir, düz 33 ms'den takılgandır. */
+  private sinir(
     k: number,
     h: number,
   ): number {
@@ -232,7 +281,8 @@ export class Kademe {
       ? Math.max(h, PAY * (k > this.taban ? 50 : 33.4))
       : h;
   }
-  /** Yüz en az 600 satırla çizilir: küçük pencerede daha aşağısı kart kazandırmaz, yalnız pikselleştirir. */ boyut(
+  /** Yüz en az 600 satırla çizilir: küçük pencerede daha aşağısı kart kazandırmaz, yalnız pikselleştirir. */
+  boyut(
     satir: number,
     sutun = Infinity,
   ): boolean {
@@ -258,7 +308,8 @@ export class Kademe {
     this.iz = null;
     return true;
   }
-  /** 0–7 olağan, 8–10 derin */ get no(): number {
+  /** 0–7 olağan, 8–10 derin */
+  get no(): number {
     return this.i > this.taban ? KADEMELER.length + this.i - this.taban - 1 : this.i;
   }
   get nitelik(): Nitelik {
@@ -267,13 +318,16 @@ export class Kademe {
   get yuk(): number {
     return this.at(this.i).yuk;
   }
-  /** `no`ya göre (araç kolu) */ numara(no: number): Nitelik {
+  /** `no`ya göre (araç kolu) */
+  numara(no: number): Nitelik {
     return no < KADEMELER.length ? KADEMELER[no] : this.derinler[no - KADEMELER.length];
   }
-  /** Daha aşağısı yok: yetişmiyorsa aralık daha da uzar (`Tempo.yavas`). */ get dipte(): boolean {
+  /** Daha aşağısı yok: yetişmiyorsa aralık daha da uzar (`Tempo.yavas`). */
+  get dipte(): boolean {
     return this.i >= this.taban && (this.oynuyor || this.tempo.ek === 1);
   }
-  /** Yük `B`·yuk + `ust` (alet), ms: bütçenin `pay` kadarına sığan en iyi kademe. */ private enIyi(
+  /** Yük `B`·yuk + `ust` (alet), ms: bütçenin `pay` kadarına sığan en iyi kademe. */
+  private enIyi(
     B: number,
     ust: number,
     ek: 0 | 1,
@@ -284,7 +338,8 @@ export class Kademe {
     while (k < this.alt && B * this.at(k).yuk + ust > pay * this.sinir(k, h)) k++;
     return k;
   }
-  /** Aralık uzamadan inilebilecek en alt kademe. */ private get keskin(): number {
+  /** Aralık uzamadan inilebilecek en alt kademe. */
+  private get keskin(): number {
     const t = this.tempo;
     return (t.taban + 1) * t.T > UZUN_ARALIK ? KESKIN + 1 : KESKIN;
   }
@@ -308,16 +363,20 @@ export class Kademe {
     this.tempo.uzat(ek);
     return this.i !== o;
   }
-  /** Açılış: perde arkasındaki ilk karelerin en kısası. Zayıf kart ilk görünen kareye doğru kademede başlar; %30'luk pay, kart daha derleme yapıyor olabilir. */ basla(
+  /** Açılış: perde arkasındaki ilk karelerin en kısası. Zayıf kart ilk görünen kareye doğru kademede başlar; %30'luk pay, kart daha derleme yapıyor olabilir. */
+  basla(
     ms: number,
   ): boolean {
     this.ilk = ILK;
     return this.git(this.sec(ms / 1.3 / this.yuk, 0, 1));
   }
-  /** Aletsiz karenin 0. kademedeki süresi, ms (0: daha ölçülmedi). */ private bos = 0;
-  /** Alet eldeyken: ondan önceki hâl. */ private asil: Secim | null = null;
+  /** Aletsiz karenin 0. kademedeki süresi, ms (0: daha ölçülmedi). */
+  private bos = 0;
+  /** Alet eldeyken: ondan önceki hâl. */
+  private asil: Secim | null = null;
   private tepe = 0;
-  /** Atış sürüyor: kademe oynamaz. */ donuk = false;
+  /** Atış sürüyor: kademe oynamaz. */
+  donuk = false;
   /** Kamera ya da et hızlı oynuyor mu (sayfa her karede söyler; durduktan 0,4 sn sonra `false`). Oynarken kısa aralık, durunca keskin görüntü; alet eldeyken aralık kilitlidir. Kademe değiştiyse `true`. */
   hareket(v: boolean): boolean {
     if (v === this.oynuyor) return false;
@@ -328,7 +387,8 @@ export class Kademe {
       tempo: { ek },
     } = this;
     this.denendi = null;
-    /* `iz` kalır: takılan ziyaretçi o sırada yüzü çevirebilir */ if (v)
+    /* `iz` kalır: takılan ziyaretçi o sırada yüzü çevirebilir */
+    if (v)
       return ek ? this.git(this.sec(this.bos, 0, 1)) : false;
     const y = this.sec(this.bos, 0, 0.97);
     if (y[1] === ek && y[0] >= i) return false;
@@ -343,7 +403,8 @@ export class Kademe {
     this.denendi = null;
     if (tepe) {
       const [a, e0] = (this.asil ??= this.iz?.hal ?? [o, t.ek]);
-      /* yük sürerken alındı: hâl yüksüz süreye göre seçilir, yük sürüyorsa yine iner */ if (
+      /* yük sürerken alındı: hâl yüksüz süreye göre seçilir, yük sürüyorsa yine iner */
+      if (
         this.iz
       )
         this.bos = Math.min(this.bos, this.iz.bos);
@@ -360,15 +421,18 @@ export class Kademe {
     }
     this.iz = null;
     this.saglam = SAKIN;
-    /* aletin seçtiği hâl sakin sayılır */ this.s = [];
+    /* aletin seçtiği hâl sakin sayılır */
+    this.s = [];
     this.iyi = 0;
     return this.i !== o;
   }
-  /** Gerçek saat, ms: son ölçülen karenin bittiği an, ondan beri geçen süre, bunların toplamı, pencerenin başı. İlk dakikada arkada iş pişerken karelerin 1/2–1/8'i ölçülür; `SABIR` ve `DURU` aradaki ölçülmeyen kareleri de sayar. */ private sonAn = 0;
+  /** Gerçek saat, ms: son ölçülen karenin bittiği an, ondan beri geçen süre, bunların toplamı, pencerenin başı. İlk dakikada arkada iş pişerken karelerin 1/2–1/8'i ölçülür; `SABIR` ve `DURU` aradaki ölçülmeyen kareleri de sayar. */
+  private sonAn = 0;
   private gecen = 0;
   private saat = 0;
   private bas = 0;
-  /** Bir karenin kart süresi (`kurulu` değilse fizik daha kuruluyor: yalnız çok ağırsa inilir). `an`: bittiği an, ms (yoksa her kare ölçülüyor sayılır). Kademe değiştiyse `true`. */ kare(
+  /** Bir karenin kart süresi (`kurulu` değilse fizik daha kuruluyor: yalnız çok ağırsa inilir). `an`: bittiği an, ms (yoksa her kare ölçülüyor sayılır). Kademe değiştiyse `true`. */
+  kare(
     ms: number,
     kurulu = true,
     an = 0,
@@ -380,7 +444,8 @@ export class Kademe {
     this.sonAn = an;
     this.saat += this.gecen;
     if (this.derler !== this.derledi) {
-      /* geçişte pencereler baştan; derlerken tutan hâl sakin sayılmaz */ this.derledi =
+      /* geçişte pencereler baştan; derlerken tutan hâl sakin sayılmaz */
+      this.derledi =
         this.derler;
       t.derleme(this.derler);
       this.s = [];
@@ -396,13 +461,15 @@ export class Kademe {
     }
     if (kurulu && !this.donuk) t.kart(ms);
     if (u && !t.uzadi) this.s = [];
-    /* uzun aralıkta kartın saati düşüktü */ const y = this.derler
+    /* uzun aralıkta kartın saati düşüktü */
+    const y = this.derler
       ? kurulu && this.derlerken(ms)
       : this.ver(kurulu ? ms : ms / 1.6);
     t.yavas = this.dipte;
     return y;
   }
-  /** Düşmeden önceki hâl şimdi sığar mı. Kart aralığın %70'inden azında çalışıyorsa saati düşmüştür (en az %60): süre ona göre kısaltılır. */ private sigar(
+  /** Düşmeden önceki hâl şimdi sığar mı. Kart aralığın %70'inden azında çalışıyorsa saati düşmüştür (en az %60): süre ona göre kısaltılır. */
+  private sigar(
     p: number,
     z: NonNullable<Kademe['iz']>,
   ): boolean {
@@ -414,12 +481,16 @@ export class Kademe {
       1.03 * this.sinir(z.hal[0], PAY * z.n * t.T)
     );
   }
-  /** Sayfanın hatları derleniyor (sayfa her karede söyler). */ derler = false;
+  /** Sayfanın hatları derleniyor (sayfa her karede söyler). */
+  derler = false;
   private derledi = false;
-  /** açılışın kalan penceresi */ private ilk = 0;
-  /** art arda ağır pencere, sonuncusunun süresi (ms) */ private agirP = 0;
+  /** açılışın kalan penceresi */
+  private ilk = 0;
+  /** art arda ağır pencere, sonuncusunun süresi (ms) */
+  private agirP = 0;
   private agirEn = 0;
-  /** çıkmak için art arda hafif pencere; her inişte iki kat */ private cikP = 2;
+  /** çıkmak için art arda hafif pencere; her inişte iki kat */
+  private cikP = 2;
   /** Derleme sürerken karar: 12 karenin en kısa üçüncüsü (açılışta 8'in ikincisi) karenin gerçek süresidir. İnmek için art arda iki pencere gerekir (açılışta çok ağırsa, 1,5 kat, biri yeter): derleyici arada on kareyi birden geciktiriyor. Son ikisinin hafifi sayılır. Tutmayan her çıkıştan sonra bekleme iki katına çıkar (en çok 64 pencere): yavaş işlemcide ölçülerin bir bölümü gerçekten kısadır, kademe gidip gelmesin. */
   private derlerken(ms: number): boolean {
     if (this.donuk) {
@@ -490,10 +561,12 @@ export class Kademe {
     if (n === 12 && (s[4] < 1.5 * L || sonda || (sabir && !this.denendi))) return false;
     this.s = [];
     if (!this.asil || !this.bos || p < this.bos * this.yuk) this.bos = p / this.yuk;
-    /* alet eldeyken ölçülen, aletsizin üst sınırıdır */ const B = this.bos,
+    /* alet eldeyken ölçülen, aletsizin üst sınırıdır */
+    const B = this.bos,
       ust = this.asil ? this.tepe : 0,
       geri = this.denendi;
-    /* görünen yük, aletiyle: `B` eldeyken yalnız en küçüğü tutar */ if (this.bekle > 0)
+    /* görünen yük, aletiyle: `B` eldeyken yalnız en küçüğü tutar */
+    if (this.bekle > 0)
       this.bekle = p / this.yuk < 0.85 * this.agir && this.bekle <= this.erken ? 0 : this.bekle - 1;
     if (p > L && p < 1.07 * L && !this.oynuyor && !this.sinirda) {
       this.sinirda = true;
@@ -539,7 +612,8 @@ export class Kademe {
         }
         const c = this.git(y);
         if (y === geri.geri) this.saglam = 1;
-        /* sınanmış hâl: hemen ardından gelen yük de ani yüktür */ if (this.asil)
+        /* sınanmış hâl: hemen ardından gelen yük de ani yüktür */
+        if (this.asil)
           t.kur(t.taban + y[1]);
         return c;
       }
@@ -575,7 +649,8 @@ export class Kademe {
           this.saglam > BITTI
             ? 0
             : Math.max(0, z.bekle - Math.max(1, Math.round(sure / (n * Math.max(p, t.n * t.T)))));
-      /* seyrek ölçülen pencere birkaç pencere sürer */ if (
+      /* seyrek ölçülen pencere birkaç pencere sürer */
+      if (
         u9 > 1.4 * s[n >> 1] &&
         u9 / this.yuk > 1.2 * z.uc &&
         !this.sigar(u9, z)
@@ -584,7 +659,8 @@ export class Kademe {
         if (this.saglam > YERLESIK) this.iz = null;
         return false;
       }
-      /* yük kesik kesik sürüyor: çıkılmaz. Yükten önce de olan ya da ağır kareleri de sığan düzensizlik yük değildir (başka pencerede video, düzensiz kart) */ if (
+      /* yük kesik kesik sürüyor: çıkılmaz. Yükten önce de olan ya da ağır kareleri de sığan düzensizlik yük değildir (başka pencerede video, düzensiz kart) */
+      if (
         !this.sigar(p, z)
       ) {
         z.iyi = 0;
@@ -622,7 +698,8 @@ export class Kademe {
             1) /* hafif kipte derin kademe hep açıktır: kısa yükten sonra orada takılı kalıyordu */ &&
       p + ust < 0.7 * Math.min(t.n, t.taban + ek) * t.T
     ) {
-      /* kart çok boş: saati düşmüştür, tahmin kötümser; bir üstü denenir (alet eldeyken ağır anına da yer varsa) */ const K =
+      /* kart çok boş: saati düşmüştür, tahmin kötümser; bir üstü denenir (alet eldeyken ağır anına da yer varsa) */
+      const K =
         Math.min(this.taban, this.keskin);
       if (i) {
         y = [i - 1, ek];

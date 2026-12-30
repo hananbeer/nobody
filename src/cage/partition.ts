@@ -7,11 +7,15 @@ export interface Ag4 {
 }
 export interface Bolum extends Ag4 {
   q: Uint32Array;
-  /** önceki düzeyin köşe sayısı */ n0: number;
-  /** kenar uçları; kenarın yeni köşesi n0 + sıra */ a: Uint32Array;
+  /** önceki düzeyin köşe sayısı */
+  n0: number;
+  /** kenar uçları; kenarın yeni köşesi n0 + sıra */
+  a: Uint32Array;
   b: Uint32Array;
-  /** (a, b) kenarının ortasındaki yeni köşe; yoksa −1 */ kenar: (a: number, b: number) => number;
-  /** köşe değerlerini (d bileşen) ince ağa taşır */ tasi: <D extends Float64Array | Float32Array>(
+  /** (a, b) kenarının ortasındaki yeni köşe; yoksa −1 */
+  kenar: (a: number, b: number) => number;
+  /** köşe değerlerini (d bileşen) ince ağa taşır */
+  tasi: <D extends Float64Array | Float32Array>(
     x: D,
     d?: number,
   ) => D;

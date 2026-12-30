@@ -1,11 +1,16 @@
 // ÖLÇÜLMÜŞ İZLER (izler.ts): 24 ve 8'in yüz önündeki gözenek noktası, kısa ince çizgi ve parıltı kırığı. Hedefin portresinden "eşleştirerek seçme" ile bulunan yer, yön, boy, en ve toplam koyuluk; resim değil. Piksel başına, 1 mm'lik ızgaradan.
 // Güç toplam koyuluktur (ln × mm²): uzakta piksele yayılır, yakında kendi eninde koyulaşır. + koyu nokta (gözenek, çizgi), − açık (parıltı kırığı). Yaşın ağırlığıyla söner: 24 ile 58, 8 ile 24 arasında belirme yok.
 const IZK = vec4f(100.0, 150.0, 224.0, 208.0);
-/* ızgaranın köşesi ve göz sayısı (UV mm), izler.ts ile aynı */ const IZR = vec4f(0.34, 0.66, 0.78, 0.85);
+/* ızgaranın köşesi ve göz sayısı (UV mm), izler.ts ile aynı */
+const IZR = vec4f(0.34, 0.66, 0.78, 0.85);
 const IZ8 = vec4f(0.08, 1.05, 0.40, 0.35);
-/* 8: çil kahverengi, gölge değil */ /* koyu iz, ln başına: loşluk (ln), ln melanin, ln kan, parıltının kısılması (ln) */ const IZP = vec4f(0.25, 0.75, 0.80, 1.60);
-/* açık iz: boya az, cila çok (yağ, tüy ucu) */ const IZH = vec2f(0.10, 0.20);
-/* çukurun derinliği (mm / ln) ve portredeki payı */ const IZG = vec2f(1.0, 1.0);
+/* 8: çil kahverengi, gölge değil */
+/* koyu iz, ln başına: loşluk (ln), ln melanin, ln kan, parıltının kısılması (ln) */
+const IZP = vec4f(0.25, 0.75, 0.80, 1.60);
+/* açık iz: boya az, cila çok (yağ, tüy ucu) */
+const IZH = vec2f(0.10, 0.20);
+/* çukurun derinliği (mm / ln) ve portredeki payı */
+const IZG = vec2f(1.0, 1.0);
 /* yaşın güç katı: 24, 8 */
 /** 90 tablosunun ardı: [24'ün yeri, 8'in yeri] (0: yok), sonra tablolar. */
 fn izBas() -> u32 {
@@ -13,11 +18,16 @@ fn izBas() -> u32 {
   let B = c + 4u + 2u * CGN * CGN + CGK * CGK + CGM * CGM + 3u * dDug[c + 3u];
   return B + dDug[B + 1u];
 }
-/** Yakında iz fırça sürüntüsü gibi uzundu: aynı yerde küçülüp yuvarlaklaşır. x: en², y: boy², z: güç katı. */ const IZY = vec3f(0.35, 0.30, 0.55);
-/* 8'de boyun katı: uzun iz parıltının içinde kesik gibi duruyordu */ const IZYC = 0.05;
-/** BENEK: en basamağı 3, yuvarlak ve koyu olan iz. Hedefte olup bizde olmayan minik pigment noktası; kabartısı yok, kenarı yumuşak ve sonlu (ızgaranın gözünde kesilmez). */ const IZB = vec4f(0.02, 1.10, 0.32, 0.15);
-/* birim güç başına: loşluk (ln), ln melanin, ln kan, parıltının kısılması (ln) */ const IZBR = vec2f(0.70, 1.10);
-/* yarıçap (UV mm): en zayıf, en güçlü */ var<private> izBen: f32 = 0.0;
+/** Yakında iz fırça sürüntüsü gibi uzundu: aynı yerde küçülüp yuvarlaklaşır. x: en², y: boy², z: güç katı. */
+const IZY = vec3f(0.35, 0.30, 0.55);
+/* 8'de boyun katı: uzun iz parıltının içinde kesik gibi duruyordu */
+const IZYC = 0.05;
+/** BENEK: en basamağı 3, yuvarlak ve koyu olan iz. Hedefte olup bizde olmayan minik pigment noktası; kabartısı yok, kenarı yumuşak ve sonlu (ızgaranın gözünde kesilmez). */
+const IZB = vec4f(0.02, 1.10, 0.32, 0.15);
+/* birim güç başına: loşluk (ln), ln melanin, ln kan, parıltının kısılması (ln) */
+const IZBR = vec2f(0.70, 1.10);
+/* yarıçap (UV mm): en zayıf, en güçlü */
+var<private> izBen: f32 = 0.0;
 /** x: koyu izler (ln), y: açık izler, zw: farklarının eğimi (UV mm başına). M: yakında o yaşın kendi √metriği (benek ve gözenek gerçek mm'de yuvarlak kalsın: burun yanında 2–3 kat uzayıp tüy gibi duruyordu); portrede birim. */
 fn izBak(g: vec2f, fu: f32, yas: u32, yk: f32, M: vec3f) -> vec4f {
   var o = vec4f(0.0);
@@ -73,7 +83,8 @@ fn izBak(g: vec2f, fu: f32, yas: u32, yk: f32, M: vec3f) -> vec4f {
   o = vec4f(o.xy, olc(M, o.zw));
   return o;
 }
-/** Yakında o yaşın √metriği, uzakta birim. */ fn izM(uv: vec2f, yk: f32, n: u32) -> vec3f {
+/** Yakında o yaşın √metriği, uzakta birim. */
+fn izM(uv: vec2f, yk: f32, n: u32) -> vec3f {
   if (yk <= 0.0 || !ypVar()) {
     return vec3f(1.0, 0.0, 1.0);
   }
@@ -83,17 +94,20 @@ fn izBak(g: vec2f, fu: f32, yas: u32, yk: f32, M: vec3f) -> vec4f {
   }
   return mix(vec3f(1.0, 0.0, 1.0), M, yk);
 }
-/** 8: burun deliklerinin altı. Portrede deliğin gölgesinden ölçülen koyu izler yakında tek tek leke oluyordu (hedefin yakınında orada benek yok). */ fn izDelik(uv: vec2f, yk: f32) -> f32 {
+/** 8: burun deliklerinin altı. Portrede deliğin gölgesinden ölçülen koyu izler yakında tek tek leke oluyordu (hedefin yakınında orada benek yok). */
+fn izDelik(uv: vec2f, yk: f32) -> f32 {
   if (yk <= 0.0) {
     return 1.0;
   }
   let q = kbR(kbP).xy + KBUC;
   return (1.0 - 0.5 * yk * kbCocukBurun(uv)) /* burun yanında uzun koyu iz fırça sürüntüsü okunuyordu */ * (1.0 - 0.85 * yk * (1.0 - smoothstep(22.0, 28.0, abs(q.x))) * smoothstep(-28.0, -22.0, q.y) * (1.0 - smoothstep(-9.0, -4.0, q.y)));
 }
-/** Sol şakak cebi (yasgenc.ts cepPay): portrede saç dibinin noktaları çil sanılmıştı, saç açılınca kahve öbek kalıyordu. */ fn izCep(g: vec2f) -> f32 {
+/** Sol şakak cebi (yasgenc.ts cepPay): portrede saç dibinin noktaları çil sanılmıştı, saç açılınca kahve öbek kalıyordu. */
+fn izCep(g: vec2f) -> f32 {
   return 1.0 - 0.9 * smoothstep(1.12, 0.72, length((g - vec2f(121.0, 326.0)) / vec2f(42.0, 38.0)));
 }
-/** 8, sol favori ile göz arası: aynı yanılgı (hedefin favori telleri kahve benek olmuştu; −47°'de o yerde yalnız birkaç soluk çil var). */ fn izFav(g: vec2f) -> f32 {
+/** 8, sol favori ile göz arası: aynı yanılgı (hedefin favori telleri kahve benek olmuştu; −47°'de o yerde yalnız birkaç soluk çil var). */
+fn izFav(g: vec2f) -> f32 {
   return (1.0 - 0.85 * smoothstep(1.15, 0.8, length((g - vec2f(105.0, 276.0)) / vec2f(25.0, 32.0)))) * (1.0 - 0.5 * smoothstep(1.2, 0.8, length((g - vec2f(166.0, 328.0)) / vec2f(26.0, 15.0)))) /* sol alında kızıl noktalar hedefin 1,5 katı kontrasttaydı */;
 }
 /** 24'ün kaş arasındaki iki yumuşak dikey oluk (hedefin 1,2–7 mm bandından): u, v, yarı boy, yarı en (UV mm); derinlik (mm). → yükseklik, eğim */
@@ -114,9 +128,12 @@ fn izKas(g: vec2f) -> vec3f {
 }
 /** 8'İN ALNI, YAKIN: 0,6 mm'lik çokgen gözenek ağı; tepeler açık ve parlak, araları ince, kızıl-koyu, yer yer kopuk (hedefin yakın karesi). Portrede (yzUzak = 1) çalışmaz. */
 const ANG = vec4f(0.46, 0.085, 0.010, 0.013);
-/* göz aralığı, çizginin yarı eni, oluğun ve tepenin yüksekliği (mm) */ const ANR = vec4f(0.05, 0.03, 0.10, 0.55);
-/* çizgide loşluk, ln melanin, ln kan, sönen parıltı; boya 0,20 / 0,44 iken alında kahverengi kılcal ağ okunuyordu (T1): çizgi artık kabartı */ const ANP = vec2f(0.20, 0.17);
-/* tepenin parıltısı (ln); çizginin ortalaması */ fn alinAg(y0: Yz90, uv: vec2f, fp: f32) -> Yz90 {
+/* göz aralığı, çizginin yarı eni, oluğun ve tepenin yüksekliği (mm) */
+const ANR = vec4f(0.05, 0.03, 0.10, 0.55);
+/* çizgide loşluk, ln melanin, ln kan, sönen parıltı; boya 0,20 / 0,44 iken alında kahverengi kılcal ağ okunuyordu (T1): çizgi artık kabartı */
+const ANP = vec2f(0.20, 0.17);
+/* tepenin parıltısı (ln); çizginin ortalaması */
+fn alinAg(y0: Yz90, uv: vec2f, fp: f32) -> Yz90 {
   let g = uv * 400.0;
   let w = dA.agr.x * (1.0 - yzUzak(fp)) * smoothstep(296.0, 310.0, g.y) * smoothstep(372.0, 358.0, g.y) * smoothstep(84.0, 64.0, abs(g.x - 203.0));
   if (w <= 0.004 || !ypVar()) {
@@ -172,11 +189,14 @@ const ANG = vec4f(0.46, 0.085, 0.010, 0.013);
 }
 /** 8'İN YANAĞI VE BURNU, YAKIN: kenarı yumuşak turuncu-kahve çil ve ince pembe alaca. Pişmiş çil portreden okunmuştu (en ince 0,4 mm / piksel); sayfanın yakın karesinde (0,17 mm) derinin rengi düzdü. Yalnız boya, ortalaması sıfır; portrede çalışmaz. */
 const YCA8 = vec4f(0.60, 0.56, 1.45, 1.00);
-/* ince alaca: boy (mm), ln melanin; çil: boy (mm), ln melanin */ const YCK8 = vec3f(0.42, 0.20, 0.075);
-/* ince alacanın ve çilin ln kanı; çilin ortalaması */ fn cocukAlaca(y0: Yz90, uv: vec2f, fp: f32) -> Yz90 {
+/* ince alaca: boy (mm), ln melanin; çil: boy (mm), ln melanin */
+const YCK8 = vec3f(0.42, 0.20, 0.075);
+/* ince alacanın ve çilin ln kanı; çilin ortalaması */
+fn cocukAlaca(y0: Yz90, uv: vec2f, fp: f32) -> Yz90 {
   let g = uv * 400.0;
   let w = (1.0 - 0.65 * kbCocukBurun(uv)) /* burunda pişmiş çilin üstüne ikinci kat düzensiz kahve leke biniyordu: yalnız yakında boyanmış gölge (L* sapması 2,2; pişmiş boya 0,9, hedef 1,1) */ * dA.agr.x * (1.0 - yzUzak(fp)) * smoothstep(192.0, 212.0, g.y) * smoothstep(322.0, 306.0, g.y) * smoothstep(104.0, 86.0, abs(g.x - 203.0)) * min(1.0, 3.75 * dPk(1, uv).z) * kbDis(uv) * (1.0 - 0.65 * smoothstep(1.3, 0.5, length((vec2f(abs(g.x - 203.0), g.y) - vec2f(40.0, 219.0)) / vec2f(9.0, 13.0))));
-  /* burun–yanak kıvrımında kirli duruyordu */ if (w <= 0.004 || !ypVar()) {
+  /* burun–yanak kıvrımında kirli duruyordu */
+  if (w <= 0.004 || !ypVar()) {
     return y0;
   }
   var o = y0;
@@ -187,18 +207,25 @@ const YCA8 = vec4f(0.60, 0.56, 1.45, 1.00);
   let c = kbGur(C.X / 5.0, t ^ 533u).v;
   let uc = (g - vec2f(203.0, 240.0)) / vec2f(17.0, 13.0);
   let ust = (0.55 + 0.45 * smoothstep(222.0, 246.0, g.y)) * (1.0 - 0.55 * exp(-dot(uc, uc))) * (1.0 - 0.6 * smoothstep(284.0, 300.0, g.y));
-  /* burun ucunda seyrek */ let s = smoothstep(0.16, 0.52, b.x + 0.25 * c.x) * ust;
+  /* burun ucunda seyrek */
+  let s = smoothstep(0.16, 0.52, b.x + 0.25 * c.x) * ust;
   o.renk += w * (vec2f(YCA8.y * a.x + 0.35 * YCA8.y * b.y, YCK8.x * a.y + 0.5 * YCK8.x * b.z) + vec2f(YCA8.w, YCK8.y) * (s - YCK8.z));
   return o;
 }
 /** 24'ÜN BOYNU (çene altından yakaya): kopuk, enine ince kıvrım, aralarında 0,5 mm'lik yönsüz pütür ve gözenek. Pişmiş boyun yalnız geniş, çapraz bulanıktı. 24'ün kendi yüzeyinde, gerçek mm'de; evde de yakında da çizilir. */
 const B24K = vec4f(1.8, 4.0, 0.82, 1.9);
-/* iki kıvrım ailesinin aralığı ve boyu (mm) */ const B24H = vec4f(0.300, 0.110, 0.031, 0.46);
-/* yükseklikleri; pütürün yüksekliği ve boyu (mm) */ const B24G = vec4f(1.15, 0.16, 0.055, 0.30);
-/* gözenek: aralık, yarıçap, derinlik (mm), koyuluk (ln) */ const B24R = vec4f(0.16, 0.10, 0.12, 0.30);
-/* oluğun dibi: loşluk, ln melanin, ln kan, sönen parıltı; ortalaması sıfırlanır */ /* oluğun ortalaması: yakında, evde */ const B24O = vec2f(0.26, 0.16);
+/* iki kıvrım ailesinin aralığı ve boyu (mm) */
+const B24H = vec4f(0.300, 0.110, 0.031, 0.46);
+/* yükseklikleri; pütürün yüksekliği ve boyu (mm) */
+const B24G = vec4f(1.15, 0.16, 0.055, 0.30);
+/* gözenek: aralık, yarıçap, derinlik (mm), koyuluk (ln) */
+const B24R = vec4f(0.16, 0.10, 0.12, 0.30);
+/* oluğun dibi: loşluk, ln melanin, ln kan, sönen parıltı; ortalaması sıfırlanır */
+/* oluğun ortalaması: yakında, evde */
+const B24O = vec2f(0.26, 0.16);
 const B24U = vec2f(172.0, 158.0);
-/* çenenin altında açılır (UV mm) */ fn byDeri(y0: Yz90, uv: vec2f, fp: f32) -> Yz90 {
+/* çenenin altında açılır (UV mm) */
+fn byDeri(y0: Yz90, uv: vec2f, fp: f32) -> Yz90 {
   let g = uv * 400.0;
   let w = dA.agr.y * smoothstep(B24U.x, B24U.y, g.y) * smoothstep(50.0, 60.0, g.y) * smoothstep(1.0, 0.7, fp);
   if (w <= 0.004 || !ypVar()) {
@@ -301,7 +328,8 @@ fn izDeri(y0: Yz90, uv: vec2f, fpx: vec2f, fpy: vec2f, fp: f32) -> Yz90 {
     let b = max(-r.w, 0.0);
     o.parlak *= exp(b / (1.0 + 1.6 * b) - max(r.w, 0.0));
   }
-  /* parlayan iz doyar: tek tek ak kabarcık olmasın */ o = sakak24(yanakAg(o, uv, fp), uv, fp);
+  /* parlayan iz doyar: tek tek ak kabarcık olmasın */
+  o = sakak24(yanakAg(o, uv, fp), uv, fp);
   if (dA.agr.x > 0.0) {
     o = cocukAlaca(alinAg(o, uv, fp), uv, fp);
   }

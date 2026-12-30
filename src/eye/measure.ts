@@ -112,7 +112,8 @@ const RN = 512,
     const c = i / RN;
     return yaricap([Math.sqrt(1 - c * c), 0, c]);
   });
-/** Kart için aynı tablo. */ export const YUZEY_TABLO: Float32Array<ArrayBuffer> = RT;
+/** Kart için aynı tablo. */
+export const YUZEY_TABLO: Float32Array<ArrayBuffer> = RT;
 export const yuzeyR = (c: number): number => {
   if (c <= 0) return 11.6;
   const u = Math.min(1, c) * RN,

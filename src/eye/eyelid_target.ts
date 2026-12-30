@@ -187,7 +187,8 @@ export const yasHal = (
     disKose: D(KAPAK_YAS.disKose),
     altDudak: D(KAPAK_YAS.altDudak),
     ust: ust + g * kapanis(ust) + (1 - g) * (KAPALI * sonu58(ust / KAPALI, KAPALI_SON[0]) - ust),
-    /* çevre alanı ve kıvrımın yayı yalnız kapanışın sonunda biner: yarım kapalıda kıvrım zaten düzgün */ kirp:
+    /* çevre alanı ve kıvrımın yayı yalnız kapanışın sonunda biner: yarım kapalıda kıvrım zaten düzgün */
+    kirp:
       h.kirp && g * kz * yum(0.3, 0.95, kz) + (1 - g) * sonu58(h.kirp, 1),
     alt: h.alt + pay[1] * a,
   });
@@ -305,12 +306,14 @@ export function kenarOturt(
             k = yum(2, 9, j);
           T[q] = kis(T[q] + (0.9 * d * k) / 12.4, -0.24 * k, 0.24 * k);
         }
-      /* sütundan sütuna pürüz kalmasın */ for (const a of [0, 1]) {
+      /* sütundan sütuna pürüz kalmasın */
+      for (const a of [0, 1]) {
         const o = 4 * (2 * a + 1) * SUTUN + 3,
           B = Array.from({ length: SUTUN }, (_, j) => T[o + 4 * j]);
         for (let j = 1; j < son; j++) T[o + 4 * j] = ara(B[j], (B[j - 1] + B[j + 1]) / 2, 0.5);
       }
-      /* dış köşede iki kapak birlikte gider: yırtılmaz */ for (let j = son - 5; j <= son; j++) {
+      /* dış köşede iki kapak birlikte gider: yırtılmaz */
+      for (let j = son - 5; j <= son; j++) {
         const u = 4 * (SUTUN + j) + 3,
           v = 4 * (3 * SUTUN + j) + 3,
           m = (T[u] + T[v]) / 2,
@@ -319,7 +322,8 @@ export function kenarOturt(
         T[v] = ara(T[v], m, k);
       }
     }
-    /* kenar cetvelle çizilmiş gibi durmasın: 1–3 mm'lik düzensizlik, altta ±0,1, üstte ±0,05 mm */ for (const a of [
+    /* kenar cetvelle çizilmiş gibi durmasın: 1–3 mm'lik düzensizlik, altta ±0,1, üstte ±0,05 mm */
+    for (const a of [
       0, 1,
     ])
       for (let j = 0; j < SUTUN; j++) {

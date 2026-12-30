@@ -27,7 +27,8 @@ const KAZ: Cizgi[] = [
     [65, 1, 66],
   ],
 ];
-/** mm: kaz ayağı. */ const DER = { kaz: 0.8 };
+/** mm: kaz ayağı. */
+const DER = { kaz: 0.8 };
 /** GÜLÜŞ YASTIĞI: yanak kalkınca alt kapağın altı dolar, altında iç köşeden dış köşeye TEK yay kırılır (24, 58 ve 8'in hedef gülüşünde aynı yer: bebeğin 9 mm altı). 58 uzayı, mm; çiftler [adamın solu, sağı] (24'ünki gülüş açılınca yerini `cikis.wgsl` gulKat yaylarına bırakır; iki göz altı eş değil; canlı karede düşey kesitle hedefe oturtuldu): `y` yayın ortası (x = 34), `ic`, `dis`: uçlarının yükselişi; `dip`, `yastik`: çukur ve üstündeki dolgunluk; `alt`: çizginin altından başlayan elmacık.
  * Önceki iki torba çizgisi (58) göz altında üst üste kırışık bir yama, gençte kopuk koyu teller bırakıyordu. */
 interface Yastik {
@@ -620,10 +621,12 @@ export const sinirPay = (kare: ArrayLike<number>): [number, number] => {
     yum(0.42, 0.8, inen + 1.5 * p('kas_catan')) / SINIR.kas,
   ];
 };
-/** Yüzün sıkılması 0–1 (burnun sınırıyla aynı kapı): gülüşte 0. */ export const burusPay = (
+/** Yüzün sıkılması 0–1 (burnun sınırıyla aynı kapı): gülüşte 0. */
+export const burusPay = (
   kare: ArrayLike<number>,
 ): number => sinirPay(kare)[0] * SINIR.burun;
-/** Gülüşün payı, 0–1: elmacığı kaldıran kasın iki yandaki ortalaması / 0,6. */ const gulusPay = (
+/** Gülüşün payı, 0–1: elmacığı kaldıran kasın iki yandaki ortalaması / 0,6. */
+const gulusPay = (
   kare: ArrayLike<number>,
 ): number =>
   Math.min(
@@ -648,7 +651,8 @@ export const katPay = (p: number, genc: number): number => {
   const q = Math.min(1, p);
   return q * (1 + genc * ((0.65 + 0.35 * q) * yum(0.08, 0.4, q) - 1));
 };
-/** En çok sıkışma (Green): göz altında ve elmacıkta 0,025 (çizgi −0,02'den sonra derinleşir); burun çizgisi 0,6–0,8 mm derinliğinde, kaş arasınınki dinlenmedekinin 1,6–2,2 katında kalır. */ const SINIR =
+/** En çok sıkışma (Green): göz altında ve elmacıkta 0,025 (çizgi −0,02'den sonra derinleşir); burun çizgisi 0,6–0,8 mm derinliğinde, kaş arasınınki dinlenmedekinin 1,6–2,2 katında kalır. */
+const SINIR =
   { burun: 0.13, kas: 0.05, tel: 0.025 };
 /** Gülünce yuvarlanan genç yanak: [sol, sağ] kabarma, m. `mm`: tam gülüşteki yükseklik (`huy/yas.ts` yanak). */
 export const yanakPay = (kare: ArrayLike<number>, mm: number): number[] =>
@@ -714,9 +718,11 @@ export const kosePay = (
     o = (a + b) / 2;
   return [a * m.koseSol, b * m.koseSag, o * m.koseYan, o * m.koseSerit];
 };
-/** Hedef: ifadenin çizgisi dinlenmedekinin 1,6–2,2 katı. */ const SIKIS = {
+/** Hedef: ifadenin çizgisi dinlenmedekinin 1,6–2,2 katı. */
+const SIKIS = {
   alin: 0.1,
-  /** gülerken alın çizgisi donuk kalmaz (hedefte kaş 0,7–1,3 mm iner, çizginin karşıtlığı %4–12 artar) */ gulAlin: 0.036,
+  /** gülerken alın çizgisi donuk kalmaz (hedefte kaş 0,7–1,3 mm iner, çizginin karşıtlığı %4–12 artar) */
+  gulAlin: 0.036,
   catan: 0.76,
   inen: 0.06,
   kaz: 0.27,

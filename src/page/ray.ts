@@ -4,13 +4,18 @@ import { BOLGELER, type Bolge, type Kafa, type V3 } from '../contract/head.ts';
 import { carp, devrik, ekle, type M3, uygula, uz } from './compute_small.ts';
 
 export interface Isabet {
-  /** dünya, m */ yer: V3;
-  /** ışın boyunca, m */ uzak: number;
-  /** çizim ağındaki en yakın köşe; gözde −1 */ kose: number;
+  /** dünya, m */
+  yer: V3;
+  /** ışın boyunca, m */
+  uzak: number;
+  /** çizim ağındaki en yakın köşe; gözde −1 */
+  kose: number;
   bolge: Bolge | 'goz';
-  /** üçgenin köşeleri ve payları (fizik `isinTut`) */ ucgen: [number, number, number];
+  /** üçgenin köşeleri ve payları (fizik `isinTut`) */
+  ucgen: [number, number, number];
   pay: V3;
-  /** adamın solu +1 */ yan: 1 | -1;
+  /** adamın solu +1 */
+  yan: 1 | -1;
 }
 
 export class Isin {

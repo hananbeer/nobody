@@ -2,11 +2,16 @@
 import { TUR, Yigin } from './tooth.ts';
 import { kar, yum, type V3 } from './person.ts';
 export interface DilHal {
-  /** dil çıkarma, 0–1 (1: 32 mm dudağın önünde) */ uzat: number;
-  /** uç kalkar: +1 üst dudağı / üst dişin ardını yalar, −1 aşağı */ kaldir: number;
-  /** uç yana, −1…1 (+ adamın solu) */ yana: number;
-  /** yutkunma: gövde damağa yapışır, 0–1 */ yut: number;
-  /** ağız açıkken: uç alt dişin ardına iner, 0–1 */ cek: number;
+  /** dil çıkarma, 0–1 (1: 32 mm dudağın önünde) */
+  uzat: number;
+  /** uç kalkar: +1 üst dudağı / üst dişin ardını yalar, −1 aşağı */
+  kaldir: number;
+  /** uç yana, −1…1 (+ adamın solu) */
+  yana: number;
+  /** yutkunma: gövde damağa yapışır, 0–1 */
+  yut: number;
+  /** ağız açıkken: uç alt dişin ardına iner, 0–1 */
+  cek: number;
 }
 export const DIL0: DilHal = { uzat: 0, kaldir: 0, yana: 0, yut: 0, cek: 0 };
 /** Orta çizgi (sırt): kökten uca [y, z]; yarım genişlik, kalınlık. */
@@ -43,7 +48,8 @@ const M = {
     [-41.5, 72],
     [-46.5, 81],
   ],
-  /* ağız açılınca: uç alt kesicinin ardına iner, sırt kabarık kalır (hedef `agizAc`: dil alt dişten üst dudağa dek açıklığı doldurur). Eskisi 11 mm iniyordu: ağız kara boşluktu */ cek: [
+  /* ağız açılınca: uç alt kesicinin ardına iner, sırt kabarık kalır (hedef `agizAc`: dil alt dişten üst dudağa dek açıklığı doldurur). Eskisi 11 mm iniyordu: ağız kara boşluktu */
+  cek: [
     [-74, 24],
     [-58.5, 32],
     [-51.2, 45.5],
@@ -70,7 +76,8 @@ const kub = (P: number[], t: number): number => {
       (3 * p(i) - p(i - 1) - 3 * p(i + 1) + p(i + 2)) * u ** 3)
   );
 };
-/** Çıkarken uç önce kalkar: alt kesicinin üstünden geçsin (mm). */ const LIFT = 8;
+/** Çıkarken uç önce kalkar: alt kesicinin üstünden geçsin (mm). */
+const LIFT = 8;
 export const DIL_M = 58,
   DIL_N = 42;
 /** e = [yanda −1…1, kökten uca 0–1, sırt 1 / alt 0, örtme], f = [mm yan, mm boyunca, 0, 0]. */
@@ -156,7 +163,8 @@ export function dilAg(h0: DilHal, { olcek, altKenar }: { olcek: number; altKenar
             o *
             yum(0.2, 0.6, t),
         );
-        /* uçta oluk dilin kalınlığını geçmesin */ n +=
+        /* uçta oluk dilin kalınlığını geçmesin */
+        n +=
           0.14 * Math.sin(0.7 * x + 7 * t) * Math.sin(16 * t + 0.4 * x) * o;
       } else n += Math.min(0.36 * kl, 1.2 * Math.exp(-(x * x) / 1.6) * yum(0.95, 0.7, t));
       if (!ust)
@@ -166,7 +174,8 @@ export function dilAg(h0: DilHal, { olcek, altKenar }: { olcek: number; altKenar
           Math.abs(sn) ** 0.6 *
           yum(81, 73, z) *
           yum(0.3, 0.5, T);
-      /* kalkarken altı boş kalmaz: gövde ağız tabanına bağlı */ n -=
+      /* kalkarken altı boş kalmaz: gövde ağız tabanına bağlı */
+      n -=
         0.36 * kub(K, T) * kar(0.9, 1, kapa);
       const yan = h.yana * 15 * T ** 3 + 0.5,
         p: V3 = [x + yan, y + n * tz, z - n * ty];
@@ -198,5 +207,6 @@ export function dilAg(h0: DilHal, { olcek, altKenar }: { olcek: number; altKenar
         Y.v[o + 2] = Y.v[o + 2] * k + ((1 - k) * (a[1] - b[1])) / l;
       }
   }
-  /* son halka tek noktaya kapanır (0,4 mm açık kalıyordu: kara nokta), normali uca bakar */ return Y;
+  /* son halka tek noktaya kapanır (0,4 mm açık kalıyordu: kara nokta), normali uca bakar */
+  return Y;
 }

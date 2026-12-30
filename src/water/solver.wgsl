@@ -238,7 +238,8 @@ fn egim(P: vec3f) -> vec3f {
           v -= n * min(0.0, dot(v - w, n));
           b.y = alt + 0.6 * max(0.0, a.y - alt);
         }
-        /* süpürülen katmanlar üst üste binmez, sırasıyla sıkışır */ let l = length(b.xz);
+        /* süpürülen katmanlar üst üste binmez, sırasıyla sıkışır */
+        let l = length(b.xz);
         if (l > R) {
           let nn = vec3f(-b.x / l, 0.0, -b.z / l);
           let ry = R - 0.6 * max(0.0, R - length(a.xz));
@@ -284,7 +285,8 @@ fn egim(P: vec3f) -> vec3f {
     var degdi = 0u;
     var uv = vec2f(0.0);
     var sacta = 1.0;
-    /* teller suyu yavaşlatır */ for (var k = 1; k <= m; k++) {
+    /* teller suyu yavaşlatır */
+    for (var k = 1; k <= m; k++) {
       let Q = P + yol * f32(k) / f32(m);
       let t = enYakin(Q);
       if (t.tur == 0u) {
@@ -584,7 +586,8 @@ fn koy(i: u32, k: u32, j: u32) {
   let ih = 1.0 / T.h;
   let ih2 = ih * ih;
   var r = min(P.w, 1.2);
-  /* kopan ağır damlanın kendi hacmi basınç doğurmaz */ var dg = 0.0;
+  /* kopan ağır damlanın kendi hacmi basınç doğurmaz */
+  var dg = 0.0;
   var g = vec3f(0.0);
   var w = vec3f(0.0);
   for (var k = 0u; k < komsuS[i]; k++) {
@@ -722,7 +725,8 @@ fn koy(i: u32, k: u32, j: u32) {
         } else {
           P += t2.n * (T.rc - t2.s);
         }
-        /* iki yüz arasında (dudak, kapak): ortak dış yöne */ let t3 = enYakin(P);
+        /* iki yüz arasında (dudak, kapak): ortak dış yöne */
+        let t3 = enYakin(P);
         if (t3.tur != 0u && t3.s < -0.0002) {
           E.y = bitcast<u32>(9.0);
           E.z = pack2x16unorm(t3.uv);
@@ -745,7 +749,8 @@ fn koy(i: u32, k: u32, j: u32) {
   }
   // kürenin arkasına kaçan: göze giren su
   if ((P.y < T.sinir.x && hizB[i].w < 0.5) || any(abs(P.xz) > vec2f(1.1))) {
-    /* bardağın içindeki su yere düşmüş sayılmaz: bardak ele kadrajın 40–60 cm altından gelir */ atomicAdd(&sayac[8], u32(round(w * T.V0 * 1e12)));
+    /* bardağın içindeki su yere düşmüş sayılmaz: bardak ele kadrajın 40–60 cm altından gelir */
+    atomicAdd(&sayac[8], u32(round(w * T.V0 * 1e12)));
     konumA[i] = vec4f(P, 0.0);
     hizA[i] = vec4f(0.0);
     ekA[i] = vec4u(0u);
@@ -875,11 +880,14 @@ fn kutle(psi: f32) -> f32 {
   if (K.w == 0.0 || u32(textureLoad(bolgeT, id.xy, 0).r * 255.0 + 0.5) == 19u) {
     return;
   }
-  /* kapak içi: görünmez, küreye yapışık; çarpışmada yok */ let Kb = (T.bG * vec4f(K.xyz, 1.0)).xyz;
+  /* kapak içi: görünmez, küreye yapışık; çarpışmada yok */
+  let Kb = (T.bG * vec4f(K.xyz, 1.0)).xyz;
   let n = normalize((T.bG * vec4f(textureLoad(normalH, t, 0).xyz + vec3f(1e-9), 0.0)).xyz);
   let y = select(0u, 1u, dot(n, (Kb - vec3f(0.0, 0.02, 0.01)) * vec3f(1.0, 0.45, 1.0)) > 0.0);
-  /* dışa bakan yüz / içe bakan yüz (kapak içi, kulak arkası, dudak üstü) */ let son = select(1, 4, T.ek.w > 0.0 && textureLoad(bolgeT, id.xy, 0).g > 0.2);
-  /* dökerken saçın üstü de (yastik) */ for (var k = -4; k <= son; k++) {
+  /* dışa bakan yüz / içe bakan yüz (kapak içi, kulak arkası, dudak üstü) */
+  let son = select(1, 4, T.ek.w > 0.0 && textureLoad(bolgeT, id.xy, 0).g > 0.2);
+  /* dökerken saçın üstü de (yastik) */
+  for (var k = -4; k <= son; k++) {
     let q = (Kb + n * 0.0026 * f32(k) - T.kutu0) / T.hucre;
     if (any(q < vec3f(0.0)) || any(q >= vec3f(T.boy))) {
       continue;
@@ -913,7 +921,8 @@ struct SerpT {
   }
   let s = Sp.tohum + 8u * i;
   let cap = mix(0.35, 1.55, pow(rast(s), 3.0));
-  /* mm */ let w = cap * cap * cap * 0.5236e-9 * Sp.hacim / T.V0;
+  /* mm */
+  let w = cap * cap * cap * 0.5236e-9 * Sp.hacim / T.V0;
   let d0 = Sp.hedef - Sp.agiz;
   let l = max(length(d0), 0.02);
   let e = d0 / l;
@@ -921,7 +930,8 @@ struct SerpT {
   let b = cross(e, a);
   var u = f32(i) * 2.39996 + f32(Sp.tohum % 997u) + 0.7 * rast(s + 1u);
   var r = Sp.yari * pow(fract((f32(i) + 0.7 * rast(s + 2u)) * 0.754878 + f32(Sp.tohum % 991u) * 0.569840), 0.38);
-  /* kıyıya doğru sık: ortada küme kalmaz */ for (var j = 0u; j < 5u; j++) {
+  /* kıyıya doğru sık: ortada küme kalmaz */
+  for (var j = 0u; j < 5u; j++) {
     let H = Sp.hedef + r * (cos(u) * a + sin(u) * b);
     var goze = false;
     for (var g = 0u; g < 2u; g++) {
@@ -946,7 +956,8 @@ struct SerpT {
     let y = min(4.905 * t * t, 0.9 * l);
     t = yol * length(vec2f(l, y)) / l;
   }
-  /* küçük damlayı hava yavaşlatır (tahmin'deki sürtünme): nişan ona göre yükselir, yoksa hepsi çeneye düşüyordu */ var v = normalize(d0 + r * (cos(u) * a + sin(u) * b) + vec3f(0.0, min(4.905 * t * t, 0.9 * l), 0.0)) * hz;
+  /* küçük damlayı hava yavaşlatır (tahmin'deki sürtünme): nişan ona göre yükselir, yoksa hepsi çeneye düşüyordu */
+  var v = normalize(d0 + r * (cos(u) * a + sin(u) * b) + vec3f(0.0, min(4.905 * t * t, 0.9 * l), 0.0)) * hz;
   let x = Sp.agiz + 0.004 * (rast(s + 4u) - 0.5) * a + 0.004 * (rast(s + 5u) - 0.5) * b + v * Sp.sure * rast(s + 6u);
   konumA[y] = vec4f(x, w);
   hizA[y] = vec4f(v, 0.0);

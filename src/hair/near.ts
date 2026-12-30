@@ -8,9 +8,12 @@ import { KELIME } from './root.ts';
 export const YBIT = 21,
   YAKINTUR = { sakal58: 1, sakal24: 2, kas8: 3 } as const;
 export interface Bicim {
-  /** kendi yuvası: listedeki eski tel */ yuva: number;
-  /** istenen nokta */ m: number;
-  /** 12 sözcük; 8 ve 10 boş, 7'de yalnız tür ve zar */ k: ArrayLike<number>;
+  /** kendi yuvası: listedeki eski tel */
+  yuva: number;
+  /** istenen nokta */
+  m: number;
+  /** 12 sözcük; 8 ve 10 boş, 7'de yalnız tür ve zar */
+  k: ArrayLike<number>;
 }
 /** `katilan`: yakında kaybolan bütün teller. Biçimleri yuvalarına yerleştirir, `tel`e işaretleri yazar, satırları döndürür. */
 export function yuvala(
@@ -18,7 +21,8 @@ export function yuvala(
   katilan: number[],
   bicim: Bicim[],
   tur: number,
-  /** önceki satırlar */ once = 0,
+  /** önceki satırlar */
+  once = 0,
 ): Uint32Array {
   const say = (i: number): number => ((tel[i * KELIME + 7] >>> 8) & 255) - 1,
     isaret = (i: number, a: number, M: number, no: number): void => {

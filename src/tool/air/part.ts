@@ -15,18 +15,23 @@ import GOLGE from './shadow.wgsl?raw';
 import { fonDeri, ic, JET, jetHiz, TEPE } from './jet.ts';
 import { fonLeke, LEKE } from './stain.ts';
 
-/** Baş uzayındaki kutu: köken, boy (m), hücre. */ export const KUTU = {
+/** Baş uzayındaki kutu: köken, boy (m), hücre. */
+export const KUTU = {
   kok: [-0.2, -0.26, -0.18] as V3,
   boy: [0.4, 0.5, 0.4] as V3,
   n: [64, 80, 64] as V3,
 } as const;
-/** Saçın hatırladığı yel (hava.wgsl `havaKalinti`): `havaH`nin sonundaki katmanlar, hücre; 0,6 sn'de dolar, w(t) = 1,031·e^(−t/6,2) − 0,031: 8 sn'de 0,25, 21,7 sn'de 0. */ const KALINTI =
+/** Saçın hatırladığı yel (hava.wgsl `havaKalinti`): `havaH`nin sonundaki katmanlar, hücre; 0,6 sn'de dolar, w(t) = 1,031·e^(−t/6,2) − 0,031: 8 sn'de 0,25, 21,7 sn'de 0. */
+const KALINTI =
   { kat: 7, n: 32 * 32 * 24, dol: 0.6, tau: 6.2, dus: 0.005 } as const;
-/** Süzgeç, sn. */ const TAU = 0.12;
-/** Erişkinde makine kolun tuttuğundan bu kadar yakın durur: 22 → 15 cm (kol.ts nişanın, uzaklığı burada kısalır). */ const YAKIN = 0.32;
+/** Süzgeç, sn. */
+const TAU = 0.12;
+/** Erişkinde makine kolun tuttuğundan bu kadar yakın durur: 22 → 15 cm (kol.ts nişanın, uzaklığı burada kısalır). */
+const YAKIN = 0.32;
 export const yaklas = (uzak: number, cocuk: number): number =>
   YAKIN * (1 - cocuk) * Math.min(uzak, 0.4);
-/** Okuyan girdabı en çok 1,40 katına çıkarır. */ const GIRDAP = 1.4;
+/** Okuyan girdabı en çok 1,40 katına çıkarır. */
+const GIRDAP = 1.4;
 const kis = (x: number, a = 0, b = 1): number => Math.min(b, Math.max(a, x)),
   yum = (a: number, b: number, x: number): number => {
     const t = kis((x - a) / (b - a));
@@ -46,7 +51,8 @@ const top = (a: V3, b: V3, t = 1): V3 => [a[0] + t * b[0], a[1] + t * b[1], a[2]
 const uygula = (M: number[][], v: V3): V3 => M.map((r) => ic(r, v)) as V3,
   geri = (M: number[][], v: V3): V3 =>
     [0, 1, 2].map((c) => M[0][c] * v[0] + M[1][c] * v[1] + M[2][c] * v[2]) as V3;
-/** Saçın örneklendiği yerler (baş uzayı): tepe, alın üstü, iki yan, arka; normalleri merkezden. */ const SACLI: V3[] =
+/** Saçın örneklendiği yerler (baş uzayı): tepe, alın üstü, iki yan, arka; normalleri merkezden. */
+const SACLI: V3[] =
   [
     [0, 0.115, 0.02],
     [0, 0.09, 0.075],
@@ -54,7 +60,8 @@ const uygula = (M: number[][], v: V3): V3 => M.map((r) => ic(r, v)) as V3,
     [-0.075, 0.05, 0.01],
     [0, 0.05, -0.09],
   ];
-/** Yaşa göre sınırlar. */ export const fonSinir = (
+/** Yaşa göre sınırlar. */
+export const fonSinir = (
   cocuk: number,
 ): { u0: number; enAz: number; tavan: number; pa: number } => ({
   u0: kar(JET.U0, JET.cocukU0, cocuk),
@@ -124,7 +131,8 @@ const kur: ParcaKur = async (o) => {
       K: Kaynaklar;
       dok: GPUTexture[];
       tam: GPUBuffer[];
-      /** yalnız hava eserken: kabuk, birikim (~10 MB); fön bırakılınca 2 sn'de geri verilir, saçın kalıntısı onlarsız söner */ agir:
+      /** yalnız hava eserken: kabuk, birikim (~10 MB); fön bırakılınca 2 sn'de geri verilir, saçın kalıntısı onlarsız söner */
+      agir:
         [GPUTexture, GPUBuffer, GPUBuffer] | null;
       ucgenN: number;
       vekilN: number;
@@ -226,7 +234,8 @@ const kur: ParcaKur = async (o) => {
       R.mb -= agirMb(KUTU.n[0] * KUTU.n[1] * KUTU.n[2]);
       for (const ad of ['say', 'kati', 'kati0', 'kati1', 'kati2']) delete R.K[ad];
       R.K.onceki = R.K.durgun;
-      /* `kalinti` okur: hava durdu, hep 0 */ void g.d.queue.onSubmittedWorkDone().then(() => {
+      /* `kalinti` okur: hava durdu, hep 0 */
+      void g.d.queue.onSubmittedWorkDone().then(() => {
         for (const t of a) t.destroy();
       });
     };
@@ -316,7 +325,8 @@ const kur: ParcaKur = async (o) => {
             dt / 0.12,
           ),
       );
-      /* tam güç ~0,2 sn'de */ if (!kol) {
+      /* tam güç ~0,2 sn'de */
+      if (!kol) {
         yakin = -1;
         ilkCizim = true;
       }
@@ -327,7 +337,8 @@ const kur: ParcaKur = async (o) => {
       if (sakin > 2 && iz <= 0) {
         etkin = gorunur = false;
         g.d.queue.writeBuffer(K.havaU as GPUBuffer, 76, new Float32Array(1));
-        /* acik 0: saç yaması eski hâline */ return;
+        /* acik 0: saç yaması eski hâline */
+        return;
       }
       etkin = true;
       gorunur = !!kol;
@@ -339,15 +350,18 @@ const kur: ParcaKur = async (o) => {
         const yon = bir(kol.yon);
         let agiz = kol.agiz,
           vur = q.vur(agiz, yon);
-        /* yüze uzaklık: ışın boşa giderse başın küresi */ const kure =
+        /* yüze uzaklık: ışın boşa giderse başın küresi */
+        const kure =
             Math.hypot(...icine(agiz)) - 0.115,
           uzak = Math.min(vur ? Math.hypot(...top(vur, agiz, -1)) : Infinity, Math.max(0, kure));
         {
-          /* yaklaşma payı yavaş izler: ışın burundan yanağa düşünce makine sıçramaz */ const h =
+          /* yaklaşma payı yavaş izler: ışın burundan yanağa düşünce makine sıçramaz */
+          const h =
             yaklas(uzak, q.cocuk);
           yakin = yakin < 0 ? h : yakin + (h - yakin) * (1 - Math.exp(-dt / 0.12));
           const kay = Math.min(yakin, uzak - sin.enAz);
-          /* eksi: çok yakınsa geri */ agiz = top(agiz, yon, kay);
+          /* eksi: çok yakınsa geri */
+          agiz = top(agiz, yon, kay);
           jetF[19] = vur ? Math.max(0.01, uzak - kay) : 0;
         }
         durus(agiz, yon, kol.elde, dt);
@@ -376,11 +390,13 @@ const kur: ParcaKur = async (o) => {
           const P0 = icine(vur),
             D = fonDeri(q.yas),
             hz = Math.min(0.28 * q.fps, 9.5),
-            /* yakın tutulunca (≤ 24 cm) yanak dalgalanır, 36 cm'de yalnız ürperir */ yanas =
+            /* yakın tutulunca (≤ 24 cm) yanak dalgalanır, 36 cm'de yalnız ürperir */
+            yanas =
               q.cocuk > 0 ? 1 : 0.14 + 0.86 * yum(0.36, 0.24, yakin / YAKIN),
             merkez: V3 = [0, 0, 0],
             yuzey = (P: V3): V3 | null => {
-              /* noktanın dışından başın eksenine ışın */ const n = bir(
+              /* noktanın dışından başın eksenine ışın */
+              const n = bir(
                   top([P[0], 0.2 * P[1], P[2] + 0.015], merkez, -1),
                 ),
                 h = q.vur(top(uygula(M, top(P, n, 0.05)), T), uygula(M, n.map((v) => -v) as V3));
@@ -395,7 +411,8 @@ const kur: ParcaKur = async (o) => {
           lekem = false;
           for (const l of fonLeke(P0, d, yuzey, pa, faz, hz)) {
             if (l.no === 2 && !bosta) continue;
-            /* üçüncü yer suyun da: o basarken karışılmaz */ if (l.no === 2) lekem = true;
+            /* üçüncü yer suyun da: o basarken karışılmaz */
+            if (l.no === 2) lekem = true;
             q.fizik.basinc(l.P, l.yon, l.R, Math.min(l.pa, kar(2000, sin.pa, q.cocuk)), {
               no: l.no,
               dalga: kar(l.dalga, Math.min(l.dalga, 0.8), q.cocuk),
@@ -466,7 +483,8 @@ const kur: ParcaKur = async (o) => {
       hat.kalinti.is(q.e, K, 8, 8, 6);
     },
     duyu: () => girdi,
-    /** Işık atlası: `i` görünüm, viewport kurulu (Cizici.golgeEk). */ golgeEk(p, i) {
+    /** Işık atlası: `i` görünüm, viewport kurulu (Cizici.golgeEk). */
+    golgeEk(p, i) {
       if (!R || !gorunur) return;
       if (i === 0) {
         cizimler[2].kullan(p, { ...o.k, fonU: R.K.fonU, fonV: R.K.fonV });

@@ -7,7 +7,8 @@ const KIO = vec4f(0.028, 0.022, 0.018, 0.030);
 const KIP = vec4f(0.07, 0.06, 0.05, 0.09);
 const KIH = vec4f(0.008, 0.007, 0.006, 0.012);
 const KIK = vec4f(0.06, 0.05, 0.045, 0.065);
-/** Tırmığın önündeki dar yüz (u 320,5 mm): geniş parıltı orada kısılır. DİKKAT: 26.12 08:55'te aynı yerde ışık da kısılıyor (KIS), önündeki bant açılıyordu (KIACIK); ikisi kenar lambasının sızıntısını örtüyordu. Lambanın siperi onarılınca telafi, kulağın önünde 20 L* koyu bir çizgiye döndü: kaldırıldı (oyuk 0,54–1,46 → 1,01–1,08). */ const KIS = vec4f(0.0, 0.55, 0.50, 0.60);
+/** Tırmığın önündeki dar yüz (u 320,5 mm): geniş parıltı orada kısılır. DİKKAT: 26.12 08:55'te aynı yerde ışık da kısılıyor (KIS), önündeki bant açılıyordu (KIACIK); ikisi kenar lambasının sızıntısını örtüyordu. Lambanın siperi onarılınca telafi, kulağın önünde 20 L* koyu bir çizgiye döndü: kaldırıldı (oyuk 0,54–1,46 → 1,01–1,08). */
+const KIS = vec4f(0.0, 0.55, 0.50, 0.60);
 fn kiYer(uv: vec2f) -> vec2f {
   return 400.0 * vec2f(select(1.0 - uv.x, uv.x, uv.x > 0.5), uv.y);
 }
@@ -42,7 +43,8 @@ fn kiDeri(d: Deri, uv: vec2f) -> Deri {
   let p = kiYer(uv);
   let z = kiPay(p) * kiOku(p);
   let zb = min(z.x, 5.0);
-  /* daha parlağı boya değil parıltıdır */ var o = d;
+  /* daha parlağı boya değil parıltıdır */
+  var o = d;
   o.melanin *= exp(-dot(dA.agr, KIB) * zb);
   o.kan *= exp(dot(dA.agr, KIK) * z.y);
   o.oyuk *= exp(dot(dA.agr, KIO) * zb);

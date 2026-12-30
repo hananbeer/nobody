@@ -171,7 +171,8 @@ const KIV90 = [
   [42.6, -71.3, 77.3, 0.56, -0.3, 0.77, 0.55],
   [42.5, -74.8, 75.7, 0.64, -0.39, 0.67, 0],
 ];
-/** Dibin derinliği ve yarı eni; dış yandaki (sarkan yanak) dolgunluk ve uzaklığı (mm). */ const KIVG =
+/** Dibin derinliği ve yarı eni; dış yandaki (sarkan yanak) dolgunluk ve uzaklığı (mm). */
+const KIVG =
   [2.0, 1.7, 1.0, 3.4];
 /** Yol boyunca kabartma: her köşe en yakın parçaya göre `h(uzaklık, yan)` mm kayar (yan > 0: yolun solu, yukarıdan aşağı inerken adamın sağı). `sinir`: x0, x1, y0, y1, z0. */
 function yolda(

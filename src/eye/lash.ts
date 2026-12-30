@@ -6,7 +6,8 @@ export interface Kirpik {
   p0: V3;
   p1: V3;
   p2: V3;
-  /** Kök çapı, mm. */ cap: number;
+  /** Kök çapı, mm. */
+  cap: number;
   kume: number;
   ak: number;
   ust: boolean;
@@ -25,7 +26,8 @@ export function kirpikKur(e: Egri, tohum: number, islak = 0): Kirpik[] {
       dn =
         (Math.atan2(or[1], Math.hypot(or[0], or[2])) * 180) / Math.PI -
         (ust ? KIRPIK_DURUS.ust : KIRPIK_DURUS.alt);
-    /* kapakla birlikte döner */ const kum = [0, 1].map(() => ({
+    /* kapakla birlikte döner */
+    const kum = [0, 1].map(() => ({
       no: 0,
       kalan: 0,
       cek: 0,
@@ -99,7 +101,8 @@ export function kirpikKur(e: Egri, tohum: number, islak = 0): Kirpik[] {
 }
 export const kirpikNokta = (k: Kirpik, t: number): V3 =>
   [0, 1, 2].map((q) => (1 - t) ** 2 * k.p0[q] + 2 * t * (1 - t) * k.p1[q] + t * t * k.p2[q]) as V3;
-/** Uca incelen tel, yarıçap mm. */ export const kirpikYari = (k: Kirpik, t: number): number =>
+/** Uca incelen tel, yarıçap mm. */
+export const kirpikYari = (k: Kirpik, t: number): number =>
   k.cap * 0.5 * (1 - INCELME.pay * t ** INCELME.us);
 /** Kameraya dönük şeridi gölgelendirici kurar. ek yok: konum, teğet + yarıçap, [yan ±1, t, ak, tohum]. */
 export function kirpikAg(

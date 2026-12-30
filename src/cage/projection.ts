@@ -181,7 +181,8 @@ export function izdus(
       kipKur(2);
       const s = (f(Math.abs(X + (t + h) * a), Y + (t + h) * b, Z + (t + h) * g) - v1) / h;
       if (s < 0.6 && X < 60) break;
-      /* normal yüzeye yan yatıyor: aşağıda eğim boyunca; kulakta kıvrımlar geniş, normal daha iyi */ t =
+      /* normal yüzeye yan yatıyor: aşağıda eğim boyunca; kulakta kıvrımlar geniş, normal daha iyi */
+      t =
         Math.max(-3, Math.min(3, t - Math.max(-1.5, Math.min(1.5, v1 / Math.max(0.35, s)))));
       if (m < 0.1 && s > 0.5) {
         en = t;
@@ -269,7 +270,8 @@ function ac(
     say = 0;
     for (let i = 0; i < q.length; i += 4) {
       if (!(bak[q[i]] | bak[q[i + 1]] | bak[q[i + 2]] | bak[q[i + 3]])) continue;
-      /* yalnız kıpırdayan köşelerin yüzleri */ const a = 3 * q[i],
+      /* yalnız kıpırdayan köşelerin yüzleri */
+      const a = 3 * q[i],
         b = 3 * q[i + 1],
         d = 3 * q[i + 2],
         e = 3 * q[i + 3];

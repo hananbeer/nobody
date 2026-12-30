@@ -6,9 +6,12 @@ import { bol, kafesKur, type Cok, type Seyrek } from '../cage/mesh.ts';
 import type { Kafa } from '../contract/head.ts';
 
 export interface Alt {
-  /** satır = asıl çizim köşesi (tek); sütun = `kafa.fizik` köşesi */ M: Seyrek;
-  /** çizim köşesi → satır */ satir: Uint32Array;
-  /** 3. düzey dörtgenler, satır numarasıyla */ dortgen: Uint32Array;
+  /** satır = asıl çizim köşesi (tek); sütun = `kafa.fizik` köşesi */
+  M: Seyrek;
+  /** çizim köşesi → satır */
+  satir: Uint32Array;
+  /** 3. düzey dörtgenler, satır numarasıyla */
+  dortgen: Uint32Array;
 }
 const carpS = (A: Seyrek, B: Seyrek): Seyrek => {
   const bas = new Uint32Array(A.n + 1),

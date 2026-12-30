@@ -4,14 +4,16 @@ import { disAg, disler, type Dis, Yigin, yayKur, type Yay } from './tooth.ts';
 import { damak, disEti, perde, taban } from './flesh.ts';
 import { agizKisi, type AgizKisi } from './person.ts';
 import { ADAM_YAS, agirlik, karis } from '../age/age.ts';
-/** Ağzın içi (iki çene, dil, damak) başın içinde bu kadar yukarıda, mm: hedefte kesici kenar ağız köşesinden 5–6 mm aşağıda, bizde 8–9'daydı. Ağ yerinde kalır, dönüşümde eklenir (ek.ts). */ export const YUKARI = 2.5;
+/** Ağzın içi (iki çene, dil, damak) başın içinde bu kadar yukarıda, mm: hedefte kesici kenar ağız köşesinden 5–6 mm aşağıda, bizde 8–9'daydı. Ağ yerinde kalır, dönüşümde eklenir (ek.ts). */
+export const YUKARI = 2.5;
 export interface Agiz {
   k: AgizKisi;
   dis: Dis[];
   yay: { ust: Yay; alt: Yay };
   kose: Float32Array<ArrayBuffer>;
   ucgen: Uint32Array<ArrayBuffer>;
-  /** seyrek üçgenler (uzaktan) */ ucgen2: Uint32Array<ArrayBuffer>;
+  /** seyrek üçgenler (uzaktan) */
+  ucgen2: Uint32Array<ArrayBuffer>;
   ms: number;
 }
 export function agizKur(kisi: Pick<Kisi, 'tohum' | 'yas' | 'erkek'>): Agiz {
@@ -92,7 +94,8 @@ export function agizYas(
       [0.2, -0.2, 0.5],
       [0, -0.2, 0.5],
     ];
-  /** Çocuğun dizisi düzgün: iki yanın eş dişi aynı boyda biter, kenarı yatay (58'in çarpığı yılların işi; 24'te de). [kenarın kayması, yarı eninde eğim] mm, köke doğru */ const dz =
+  /** Çocuğun dizisi düzgün: iki yanın eş dişi aynı boyda biter, kenarı yatay (58'in çarpığı yılların işi; 24'te de). [kenarın kayması, yarı eninde eğim] mm, köke doğru */
+  const dz =
       w[0] + w[1],
     duz = (d: Dis): [number, number] => {
       const es = dis.find((q) => q.ust === d.ust && q.sira === d.sira && q.yan !== d.yan)!,
@@ -104,11 +107,13 @@ export function agizYas(
           : 0,
       ];
     };
-  /** 90: orta kesicilerin arası ~0,5 mm, bakana göre sağda yan kesicinin iki yanı ~0,5 ve 0,3 mm açık (hedef). Diş no → daralma payı. */ const ARALIK: Record<
+  /** 90: orta kesicilerin arası ~0,5 mm, bakana göre sağda yan kesicinin iki yanı ~0,5 ve 0,3 mm açık (hedef). Diş no → daralma payı. */
+  const ARALIK: Record<
     number,
     number
   > = { 0: 0.055, 1: 0.075, 7: 0.045 };
-  /** 90: dişler daralmış; hedefte yalnız iki orta kesicinin arası açık, öbürleri değer */ const SEYREK =
+  /** 90: dişler daralmış; hedefte yalnız iki orta kesicinin arası açık, öbürleri değer */
+  const SEYREK =
     [0.022, 0.012, 0.01, 0.012, 0.014, 0.02, 0.02];
   Y.set(
     [

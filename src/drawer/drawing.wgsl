@@ -91,7 +91,8 @@ fn sirt(uv: vec2f) -> vec3f {
   }
   let m = uc * exp(-0.5 * q * q);
   let mp = uc * exp(-0.5 * r * r);
-  /* tel tel: parıltı çizgi boyunca ve 30° eğik uzanan liflerle bölünür */ return vec3f(-m * mix(dot(dA.agr, SRT), dot(dA.agr, SRS), alt) * k * vec2f(1.0, -e), mp * (mix(dot(dA.agr, SRP), dot(dA.agr, SRQ), smoothstep(304.0, 294.0, p.y)) + dot(dA.agr, SRN) * h - 1.2 * dA.agr.z * (1.0 - dA.agr.z) /* ara yaşta (42, 75) iki yaşın sırtı üst üste binip 5 L* fazla parlıyordu */));
+  /* tel tel: parıltı çizgi boyunca ve 30° eğik uzanan liflerle bölünür */
+  return vec3f(-m * mix(dot(dA.agr, SRT), dot(dA.agr, SRS), alt) * k * vec2f(1.0, -e), mp * (mix(dot(dA.agr, SRP), dot(dA.agr, SRQ), smoothstep(304.0, 294.0, p.y)) + dot(dA.agr, SRN) * h - 1.2 * dA.agr.z * (1.0 - dA.agr.z) /* ara yaşta (42, 75) iki yaşın sırtı üst üste binip 5 L* fazla parlıyordu */));
 }
 fn egik(N: vec3f, tu: vec3f, tv: vec3f, e: vec2f) -> vec3f {
   let g = cross(tv, N);
@@ -191,7 +192,8 @@ fn kapakSay(b: vec3f, a: vec3f, pay: f32) -> f32 {
   {
     let ka = vec3f(kose[q.x]._b, kose[q.y]._b, kose[q.z]._b);
     let ks = vec3f(kose[q.x]._c, kose[q.y]._c, kose[q.z]._c);
-    /* göz kapağının o anki mm'si (yama.wgsl) */ kapakYeri(dot(b, vec3f(kose[q.x]._d, kose[q.y]._d, kose[q.z]._d)), kapakSay(b, vec3f(kose[q.x]._a, kose[q.y]._a, kose[q.z]._a), dot(b, vec3f(kose[q.x]._d, kose[q.y]._d, kose[q.z]._d))), vec2f(dot(b, ka), dot(b, ks)), vec2f(dot(bx, ka), dot(bx, ks)), vec2f(dot(by, ka), dot(by, ks)), fx, fy, vec2f(length(tu), length(tv)));
+    /* göz kapağının o anki mm'si (yama.wgsl) */
+    kapakYeri(dot(b, vec3f(kose[q.x]._d, kose[q.y]._d, kose[q.z]._d)), kapakSay(b, vec3f(kose[q.x]._a, kose[q.y]._a, kose[q.z]._a), dot(b, vec3f(kose[q.x]._d, kose[q.y]._d, kose[q.z]._d))), vec2f(dot(b, ka), dot(b, ks)), vec2f(dot(bx, ka), dot(bx, ks)), vec2f(dot(by, ka), dot(by, ks)), fx, fy, vec2f(length(tu), length(tv)));
   }
   var fp = length(tu) * max(length(fx), length(fy)) * 1000.0;
   let gw = 0.45e-3 / vec2f(length(tu), length(tv));
@@ -203,27 +205,32 @@ fn kapakSay(b: vec3f, a: vec3f, pay: f32) -> f32 {
   let kap_ = kapAc(kapakSay(b, vec3f(kose[q.x]._a, kose[q.y]._a, kose[q.z]._a), dot(b, vec3f(kose[q.x]._d, kose[q.y]._d, kose[q.z]._d))));
   if (ku > 1e-4) {
     let ix = dot(b, vec3f(kose[q.x]._b, kose[q.y]._b, kose[q.z]._b));
-    /* kapak boyunca mm, ortadan */ let ic = smoothstep(1e-4, 8e-4, ku) * mix(smoothstep(-13.5, -11.0, ix) * (1.0 - 0.8 * kap_), smoothstep(-10.5, -7.0, ix), max(dA.agr.z, smoothstep(-10.0, -7.0, ix))) * smoothstep(12.0, 9.0, ix) * (1.0 - (1.0 - dA.agr.z) * smoothstep(8.6, 11.6, ix)) * smoothstep(0.04, -0.28, dot(b, vec3f(kose[q.x]._c, kose[q.y]._c, kose[q.z]._c)));
+    /* kapak boyunca mm, ortadan */
+    let ic = smoothstep(1e-4, 8e-4, ku) * mix(smoothstep(-13.5, -11.0, ix) * (1.0 - 0.8 * kap_), smoothstep(-10.5, -7.0, ix), max(dA.agr.z, smoothstep(-10.0, -7.0, ix))) * smoothstep(12.0, 9.0, ix) * (1.0 - (1.0 - dA.agr.z) * smoothstep(8.6, 11.6, ix)) * smoothstep(0.04, -0.28, dot(b, vec3f(kose[q.x]._c, kose[q.y]._c, kose[q.z]._c)));
     d.oyuk *= 1.0 - (0.74 - 0.22 * dA.agr.x - 0.10 * dA.agr.y) * ic;
     d.parlak *= 1.0 - 0.8 * ic;
     d.kan *= 1.0 - (0.55 - 0.45 * dA.agr.x - 0.25 * dA.agr.y) * ic;
     d.melanin *= 1.0 + (1.6 - 0.9 * dA.agr.x - 0.4 * dA.agr.y) * ic;
     /* gençte kenar kara çizgi değil, koyu kızıl-kahve */
   }
-  /* üst kapağın içe dönen yüzü gölgede: irisin üstünde kızıl şerit gibi duruyordu */ let yi_ = (1.0 - dA.agr.z - dA.agr.x /* 8'in kenarı kendi katmanında: cocuk.wgsl */) * smoothstep(-0.05, -0.35, dot(b, vec3f(kose[q.x]._c, kose[q.y]._c, kose[q.z]._c)));
+  /* üst kapağın içe dönen yüzü gölgede: irisin üstünde kızıl şerit gibi duruyordu */
+  let yi_ = (1.0 - dA.agr.z - dA.agr.x /* 8'in kenarı kendi katmanında: cocuk.wgsl */) * smoothstep(-0.05, -0.35, dot(b, vec3f(kose[q.x]._c, kose[q.y]._c, kose[q.z]._c)));
   if (yi_ > 0.004) {
     let dk_ = 0.7 * yi_ * smoothstep(9.2, 12.0, dot(b, vec3f(kose[q.x]._b, kose[q.y]._b, kose[q.z]._b)));
-    /* dış köşenin cebi yarım yandan görünür: koyu oyuk değil, ıslak pembe et (yas2 aS30) */ d.kan *= 1.0 - 0.70 * yi_ + 1.1 * dk_;
+    /* dış köşenin cebi yarım yandan görünür: koyu oyuk değil, ıslak pembe et (yas2 aS30) */
+    d.kan *= 1.0 - 0.70 * yi_ + 1.1 * dk_;
     d.melanin *= 1.0 + 0.5 * yi_ - 1.0 * dk_;
     d.parlak *= 1.0 - 0.8 * yi_;
     d.oyuk = mix(d.oyuk, 1.0, 0.75 * dk_);
   }
-  /* 58 dışı: köşede örtünün bittiği yerden görünen iç yüz kızıl diken, kapalı gözde kızıl iplik gibi duruyordu */ let kos = smoothstep(-8.0, -13.0, dot(b, vec3f(kose[q.x]._b, kose[q.y]._b, kose[q.z]._b))) * smoothstep(0.25, -0.45, dot(b, vec3f(kose[q.x]._c, kose[q.y]._c, kose[q.z]._c)));
+  /* 58 dışı: köşede örtünün bittiği yerden görünen iç yüz kızıl diken, kapalı gözde kızıl iplik gibi duruyordu */
+  let kos = smoothstep(-8.0, -13.0, dot(b, vec3f(kose[q.x]._b, kose[q.y]._b, kose[q.z]._b))) * smoothstep(0.25, -0.45, dot(b, vec3f(kose[q.x]._c, kose[q.y]._c, kose[q.z]._c)));
   if (kos > 0.0) {
     d.oyuk = mix(d.oyuk, 1.0, 0.8 * kos * (1.0 - dA.agr.x) * select(1.0, mix(smoothstep(0.1, 0.6, kap_), 1.0, dA.agr.z), ku > 1e-4) /* 58 dışında açık gözde üst kapağın içi gölgede kalır: 8'de düz ten rengi et parçası gibi sarkıyordu */);
     d.parlak *= 1.0 - 0.7 * kos * (1.0 - dA.agr.x);
   }
-  /* iç köşede kapakların arası: ışık etin içinden gelir; kırparken koyu kızıl kama açılıyordu */ if (kulakta(uv)) {
+  /* iç köşede kapakların arası: ışık etin içinden gelir; kırparken koyu kızıl kama açılıyordu */
+  if (kulakta(uv)) {
     kulakK = kulakKat(uv, tu, tv, yr);
     let ark = kulakArka(yr);
     if (ark > 0.0 && KUO.x + KUO.y > 0.0) {
@@ -235,7 +242,8 @@ fn kapakSay(b: vec3f, a: vec3f, pay: f32) -> f32 {
     kulakK.k += KUK * max(1.0 - kulakK.gec.x, 0.0);
     N = egik(N, tu, tv, kulakK.e);
   }
-  /* kulak.wgsl */ d.parlak *= exp(koseLif(uv));
+  /* kulak.wgsl */
+  d.parlak *= exp(koseLif(uv));
   suN = N;
   suL = uv * 400.0;
   duzN = N;

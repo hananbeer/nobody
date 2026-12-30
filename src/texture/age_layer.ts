@@ -24,7 +24,8 @@ const PAY = [
   ] /* 24: kabartı portredeki gibi, genç olan yalnız leke ve yatay iz (yasgenc.ts) */,
   [1, 0, 0, 1, 1, 1, 1.65, 1.5],
 ] as const; /* 90'ın tanesi hucre/kubbe.wgsl kbTane'dedir: uzakta ve yakında AYNI taneler (çokgen hücre burun sırtında ve kaş arasında kertenkele derisi gibi duruyordu) */
-/** 90'ın sağ alın köşesinden kulağa inen parlak yol (UV mm; hucre/kubbe.wgsl KBSTY ile aynı) ve onu kesen ince kırışığın derinliği (mm). */ const SAKAK_YOL =
+/** 90'ın sağ alın köşesinden kulağa inen parlak yol (UV mm; hucre/kubbe.wgsl KBSTY ile aynı) ve onu kesen ince kırışığın derinliği (mm). */
+const SAKAK_YOL =
     [
       [243, 359],
       [253.5, 351],
@@ -176,7 +177,8 @@ export function* ac(
         g2 = yt * u * Math.sin(f);
       }
       if (yas === 0 && yakaPay(x, y) < 0.35) continue;
-      /* yakanın kenarı deri değil */ const yv = yas === 0 && renk ? yuvarla(x, y, ib) : 1,
+      /* yakanın kenarı deri değil */
+      const yv = yas === 0 && renk ? yuvarla(x, y, ib) : 1,
         sg = S[renk][iv] * yv;
       if (yas < 2) {
         const koyu = renk ? 8.4 * g1 + 8 * g2 : 0;
@@ -225,24 +227,33 @@ export function* ac(
 export interface KatmanKur {
   g: Gpu;
   modul: GPUShaderModule;
-  /** harita.wgsl U */ u: ArrayBuffer;
-  /** bölge sayıları; iş bitince burada bırakılır */ P: GPUTexture;
+  /** harita.wgsl U */
+  u: ArrayBuffer;
+  /** bölge sayıları; iş bitince burada bırakılır */
+  P: GPUTexture;
   orn: GPUSampler;
   A: GPUTexture;
   B: GPUTexture;
-  /** ilk yaş katmanının sırası: yükseklik dizisi, renk dizisi */ a0: number;
+  /** ilk yaş katmanının sırası: yükseklik dizisi, renk dizisi */
+  a0: number;
   b0: number;
-  /** bir yaş bitince */ bitti: (i: number) => void;
-  /** kipler kurulmadan, katmanın üstünden son geçiş (hucre/yaskabart.ts) */ son?: Kabart;
+  /** bir yaş bitince */
+  bitti: (i: number) => void;
+  /** kipler kurulmadan, katmanın üstünden son geçiş (hucre/yaskabart.ts) */
+  son?: Kabart;
 }
 export interface Katman {
-  /** hazır pay, 0–1 [8, 24, 90] */ hazir: number[];
-  /** en çok `ms` işlemci süresi; en çok bir kart işi. `once`: önce bu yaşlar. false: iş kalmadı */ adim: (
+  /** hazır pay, 0–1 [8, 24, 90] */
+  hazir: number[];
+  /** en çok `ms` işlemci süresi; en çok bir kart işi. `once`: önce bu yaşlar. false: iş kalmadı */
+  adim: (
     ms: number,
     once?: readonly number[],
   ) => boolean;
-  /** hatları geldi: `adim` gerçekten iş yapar */ derlendi: () => boolean;
-  /** bu yaşları şimdi bitir (ölçü karesi) */ simdi: (i: readonly number[]) => void;
+  /** hatları geldi: `adim` gerçekten iş yapar */
+  derlendi: () => boolean;
+  /** bu yaşları şimdi bitir (ölçü karesi) */
+  simdi: (i: readonly number[]) => void;
   birak: () => void;
 }
 const DILIM = 1500 /* bir gönderimde atom */,
@@ -303,7 +314,8 @@ export function yasKatmanKur({
         },
       };
     };
-  /** gerekince hemen derler */ const al = (ad: Ad): GPURenderPipeline =>
+  /** gerekince hemen derler */
+  const al = (ad: Ad): GPURenderPipeline =>
     (boru[ad] ??= d.createRenderPipeline(betim(ad)));
   const tek = (t: GPUTexture, mip: number, kat: number): GPUTextureView =>
     t.createView({

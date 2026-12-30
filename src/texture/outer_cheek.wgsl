@@ -3,7 +3,8 @@
  * 90'da hiç çalışmaz; 8'in dokusu ayrı (dyCocuk). Ölçü: bant, çarpıklık, basıklık, tanenin rengi. */
 const DYO = vec2f(1.10, 0.92);
 const DYACI = 1.082 /* gerilme çizgisi: kulak önünden çeneye */;
-/** hücre boyu, yarıçap, uzama, güç: gözenek · iri gözenek · tane */ const DYG = vec4f(0.74, 0.41, 0.50, 0.50);
+/** hücre boyu, yarıçap, uzama, güç: gözenek · iri gözenek · tane */
+const DYG = vec4f(0.74, 0.41, 0.50, 0.50);
 const DYI = vec4f(1.55, 0.80, 0.35, 0.24);
 const DYT = vec4f(0.70, 0.42, 0.25, 0.62);
 const DYORT = vec3f(0.075, 0.030, 0.076) /* üçünün ortalaması (güçle çarpılmış): çıkarılır, yanağın tonu değişmez */;
@@ -13,7 +14,8 @@ const DYSAK = 0.5;
 fn dyHucre(p: vec2f, H: vec4f, t: u32) -> vec3f {
   let y = f32(t & 7u) * 0.37 + 0.45;
   let R = mat2x2f(cos(y), sin(y), -sin(y), cos(y));
-  /* kafes her katmanda başka yöne döner: düzeni seçilmez */ let q = (p * R) / H.x - 0.5;
+  /* kafes her katmanda başka yöne döner: düzeni seçilmez */
+  let q = (p * R) / H.x - 0.5;
   let i = vec2i(floor(q));
   var o = vec3f(0.0);
   for (var n = 0; n < 4; n++) {
@@ -44,7 +46,8 @@ fn dyDeri(d: Deri, uv: vec2f, fp: f32, fpu: f32, /** 1: dudak değil */ dud: f32
   }
   let u0 = (250.0 * dA.agr.y + 264.0 * dA.agr.z) / (dA.agr.y + dA.agr.z);
   let dis = k * smoothstep(u0, u0 + 22.0 + 20.0 * dA.agr.y, q.x) * smoothstep(326.0, 316.0, q.x) * smoothstep(150.0, 166.0, q.y) * smoothstep(276.0, 262.0, q.y) * mix(1.0, mix(0.4, 1.0, smoothstep(178.0, 208.0, q.y)), dA.agr.y) /* 24'ün çene kenarında gücü sık kıl taşıyor */;
-  /* 24'ün sakallı alt yanağı ve çenesi: kılların ARASINDAKİ deri dümdüzdü (0,81; hedef 1,21–1,34), sakal deriye basılmış nokta gibi duruyordu. Dudak ve bıyık dışarıda. */ let alt = DYSAK * dA.agr.y * smoothstep(150.0, 158.0, q.y) * smoothstep(218.0, 205.0, q.y) * max(smoothstep(230.0, 242.0, q.x), smoothstep(196.0, 188.0, q.y) /* bıyık dışarıda; dudağı dud ayırır */) * smoothstep(326.0, 316.0, q.x) * dud;
+  /* 24'ün sakallı alt yanağı ve çenesi: kılların ARASINDAKİ deri dümdüzdü (0,81; hedef 1,21–1,34), sakal deriye basılmış nokta gibi duruyordu. Dudak ve bıyık dışarıda. */
+  let alt = DYSAK * dA.agr.y * smoothstep(150.0, 158.0, q.y) * smoothstep(218.0, 205.0, q.y) * max(smoothstep(230.0, 242.0, q.x), smoothstep(196.0, 188.0, q.y) /* bıyık dışarıda; dudağı dud ayırır */) * smoothstep(326.0, 316.0, q.x) * dud;
   let w = max(dis, alt) * mix(0.35, 1.0, smoothstep(0.10, 0.24, fp)) /* yakında kubbe hücreleri var */ * smoothstep(1.1, 0.6, fp) * smoothstep(3.0, 1.6, fpu);
   if (w < 0.004) {
     return d;

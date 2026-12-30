@@ -1,7 +1,8 @@
 /** 8 YAŞIN BOYNU: kulağın altından omza inen kasın (sternokleidomastoid) dolgusu. Tablodan ayrı durur: tablo08'i başka işler yeniden yazarken kaybolmaz. */
 import { YAKA8 } from '../page/neck.ts';
 
-/** Dolgu, mm · ortası: önden kaç derece yana-arkaya, y (mm) · yarı genişlikleri. */ const DOLGU = 2.5,
+/** Dolgu, mm · ortası: önden kaç derece yana-arkaya, y (mm) · yarı genişlikleri. */
+const DOLGU = 2.5,
   ACI = 110,
   ACI_EN = 22,
   Y = -70,

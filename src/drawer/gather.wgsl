@@ -20,7 +20,8 @@
   let N = normalize(Y[1].xyz);
   var E = vec3f(0.0);
   var acik = 0.0;
-  /* odaya kaçan ışının payı: alfada durur (yuzey.wgsl, yaşın dolgusu) */ let kare = u32(S.kare);
+  /* odaya kaçan ışının payı: alfada durur (yuzey.wgsl, yaşın dolgusu) */
+  let kare = u32(S.kare);
   let dolu = min(kare + 1u, YUVA);
   let B = textureSampleLevel(cikan, orn, uv, 0.0).rgb;
   for (var i = 0u; i < dolu; i++) {

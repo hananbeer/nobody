@@ -22,7 +22,8 @@ struct Sil {
   var P = v.p;
   var k = 1.0;
   if (agY.b.x + agY.b.y > 0.0) {
-    /* sırt çok geride: bakış iç yüzün bittiği derinliğe (16 mm) taşınır, orada boya hangi rengi veriyorsa aynısı */ let V = normalize(S.goz - P);
+    /* sırt çok geride: bakış iç yüzün bittiği derinliğe (16 mm) taşınır, orada boya hangi rengi veriyorsa aynısı */
+    let V = normalize(S.goz - P);
     P += V * ((-0.016 - dot(P - agV.C.xyz, agV.Z.xyz)) / max(dot(V, agV.Z.xyz), 0.25));
     k = koseKis(abs(dot(P - agV.C.xyz, agV.X.xyz)) / agV.X.w, false, false);
     P = mix(v.p, P - 0.02 * agV.Z.xyz, agY.b.x + agY.b.y);

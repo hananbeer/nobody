@@ -6,7 +6,8 @@
  * `Kume` bir öbek taneyi tek stereo diziye toplar; her tane bütündür, küme nereye konursa konsun çıt olmaz.
  */
 export type Rasgele = () => number;
-/** mulberry32 */ export const rasgele = (tohum: number): Rasgele => {
+/** mulberry32 */
+export const rasgele = (tohum: number): Rasgele => {
   let a = tohum >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -16,11 +17,13 @@ export type Rasgele = () => number;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 };
-/** Yarıçap (mm) → [Hz, sönüm 1/sn]. */ export const minnaert = (mm: number): [number, number] => {
+/** Yarıçap (mm) → [Hz, sönüm 1/sn]. */
+export const minnaert = (mm: number): [number, number] => {
   const r = mm / 1000;
   return [3.26 / r, 0.13 / r + 0.0072 * r ** -1.5];
 };
-/** Gürültü taşıyıcısı: xorshift, −1…1. */ let K = 0x9e3779b9;
+/** Gürültü taşıyıcısı: xorshift, −1…1. */
+let K = 0x9e3779b9;
 const beyaz = (): number => {
   K ^= K << 13;
   K ^= K >>> 17;
@@ -29,16 +32,21 @@ const beyaz = (): number => {
 };
 
 export interface Gur {
-  /** başı, süresi, açılışı, sönümü (sn) */ t: number;
+  /** başı, süresi, açılışı, sönümü (sn) */
+  t: number;
   sn: number;
   ac: number;
   son: number;
-  /** bandın başı ve sonu, Hz */ f0: number;
+  /** bandın başı ve sonu, Hz */
+  f0: number;
   f1?: number;
   q?: number;
-  /** rms */ guc: number;
-  /** −1 sol … 1 sağ */ yan?: number;
-  /** bant yerine alçak geçiren */ pes?: boolean;
+  /** rms */
+  guc: number;
+  /** −1 sol … 1 sağ */
+  yan?: number;
+  /** bant yerine alçak geçiren */
+  pes?: boolean;
 }
 
 export class Kume {
@@ -46,7 +54,8 @@ export class Kume {
   readonly R: Float32Array;
   readonly n: number;
   readonly sr: number;
-  /** Uç uca dönen döngü: taşan tane başa sarar. */ readonly dongu: boolean;
+  /** Uç uca dönen döngü: taşan tane başa sarar. */
+  readonly dongu: boolean;
   constructor(sr: number, sn: number, dongu = false) {
     this.sr = sr;
     this.n = Math.ceil(sr * sn);
@@ -161,8 +170,10 @@ export class Kume {
     mm: number,
     guc: number,
     yan = 0,
-    /** perdenin sönüm süresince yükselişi */ xi = 0.12,
-    /** sönümün katı: 1 serbest kabarcık; < 1 birikintinin çukurunda uzayan */ son = 1,
+    /** perdenin sönüm süresince yükselişi */
+    xi = 0.12,
+    /** sönümün katı: 1 serbest kabarcık; < 1 birikintinin çukurunda uzayan */
+    son = 1,
   ): this {
     const { sr, L, R, n: N } = this,
       [f, d0] = minnaert(mm),
@@ -217,7 +228,8 @@ export function* gurultu(...K: Float32Array[]): Generator<void> {
     }
   }
 }
-/** Gezinti: rastgele noktalar arası yumuşak eğri, −1…1, uç uca döner. Yavaş çalınınca süzgeçleri ve gürlüğü gezdirir. */ export function gezinti(
+/** Gezinti: rastgele noktalar arası yumuşak eğri, −1…1, uç uca döner. Yavaş çalınınca süzgeçleri ve gürlüğü gezdirir. */
+export function gezinti(
   d: Float32Array,
   nokta: number,
   r: Rasgele,
@@ -243,7 +255,8 @@ export function* gurultu(...K: Float32Array[]): Generator<void> {
   }
 }
 
-/** Motorun dönüşü, 1/sn (anma hızında). */ export const DONUS = 265,
+/** Motorun dönüşü, 1/sn (anma hızında). */
+export const DONUS = 265,
   TUR = 660;
 /**
  * FÖNÜN MOTORU, bir döngü (`TUR` devir): dönüşün ilk katları, her birinin gürlüğü ve evresi ayrı gezinir; en üstte kanatların payı, evresi o kadar oynar ki çizgi değil ince bir bant olur.

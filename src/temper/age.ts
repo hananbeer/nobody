@@ -11,70 +11,96 @@ import { COCUK, GENC, YASLI, YAS_HUY, type Dort, type Mizac } from './temperamen
 /** Mimiğin sayıları; davranışınkiler (hız, bekleyiş, bakış, kırpma, nefes) `mizac.ts` YAS_HUY. */
 const SAYI = {
   ...YAS_HUY,
-  /** Gülme sarsıntısının başa, çeneye, yanağa geçen payı. */ sars: [0.85, 0.95, 1, 0.8],
-  /** Çenenin vuruşa açılma eşiği: çocuğun ağzı kahkahada 3 mm'ye kapanınca vuruşlar sönüyordu (2,2 → 0,4 mm). */ sarsEs:
+  /** Gülme sarsıntısının başa, çeneye, yanağa geçen payı. */
+  sars: [0.85, 0.95, 1, 0.8],
+  /** Çenenin vuruşa açılma eşiği: çocuğun ağzı kahkahada 3 mm'ye kapanınca vuruşlar sönüyordu (2,2 → 0,4 mm). */
+  sarsEs:
     [0.55, 1, 1, 1],
-  /** Kahkahadan kalan gülümsemenin gücü ve gecikmesi (sn): sönen kahkahanın üstüne binince kas tavana dayanıyor, gülüş 1 sn donuyordu; çocukta yeniden büyüyordu. */ kahSon:
+  /** Kahkahadan kalan gülümsemenin gücü ve gecikmesi (sn): sönen kahkahanın üstüne binince kas tavana dayanıyor, gülüş 1 sn donuyordu; çocukta yeniden büyüyordu. */
+  kahSon:
     [0.5, 0.5, 1, 0.5],
   kahGec: [0.2, 0.2, 0, 0.25],
-  /** Yüz tepesini son vuruşla bırakır, sn (yoksa vuruş bittikten sonra 0,6 sn tutar). */ kahBirak:
+  /** Yüz tepesini son vuruşla bırakır, sn (yoksa vuruş bittikten sonra 0,6 sn tutar). */
+  kahBirak:
     [0.4, 0.8, 0, 0.55],
-  /** Kasın tavana yumuşak yaklaşması, 0–1 (`huy.ts`): sert kesilince kahkaha ve şaşırma tepede donuyordu. */ yumTavan:
+  /** Kasın tavana yumuşak yaklaşması, 0–1 (`huy.ts`): sert kesilince kahkaha ve şaşırma tepede donuyordu. */
+  yumTavan:
     [1, 1, 0, 1],
-  /** Bilerek kapanan kapağın (tek göz kırpma, esneme) ek yolu: 90'ın sarkık kapağı %77–90'da kalıp yarık bırakıyordu. */ siki: [
+  /** Bilerek kapanan kapağın (tek göz kırpma, esneme) ek yolu: 90'ın sarkık kapağı %77–90'da kalıp yarık bırakıyordu. */
+  siki: [
     0, 0, 0, 0.2,
   ],
-  /** Tutulunca: gülme payı, yüz buruşturma payı, başın geri çekilmesi. 58 homurdanır ama katlanır, 24 güler, 90 yavaşça çekilir (çocuğun kendi yolu var). */ tutGul:
+  /** Tutulunca: gülme payı, yüz buruşturma payı, başın geri çekilmesi. 58 homurdanır ama katlanır, 24 güler, 90 yavaşça çekilir (çocuğun kendi yolu var). */
+  tutGul:
     [1, 1, 0, 0.05],
   tutBurus: [0, 0.42, 1, 0.75],
   tutGeri: [0, 0, 0, 1],
-  /** Çocukta iç kaş en az dış kaşın bu katı kadar kalkar (dış kas teli daha uzun çeker: 12,9'a 10,5 mm): dışı kalkık kaş gülerken bile kızgın okunur. */ kasIc:
+  /** Çocukta iç kaş en az dış kaşın bu katı kadar kalkar (dış kas teli daha uzun çeker: 12,9'a 10,5 mm): dışı kalkık kaş gülerken bile kızgın okunur. */
+  kasIc:
     [1.12, 0, 0, 0],
-  /** Çenenin en çok açılması, derece; esnerken. */ ceneCok: [8, 9, 40, 40],
+  /** Çenenin en çok açılması, derece; esnerken. */
+  ceneCok: [8, 9, 40, 40],
   ceneEsne: [14, 24, 40, 40],
-  /** Çenenin açılması; kapağın gerilip açılması (eksi pay); alt kapağın toplanması. */ cene: [
+  /** Çenenin açılması; kapağın gerilip açılması (eksi pay); alt kapağın toplanması. */
+  cene: [
     0.95, 1, 1, 1.05,
   ],
-  /** Gülüşün ve kahkahanın çenesi: 24'ün hedefinde dudak arası 13,5 mm (58'in payıyla 21–24 çıkıyordu); vuruşlar aynı kalır. */ ceneGul:
+  /** Gülüşün ve kahkahanın çenesi: 24'ün hedefinde dudak arası 13,5 mm (58'in payıyla 21–24 çıkıyordu); vuruşlar aynı kalır. */
+  ceneGul:
     [1, 0.42, 1, 1],
   kapakAc: [0.8, 0.75, 1, 1.3],
-  /** Üst kapağın dinlenmedeki yeri (eksi: daha açık; 1 = kapağın bütün yolu). */ kapakDur: [
+  /** Üst kapağın dinlenmedeki yeri (eksi: daha açık; 1 = kapağın bütün yolu). */
+  kapakDur: [
     -0.055, -0.03, 0, -0.1,
   ],
-  /** Yana bakınca üst kapağın irisle birlikte kalkması, mm (6° ile 28° arasında artar): kapağın çizgisi yanlarda alçaktır, iris oraya girince göz yarı kapalı duruyordu (24'te görünen iris 0,71 → 0,65, 90'da 0,66 → 0,55). */ kapakYan:
+  /** Yana bakınca üst kapağın irisle birlikte kalkması, mm (6° ile 28° arasında artar): kapağın çizgisi yanlarda alçaktır, iris oraya girince göz yarı kapalı duruyordu (24'te görünen iris 0,71 → 0,65, 90'da 0,66 → 0,55). */
+  kapakYan:
     [0, 1.15, 0, 1.5],
-  /** Boşta göz açıklığının en çok kaybı, mm. */ kapakKayip: [0.75, 0.45, 0.75, 0.25],
+  /** Boşta göz açıklığının en çok kaybı, mm. */
+  kapakKayip: [0.75, 0.45, 0.75, 0.25],
   alt: [0.85, 0.75, 1, 1],
-  /** Çizgilerin ifadeyle derinleşmesi (`fizik/kivrim.ts` sıkışması). */ cizgi: [
+  /** Çizgilerin ifadeyle derinleşmesi (`fizik/kivrim.ts` sıkışması). */
+  cizgi: [
     0.03, 0.6, 1, 1.35,
   ],
-  /** Yüz buruşunca sıkışmanın sınırı (`kivrim.ts` sinirPay): çocukta bu mimik yok; 90'da çizgi haritası 1,9 kat derin çizilir (`deri.wgsl` yKir), sınır o kadar sıkı. 24'te çizgi haritası silik: sınır gevşek, yoksa sıkılan yüzün kaş arası düz kalıyordu. */ sinir:
+  /** Yüz buruşunca sıkışmanın sınırı (`kivrim.ts` sinirPay): çocukta bu mimik yok; 90'da çizgi haritası 1,9 kat derin çizilir (`deri.wgsl` yKir), sınır o kadar sıkı. 24'te çizgi haritası silik: sınır gevşek, yoksa sıkılan yüzün kaş arası düz kalıyordu. */
+  sinir:
     [0, 0.55, 1, 2],
-  /** Yüz sıkılınca (burun kırışınca) `kabKir`e eklenen: gülüşte 0. */ burusKab: [0, 0.3, 0, 0],
-  /** Aynı anda kaş arasında ve burun kökünde açılan kıvrımların payı (`cikis.wgsl` sikKat), göz kenarındakine yarısı kadar ek. */ burusKat:
+  /** Yüz sıkılınca (burun kırışınca) `kabKir`e eklenen: gülüşte 0. */
+  burusKab: [0, 0.3, 0, 0],
+  /** Aynı anda kaş arasında ve burun kökünde açılan kıvrımların payı (`cikis.wgsl` sikKat), göz kenarındakine yarısı kadar ek. */
+  burusKat:
     [0, 1, 0, 0],
-  /** Derinin kendi kabartısının sıkışınca derinleşmesi: 24'ün yanağında fırça izi gibi yatay çizgiler bundandı. */ kabKir:
+  /** Derinin kendi kabartısının sıkışınca derinleşmesi: 24'ün yanağında fırça izi gibi yatay çizgiler bundandı. */
+  kabKir:
     [0.03, 0.08, 1, 1],
-  /** Kaz ayağının çizgisi için ek sıkışma payı; alt kapağın altındaki gülüş yastığı ve yayı (`kivrim.ts` YASTIK; çocukta 0: kas tek yayı kendisi kuruyor, eklenen onun 3 mm altında ikinci bir çizgi açıyordu); kaz ayağı kıvrımının ek derinliği. */ kazCizgi:
+  /** Kaz ayağının çizgisi için ek sıkışma payı; alt kapağın altındaki gülüş yastığı ve yayı (`kivrim.ts` YASTIK; çocukta 0: kas tek yayı kendisi kuruyor, eklenen onun 3 mm altında ikinci bir çizgi açıyordu); kaz ayağı kıvrımının ek derinliği. */
+  kazCizgi:
     [1, 1.8, 1, 1],
   torba: [0, 1, 1, 0.6],
-  /** Gülünce göz altı ve elmacıkta çizgiler derinleşmez (gençte koyu teller açılıyordu; `kivrim.ts` gulYanPay). */ tel: [
+  /** Gülünce göz altı ve elmacıkta çizgiler derinleşmez (gençte koyu teller açılıyordu; `kivrim.ts` gulYanPay). */
+  tel: [
     1, 1, 0, 0,
   ],
-  /** Gülünce kanadın yanına geri kapanan et, mm (`kivrim.ts` gulYanPay). */ kapan: [
+  /** Gülünce kanadın yanına geri kapanan et, mm (`kivrim.ts` gulYanPay). */
+  kapan: [
     0.4, 2.8, 3.5, 2,
   ],
   kapanGec: [0.3, 0.3, 0, 0.3],
   kazEk: [0, 1.25, 1, 1],
-  /** Gülüşün kıvrımları (`kivrimPay`): burun-dudak oluğu (8'in hedef gülüşünde de var: yumuşak, geniş), kaz ayağı. */ kivrim:
+  /** Gülüşün kıvrımları (`kivrimPay`): burun-dudak oluğu (8'in hedef gülüşünde de var: yumuşak, geniş), kaz ayağı. */
+  kivrim:
     [1.15, 1.15, 1, 0.4],
   kaz: [0.75, 1.45, 1, 1.5],
-  /** Gülünce yuvarlanan yanak elması, mm. */ yanak: [3, 1.2, 0, 0],
-  /** Tam kahkahada köşenin ek dışa yolu ve yanağın geri alınan yükselişi, mm (`fizik/kivrim.ts` gulPay): `elmacik_buyuk` ikisini birden taşır. Eksi: köşe içeride kalır (24'ün hedefinde gülen ağız 62 mm, gülümseme 58 mm = göz arasının 0,97 ve 0,91'i; kas 70 mm açıyordu). */ agizEn:
+  /** Gülünce yuvarlanan yanak elması, mm. */
+  yanak: [3, 1.2, 0, 0],
+  /** Tam kahkahada köşenin ek dışa yolu ve yanağın geri alınan yükselişi, mm (`fizik/kivrim.ts` gulPay): `elmacik_buyuk` ikisini birden taşır. Eksi: köşe içeride kalır (24'ün hedefinde gülen ağız 62 mm, gülümseme 58 mm = göz arasının 0,97 ve 0,91'i; kas 70 mm açıyordu). */
+  agizEn:
     [1, -1.6, 0, -3],
   agizGul: [0.3, -1.9, 0, 0],
   yanakIn: [-0.8, -1, 0, 0],
-  /** DUDAK: genç gülüşün dudak kenarı düzeltmesi, mm (`fizik/kivrim.ts` dudakPay): kasların taşıdığı kenarın hedef resimden kalan farkı. İkili: dişli gülüşte, dişsiz gülümsemede (…Gul). Köşenin, üst dudağın yanının, üst ve alt dudağın ortasının yükselişi. */ koseYuk:
+  /** DUDAK: genç gülüşün dudak kenarı düzeltmesi, mm (`fizik/kivrim.ts` dudakPay): kasların taşıdığı kenarın hedef resimden kalan farkı. İkili: dişli gülüşte, dişsiz gülümsemede (…Gul). Köşenin, üst dudağın yanının, üst ve alt dudağın ortasının yükselişi. */
+  koseYuk:
     [-0.35, -0.7, 0, 0],
   koseYukGul: [-0.55, 0.1, 0, 0],
   ustYan: [0.4, 3, 0, 0],
@@ -83,41 +109,56 @@ const SAYI = {
   ustOrtaGul: [0.2, 0.5, 0, 0],
   altOrta: [-2.3, -1, 0, 0],
   altOrtaGul: [0.5, 0.5, 0, 0],
-  /** Alt dudağın yanı (8 ve 24): kaslar kenarı V gibi çekiyordu, hedefte U. */ altYan: [
+  /** Alt dudağın yanı (8 ve 24): kaslar kenarı V gibi çekiyordu, hedefte U. */
+  altYan: [
     -3.4, -2.1, 0, 0,
   ],
   altYanGul: [-1.55, 0.4, 0, 0],
-  /** Üst kırmızının incelmesi, mm (yalnız 24: kalınlık 5,6 → 3, hedef 2–2,7). */ ustInce: [
+  /** Üst kırmızının incelmesi, mm (yalnız 24: kalınlık 5,6 → 3, hedef 2–2,7). */
+  ustInce: [
     0, 3.6, 0, 0,
   ],
   ustInceGul: [0, 2.6, 0, 0],
-  /** AĞIZ KÖŞESİ, dişli gülüş, mm (`fizik/kivrim.ts` kosePay): köşedeki kamburun inişi sol, sağ; berisindeki dalganın kalkışı; üst şeridin incelmesi. */ koseSol:
+  /** AĞIZ KÖŞESİ, dişli gülüş, mm (`fizik/kivrim.ts` kosePay): köşedeki kamburun inişi sol, sağ; berisindeki dalganın kalkışı; üst şeridin incelmesi. */
+  koseSol:
     [0.6, 1, 0.5, 0.5],
   koseSag: [0.5, 0.9, 0.4, 0.5],
   koseYan: [0.4, 0.8, 0.3, 0.1],
   koseSerit: [0.4, 0.15, 0, 0],
-  /** Genç yüzün burun–dudak katının payı (`kivrim.ts` KAT; 8 ve 24 aynı yol). */ gencOluk: [
+  /** Genç yüzün burun–dudak katının payı (`kivrim.ts` KAT; 8 ve 24 aynı yol). */
+  gencOluk: [
     1, 1, 0, 0,
   ],
-  /** Gülünce göz altında açılan yaylar (`fizik/cikis.wgsl` gulKat): 8'in iki, 24'ün üç yayının payı. Kapalı: kör sınavda (27.12) bu yaşlarda göz altını yaşlı gösterdiler, yayındaki gülüş daha gerçek bulundu. */ gozKat8:
+  /** Gülünce göz altında açılan yaylar (`fizik/cikis.wgsl` gulKat): 8'in iki, 24'ün üç yayının payı. Kapalı: kör sınavda (27.12) bu yaşlarda göz altını yaşlı gösterdiler, yayındaki gülüş daha gerçek bulundu. */
+  gozKat8:
     [0, 0, 0, 0],
   gozKat24: [0, 0, 0, 0],
-  /** 58'in gülüşünde göz altının ruloları. Kapalı: kör sınavda (27.12) kaygan lastik torba gibi okundular. */ gozKat58:
+  /** 58'in gülüşünde göz altının ruloları. Kapalı: kör sınavda (27.12) kaygan lastik torba gibi okundular. */
+  gozKat58:
     [0, 0, 0, 0],
-  /** Yalnız 24'ün gülüşü (`isler.ts` GENC_EK). */ genc: [0, 1, 0, 0],
-  /** Gülüşte gözün ağızdan geri kalması için ek gecikme, sn (58 ve 90'da önce göz başlar). */ gulGoz:
+  /** Yalnız 24'ün gülüşü (`isler.ts` GENC_EK). */
+  genc: [0, 1, 0, 0],
+  /** Gülüşte gözün ağızdan geri kalması için ek gecikme, sn (58 ve 90'da önce göz başlar). */
+  gulGoz:
     [0.23, 0.235, 0, 0],
-  /** Olgun yüzün gülüşü (`isler.ts` OLGUN). */ olgun: [0, 0, 1, 1],
-  /** Gülerken üst kapağın kısmaya karşı açık tutulması: olgun gözde biraz az (hedefte açıklık dinlenmenin 0,6'sı, neredeyse hepsi alttan). */ gulAc:
+  /** Olgun yüzün gülüşü (`isler.ts` OLGUN). */
+  olgun: [0, 0, 1, 1],
+  /** Gülerken üst kapağın kısmaya karşı açık tutulması: olgun gözde biraz az (hedefte açıklık dinlenmenin 0,6'sı, neredeyse hepsi alttan). */
+  gulAc:
     [1.15, 1, 1, 1.5],
-  /** Yalnız kahkahada (üst dudak kalkınca) gulAc'a eklenen. */ gulKah: [0, 0, -0.1, 0],
-  /** Alt kapağın gülümsemede ve kahkahada ek yükselişi, mm. */ altGul: [0.3, 0.6, 0, 0.3],
+  /** Yalnız kahkahada (üst dudak kalkınca) gulAc'a eklenen. */
+  gulKah: [0, 0, -0.1, 0],
+  /** Alt kapağın gülümsemede ve kahkahada ek yükselişi, mm. */
+  altGul: [0.3, 0.6, 0, 0.3],
   altKah: [0.7, 0.35, 0.35, 0.3],
-  /** Açılan çene köşeyi aşağı çeker (58'de kahkahanın köşesi hedeften 3,7 mm alçaktı, ağız bağırıyor gibiydi): yanağın kası o kadar fazla çeker. 90'da ağız fazla genişliyordu: azı. */ elmaEk:
+  /** Açılan çene köşeyi aşağı çeker (58'de kahkahanın köşesi hedeften 3,7 mm alçaktı, ağız bağırıyor gibiydi): yanağın kası o kadar fazla çeker. 90'da ağız fazla genişliyordu: azı. */
+  elmaEk:
     [0, 0, 0.36, 0],
-  /** Yaşlının gülüşünde üst yüzün katılması (`canli.ts`): göz halkasının eti kaldırması, kaşı indiren kasların gevşemesi. */ gulEt:
+  /** Yaşlının gülüşünde üst yüzün katılması (`canli.ts`): göz halkasının eti kaldırması, kaşı indiren kasların gevşemesi. */
+  gulEt:
     [0, 0, 0, 1],
-  /** Gülümsemede göz halkasının ek payı; 58'in gülümsemesi olduğu gibi kalır. */ gulGozDis: [
+  /** Gülümsemede göz halkasının ek payı; 58'in gülümsemesi olduğu gibi kalır. */
+  gulGozDis: [
     0.08, 0.08, 0, 0.18,
   ],
 } as const satisfies Record<string, Dort>;
@@ -218,7 +259,8 @@ export const COCUK_YUZ: Partial<
 };
 /** Boştaki küçük mimiklerin çocuğa özgü olanları (`isler.ts` ANLIK) ve ağırlıkları. */
 export const COCUK_MIKRO = { kikir: 2.4, merakEt: 1, sasir: 0.6, buzGul: 0.9 } as const;
-/** Çocuğa dokununca ara ara yaptıkları. */ export const COCUK_DOKUN = [
+/** Çocuğa dokununca ara ara yaptıkları. */
+export const COCUK_DOKUN = [
   'kikir',
   'gidik',
   'kikir',
@@ -227,8 +269,10 @@ export const COCUK_MIKRO = { kikir: 2.4, merakEt: 1, sasir: 0.6, buzGul: 0.9 } a
 
 export type HuyYas = { -readonly [K in keyof typeof SAYI]: number } & {
   yas: number;
-  /** Kas başına çarpan (`KAS` sırası). */ kas: number[];
-  /** 1: çocuk (≤ 14), 0: erişkin (≥ 18); `yas/nazik.ts` ile aynı eğri. */ cocuk: number;
+  /** Kas başına çarpan (`KAS` sırası). */
+  kas: number[];
+  /** 1: çocuk (≤ 14), 0: erişkin (≥ 18); `yas/nazik.ts` ile aynı eğri. */
+  cocuk: number;
   m: Mizac;
 };
 const katla = (a: Mizac[], w: readonly number[]): Mizac => {
@@ -291,7 +335,8 @@ export function huyYas(yas: number, temel: Mizac): HuyYas {
     m,
   };
 }
-/** Fiziğin okuduğu sayılar (`fizik/kur.ts`). */ export const mimikYas = (
+/** Fiziğin okuduğu sayılar (`fizik/kur.ts`). */
+export const mimikYas = (
   yas: number,
 ): {
   cizgi: number;

@@ -46,7 +46,8 @@ function yay(v: Float32Array, n: number, r: number, k: Kutu): void {
 }
 /** Tepe (y > 102 mm): fotoğrafta (aUst) teller koyu, aralarında pembe deri görünür: boya az. */
 const tepesi = (y: number): number => Math.min(1, Math.max(0, (y - 0.102) / 0.018));
-/** Tepenin önü (mm): 58'de seyrek, açık, dik tüy; altındaki deri ten renginde kalır (boya ve gölge payı). */ const tepeOnu =
+/** Tepenin önü (mm): 58'de seyrek, açık, dik tüy; altındaki deri ten renginde kalır (boya ve gölge payı). */
+const tepeOnu =
   (x: number, y: number, z: number): number =>
     1 -
     0.85 *
@@ -144,7 +145,8 @@ export function deriHaritasi(
             2 *
             r) /
           (4 * tx);
-      /* × 1,4: tepe yanında tel araları açık kalıyor, kafa derisi fotoğraftakinden parlak görünüyordu (L 52'ye karşı 44); sınırda tel gibi söner: orada koyuluk tek tek tellerden gelir */ tau[
+      /* × 1,4: tepe yanında tel araları açık kalıyor, kafa derisi fotoğraftakinden parlak görünüyordu (L 52'ye karşı 44); sınırda tel gibi söner: orada koyuluk tek tek tellerden gelir */
+      tau[
         q2
       ] += w;
       alb[q2] +=
@@ -158,18 +160,21 @@ export function deriHaritasi(
       kp[q] += 1.1 / tx;
       p2[q2] += 0.02 / tx;
     }
-    /* üst kirpik dibi: kahve, yumuşak bant (~3 mm; göz kenarındaki pembe şeride de uzanır), kapağa doğru 4 mm'de söner (fotoğraf) */ if (
+    /* üst kirpik dibi: kahve, yumuşak bant (~3 mm; göz kenarındaki pembe şeride de uzanır), kapağa doğru 4 mm'de söner (fotoğraf) */
+    if (
       kok.tur[i] === TUR.sakal &&
       kok.ak[i]
     )
       p[q] += (Math.PI * r * r * 7) / tx;
-    /* ak telin de dibinde gözenek çukuru var */ if (
+    /* ak telin de dibinde gözenek çukuru var */
+    if (
       (kok.tur[i] === TUR.sakal || kok.tur[i] === TUR.kas) &&
       !kok.ak[i]
     ) {
       const w = (Math.PI * r * r * 8) / tx;
       p[q] += kok.tur[i] === TUR.sakal ? 1.3 * w : 0.5 * w;
-      /* kaşın altındaki boya yarıya: leke değil tel görünsün; sakal inceldi, dibindeki nokta kaybolmasın (fotoğrafta koyu) */ p2[
+      /* kaşın altındaki boya yarıya: leke değil tel görünsün; sakal inceldi, dibindeki nokta kaybolmasın (fotoğrafta koyu) */
+      p2[
         q2
       ] +=
         kok.tur[i] === TUR.kas
@@ -191,7 +196,8 @@ export function deriHaritasi(
   if (pay !== 'kok') {
     yay(tau, B2, 2, K2);
     yay(alb, B2, 2, K2);
-    /* ~2,5 mm: alın çizgisinde tutam gölgesi leke gibi duruyordu */ for (let i = 0; i < N2; i++) {
+    /* ~2,5 mm: alın çizgisinde tutam gölgesi leke gibi duruyordu */
+    for (let i = 0; i < N2; i++) {
       const t = tau[i];
       A[4 * i] = t > 0 ? b8(t / 1.5) : 0;
       A[4 * i + 1] = t > 1e-5 ? b8(alb[i] / t) : 153;
@@ -199,7 +205,8 @@ export function deriHaritasi(
     }
   }
   // Saçlı derinin rengi (fotoğraf: teller arasında gri-kahve, a* 4–6; çıplak alında 20): kırmızı en çok kısılır, saçla aynı eğriyle söner.
-  /* sg: adamın sağ üst yanı; ölçülen deri rengi orada kızıl lekeli (aG60: a* 12,5, fotoğraf 9,5), saç altı daha çok grileşir */ const sd =
+  /* sg: adamın sağ üst yanı; ölçülen deri rengi orada kızıl lekeli (aG60: a* 12,5, fotoğraf 9,5), saç altı daha çok grileşir */
+  const sd =
       new Float32Array(pay === 'tau' ? 0 : N2),
     sg = new Float32Array(sd.length),
     lk = new Float32Array(sd.length),
